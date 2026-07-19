@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { computeEstablishmentStats } from "@/lib/stats";
@@ -20,9 +22,23 @@ function StatTile({ label, value }: { label: string; value: string }) {
 export default async function StatsPage() {
   const profile = await requireRole(...ADMIN_ROLES);
   const stats = await computeEstablishmentStats(profile.establishmentId);
+  const t = await getTranslations("exports");
 
   return (
     <div className="flex flex-col gap-6">
+      {stats.hasCurrentYear && (
+        <div className="flex justify-end">
+          {/* Download endpoint (route handler), not a page — a plain anchor is correct. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
+            href="/stats/export"
+            className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
+          >
+            <Download className="size-4" />
+            {t("excel")}
+          </a>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <StatTile label="Élèves" value={stats.studentCount.toString()} />
         <StatTile label="Personnel" value={stats.staffCount.toString()} />

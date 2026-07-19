@@ -124,6 +124,12 @@
       "myAnnouncements": "The school's announcements"
     }
   },
+  "exports": {
+    "excel": "Export (Excel)",
+    "certificate": "Enrolment certificate",
+    "rosterPdf": "List (PDF)",
+    "rosterExcel": "List (Excel)"
+  },
   "import": {
     "title": "Data import",
     "subtitle": "Bulk-import students and staff from a CSV file (Excel export).",

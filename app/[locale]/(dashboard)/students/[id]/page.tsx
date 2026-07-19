@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { FileText } from "lucide-react";
 import {
   Card,
   CardDescription,
@@ -30,6 +31,7 @@ export default async function StudentDetailPage({
     "enseignant"
   );
   const t = await getTranslations("students");
+  const tx = await getTranslations("exports");
 
   const student = await prisma.student.findFirst({
     where: { id, establishmentId: profile.establishmentId },
@@ -91,14 +93,29 @@ export default async function StudentDetailPage({
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>
-            {student.lastName} {student.firstName}
-          </CardTitle>
-          <CardDescription>
-            {t("matricule")}: {student.matricule}
-            {student.dob ? ` · ${t("dob")}: ${formatDate(student.dob)}` : ""}
-            {student.pob ? ` · ${t("pob")}: ${student.pob}` : ""}
-          </CardDescription>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <CardTitle>
+                {student.lastName} {student.firstName}
+              </CardTitle>
+              <CardDescription>
+                {t("matricule")}: {student.matricule}
+                {student.dob ? ` · ${t("dob")}: ${formatDate(student.dob)}` : ""}
+                {student.pob ? ` · ${t("pob")}: ${student.pob}` : ""}
+              </CardDescription>
+            </div>
+            {canManage && (
+              <a
+                href={`/students/${id}/certificate`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
+              >
+                <FileText className="size-4" />
+                {tx("certificate")}
+              </a>
+            )}
+          </div>
         </CardHeader>
       </Card>
 

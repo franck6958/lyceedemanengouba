@@ -124,6 +124,12 @@
       "myAnnouncements": "Les annonces de l'établissement"
     }
   },
+  "exports": {
+    "excel": "Exporter (Excel)",
+    "certificate": "Certificat de scolarité",
+    "rosterPdf": "Liste (PDF)",
+    "rosterExcel": "Liste (Excel)"
+  },
   "import": {
     "title": "Import de données",
     "subtitle": "Importez en masse les élèves et le personnel depuis un fichier CSV (export Excel).",

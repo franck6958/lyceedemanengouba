@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { Download } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
@@ -41,16 +43,34 @@ export default async function StudentsPage() {
     classId: enrollments[0]?.classId ?? null,
   }));
 
+  const canManage = REGISTRAR_ROLES.includes(profile.role);
+  const t = await getTranslations("exports");
+
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <StudentsManager
-          students={students}
-          classes={classes}
-          canManage={REGISTRAR_ROLES.includes(profile.role)}
-          hasCurrentSchoolYear={!!currentYear}
-        />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-4">
+      {canManage && (
+        <div className="flex justify-end">
+          {/* Download endpoint (route handler), not a page — a plain anchor is correct. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a
+            href="/students/export"
+            className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
+          >
+            <Download className="size-4" />
+            {t("excel")}
+          </a>
+        </div>
+      )}
+      <Card>
+        <CardContent className="pt-6">
+          <StudentsManager
+            students={students}
+            classes={classes}
+            canManage={canManage}
+            hasCurrentSchoolYear={!!currentYear}
+          />
+        </CardContent>
+      </Card>
+    </div>
   );
 }

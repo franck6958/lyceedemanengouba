@@ -1,0 +1,79 @@
+import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+
+const styles = StyleSheet.create({
+  page: { padding: 48, fontSize: 11, fontFamily: "Helvetica", lineHeight: 1.5 },
+  header: { marginBottom: 8, textAlign: "center" },
+  estName: { fontSize: 14, fontWeight: 700 },
+  estAddr: { fontSize: 9, color: "#555555" },
+  title: {
+    marginTop: 28,
+    marginBottom: 24,
+    textAlign: "center",
+    fontSize: 15,
+    fontWeight: 700,
+    textDecoration: "underline",
+  },
+  body: { textAlign: "justify" },
+  footer: { marginTop: 48, alignItems: "flex-end" },
+  sign: { marginTop: 40, fontWeight: 700 },
+});
+
+type Lang = "fr" | "en";
+
+export type CertificateDocumentProps = {
+  lang: Lang;
+  establishmentName: string;
+  establishmentAddress: string;
+  studentName: string;
+  matricule: string;
+  dob: string;
+  pob: string;
+  className: string;
+  schoolYearLabel: string;
+  issuedAt: string;
+};
+
+export function CertificateDocument(p: CertificateDocumentProps) {
+  const born =
+    p.lang === "en"
+      ? [p.dob && `born on ${p.dob}`, p.pob && `in ${p.pob}`]
+          .filter(Boolean)
+          .join(" ")
+      : [p.dob && `né(e) le ${p.dob}`, p.pob && `à ${p.pob}`]
+          .filter(Boolean)
+          .join(" ");
+
+  const title =
+    p.lang === "en" ? "ENROLMENT CERTIFICATE" : "CERTIFICAT DE SCOLARITÉ";
+
+  const body =
+    p.lang === "en"
+      ? `The Principal of ${p.establishmentName} certifies that the student ${p.studentName}, student ID ${p.matricule}${born ? ", " + born : ""}, is duly enrolled in class ${p.className} for the ${p.schoolYearLabel} school year.\n\nThis certificate is issued to the student to serve and be valid as needed.`
+      : `Le Proviseur du ${p.establishmentName} certifie que l'élève ${p.studentName}, matricule ${p.matricule}${born ? ", " + born : ""}, est régulièrement inscrit(e) en classe de ${p.className} au titre de l'année scolaire ${p.schoolYearLabel}.\n\nEn foi de quoi le présent certificat lui est délivré pour servir et valoir ce que de droit.`;
+
+  const issued =
+    p.lang === "en" ? `Issued on ${p.issuedAt}` : `Fait le ${p.issuedAt}`;
+  const signer = p.lang === "en" ? "The Principal" : "Le Proviseur";
+
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        <View style={styles.header}>
+          <Text style={styles.estName}>{p.establishmentName}</Text>
+          {p.establishmentAddress ? (
+            <Text style={styles.estAddr}>{p.establishmentAddress}</Text>
+          ) : null}
+        </View>
+
+        <Text style={styles.title}>{title}</Text>
+
+        <Text style={styles.body}>{body}</Text>
+
+        <View style={styles.footer}>
+          <Text>{issued}</Text>
+          <Text style={styles.sign}>{signer}</Text>
+        </View>
+      </Page>
+    </Document>
+  );
+}

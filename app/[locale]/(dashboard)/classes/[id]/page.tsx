@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { FileText, Sheet } from "lucide-react";
 import {
   Card,
   CardDescription,
@@ -25,6 +26,7 @@ export default async function ClassDetailPage({
   );
   const t = await getTranslations("classes");
   const tSections = await getTranslations("sections");
+  const tx = await getTranslations("exports");
 
   const klass = await prisma.class.findFirst({
     where: { id, establishmentId: profile.establishmentId },
@@ -54,11 +56,33 @@ export default async function ClassDetailPage({
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>{klass.name}</CardTitle>
-          <CardDescription>
-            {klass.level} · {tSections(klass.section.code)} ·{" "}
-            {t("capacity")}: {klass.capacity}
-          </CardDescription>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <CardTitle>{klass.name}</CardTitle>
+              <CardDescription>
+                {klass.level} · {tSections(klass.section.code)} ·{" "}
+                {t("capacity")}: {klass.capacity}
+              </CardDescription>
+            </div>
+            <div className="flex gap-2">
+              <a
+                href={`/classes/${id}/roster?format=pdf`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
+              >
+                <FileText className="size-4" />
+                {tx("rosterPdf")}
+              </a>
+              <a
+                href={`/classes/${id}/roster?format=xlsx`}
+                className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
+              >
+                <Sheet className="size-4" />
+                {tx("rosterExcel")}
+              </a>
+            </div>
+          </div>
         </CardHeader>
       </Card>
 

@@ -1,0 +1,353 @@
+{
+  "app": {
+    "name": "EDUBIOBALA",
+    "tagline": "Lycée Bilingue d'Obala"
+  },
+  "theme": {
+    "toggle": "Changer de thème"
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Accédez à votre espace EDUBIOBALA",
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "error": "Identifiants incorrects. Veuillez réessayer."
+    },
+    "logout": "Déconnexion",
+    "brand": {
+      "eyebrow": "Plateforme de gestion scolaire",
+      "headline": "La gestion de votre établissement, simplifiée.",
+      "feature1": "Élèves, notes et bulletins centralisés",
+      "feature2": "Discipline et présences en temps réel",
+      "feature3": "Scolarité et paiements suivis"
+    },
+    "signup": {
+      "title": "Créer un compte",
+      "subtitle": "Rejoignez l'espace EDUBIOBALA",
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "confirmPassword": "Confirmer le mot de passe",
+      "submit": "Créer mon compte",
+      "roleNote": "Votre compte sera créé avec un accès Parent / Tuteur. Les rôles étendus sont attribués par l'administration.",
+      "error": "Impossible de créer le compte. Veuillez réessayer.",
+      "emailTaken": "Un compte existe déjà avec cette adresse e-mail.",
+      "noEstablishment": "Aucun établissement configuré. Contactez l'administration.",
+      "mismatch": "Les mots de passe ne correspondent pas."
+    },
+    "overlay": {
+      "newHereTitle": "Nouveau ici ?",
+      "newHereText": "Créez votre compte pour suivre la scolarité et rejoindre l'établissement.",
+      "newHereCta": "Créer un compte",
+      "welcomeBackTitle": "Content de vous revoir !",
+      "welcomeBackText": "Connectez-vous pour retrouver votre espace EDUBIOBALA.",
+      "welcomeBackCta": "Se connecter"
+    },
+    "switch": {
+      "toSignup": "Pas encore de compte ? Créer un compte",
+      "toSignin": "Déjà un compte ? Se connecter"
+    }
+  },
+  "account": {
+    "title": "Mon profil",
+    "profileTitle": "Informations du compte",
+    "profileSubtitle": "Vos informations de connexion et votre rôle.",
+    "email": "Adresse e-mail",
+    "role": "Rôle",
+    "section": "Section rattachée",
+    "language": "Langue",
+    "passwordTitle": "Changer le mot de passe",
+    "passwordSubtitle": "Choisissez un nouveau mot de passe sécurisé.",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "passwordHint": "Au moins 8 caractères.",
+    "required": "Ce champ est requis.",
+    "submit": "Mettre à jour le mot de passe",
+    "saving": "Mise à jour...",
+    "success": "Mot de passe mis à jour.",
+    "errors": {
+      "wrongCurrent": "Mot de passe actuel incorrect.",
+      "same": "Le nouveau mot de passe doit être différent de l'ancien.",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "generic": "Impossible de mettre à jour le mot de passe. Veuillez réessayer."
+    }
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "students": "Élèves",
+    "staff": "Personnel",
+    "classes": "Classes & Matières",
+    "grades": "Notes & Bulletins",
+    "timetable": "Emplois du temps",
+    "discipline": "Vie scolaire",
+    "fees": "Scolarité & Paiements",
+    "announcements": "Communication",
+    "stats": "Statistiques",
+    "settings": "Administration",
+    "settingsEstablishment": "Établissement & Années",
+    "settingsUsers": "Utilisateurs & Rôles",
+    "messages": "Messagerie",
+    "myResults": "Mes notes & bulletins",
+    "myTimetable": "Mon emploi du temps",
+    "myAttendance": "Mon assiduité",
+    "myFees": "Ma scolarité",
+    "myAnnouncements": "Annonces",
+    "menu": "Menu",
+    "groups": {
+      "overview": "Vue d'ensemble",
+      "portal": "Mon espace",
+      "academic": "Pédagogie",
+      "management": "Gestion",
+      "admin": "Administration"
+    },
+    "desc": {
+      "students": "Dossiers, inscriptions et tuteurs",
+      "classes": "Classes, matières et coefficients",
+      "grades": "Saisie des notes et bulletins",
+      "timetable": "Emplois du temps par classe et enseignant",
+      "discipline": "Présences et vie scolaire",
+      "staff": "Personnel et affectations",
+      "fees": "Frais de scolarité et paiements",
+      "announcements": "Annonces et communication",
+      "stats": "Indicateurs et statistiques",
+      "settingsEstablishment": "Établissement et années scolaires",
+      "settingsUsers": "Comptes et permissions",
+      "messages": "Conversations internes",
+      "myResults": "Vos notes, moyennes et bulletins",
+      "myTimetable": "Votre emploi du temps hebdomadaire",
+      "myAttendance": "Vos absences et sanctions",
+      "myFees": "Vos frais et versements",
+      "myAnnouncements": "Les annonces de l'établissement"
+    }
+  },
+  "timetable": {
+    "title": "Emplois du temps",
+    "consult": "Consulter un emploi du temps",
+    "byClass": "Par classe",
+    "byTeacher": "Par enseignant",
+    "open": "Ouvrir",
+    "back": "Retour aux emplois du temps",
+    "addLesson": "Ajouter un cours",
+    "add": "Ajouter",
+    "added": "Cours ajouté.",
+    "day": "Jour",
+    "start": "Début",
+    "end": "Fin",
+    "subject": "Matière",
+    "teacher": "Enseignant",
+    "noTeacher": "Aucun",
+    "room": "Salle",
+    "empty": "Aucun cours programmé.",
+    "error": "Action impossible. Veuillez réessayer.",
+    "confirmDelete": "Supprimer ce cours ?",
+    "days": {
+      "mon": "Lundi",
+      "tue": "Mardi",
+      "wed": "Mercredi",
+      "thu": "Jeudi",
+      "fri": "Vendredi",
+      "sat": "Samedi"
+    },
+    "conflict": {
+      "class": "Conflit : la classe a déjà un cours sur ce créneau.",
+      "teacher": "Conflit : l'enseignant a déjà un cours sur ce créneau.",
+      "room": "Conflit : la salle est déjà occupée sur ce créneau."
+    }
+  },
+  "messages": {
+    "title": "Messagerie",
+    "new": "Nouveau message",
+    "recipients": "Destinataires",
+    "subject": "Objet",
+    "message": "Message",
+    "send": "Envoyer",
+    "sent": "Message envoyé.",
+    "error": "Envoi impossible. Veuillez réessayer.",
+    "noRecipients": "Aucun destinataire disponible.",
+    "empty": "Aucune conversation pour le moment.",
+    "back": "Retour à la messagerie",
+    "replyPlaceholder": "Écrire une réponse...",
+    "unread": "Non lu",
+    "you": "Vous"
+  },
+  "roles": {
+    "super_admin": "Super Administrateur",
+    "direction": "Direction",
+    "censeur": "Censeur / Surveillant général",
+    "secretariat": "Secrétariat / Scolarité",
+    "enseignant": "Enseignant",
+    "eleve": "Élève",
+    "parent": "Parent / Tuteur"
+  },
+  "sections": {
+    "FR": "Francophone",
+    "EN": "Anglophone"
+  },
+  "common": {
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "search": "Rechercher",
+    "actions": "Actions",
+    "loading": "Chargement...",
+    "noResults": "Aucun résultat.",
+    "confirmDelete": "Confirmer la suppression ?",
+    "requiredField": "Ce champ est requis.",
+    "backToList": "Retour à la liste",
+    "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}"
+  },
+  "dashboard": {
+    "welcome": "Bonjour, {name}",
+    "role": "Rôle : {role}",
+    "subtitle": "Voici votre espace de travail EDUBIOBALA. Accédez rapidement à vos modules ci-dessous.",
+    "quickAccessTitle": "Accès rapide",
+    "quickAccessSubtitle": "Vos modules disponibles"
+  },
+  "students": {
+    "title": "Élèves",
+    "new": "Nouvel élève",
+    "matricule": "Matricule",
+    "lastName": "Nom",
+    "firstName": "Prénom",
+    "dob": "Date de naissance",
+    "pob": "Lieu de naissance",
+    "gender": "Sexe",
+    "genderM": "Masculin",
+    "genderF": "Féminin",
+    "class": "Classe",
+    "allClasses": "Toutes les classes",
+    "section": "Section",
+    "guardians": "Tuteurs / Parents",
+    "guardianName": "Nom du tuteur",
+    "guardianPhone": "Téléphone",
+    "guardianEmail": "E-mail",
+    "guardianRelationship": "Lien de parenté",
+    "enroll": "Inscrire",
+    "enrollmentStatus": "Statut",
+    "status": {
+      "active": "Actif",
+      "transferred": "Transféré",
+      "withdrawn": "Abandon",
+      "repeating": "Redoublant"
+    }
+  },
+  "staff": {
+    "title": "Personnel",
+    "new": "Nouveau membre du personnel",
+    "position": "Fonction",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "assignments": "Affectations",
+    "createAccount": "Créer un compte utilisateur"
+  },
+  "classes": {
+    "title": "Classes & Matières",
+    "newClass": "Nouvelle classe",
+    "newSubject": "Nouvelle matière",
+    "name": "Nom",
+    "level": "Niveau",
+    "capacity": "Effectif",
+    "coefficient": "Coefficient",
+    "subjectsInClass": "Matières de la classe"
+  },
+  "settings": {
+    "establishment": {
+      "title": "Établissement",
+      "name": "Nom de l'établissement",
+      "address": "Adresse",
+      "phone": "Téléphone",
+      "email": "E-mail"
+    },
+    "schoolYears": {
+      "title": "Années scolaires",
+      "new": "Nouvelle année scolaire",
+      "label": "Libellé",
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "current": "Année en cours"
+    },
+    "sections": {
+      "title": "Sections",
+      "nameFr": "Nom (français)",
+      "nameEn": "Nom (anglais)"
+    },
+    "users": {
+      "title": "Utilisateurs & Rôles",
+      "new": "Nouvel utilisateur",
+      "role": "Rôle",
+      "sectionScope": "Section rattachée",
+      "bothSections": "Les deux sections"
+    }
+  },
+  "portal": {
+    "child": "Enfant",
+    "student": "Élève",
+    "class": "Classe",
+    "matricule": "Matricule",
+    "noChildren": "Aucun élève n'est rattaché à votre compte. Veuillez contacter le secrétariat de l'établissement.",
+    "noEnrollment": "Aucune inscription active pour cette année scolaire.",
+    "noYear": "Aucune année scolaire active.",
+    "results": {
+      "title": "Notes & Bulletins",
+      "annualTitle": "Synthèse annuelle",
+      "annualAverage": "Moyenne annuelle",
+      "annualRank": "Rang annuel",
+      "subject": "Matière",
+      "coefficient": "Coef.",
+      "average": "Moyenne",
+      "termAverage": "Moyenne générale",
+      "rank": "Rang",
+      "mention": "Mention",
+      "downloadPdf": "Bulletin PDF",
+      "noTerms": "Aucune période n'est encore définie.",
+      "noGrades": "Aucune note saisie pour cette période."
+    },
+    "attendance": {
+      "title": "Assiduité",
+      "absences": "Absences",
+      "sanctions": "Sanctions",
+      "date": "Date",
+      "status": "Statut",
+      "justified": "Justifiée",
+      "unjustified": "Non justifiée",
+      "reason": "Motif",
+      "type": "Type",
+      "noAbsences": "Aucune absence enregistrée.",
+      "noSanctions": "Aucune sanction enregistrée."
+    },
+    "fees": {
+      "title": "Scolarité",
+      "totalDue": "Total dû",
+      "totalPaid": "Total versé",
+      "balance": "Solde restant",
+      "category": "Catégorie",
+      "amount": "Montant",
+      "date": "Date",
+      "method": "Moyen",
+      "receipt": "Reçu N°",
+      "schedules": "Frais applicables",
+      "payments": "Versements",
+      "cash": "Espèces",
+      "mobile_money": "Mobile Money",
+      "noSchedules": "Aucun barème de frais défini.",
+      "noPayments": "Aucun versement enregistré."
+    },
+    "announcements": {
+      "title": "Annonces",
+      "none": "Aucune annonce pour le moment.",
+      "all": "Général"
+    },
+    "mentions": {
+      "excellent": "Excellent",
+      "very_good": "Très Bien",
+      "good": "Bien",
+      "fairly_good": "Assez Bien",
+      "pass": "Passable",
+      "fail": "Insuffisant"
+    }
+  }
+}

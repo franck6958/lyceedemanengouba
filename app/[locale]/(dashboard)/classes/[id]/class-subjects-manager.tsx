@@ -1,0 +1,198 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { ClassSubject, Subject } from "@/lib/generated/prisma/client";
+import {
+  classSubjectSchema,
+  type ClassSubjectValues,
+} from "@/lib/validation/classes";
+import { addClassSubject, removeClassSubject } from "../actions";
+
+type ClassSubjectRow = ClassSubject & { subject: Subject };
+
+export function ClassSubjectsManager({
+  classId,
+  assigned,
+  availableSubjects,
+  canManage,
+}: {
+  classId: string;
+  assigned: ClassSubjectRow[];
+  availableSubjects: Subject[];
+  canManage: boolean;
+}) {
+  const t = useTranslations("classes");
+  const tCommon = useTranslations("common");
+  const [open, setOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<ClassSubjectValues>({
+    resolver: zodResolver(classSubjectSchema),
+    defaultValues: { class_id: classId, coefficient: 1 },
+  });
+
+  const onSubmit = (values: ClassSubjectValues) => {
+    startTransition(async () => {
+      const result = await addClassSubject(values);
+      if (result?.error) {
+        toast.error(tCommon("requiredField"));
+      } else {
+        toast.success(tCommon("save"));
+        reset({ class_id: classId, coefficient: 1 });
+        setOpen(false);
+      }
+    });
+  };
+
+  const handleRemove = (subjectId: string) => {
+    startTransition(async () => {
+      const result = await removeClassSubject(classId, subjectId);
+      if (result?.error) toast.error(result.error);
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold">{t("subjectsInClass")}</h3>
+        {canManage && availableSubjects.length > 0 && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline">
+                <Plus className="size-4" />
+                {tCommon("add")}
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("subjectsInClass")}</DialogTitle>
+              </DialogHeader>
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="flex flex-col gap-4"
+              >
+                <div className="flex flex-col gap-1.5">
+                  <Label>{t("name")}</Label>
+                  <Select
+                    onValueChange={(value) => setValue("subject_id", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="—" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableSubjects.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.nameFr}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.subject_id && (
+                    <p className="text-sm text-destructive">
+                      {tCommon("requiredField")}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="coefficient">{t("coefficient")}</Label>
+                  <Input
+                    id="coefficient"
+                    type="number"
+                    step="0.5"
+                    min={0.5}
+                    {...register("coefficient", { valueAsNumber: true })}
+                  />
+                </div>
+                <DialogFooter>
+                  <Button type="submit" disabled={isPending}>
+                    {tCommon("save")}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("name")}</TableHead>
+            <TableHead>{t("coefficient")}</TableHead>
+            {canManage && (
+              <TableHead className="text-right">{tCommon("actions")}</TableHead>
+            )}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {assigned.length === 0 && (
+            <TableRow>
+              <TableCell
+                colSpan={canManage ? 3 : 2}
+                className="text-center text-muted-foreground"
+              >
+                {tCommon("noResults")}
+              </TableCell>
+            </TableRow>
+          )}
+          {assigned.map((row) => (
+            <TableRow key={row.subjectId}>
+              <TableCell className="font-medium">
+                {row.subject.nameFr}
+              </TableCell>
+              <TableCell>{row.coefficient.toString()}</TableCell>
+              {canManage && (
+                <TableCell className="text-right">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={isPending}
+                    onClick={() => handleRemove(row.subjectId)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}

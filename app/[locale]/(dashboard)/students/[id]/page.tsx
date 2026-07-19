@@ -1,0 +1,174 @@
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { prisma } from "@/lib/prisma";
+import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { formatDate } from "@/lib/format";
+import { EnrollmentHistory } from "./enrollment-history";
+import { GuardiansManager } from "./guardians-manager";
+import { ReportCardSection } from "./report-card-section";
+import { DisciplineSection } from "./discipline-section";
+import { FeesSection } from "./fees-section";
+import { computeStudentBalance } from "@/lib/fees";
+
+export default async function StudentDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const profile = await requireRole(
+    "super_admin",
+    "direction",
+    "censeur",
+    "secretariat",
+    "enseignant"
+  );
+  const t = await getTranslations("students");
+
+  const student = await prisma.student.findFirst({
+    where: { id, establishmentId: profile.establishmentId },
+  });
+
+  if (!student) notFound();
+
+  const [enrollments, guardians] = await Promise.all([
+    prisma.enrollment.findMany({
+      where: { studentId: id },
+      include: { class: true, schoolYear: true },
+      orderBy: { enrolledAt: "desc" },
+    }),
+    prisma.studentGuardian.findMany({
+      where: { studentId: id },
+      include: { guardian: true },
+    }),
+  ]);
+
+  const canManage = REGISTRAR_ROLES.includes(profile.role);
+
+  const currentSchoolYear = await prisma.schoolYear.findFirst({
+    where: { establishmentId: profile.establishmentId, isCurrent: true },
+  });
+  const balance = canManage && currentSchoolYear
+    ? await computeStudentBalance(id, currentSchoolYear.id)
+    : null;
+
+  const currentEnrollment = enrollments[0];
+  const terms = currentEnrollment
+    ? await prisma.term.findMany({
+        where: {
+          schoolYearId: currentEnrollment.schoolYearId,
+          sectionId: currentEnrollment.class.sectionId,
+        },
+        orderBy: { order: "asc" },
+      })
+    : [];
+
+  const remarks = await prisma.reportCardRemark.findMany({
+    where: { studentId: id, termId: { in: terms.map((t) => t.id) } },
+  });
+  const remarksByTerm = Object.fromEntries(
+    remarks.map((r) => [r.termId, r.remark])
+  );
+
+  const [absences, sanctions] = await Promise.all([
+    prisma.absence.findMany({
+      where: { studentId: id },
+      orderBy: { date: "desc" },
+    }),
+    prisma.sanction.findMany({
+      where: { studentId: id },
+      orderBy: { date: "desc" },
+    }),
+  ]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            {student.lastName} {student.firstName}
+          </CardTitle>
+          <CardDescription>
+            {t("matricule")}: {student.matricule}
+            {student.dob ? ` · ${t("dob")}: ${formatDate(student.dob)}` : ""}
+            {student.pob ? ` · ${t("pob")}: ${student.pob}` : ""}
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">{t("class")}</CardTitle>
+        </CardHeader>
+        <div className="px-6 pb-6">
+          <EnrollmentHistory enrollments={enrollments} canManage={canManage} />
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <GuardiansManager
+            studentId={id}
+            guardians={guardians}
+            canManage={canManage}
+          />
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Bulletin</CardTitle>
+        </CardHeader>
+        <div className="px-6 pb-6">
+          <ReportCardSection
+            studentId={id}
+            terms={terms}
+            remarksByTerm={remarksByTerm}
+            canManage={canManage || profile.role === "enseignant"}
+          />
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Vie scolaire</CardTitle>
+        </CardHeader>
+        <div className="px-6 pb-6">
+          <DisciplineSection
+            studentId={id}
+            absences={absences}
+            sanctions={sanctions}
+            canManage={["super_admin", "direction", "censeur"].includes(
+              profile.role
+            )}
+          />
+        </div>
+      </Card>
+
+      {canManage && balance && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Scolarité & Paiements</CardTitle>
+          </CardHeader>
+          <div className="px-6 pb-6">
+            <FeesSection
+              studentId={id}
+              schoolYearId={currentSchoolYear?.id ?? null}
+              totalDue={balance.totalDue}
+              totalPaid={balance.totalPaid}
+              balance={balance.balance}
+              payments={balance.payments}
+              canManage={canManage}
+            />
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}

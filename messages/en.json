@@ -1,0 +1,353 @@
+{
+  "app": {
+    "name": "EDUBIOBALA",
+    "tagline": "Obala Bilingual High School"
+  },
+  "theme": {
+    "toggle": "Toggle theme"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Access your EDUBIOBALA workspace",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "error": "Incorrect credentials. Please try again."
+    },
+    "logout": "Sign out",
+    "brand": {
+      "eyebrow": "School management platform",
+      "headline": "Your school's administration, simplified.",
+      "feature1": "Students, grades and report cards in one place",
+      "feature2": "Discipline and attendance in real time",
+      "feature3": "Tuition fees and payments tracked"
+    },
+    "signup": {
+      "title": "Create an account",
+      "subtitle": "Join the EDUBIOBALA workspace",
+      "email": "Email address",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "submit": "Create my account",
+      "roleNote": "Your account will be created with Parent / Guardian access. Extended roles are granted by the administration.",
+      "error": "Could not create the account. Please try again.",
+      "emailTaken": "An account already exists with this email address.",
+      "noEstablishment": "No school configured. Please contact the administration.",
+      "mismatch": "Passwords do not match."
+    },
+    "overlay": {
+      "newHereTitle": "New here?",
+      "newHereText": "Create your account to follow schooling and join the school.",
+      "newHereCta": "Create an account",
+      "welcomeBackTitle": "Welcome back!",
+      "welcomeBackText": "Sign in to get back to your EDUBIOBALA workspace.",
+      "welcomeBackCta": "Sign in"
+    },
+    "switch": {
+      "toSignup": "No account yet? Create one",
+      "toSignin": "Already have an account? Sign in"
+    }
+  },
+  "account": {
+    "title": "My profile",
+    "profileTitle": "Account information",
+    "profileSubtitle": "Your sign-in details and role.",
+    "email": "Email address",
+    "role": "Role",
+    "section": "Section scope",
+    "language": "Language",
+    "passwordTitle": "Change password",
+    "passwordSubtitle": "Choose a new secure password.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "At least 8 characters.",
+    "required": "This field is required.",
+    "submit": "Update password",
+    "saving": "Updating...",
+    "success": "Password updated.",
+    "errors": {
+      "wrongCurrent": "Current password is incorrect.",
+      "same": "The new password must be different from the old one.",
+      "mismatch": "Passwords do not match.",
+      "generic": "Could not update the password. Please try again."
+    }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "students": "Students",
+    "staff": "Staff",
+    "classes": "Classes & Subjects",
+    "grades": "Grades & Report Cards",
+    "timetable": "Timetables",
+    "discipline": "Student Life",
+    "fees": "Fees & Payments",
+    "announcements": "Communication",
+    "stats": "Statistics",
+    "settings": "Administration",
+    "settingsEstablishment": "School & Academic Years",
+    "settingsUsers": "Users & Roles",
+    "messages": "Messages",
+    "myResults": "My grades & report cards",
+    "myTimetable": "My timetable",
+    "myAttendance": "My attendance",
+    "myFees": "My fees",
+    "myAnnouncements": "Announcements",
+    "menu": "Menu",
+    "groups": {
+      "overview": "Overview",
+      "portal": "My space",
+      "academic": "Academics",
+      "management": "Management",
+      "admin": "Administration"
+    },
+    "desc": {
+      "students": "Records, enrolments and guardians",
+      "classes": "Classes, subjects and coefficients",
+      "grades": "Grade entry and report cards",
+      "timetable": "Timetables by class and teacher",
+      "discipline": "Attendance and student life",
+      "staff": "Staff and assignments",
+      "fees": "Tuition fees and payments",
+      "announcements": "Announcements and communication",
+      "stats": "Indicators and statistics",
+      "settingsEstablishment": "School and academic years",
+      "settingsUsers": "Accounts and permissions",
+      "messages": "Internal conversations",
+      "myResults": "Your grades, averages and report cards",
+      "myTimetable": "Your weekly timetable",
+      "myAttendance": "Your absences and sanctions",
+      "myFees": "Your fees and payments",
+      "myAnnouncements": "The school's announcements"
+    }
+  },
+  "timetable": {
+    "title": "Timetables",
+    "consult": "View a timetable",
+    "byClass": "By class",
+    "byTeacher": "By teacher",
+    "open": "Open",
+    "back": "Back to timetables",
+    "addLesson": "Add a lesson",
+    "add": "Add",
+    "added": "Lesson added.",
+    "day": "Day",
+    "start": "Start",
+    "end": "End",
+    "subject": "Subject",
+    "teacher": "Teacher",
+    "noTeacher": "None",
+    "room": "Room",
+    "empty": "No lesson scheduled.",
+    "error": "Action failed. Please try again.",
+    "confirmDelete": "Delete this lesson?",
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday"
+    },
+    "conflict": {
+      "class": "Conflict: the class already has a lesson in this slot.",
+      "teacher": "Conflict: the teacher already has a lesson in this slot.",
+      "room": "Conflict: the room is already booked in this slot."
+    }
+  },
+  "messages": {
+    "title": "Messages",
+    "new": "New message",
+    "recipients": "Recipients",
+    "subject": "Subject",
+    "message": "Message",
+    "send": "Send",
+    "sent": "Message sent.",
+    "error": "Could not send. Please try again.",
+    "noRecipients": "No recipient available.",
+    "empty": "No conversation yet.",
+    "back": "Back to messages",
+    "replyPlaceholder": "Write a reply...",
+    "unread": "Unread",
+    "you": "You"
+  },
+  "roles": {
+    "super_admin": "Super Administrator",
+    "direction": "Principal",
+    "censeur": "Vice-Principal / Discipline Master",
+    "secretariat": "Registrar's Office",
+    "enseignant": "Teacher",
+    "eleve": "Student",
+    "parent": "Parent / Guardian"
+  },
+  "sections": {
+    "FR": "Francophone",
+    "EN": "Anglophone"
+  },
+  "common": {
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "search": "Search",
+    "actions": "Actions",
+    "loading": "Loading...",
+    "noResults": "No results.",
+    "confirmDelete": "Confirm deletion?",
+    "requiredField": "This field is required.",
+    "backToList": "Back to list",
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}}"
+  },
+  "dashboard": {
+    "welcome": "Hello, {name}",
+    "role": "Role: {role}",
+    "subtitle": "This is your EDUBIOBALA workspace. Jump straight to your modules below.",
+    "quickAccessTitle": "Quick access",
+    "quickAccessSubtitle": "Your available modules"
+  },
+  "students": {
+    "title": "Students",
+    "new": "New student",
+    "matricule": "Student ID",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "dob": "Date of birth",
+    "pob": "Place of birth",
+    "gender": "Gender",
+    "genderM": "Male",
+    "genderF": "Female",
+    "class": "Class",
+    "allClasses": "All classes",
+    "section": "Section",
+    "guardians": "Guardians",
+    "guardianName": "Guardian name",
+    "guardianPhone": "Phone",
+    "guardianEmail": "Email",
+    "guardianRelationship": "Relationship",
+    "enroll": "Enroll",
+    "enrollmentStatus": "Status",
+    "status": {
+      "active": "Active",
+      "transferred": "Transferred",
+      "withdrawn": "Withdrawn",
+      "repeating": "Repeating"
+    }
+  },
+  "staff": {
+    "title": "Staff",
+    "new": "New staff member",
+    "position": "Position",
+    "phone": "Phone",
+    "email": "Email",
+    "assignments": "Assignments",
+    "createAccount": "Create user account"
+  },
+  "classes": {
+    "title": "Classes & Subjects",
+    "newClass": "New class",
+    "newSubject": "New subject",
+    "name": "Name",
+    "level": "Level",
+    "capacity": "Capacity",
+    "coefficient": "Coefficient",
+    "subjectsInClass": "Class subjects"
+  },
+  "settings": {
+    "establishment": {
+      "title": "School",
+      "name": "School name",
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email"
+    },
+    "schoolYears": {
+      "title": "Academic years",
+      "new": "New academic year",
+      "label": "Label",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "current": "Current year"
+    },
+    "sections": {
+      "title": "Sections",
+      "nameFr": "Name (French)",
+      "nameEn": "Name (English)"
+    },
+    "users": {
+      "title": "Users & Roles",
+      "new": "New user",
+      "role": "Role",
+      "sectionScope": "Section scope",
+      "bothSections": "Both sections"
+    }
+  },
+  "portal": {
+    "child": "Child",
+    "student": "Student",
+    "class": "Class",
+    "matricule": "Student ID",
+    "noChildren": "No student is linked to your account yet. Please contact the school's registrar office.",
+    "noEnrollment": "No active enrolment for this school year.",
+    "noYear": "No active school year.",
+    "results": {
+      "title": "Grades & Report Cards",
+      "annualTitle": "Annual summary",
+      "annualAverage": "Annual average",
+      "annualRank": "Annual rank",
+      "subject": "Subject",
+      "coefficient": "Coef.",
+      "average": "Average",
+      "termAverage": "Term average",
+      "rank": "Rank",
+      "mention": "Grade",
+      "downloadPdf": "Report card PDF",
+      "noTerms": "No term has been defined yet.",
+      "noGrades": "No grades entered for this term."
+    },
+    "attendance": {
+      "title": "Attendance",
+      "absences": "Absences",
+      "sanctions": "Sanctions",
+      "date": "Date",
+      "status": "Status",
+      "justified": "Justified",
+      "unjustified": "Unjustified",
+      "reason": "Reason",
+      "type": "Type",
+      "noAbsences": "No absence recorded.",
+      "noSanctions": "No sanction recorded."
+    },
+    "fees": {
+      "title": "Fees",
+      "totalDue": "Total due",
+      "totalPaid": "Total paid",
+      "balance": "Outstanding balance",
+      "category": "Category",
+      "amount": "Amount",
+      "date": "Date",
+      "method": "Method",
+      "receipt": "Receipt No.",
+      "schedules": "Applicable fees",
+      "payments": "Payments",
+      "cash": "Cash",
+      "mobile_money": "Mobile Money",
+      "noSchedules": "No fee schedule defined.",
+      "noPayments": "No payment recorded."
+    },
+    "announcements": {
+      "title": "Announcements",
+      "none": "No announcement for now.",
+      "all": "General"
+    },
+    "mentions": {
+      "excellent": "Excellent",
+      "very_good": "Very Good",
+      "good": "Good",
+      "fairly_good": "Fairly Good",
+      "pass": "Pass",
+      "fail": "Fail"
+    }
+  }
+}

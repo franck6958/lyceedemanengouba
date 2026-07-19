@@ -1,0 +1,78 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
+import { logAudit } from "@/lib/audit";
+import {
+  staffSchema,
+  staffAssignmentSchema,
+  type StaffValues,
+  type StaffAssignmentValues,
+} from "@/lib/validation/staff";
+
+export async function createStaff(values: StaffValues) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = staffSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const staff = await prisma.staff.create({
+    data: {
+      establishmentId: profile.establishmentId,
+      firstName: parsed.data.first_name,
+      lastName: parsed.data.last_name,
+      phone: parsed.data.phone || null,
+      email: parsed.data.email || null,
+      position: parsed.data.position,
+    },
+  });
+
+  await logAudit(profile, "create", "staff", staff.id);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function addStaffAssignment(values: StaffAssignmentValues) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = staffAssignmentSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  await prisma.staffAssignment.create({
+    data: {
+      staffId: parsed.data.staff_id,
+      subjectId: parsed.data.subject_id,
+      classId: parsed.data.class_id,
+    },
+  });
+
+  await logAudit(profile, "create", "staff_assignment", parsed.data.staff_id, {
+    subject_id: parsed.data.subject_id,
+    class_id: parsed.data.class_id,
+  });
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function removeStaffAssignment(
+  staffId: string,
+  subjectId: string,
+  classId: string
+) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  try {
+    await prisma.staffAssignment.delete({
+      where: {
+        staffId_subjectId_classId: { staffId, subjectId, classId },
+      },
+    });
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "unknown" };
+  }
+
+  await logAudit(profile, "delete", "staff_assignment", staffId, {
+    subject_id: subjectId,
+    class_id: classId,
+  });
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}

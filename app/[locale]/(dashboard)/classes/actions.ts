@@ -1,0 +1,100 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { logAudit } from "@/lib/audit";
+import {
+  subjectSchema,
+  classSchema,
+  classSubjectSchema,
+  type SubjectValues,
+  type ClassValues,
+  type ClassSubjectValues,
+} from "@/lib/validation/classes";
+
+export async function createSubject(values: SubjectValues) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const parsed = subjectSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const subject = await prisma.subject.create({
+    data: {
+      establishmentId: profile.establishmentId,
+      sectionId: parsed.data.section_id,
+      nameFr: parsed.data.name_fr,
+      nameEn: parsed.data.name_en,
+      code: parsed.data.code || null,
+    },
+  });
+
+  await logAudit(profile, "create", "subject", subject.id);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function createClass(values: ClassValues) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const parsed = classSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const currentYear = await prisma.schoolYear.findFirst({
+    where: { establishmentId: profile.establishmentId, isCurrent: true },
+  });
+
+  if (!currentYear) {
+    return { error: "no_current_school_year" as const };
+  }
+
+  const klass = await prisma.class.create({
+    data: {
+      establishmentId: profile.establishmentId,
+      sectionId: parsed.data.section_id,
+      schoolYearId: currentYear.id,
+      name: parsed.data.name,
+      level: parsed.data.level,
+      capacity: parsed.data.capacity,
+    },
+  });
+
+  await logAudit(profile, "create", "class", klass.id);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function addClassSubject(values: ClassSubjectValues) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const parsed = classSubjectSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  await prisma.classSubject.create({
+    data: {
+      classId: parsed.data.class_id,
+      subjectId: parsed.data.subject_id,
+      coefficient: parsed.data.coefficient,
+    },
+  });
+
+  await logAudit(profile, "create", "class_subject", parsed.data.class_id, {
+    subject_id: parsed.data.subject_id,
+  });
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function removeClassSubject(classId: string, subjectId: string) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  try {
+    await prisma.classSubject.delete({
+      where: { classId_subjectId: { classId, subjectId } },
+    });
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "unknown" };
+  }
+
+  await logAudit(profile, "delete", "class_subject", classId, {
+    subject_id: subjectId,
+  });
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}

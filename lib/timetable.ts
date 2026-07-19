@@ -1,0 +1,107 @@
+import "server-only";
+import { prisma } from "@/lib/prisma";
+
+export type LessonView = {
+  id: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  subject: string;
+  teacher: string | null;
+  room: string | null;
+};
+
+const localizeSubject = (
+  subject: { nameFr: string; nameEn: string },
+  locale: string
+) => (locale === "en" ? subject.nameEn : subject.nameFr);
+
+const staffName = (staff: { firstName: string; lastName: string } | null) =>
+  staff ? `${staff.lastName} ${staff.firstName}` : null;
+
+/** All lessons of a class, shaped for display and sorted by day then time. */
+export async function getClassLessons(
+  classId: string,
+  locale: string
+): Promise<LessonView[]> {
+  const lessons = await prisma.lesson.findMany({
+    where: { classId },
+    include: { subject: true, staff: true },
+    orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+  });
+  return lessons.map((l) => ({
+    id: l.id,
+    dayOfWeek: l.dayOfWeek,
+    startTime: l.startTime,
+    endTime: l.endTime,
+    subject: localizeSubject(l.subject, locale),
+    teacher: staffName(l.staff),
+    room: l.room,
+  }));
+}
+
+/** All lessons taught by a teacher, showing the class instead of the teacher. */
+export async function getTeacherLessons(
+  staffId: string,
+  locale: string
+): Promise<(LessonView & { className: string })[]> {
+  const lessons = await prisma.lesson.findMany({
+    where: { staffId },
+    include: { subject: true, class: true },
+    orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+  });
+  return lessons.map((l) => ({
+    id: l.id,
+    dayOfWeek: l.dayOfWeek,
+    startTime: l.startTime,
+    endTime: l.endTime,
+    subject: localizeSubject(l.subject, locale),
+    teacher: null,
+    room: l.room,
+    className: l.class.name,
+  }));
+}
+
+export type ConflictKind = "class" | "teacher" | "room";
+
+/**
+ * Detects whether a new lesson would overlap an existing one for the same
+ * class, the same teacher, or the same room on the same day. Times are
+ * zero-padded "HH:MM" strings, so lexical comparison is chronological.
+ */
+export async function findLessonConflict(input: {
+  classId: string;
+  staffId?: string | null;
+  room?: string | null;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+}): Promise<ConflictKind | null> {
+  const sameDay = await prisma.lesson.findMany({
+    where: {
+      dayOfWeek: input.dayOfWeek,
+      OR: [
+        { classId: input.classId },
+        ...(input.staffId ? [{ staffId: input.staffId }] : []),
+        ...(input.room ? [{ room: input.room }] : []),
+      ],
+    },
+    select: {
+      classId: true,
+      staffId: true,
+      room: true,
+      startTime: true,
+      endTime: true,
+    },
+  });
+
+  for (const l of sameDay) {
+    const overlaps =
+      input.startTime < l.endTime && l.startTime < input.endTime;
+    if (!overlaps) continue;
+    if (l.classId === input.classId) return "class";
+    if (input.staffId && l.staffId === input.staffId) return "teacher";
+    if (input.room && l.room === input.room) return "room";
+  }
+  return null;
+}

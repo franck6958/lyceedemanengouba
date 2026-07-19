@@ -1,0 +1,43 @@
+import createMiddleware from "next-intl/middleware";
+import { NextResponse } from "next/server";
+import { auth } from "./auth";
+import { routing } from "./i18n/routing";
+
+const handleI18nRouting = createMiddleware(routing);
+
+const PUBLIC_PATH_PREFIXES = ["/login"];
+
+function localeAndPath(pathname: string) {
+  const match = pathname.match(/^\/(fr|en)(\/.*)?$/);
+  if (!match) {
+    return { locale: routing.defaultLocale as string, path: pathname };
+  }
+  return { locale: match[1], path: match[2] ?? "/" };
+}
+
+export const proxy = auth((req) => {
+  const response = handleI18nRouting(req);
+
+  const { locale, path } = localeAndPath(req.nextUrl.pathname);
+  const isPublicPath = PUBLIC_PATH_PREFIXES.some((prefix) =>
+    path.startsWith(prefix)
+  );
+
+  if (!req.auth && !isPublicPath) {
+    const loginUrl = req.nextUrl.clone();
+    loginUrl.pathname = `/${locale}/login`;
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (req.auth && path.startsWith("/login")) {
+    const dashboardUrl = req.nextUrl.clone();
+    dashboardUrl.pathname = `/${locale}/dashboard`;
+    return NextResponse.redirect(dashboardUrl);
+  }
+
+  return response;
+});
+
+export const config = {
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+};

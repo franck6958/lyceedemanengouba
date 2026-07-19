@@ -1,0 +1,77 @@
+"use client";
+
+import { useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  establishmentSchema,
+  type EstablishmentValues,
+} from "@/lib/validation/settings";
+import { updateEstablishment } from "./actions";
+
+export function EstablishmentForm({
+  defaultValues,
+}: {
+  defaultValues: EstablishmentValues;
+}) {
+  const t = useTranslations("settings.establishment");
+  const tCommon = useTranslations("common");
+  const [isPending, startTransition] = useTransition();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<EstablishmentValues>({
+    resolver: zodResolver(establishmentSchema),
+    defaultValues,
+  });
+
+  const onSubmit = (values: EstablishmentValues) => {
+    startTransition(async () => {
+      const result = await updateEstablishment(values);
+      if (result?.error) {
+        toast.error(tCommon("requiredField"));
+      } else {
+        toast.success(tCommon("save"));
+      }
+    });
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="grid gap-4 sm:grid-cols-2"
+    >
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <Label htmlFor="name">{t("name")}</Label>
+        <Input id="name" {...register("name")} />
+        {errors.name && (
+          <p className="text-sm text-destructive">{tCommon("requiredField")}</p>
+        )}
+      </div>
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <Label htmlFor="address">{t("address")}</Label>
+        <Input id="address" {...register("address")} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="phone">{t("phone")}</Label>
+        <Input id="phone" {...register("phone")} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="email">{t("email")}</Label>
+        <Input id="email" type="email" {...register("email")} />
+      </div>
+      <div className="sm:col-span-2">
+        <Button type="submit" disabled={isPending}>
+          {tCommon("save")}
+        </Button>
+      </div>
+    </form>
+  );
+}

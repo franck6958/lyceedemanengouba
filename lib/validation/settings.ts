@@ -1,0 +1,28 @@
+import { z } from "zod";
+
+export const establishmentSchema = z.object({
+  name: z.string().min(1),
+  address: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.union([z.email(), z.literal("")]).optional(),
+});
+export type EstablishmentValues = z.infer<typeof establishmentSchema>;
+
+export const schoolYearSchema = z
+  .object({
+    label: z.string().min(1),
+    start_date: z.string().min(1),
+    end_date: z.string().min(1),
+  })
+  .refine((data) => data.end_date > data.start_date, {
+    message: "La date de fin doit être après la date de début.",
+    path: ["end_date"],
+  });
+export type SchoolYearValues = z.infer<typeof schoolYearSchema>;
+
+export const sectionSchema = z.object({
+  code: z.enum(["FR", "EN"]),
+  name_fr: z.string().min(1),
+  name_en: z.string().min(1),
+});
+export type SectionValues = z.infer<typeof sectionSchema>;

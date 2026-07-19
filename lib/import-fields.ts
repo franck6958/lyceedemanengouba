@@ -1,0 +1,164 @@
+// Shared (client + server) mapping between spreadsheet headers and our fields.
+// No "server-only" here — the import wizard uses it in the browser too.
+
+export type ImportEntity = "students" | "staff";
+
+/** Canonical field order used for the downloadable template. */
+export const TEMPLATE_HEADERS: Record<ImportEntity, string[]> = {
+  students: [
+    "matricule",
+    "nom",
+    "prenom",
+    "sexe",
+    "date de naissance",
+    "lieu de naissance",
+    "adresse",
+    "classe",
+    "tuteur",
+    "telephone tuteur",
+    "lien",
+  ],
+  staff: ["nom", "prenom", "fonction", "telephone", "email"],
+};
+
+export const TEMPLATE_EXAMPLE: Record<ImportEntity, string[]> = {
+  students: [
+    "LBO-2026-001",
+    "NKOLO",
+    "Jean",
+    "M",
+    "2010-05-14",
+    "Obala",
+    "Obala centre",
+    "3e A",
+    "NKOLO Paul",
+    "699000000",
+    "Père",
+  ],
+  staff: ["MBALLA", "Alice", "Enseignant", "699111222", "a.mballa@example.com"],
+};
+
+function norm(header: string): string {
+  return header
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+const ALIASES: Record<ImportEntity, Record<string, string>> = {
+  students: {
+    matricule: "matricule",
+    "student id": "matricule",
+    id: "matricule",
+    nom: "lastName",
+    "last name": "lastName",
+    lastname: "lastName",
+    surname: "lastName",
+    prenom: "firstName",
+    prenoms: "firstName",
+    "first name": "firstName",
+    firstname: "firstName",
+    sexe: "gender",
+    genre: "gender",
+    gender: "gender",
+    "date de naissance": "dob",
+    "date of birth": "dob",
+    dob: "dob",
+    naissance: "dob",
+    birthdate: "dob",
+    "lieu de naissance": "pob",
+    "place of birth": "pob",
+    pob: "pob",
+    adresse: "address",
+    address: "address",
+    classe: "className",
+    class: "className",
+    "class name": "className",
+    tuteur: "guardianName",
+    "nom du tuteur": "guardianName",
+    parent: "guardianName",
+    guardian: "guardianName",
+    "guardian name": "guardianName",
+    "telephone tuteur": "guardianPhone",
+    "guardian phone": "guardianPhone",
+    telephone: "guardianPhone",
+    phone: "guardianPhone",
+    tel: "guardianPhone",
+    lien: "guardianRelationship",
+    "lien de parente": "guardianRelationship",
+    relationship: "guardianRelationship",
+    relation: "guardianRelationship",
+  },
+  staff: {
+    nom: "lastName",
+    "last name": "lastName",
+    lastname: "lastName",
+    surname: "lastName",
+    prenom: "firstName",
+    prenoms: "firstName",
+    "first name": "firstName",
+    firstname: "firstName",
+    fonction: "position",
+    poste: "position",
+    position: "position",
+    role: "position",
+    telephone: "phone",
+    phone: "phone",
+    tel: "phone",
+    mobile: "phone",
+    email: "email",
+    "e-mail": "email",
+    mail: "email",
+    courriel: "email",
+  },
+};
+
+/** Maps each header column index to a known field (unrecognised columns are dropped). */
+export function mapHeaders(
+  headers: string[],
+  entity: ImportEntity
+): Record<number, string> {
+  const aliases = ALIASES[entity];
+  const map: Record<number, string> = {};
+  headers.forEach((h, i) => {
+    const field = aliases[norm(h)];
+    if (field && !Object.values(map).includes(field)) map[i] = field;
+  });
+  return map;
+}
+
+export function normalizeGender(value: string): "" | "M" | "F" {
+  const n = norm(value);
+  if (["m", "masculin", "male", "garcon", "boy", "homme", "h"].includes(n))
+    return "M";
+  if (["f", "feminin", "female", "fille", "girl", "femme"].includes(n))
+    return "F";
+  return "";
+}
+
+export function normalizeDate(value: string): string {
+  const s = value.trim();
+  if (!s) return "";
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = s.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return "";
+}
+
+/** Builds a `{ field: value }` record from a raw row using the header map. */
+export function buildRow(
+  headerMap: Record<number, string>,
+  cells: string[]
+): Record<string, string> {
+  const row: Record<string, string> = {};
+  for (const [idx, field] of Object.entries(headerMap)) {
+    let value = (cells[Number(idx)] ?? "").toString().trim();
+    if (field === "gender") value = normalizeGender(value);
+    else if (field === "dob") value = normalizeDate(value);
+    row[field] = value;
+  }
+  return row;
+}

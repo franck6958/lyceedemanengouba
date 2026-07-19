@@ -10,6 +10,7 @@ import {
   Megaphone,
   MessagesSquare,
   ShieldCheck,
+  Upload,
   UserCog,
   Users,
   Wallet,
@@ -30,6 +31,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   stats: BarChart3,
   settingsEstablishment: Building2,
   settingsUsers: UserCog,
+  settingsImport: Upload,
 };
 
 export function navIcon(key: string): LucideIcon {

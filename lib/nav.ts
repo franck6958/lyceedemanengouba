@@ -191,4 +191,11 @@ export const NAV_ITEMS: NavItem[] = [
     group: "admin",
     roles: ["super_admin", "direction"],
   },
+  {
+    href: "/settings/import",
+    labelKey: "settingsImport",
+    icon: "settingsImport",
+    group: "admin",
+    roles: ["super_admin", "direction"],
+  },
 ];

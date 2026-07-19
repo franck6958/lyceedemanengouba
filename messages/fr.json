@@ -122,6 +122,13 @@
       "myAnnouncements": "Les annonces de l'établissement"
     }
   },
+  "pwa": {
+    "installTitle": "Installer EDUBIOBALA",
+    "installText": "Ajoutez l'application à votre écran d'accueil pour un accès rapide.",
+    "installIos": "Appuyez sur Partager, puis « Sur l'écran d'accueil ».",
+    "install": "Installer",
+    "dismiss": "Fermer"
+  },
   "timetable": {
     "title": "Emplois du temps",
     "consult": "Consulter un emploi du temps",
@@ -198,7 +205,10 @@
     "confirmDelete": "Confirmer la suppression ?",
     "requiredField": "Ce champ est requis.",
     "backToList": "Retour à la liste",
-    "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}"
+    "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {total}"
   },
   "dashboard": {
     "welcome": "Bonjour, {name}",

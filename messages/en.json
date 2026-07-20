@@ -126,6 +126,20 @@
       "myAnnouncements": "The school's announcements"
     }
   },
+  "stats": {
+    "students": "Students",
+    "staff": "Staff",
+    "passRate": "Pass rate",
+    "justifiedAbsences": "Justified absences",
+    "feeCollection": "Fee collection",
+    "noCurrentYear": "Set a current school year in Administration > School to see statistics.",
+    "byClass": "Pass rate by class",
+    "bySection": "Pass rate by section",
+    "bySubject": "Pass rate by subject",
+    "noClass": "No class.",
+    "noSection": "No section.",
+    "noGrades": "No grades entered."
+  },
   "audit": {
     "title": "Audit log",
     "subtitle": "History of sensitive actions (creations, changes, imports).",

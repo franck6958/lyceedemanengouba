@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
@@ -47,7 +47,11 @@ function PassBar({
 export default async function StatsPage() {
   const profile = await requireRole(...ADMIN_ROLES);
   const stats = await computeEstablishmentStats(profile.establishmentId);
-  const t = await getTranslations("exports");
+  const t = await getTranslations("stats");
+  const tx = await getTranslations("exports");
+  const locale = await getLocale();
+  const localized = (o: { nameFr: string; nameEn: string }) =>
+    locale === "en" ? o.nameEn : o.nameFr;
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,23 +64,23 @@ export default async function StatsPage() {
             className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
           >
             <Download className="size-4" />
-            {t("excel")}
+            {tx("excel")}
           </a>
         </div>
       )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <StatTile label="Élèves" value={stats.studentCount.toString()} />
-        <StatTile label="Personnel" value={stats.staffCount.toString()} />
+        <StatTile label={t("students")} value={stats.studentCount.toString()} />
+        <StatTile label={t("staff")} value={stats.staffCount.toString()} />
         <StatTile
-          label="Taux de réussite"
+          label={t("passRate")}
           value={formatPercent(stats.overallPassRate)}
         />
         <StatTile
-          label="Absences justifiées"
+          label={t("justifiedAbsences")}
           value={formatPercent(stats.absenceJustificationRate)}
         />
         <StatTile
-          label="Recouvrement des frais"
+          label={t("feeCollection")}
           value={formatPercent(stats.feeCollectionRate)}
         />
       </div>
@@ -84,8 +88,7 @@ export default async function StatsPage() {
       {!stats.hasCurrentYear && (
         <Card>
           <CardContent className="pt-6 text-sm text-muted-foreground">
-            Définissez une année scolaire courante dans Administration &gt;
-            Établissement pour voir les statistiques par classe.
+            {t("noCurrentYear")}
           </CardContent>
         </Card>
       )}
@@ -94,13 +97,11 @@ export default async function StatsPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">
-                Taux de réussite par classe
-              </CardTitle>
+              <CardTitle className="text-sm">{t("byClass")}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {stats.classStats.length === 0 && (
-                <p className="text-sm text-muted-foreground">Aucune classe.</p>
+                <p className="text-sm text-muted-foreground">{t("noClass")}</p>
               )}
               {stats.classStats.map((c) => (
                 <PassBar
@@ -109,8 +110,8 @@ export default async function StatsPage() {
                   passRate={c.passRate}
                   detail={
                     c.passRate === null
-                      ? `Aucune note (${c.studentCount} élève${c.studentCount > 1 ? "s" : ""})`
-                      : `${formatPercent(c.passRate)} (${c.gradedCount}/${c.studentCount} notés)`
+                      ? t("noGrades")
+                      : `${formatPercent(c.passRate)} (${c.gradedCount}/${c.studentCount})`
                   }
                 />
               ))}
@@ -119,23 +120,21 @@ export default async function StatsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">
-                Taux de réussite par section
-              </CardTitle>
+              <CardTitle className="text-sm">{t("bySection")}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {stats.sectionStats.length === 0 && (
-                <p className="text-sm text-muted-foreground">Aucune section.</p>
+                <p className="text-sm text-muted-foreground">{t("noSection")}</p>
               )}
               {stats.sectionStats.map((s) => (
                 <PassBar
                   key={s.code}
-                  label={s.nameFr}
+                  label={localized(s)}
                   passRate={s.passRate}
                   detail={
                     s.passRate === null
-                      ? `Aucune note (${s.studentCount} élèves)`
-                      : `${formatPercent(s.passRate)} (${s.studentCount} élèves)`
+                      ? t("noGrades")
+                      : `${formatPercent(s.passRate)} · ${s.studentCount}`
                   }
                 />
               ))}
@@ -144,25 +143,21 @@ export default async function StatsPage() {
 
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle className="text-sm">
-                Taux de réussite par matière
-              </CardTitle>
+              <CardTitle className="text-sm">{t("bySubject")}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2">
               {stats.subjectStats.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  Aucune note saisie.
-                </p>
+                <p className="text-sm text-muted-foreground">{t("noGrades")}</p>
               )}
               {stats.subjectStats.map((s) => (
                 <PassBar
                   key={s.subjectId}
-                  label={s.nameFr}
+                  label={localized(s)}
                   passRate={s.passRate}
                   detail={
                     s.passRate === null
-                      ? "Aucune note"
-                      : `${formatPercent(s.passRate)} (${s.gradedCount} notés)`
+                      ? t("noGrades")
+                      : `${formatPercent(s.passRate)} (${s.gradedCount})`
                   }
                 />
               ))}

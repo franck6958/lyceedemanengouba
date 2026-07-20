@@ -126,6 +126,20 @@
       "myAnnouncements": "Les annonces de l'établissement"
     }
   },
+  "stats": {
+    "students": "Élèves",
+    "staff": "Personnel",
+    "passRate": "Taux de réussite",
+    "justifiedAbsences": "Absences justifiées",
+    "feeCollection": "Recouvrement des frais",
+    "noCurrentYear": "Définissez une année scolaire courante dans Administration > Établissement pour voir les statistiques.",
+    "byClass": "Taux de réussite par classe",
+    "bySection": "Taux de réussite par section",
+    "bySubject": "Taux de réussite par matière",
+    "noClass": "Aucune classe.",
+    "noSection": "Aucune section.",
+    "noGrades": "Aucune note saisie."
+  },
   "audit": {
     "title": "Journal d'audit",
     "subtitle": "Historique des actions sensibles (créations, modifications, imports).",

@@ -48,7 +48,7 @@ export default async function AccountPage() {
           {initials(profile.email)}
         </span>
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight">
+          <h1 className="truncate font-serif text-2xl font-medium tracking-tight">
             {t("account.title")}
           </h1>
           <p className="truncate text-sm text-muted-foreground">

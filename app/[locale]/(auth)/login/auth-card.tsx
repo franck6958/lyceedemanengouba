@@ -61,7 +61,7 @@ function SignInPanel({ onSwitch }: { onSwitch: () => void }) {
     <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
       <div className="flex flex-col gap-2">
         <MobileBrand />
-        <h2 className="text-2xl font-bold tracking-tight">
+        <h2 className="font-serif text-2xl font-medium tracking-tight">
           {t("auth.login.title")}
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -150,7 +150,7 @@ function SignUpPanel({ onSwitch }: { onSwitch: () => void }) {
     <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
       <div className="flex flex-col gap-2">
         <MobileBrand />
-        <h2 className="text-2xl font-bold tracking-tight">
+        <h2 className="font-serif text-2xl font-medium tracking-tight">
           {t("auth.signup.title")}
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -257,7 +257,7 @@ function BrandOverlay({
 
       <BrandMark className="relative size-12 ring-white/25" />
       <div className="relative flex flex-col gap-2">
-        <h3 className="text-2xl font-bold tracking-tight">
+        <h3 className="font-serif text-2xl font-medium tracking-tight">
           {isSignup
             ? t("auth.overlay.welcomeBackTitle")
             : t("auth.overlay.newHereTitle")}

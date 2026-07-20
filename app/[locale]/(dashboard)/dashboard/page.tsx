@@ -46,7 +46,7 @@ export default async function DashboardPage() {
             {today}
           </p>
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="font-serif text-2xl font-medium tracking-tight sm:text-3xl">
               {t("dashboard.welcome", { name })}
             </h1>
             <p className="max-w-xl text-sm text-primary-foreground/80">

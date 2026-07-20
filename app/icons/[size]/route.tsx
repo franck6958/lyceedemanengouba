@@ -19,7 +19,7 @@ export async function GET(
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #5b46d4, #7c4dda)",
+          background: "linear-gradient(150deg, #005361, #003548)",
           color: "white",
           fontSize: Math.round(n * 0.56),
           fontWeight: 700,

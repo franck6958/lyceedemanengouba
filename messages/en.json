@@ -62,7 +62,7 @@
     "currentPassword": "Current password",
     "newPassword": "New password",
     "confirmPassword": "Confirm password",
-    "passwordHint": "At least 8 characters.",
+    "passwordHint": "At least 8 characters, including letters and digits.",
     "required": "This field is required.",
     "submit": "Update password",
     "saving": "Updating...",

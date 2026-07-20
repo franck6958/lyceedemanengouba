@@ -62,7 +62,7 @@
     "currentPassword": "Mot de passe actuel",
     "newPassword": "Nouveau mot de passe",
     "confirmPassword": "Confirmer le mot de passe",
-    "passwordHint": "Au moins 8 caractères.",
+    "passwordHint": "Au moins 8 caractères, incluant lettres et chiffres.",
     "required": "Ce champ est requis.",
     "submit": "Mettre à jour le mot de passe",
     "saving": "Mise à jour...",

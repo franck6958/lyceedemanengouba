@@ -285,6 +285,8 @@ model User {
   guardianId      String?       @unique
   guardian        Guardian?     @relation(fields: [guardianId], references: [id], onDelete: SetNull)
   preferredLocale String        @default("fr")
+  failedLoginAttempts Int        @default(0)
+  lockedUntil     DateTime?
   createdAt       DateTime      @default(now())
 
   auditLogs            AuditLog[]

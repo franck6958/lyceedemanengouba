@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { passwordSchema } from "@/lib/validation/auth";
 
 export const createUserAccountSchema = z
   .object({
     email: z.email(),
-    password: z.string().min(8),
+    password: passwordSchema,
     role: z.enum([
       "super_admin",
       "direction",

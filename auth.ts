@@ -4,6 +4,11 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validation/auth";
 
+// Brute-force protection: lock an account for LOCK_MINUTES after
+// MAX_ATTEMPTS consecutive failed sign-ins.
+const MAX_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: {
@@ -24,11 +29,36 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (!user) return null;
 
+        // Reject while the account is temporarily locked.
+        if (user.lockedUntil && user.lockedUntil > new Date()) return null;
+
         const valid = await bcrypt.compare(
           parsed.data.password,
           user.passwordHash
         );
-        if (!valid) return null;
+
+        if (!valid) {
+          const attempts = user.failedLoginAttempts + 1;
+          const lock = attempts >= MAX_ATTEMPTS;
+          await prisma.user.update({
+            where: { id: user.id },
+            data: {
+              failedLoginAttempts: lock ? 0 : attempts,
+              lockedUntil: lock
+                ? new Date(Date.now() + LOCK_MINUTES * 60_000)
+                : user.lockedUntil,
+            },
+          });
+          return null;
+        }
+
+        // Successful sign-in: clear any failure counters.
+        if (user.failedLoginAttempts > 0 || user.lockedUntil) {
+          await prisma.user.update({
+            where: { id: user.id },
+            data: { failedLoginAttempts: 0, lockedUntil: null },
+          });
+        }
 
         return {
           id: user.id,

@@ -6,9 +6,11 @@ import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import {
   studentSchema,
+  updateStudentSchema,
   guardianSchema,
   enrollmentStatusSchema,
   type StudentValues,
+  type UpdateStudentValues,
   type GuardianValues,
   type EnrollmentStatusValues,
 } from "@/lib/validation/students";
@@ -56,6 +58,71 @@ export async function createStudent(values: StudentValues) {
   await logAudit(profile, "create", "student", studentId);
   revalidatePath("/", "layout");
   return { success: true as const, studentId };
+}
+
+export async function updateStudent(values: UpdateStudentValues) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const parsed = updateStudentSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const existing = await prisma.student.findFirst({
+    where: { id: parsed.data.id, establishmentId: profile.establishmentId },
+    select: { id: true },
+  });
+  if (!existing) return { error: "not_found" as const };
+
+  const currentYear = await prisma.schoolYear.findFirst({
+    where: { establishmentId: profile.establishmentId, isCurrent: true },
+  });
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.student.update({
+        where: { id: parsed.data.id },
+        data: {
+          matricule: parsed.data.matricule,
+          firstName: parsed.data.first_name,
+          lastName: parsed.data.last_name,
+          dob: parsed.data.dob ? new Date(parsed.data.dob) : null,
+          pob: parsed.data.pob || null,
+          gender: parsed.data.gender || null,
+          address: parsed.data.address || null,
+        },
+      });
+
+      if (currentYear) {
+        await tx.enrollment.updateMany({
+          where: { studentId: parsed.data.id, schoolYearId: currentYear.id },
+          data: { classId: parsed.data.class_id },
+        });
+      }
+    });
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "unknown" };
+  }
+
+  await logAudit(profile, "update", "student", parsed.data.id);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function deleteStudent(studentId: string) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const existing = await prisma.student.findFirst({
+    where: { id: studentId, establishmentId: profile.establishmentId },
+    select: { id: true },
+  });
+  if (!existing) return { error: "not_found" as const };
+
+  try {
+    await prisma.student.delete({ where: { id: studentId } });
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "unknown" };
+  }
+
+  await logAudit(profile, "delete", "student", studentId);
+  revalidatePath("/", "layout");
+  return { success: true as const };
 }
 
 export async function addGuardian(values: GuardianValues) {

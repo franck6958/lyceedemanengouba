@@ -89,6 +89,7 @@
     "settingsEstablishment": "Établissement & Années",
     "settingsUsers": "Utilisateurs & Rôles",
     "settingsImport": "Import de données",
+    "settingsAudit": "Journal d'audit",
     "messages": "Messagerie",
     "myResults": "Mes notes & bulletins",
     "myTimetable": "Mon emploi du temps",
@@ -116,6 +117,7 @@
       "settingsEstablishment": "Établissement et années scolaires",
       "settingsUsers": "Comptes et permissions",
       "settingsImport": "Import Excel/CSV en masse",
+      "settingsAudit": "Historique des actions sensibles",
       "messages": "Conversations internes",
       "myResults": "Vos notes, moyennes et bulletins",
       "myTimetable": "Votre emploi du temps hebdomadaire",
@@ -123,6 +125,18 @@
       "myFees": "Vos frais et versements",
       "myAnnouncements": "Les annonces de l'établissement"
     }
+  },
+  "audit": {
+    "title": "Journal d'audit",
+    "subtitle": "Historique des actions sensibles (créations, modifications, imports).",
+    "date": "Date",
+    "actor": "Auteur",
+    "action": "Action",
+    "entity": "Élément",
+    "details": "Détails",
+    "system": "Système",
+    "all": "Tous",
+    "empty": "Aucune entrée."
   },
   "exports": {
     "excel": "Exporter (Excel)",
@@ -326,7 +340,10 @@
       "name": "Nom de l'établissement",
       "address": "Adresse",
       "phone": "Téléphone",
-      "email": "E-mail"
+      "email": "E-mail",
+      "bulletinHeader": "En-tête du bulletin",
+      "bulletinFooter": "Pied de page du bulletin",
+      "bulletinHint": "Texte affiché en haut / bas des bulletins (ex. mention officielle, devise, signature)."
     },
     "schoolYears": {
       "title": "Années scolaires",

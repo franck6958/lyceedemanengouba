@@ -4,6 +4,16 @@ import type { MentionCode, SubjectAverage } from "@/lib/grades";
 const styles = StyleSheet.create({
   page: { padding: 32, fontSize: 10, fontFamily: "Helvetica" },
   header: { marginBottom: 16, textAlign: "center" },
+  bulletinHeader: { fontSize: 9, color: "#333333", marginBottom: 6 },
+  bulletinFooter: {
+    marginTop: 20,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderColor: "#cccccc",
+    fontSize: 9,
+    color: "#555555",
+    textAlign: "center",
+  },
   title: { fontSize: 14, fontWeight: 700, marginBottom: 4 },
   subtitle: { fontSize: 10, color: "#555555" },
   infoRow: {
@@ -117,6 +127,8 @@ export type ReportCardDocumentProps = {
   absencesJustified: number;
   remark: string | null;
   decision: string | null;
+  bulletinHeader: string | null;
+  bulletinFooter: string | null;
 };
 
 export function ReportCardDocument({
@@ -139,6 +151,8 @@ export function ReportCardDocument({
   absencesJustified,
   remark,
   decision,
+  bulletinHeader,
+  bulletinFooter,
 }: ReportCardDocumentProps) {
   const t = LABELS[lang];
   const fmt = (n: number | null) => (n !== null ? n.toFixed(2) : "-");
@@ -149,6 +163,9 @@ export function ReportCardDocument({
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
+          {bulletinHeader ? (
+            <Text style={styles.bulletinHeader}>{bulletinHeader}</Text>
+          ) : null}
           <Text style={styles.title}>{establishmentName}</Text>
           <Text style={styles.subtitle}>
             {t.reportCard} — {termName} — {t.year} {schoolYearLabel}
@@ -228,6 +245,10 @@ export function ReportCardDocument({
             )}
           </View>
         )}
+
+        {bulletinFooter ? (
+          <Text style={styles.bulletinFooter}>{bulletinFooter}</Text>
+        ) : null}
       </Page>
     </Document>
   );

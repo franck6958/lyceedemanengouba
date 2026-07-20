@@ -5,6 +5,8 @@ export const establishmentSchema = z.object({
   address: z.string().optional(),
   phone: z.string().optional(),
   email: z.union([z.email(), z.literal("")]).optional(),
+  bulletinHeader: z.string().max(300).optional(),
+  bulletinFooter: z.string().max(300).optional(),
 });
 export type EstablishmentValues = z.infer<typeof establishmentSchema>;
 

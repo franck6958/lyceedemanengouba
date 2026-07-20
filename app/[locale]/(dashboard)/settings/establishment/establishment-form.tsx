@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   establishmentSchema,
   type EstablishmentValues,
@@ -66,6 +67,23 @@ export function EstablishmentForm({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">{t("email")}</Label>
         <Input id="email" type="email" {...register("email")} />
+      </div>
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <Label htmlFor="bulletinHeader">{t("bulletinHeader")}</Label>
+        <Textarea
+          id="bulletinHeader"
+          rows={2}
+          {...register("bulletinHeader")}
+        />
+        <p className="text-xs text-muted-foreground">{t("bulletinHint")}</p>
+      </div>
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <Label htmlFor="bulletinFooter">{t("bulletinFooter")}</Label>
+        <Textarea
+          id="bulletinFooter"
+          rows={2}
+          {...register("bulletinFooter")}
+        />
       </div>
       <div className="sm:col-span-2">
         <Button type="submit" disabled={isPending}>

@@ -198,4 +198,11 @@ export const NAV_ITEMS: NavItem[] = [
     group: "admin",
     roles: ["super_admin", "direction"],
   },
+  {
+    href: "/settings/audit",
+    labelKey: "settingsAudit",
+    icon: "settingsAudit",
+    group: "admin",
+    roles: ["super_admin", "direction"],
+  },
 ];

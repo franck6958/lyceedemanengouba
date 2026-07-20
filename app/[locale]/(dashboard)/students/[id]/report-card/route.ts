@@ -97,6 +97,8 @@ export async function GET(
       absencesJustified: absenceJustified,
       remark: remark?.remark ?? null,
       decision: remark?.decision ?? null,
+      bulletinHeader: establishment.bulletinHeader ?? null,
+      bulletinFooter: establishment.bulletinFooter ?? null,
     }) as unknown as ReactElement<DocumentProps>
   );
 

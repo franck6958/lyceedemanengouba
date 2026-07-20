@@ -9,6 +9,7 @@ import {
   type LucideIcon,
   Megaphone,
   MessagesSquare,
+  ScrollText,
   ShieldCheck,
   Upload,
   UserCog,
@@ -32,6 +33,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   settingsEstablishment: Building2,
   settingsUsers: UserCog,
   settingsImport: Upload,
+  settingsAudit: ScrollText,
 };
 
 export function navIcon(key: string): LucideIcon {

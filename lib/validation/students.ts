@@ -12,6 +12,11 @@ export const studentSchema = z.object({
 });
 export type StudentValues = z.infer<typeof studentSchema>;
 
+export const updateStudentSchema = studentSchema.extend({
+  id: z.string().min(1),
+});
+export type UpdateStudentValues = z.infer<typeof updateStudentSchema>;
+
 export const guardianSchema = z.object({
   student_id: z.string().min(1),
   first_name: z.string().min(1),

@@ -53,13 +53,15 @@ enum NotificationEvent {
 // ---------------------------------------------------------------------------
 
 model Establishment {
-  id        String   @id @default(cuid())
-  name      String
-  address   String?
-  phone     String?
-  email     String?
-  logoUrl   String?
-  createdAt DateTime @default(now())
+  id             String   @id @default(cuid())
+  name           String
+  address        String?
+  phone          String?
+  email          String?
+  logoUrl        String?
+  bulletinHeader String?
+  bulletinFooter String?
+  createdAt      DateTime @default(now())
 
   schoolYears   SchoolYear[]
   sections      Section[]

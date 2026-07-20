@@ -43,6 +43,8 @@ export default async function EstablishmentSettingsPage() {
               address: establishment?.address ?? "",
               phone: establishment?.phone ?? "",
               email: establishment?.email ?? "",
+              bulletinHeader: establishment?.bulletinHeader ?? "",
+              bulletinFooter: establishment?.bulletinFooter ?? "",
             }}
           />
         </CardContent>

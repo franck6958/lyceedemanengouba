@@ -25,6 +25,8 @@ export async function updateEstablishment(values: EstablishmentValues) {
       address: parsed.data.address || null,
       phone: parsed.data.phone || null,
       email: parsed.data.email || null,
+      bulletinHeader: parsed.data.bulletinHeader || null,
+      bulletinFooter: parsed.data.bulletinFooter || null,
     },
   });
 

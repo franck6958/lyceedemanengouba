@@ -89,6 +89,7 @@
     "settingsEstablishment": "School & Academic Years",
     "settingsUsers": "Users & Roles",
     "settingsImport": "Data import",
+    "settingsAudit": "Audit log",
     "messages": "Messages",
     "myResults": "My grades & report cards",
     "myTimetable": "My timetable",
@@ -116,6 +117,7 @@
       "settingsEstablishment": "School and academic years",
       "settingsUsers": "Accounts and permissions",
       "settingsImport": "Bulk Excel/CSV import",
+      "settingsAudit": "History of sensitive actions",
       "messages": "Internal conversations",
       "myResults": "Your grades, averages and report cards",
       "myTimetable": "Your weekly timetable",
@@ -123,6 +125,18 @@
       "myFees": "Your fees and payments",
       "myAnnouncements": "The school's announcements"
     }
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "History of sensitive actions (creations, changes, imports).",
+    "date": "Date",
+    "actor": "Author",
+    "action": "Action",
+    "entity": "Item",
+    "details": "Details",
+    "system": "System",
+    "all": "All",
+    "empty": "No entry."
   },
   "exports": {
     "excel": "Export (Excel)",
@@ -326,7 +340,10 @@
       "name": "School name",
       "address": "Address",
       "phone": "Phone",
-      "email": "Email"
+      "email": "Email",
+      "bulletinHeader": "Report card header",
+      "bulletinFooter": "Report card footer",
+      "bulletinHint": "Text shown at the top / bottom of report cards (e.g. official heading, motto, signature)."
     },
     "schoolYears": {
       "title": "Academic years",

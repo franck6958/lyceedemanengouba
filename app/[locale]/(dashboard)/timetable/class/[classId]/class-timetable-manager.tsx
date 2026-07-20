@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TimetableGrid, type GridLesson } from "@/components/timetable-grid";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { createLesson, deleteLesson } from "../../actions";
 
 type Option = { id: string; name: string };
@@ -43,6 +44,7 @@ export function ClassTimetableManager({
   canManage: boolean;
 }) {
   const t = useTranslations("timetable");
+  const confirm = useConfirm();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -90,8 +92,12 @@ export function ClassTimetableManager({
     });
   };
 
-  const remove = (id: string) => {
-    if (!confirm(t("confirmDelete"))) return;
+  const remove = async (id: string) => {
+    const ok = await confirm({
+      description: t("confirmDelete"),
+      destructive: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       const res = await deleteLesson(id);
       if (res?.error) {

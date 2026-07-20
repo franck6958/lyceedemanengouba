@@ -49,6 +49,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import type {
   UserRole,
   Staff,
@@ -444,6 +445,7 @@ function UserRowActions({
 }) {
   const t = useTranslations("settings.users");
   const tCommon = useTranslations("common");
+  const confirm = useConfirm();
   const [dialog, setDialog] = useState<"relink" | "password" | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -461,8 +463,14 @@ function UserRowActions({
       }
     });
 
-  const handleDelete = () => {
-    if (!confirm(tCommon("confirmDelete"))) return;
+  const handleDelete = async () => {
+    const ok = await confirm({
+      title: tCommon("deleteTitle"),
+      description: tCommon("deleteDescription"),
+      confirmLabel: tCommon("delete"),
+      destructive: true,
+    });
+    if (!ok) return;
     run(() => deleteUserAccount(user.id));
   };
 

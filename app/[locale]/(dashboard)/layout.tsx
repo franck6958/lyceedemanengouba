@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
+import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { requireSession } from "@/lib/auth/session";
 import { NAV_ITEMS } from "@/lib/nav";
 
@@ -35,7 +36,7 @@ export default async function DashboardLayout({
       }}
       items={items}
     >
-      {children}
+      <ConfirmProvider>{children}</ConfirmProvider>
     </DashboardShell>
   );
 }

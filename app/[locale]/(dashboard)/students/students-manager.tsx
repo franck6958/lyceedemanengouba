@@ -44,6 +44,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Link } from "@/i18n/navigation";
 import type {
   Student,
@@ -362,6 +363,7 @@ export function StudentsManager({
   const t = useTranslations("students");
   const tCommon = useTranslations("common");
   const tSections = useTranslations("sections");
+  const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState("all");
@@ -436,8 +438,14 @@ export function StudentsManager({
     });
   };
 
-  const handleDelete = (studentId: string) => {
-    if (!confirm(tCommon("confirmDelete"))) return;
+  const handleDelete = async (studentId: string) => {
+    const ok = await confirm({
+      title: tCommon("deleteTitle"),
+      description: tCommon("deleteDescription"),
+      confirmLabel: tCommon("delete"),
+      destructive: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       const result = await deleteStudent(studentId);
       if (result?.error) {

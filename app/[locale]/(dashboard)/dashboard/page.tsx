@@ -3,7 +3,11 @@ import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { navIcon } from "@/components/nav-icons";
 import { requireSession } from "@/lib/auth/session";
+import { prisma } from "@/lib/prisma";
+import { computeEstablishmentStats } from "@/lib/stats";
 import { NAV_ITEMS } from "@/lib/nav";
+
+type Tile = { label: string; value: string };
 
 function displayName(email: string | null): string {
   const local = (email ?? "").split("@")[0] ?? "";
@@ -32,6 +36,55 @@ export default async function DashboardPage() {
     (item) => item.href !== "/dashboard" && item.roles.includes(profile.role)
   );
 
+  // Role-specific KPI strip.
+  const tt = (k: string) => t(`dashboard.tiles.${k}`);
+  const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(0)} %`);
+  let tiles: Tile[] = [];
+
+  if (
+    ["super_admin", "direction", "secretariat", "censeur"].includes(profile.role)
+  ) {
+    const stats = await computeEstablishmentStats(profile.establishmentId);
+    if (profile.role === "secretariat") {
+      tiles = [
+        { label: tt("students"), value: String(stats.studentCount) },
+        { label: tt("staff"), value: String(stats.staffCount) },
+        { label: tt("feeCollection"), value: pct(stats.feeCollectionRate) },
+      ];
+    } else if (profile.role === "censeur") {
+      tiles = [
+        { label: tt("students"), value: String(stats.studentCount) },
+        { label: tt("passRate"), value: pct(stats.overallPassRate) },
+        {
+          label: tt("justifiedAbsences"),
+          value: pct(stats.absenceJustificationRate),
+        },
+      ];
+    } else {
+      tiles = [
+        { label: tt("students"), value: String(stats.studentCount) },
+        { label: tt("staff"), value: String(stats.staffCount) },
+        { label: tt("passRate"), value: pct(stats.overallPassRate) },
+        { label: tt("feeCollection"), value: pct(stats.feeCollectionRate) },
+      ];
+    }
+  } else if (profile.role === "enseignant" && profile.staffId) {
+    const assignments = await prisma.staffAssignment.findMany({
+      where: { staffId: profile.staffId },
+      select: { classId: true, subjectId: true },
+    });
+    tiles = [
+      {
+        label: tt("myClasses"),
+        value: String(new Set(assignments.map((a) => a.classId)).size),
+      },
+      {
+        label: tt("mySubjects"),
+        value: String(new Set(assignments.map((a) => a.subjectId)).size),
+      },
+    ];
+  }
+
   return (
     <div className="flex flex-col gap-8">
       {/* Welcome hero */}
@@ -58,6 +111,21 @@ export default async function DashboardPage() {
           </span>
         </div>
       </section>
+
+      {/* Role KPIs */}
+      {tiles.length > 0 && (
+        <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {tiles.map((tile) => (
+            <div
+              key={tile.label}
+              className="rounded-xl border bg-card p-4 shadow-sm"
+            >
+              <p className="text-sm text-muted-foreground">{tile.label}</p>
+              <p className="mt-1 text-2xl font-semibold">{tile.value}</p>
+            </div>
+          ))}
+        </section>
+      )}
 
       {/* Quick access */}
       <section className="flex flex-col gap-4">

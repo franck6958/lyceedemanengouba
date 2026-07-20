@@ -284,7 +284,16 @@
     "role": "Role: {role}",
     "subtitle": "This is your EDUBIOBALA workspace. Jump straight to your modules below.",
     "quickAccessTitle": "Quick access",
-    "quickAccessSubtitle": "Your available modules"
+    "quickAccessSubtitle": "Your available modules",
+    "tiles": {
+      "students": "Students",
+      "staff": "Staff",
+      "passRate": "Pass rate",
+      "feeCollection": "Fee collection",
+      "justifiedAbsences": "Justified absences",
+      "myClasses": "My classes",
+      "mySubjects": "My subjects"
+    }
   },
   "students": {
     "title": "Students",

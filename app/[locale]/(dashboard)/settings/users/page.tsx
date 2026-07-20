@@ -6,10 +6,10 @@ import { UsersManager, type UserRow } from "./users-manager";
 export default async function UsersSettingsPage() {
   const profile = await requireRole(...ADMIN_ROLES);
 
-  const [users, staff, students] = await Promise.all([
+  const [users, staff, students, guardians] = await Promise.all([
     prisma.user.findMany({
       where: { establishmentId: profile.establishmentId },
-      include: { staff: true, student: true },
+      include: { staff: true, student: true, guardian: true },
     }),
     prisma.staff.findMany({
       where: { establishmentId: profile.establishmentId },
@@ -19,10 +19,41 @@ export default async function UsersSettingsPage() {
       where: { establishmentId: profile.establishmentId },
       orderBy: { lastName: "asc" },
     }),
+    prisma.guardian.findMany({
+      where: { establishmentId: profile.establishmentId },
+      orderBy: { lastName: "asc" },
+      include: {
+        students: {
+          include: {
+            student: { select: { firstName: true, lastName: true } },
+          },
+        },
+      },
+    }),
   ]);
 
+  // A staff / student / guardian record can back at most one account
+  // (each id is @unique on User). Hide the ones already taken so the admin
+  // never picks a link that the database would reject.
+  const takenStaff = new Set(users.map((u) => u.staffId).filter(Boolean));
+  const takenStudent = new Set(users.map((u) => u.studentId).filter(Boolean));
+  const takenGuardian = new Set(users.map((u) => u.guardianId).filter(Boolean));
+
+  const availableStaff = staff.filter((s) => !takenStaff.has(s.id));
+  const availableStudents = students.filter((s) => !takenStudent.has(s.id));
+  const availableGuardians = guardians
+    .filter((g) => !takenGuardian.has(g.id))
+    .map((g) => ({
+      id: g.id,
+      firstName: g.firstName,
+      lastName: g.lastName,
+      children: g.students.map(
+        (link) => `${link.student.lastName} ${link.student.firstName}`
+      ),
+    }));
+
   const rows: UserRow[] = users.map((u) => {
-    const linked = u.staff ?? u.student;
+    const linked = u.staff ?? u.student ?? u.guardian;
     return {
       id: u.id,
       email: u.email,
@@ -38,7 +69,12 @@ export default async function UsersSettingsPage() {
         <CardTitle>Utilisateurs & Rôles</CardTitle>
       </CardHeader>
       <CardContent>
-        <UsersManager users={rows} staff={staff} students={students} />
+        <UsersManager
+          users={rows}
+          staff={availableStaff}
+          students={availableStudents}
+          guardians={availableGuardians}
+        />
       </CardContent>
     </Card>
   );

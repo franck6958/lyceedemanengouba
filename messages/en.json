@@ -13,7 +13,8 @@
       "email": "Email address",
       "password": "Password",
       "submit": "Sign in",
-      "error": "Incorrect credentials. Please try again."
+      "error": "Incorrect credentials. Please try again.",
+      "contactAdmin": "No account? Your school administrator creates it for you."
     },
     "logout": "Sign out",
     "brand": {
@@ -386,7 +387,19 @@
       "new": "New user",
       "role": "Role",
       "sectionScope": "Section scope",
-      "bothSections": "Both sections"
+      "bothSections": "Both sections",
+      "linkedStaff": "Linked staff member",
+      "linkedStudent": "Linked student",
+      "linkedGuardian": "Linked guardian",
+      "noGuardians": "No guardian is available yet. Add a guardian to a student first.",
+      "errors": {
+        "email_taken": "This email is already in use.",
+        "staff_linked": "This staff member already has an account.",
+        "student_linked": "This student already has an account.",
+        "guardian_linked": "This guardian already has an account.",
+        "invalid": "Please check the form fields.",
+        "unknown": "The account could not be created."
+      }
     }
   },
   "portal": {

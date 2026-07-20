@@ -53,6 +53,13 @@ export type UserRow = {
   linkedName: string | null;
 };
 
+export type GuardianOption = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  children: string[];
+};
+
 const CREATABLE_ROLES: UserRole[] = [
   "super_admin",
   "direction",
@@ -60,6 +67,7 @@ const CREATABLE_ROLES: UserRole[] = [
   "secretariat",
   "enseignant",
   "eleve",
+  "parent",
 ];
 
 const STAFF_LINKABLE_ROLES: UserRole[] = [
@@ -74,10 +82,12 @@ export function UsersManager({
   users,
   staff,
   students,
+  guardians,
 }: {
   users: UserRow[];
   staff: Staff[];
   students: Student[];
+  guardians: GuardianOption[];
 }) {
   const t = useTranslations("settings.users");
   const tRoles = useTranslations("roles");
@@ -85,6 +95,23 @@ export function UsersManager({
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  const errorMessage = (code: string) => {
+    switch (code) {
+      case "email_taken":
+        return t("errors.email_taken");
+      case "staff_linked":
+        return t("errors.staff_linked");
+      case "student_linked":
+        return t("errors.student_linked");
+      case "guardian_linked":
+        return t("errors.guardian_linked");
+      case "invalid":
+        return t("errors.invalid");
+      default:
+        return t("errors.unknown");
+    }
+  };
 
   const {
     register,
@@ -103,7 +130,7 @@ export function UsersManager({
     startTransition(async () => {
       const result = await createUserAccount(values);
       if (result?.error) {
-        toast.error(result.error);
+        toast.error(errorMessage(result.error));
       } else {
         toast.success(tCommon("save"));
         reset();
@@ -200,7 +227,7 @@ export function UsersManager({
               )}
               {role && STAFF_LINKABLE_ROLES.includes(role) && (
                 <div className="flex flex-col gap-1.5">
-                  <Label>Membre du personnel lié</Label>
+                  <Label>{t("linkedStaff")}</Label>
                   <Select
                     onValueChange={(value) => setValue("staff_id", value)}
                   >
@@ -215,11 +242,16 @@ export function UsersManager({
                       ))}
                     </SelectContent>
                   </Select>
+                  {errors.staff_id && (
+                    <p className="text-sm text-destructive">
+                      {errors.staff_id.message}
+                    </p>
+                  )}
                 </div>
               )}
               {role === "eleve" && (
                 <div className="flex flex-col gap-1.5">
-                  <Label>Élève lié</Label>
+                  <Label>{t("linkedStudent")}</Label>
                   <Select
                     onValueChange={(value) => setValue("student_id", value)}
                   >
@@ -237,6 +269,38 @@ export function UsersManager({
                   {errors.student_id && (
                     <p className="text-sm text-destructive">
                       {errors.student_id.message}
+                    </p>
+                  )}
+                </div>
+              )}
+              {role === "parent" && (
+                <div className="flex flex-col gap-1.5">
+                  <Label>{t("linkedGuardian")}</Label>
+                  <Select
+                    onValueChange={(value) => setValue("guardian_id", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="—" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {guardians.map((g) => (
+                        <SelectItem key={g.id} value={g.id}>
+                          {g.lastName} {g.firstName}
+                          {g.children.length > 0
+                            ? ` — ${g.children.join(", ")}`
+                            : ""}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.guardian_id && (
+                    <p className="text-sm text-destructive">
+                      {errors.guardian_id.message}
+                    </p>
+                  )}
+                  {guardians.length === 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("noGuardians")}
                     </p>
                   )}
                 </div>

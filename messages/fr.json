@@ -13,7 +13,8 @@
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "submit": "Se connecter",
-      "error": "Identifiants incorrects. Veuillez réessayer."
+      "error": "Identifiants incorrects. Veuillez réessayer.",
+      "contactAdmin": "Pas de compte ? L'administrateur de votre établissement le crée pour vous."
     },
     "logout": "Déconnexion",
     "brand": {
@@ -386,7 +387,19 @@
       "new": "Nouvel utilisateur",
       "role": "Rôle",
       "sectionScope": "Section rattachée",
-      "bothSections": "Les deux sections"
+      "bothSections": "Les deux sections",
+      "linkedStaff": "Membre du personnel lié",
+      "linkedStudent": "Élève lié",
+      "linkedGuardian": "Tuteur lié",
+      "noGuardians": "Aucun tuteur disponible pour le moment. Ajoutez d'abord un tuteur à un élève.",
+      "errors": {
+        "email_taken": "Cet e-mail est déjà utilisé.",
+        "staff_linked": "Ce membre du personnel a déjà un compte.",
+        "student_linked": "Cet élève a déjà un compte.",
+        "guardian_linked": "Ce tuteur a déjà un compte.",
+        "invalid": "Vérifiez les champs du formulaire.",
+        "unknown": "Le compte n'a pas pu être créé."
+      }
     }
   },
   "portal": {

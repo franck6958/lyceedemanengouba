@@ -29,6 +29,12 @@ enum EnrollmentStatus {
   repeating
 }
 
+enum MomoStatus {
+  pending
+  success
+  failed
+}
+
 enum NotificationChannel {
   email
   sms
@@ -78,6 +84,7 @@ model Establishment {
   threads         Thread[]
   lessons         Lesson[]
   feeInstallments FeeInstallment[]
+  momoTransactions MobileMoneyTransaction[]
 }
 
 model SchoolYear {
@@ -192,9 +199,10 @@ model Student {
   remarks         ReportCardRemark[]
   absences        Absence[]
   sanctions       Sanction[]
-  payments        Payment[]
-  notifications   Notification[]
-  feeInstallments FeeInstallment[]
+  payments         Payment[]
+  notifications    Notification[]
+  feeInstallments  FeeInstallment[]
+  momoTransactions MobileMoneyTransaction[]
 
   @@unique([establishmentId, matricule])
 }
@@ -454,6 +462,26 @@ model FeeInstallment {
   createdAt       DateTime      @default(now())
 
   @@index([studentId, schoolYearId])
+}
+
+model MobileMoneyTransaction {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  studentId       String
+  student         Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  schoolYearId    String
+  amount          Int
+  phone           String
+  provider        String
+  externalRef     String        @unique
+  providerRef     String?
+  status          MomoStatus    @default(pending)
+  paymentId       String?
+  createdAt       DateTime      @default(now())
+  confirmedAt     DateTime?
+
+  @@index([studentId])
 }
 
 model Payment {

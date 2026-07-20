@@ -127,6 +127,22 @@
       "myAnnouncements": "Les annonces de l'établissement"
     }
   },
+  "momo": {
+    "title": "Paiement Mobile Money",
+    "pay": "Payer par Mobile Money",
+    "phone": "Numéro de téléphone",
+    "amount": "Montant",
+    "initiate": "Lancer le paiement",
+    "pending": "En attente",
+    "success": "Confirmé",
+    "failed": "Échoué",
+    "date": "Date",
+    "status": "Statut",
+    "none": "Aucune transaction.",
+    "initiated": "Paiement lancé. Confirmez sur le téléphone ; le reçu sera généré à la confirmation.",
+    "notConfigured": "Le paiement Mobile Money n'est pas configuré par l'établissement.",
+    "error": "Paiement impossible."
+  },
   "push": {
     "title": "Notifications push",
     "desc": "Recevez les alertes (absences, résultats, frais) directement sur cet appareil.",
@@ -315,7 +331,11 @@
     "actions": "Actions",
     "loading": "Chargement...",
     "noResults": "Aucun résultat.",
+    "confirm": "Confirmer",
+    "confirmTitle": "Veuillez confirmer",
     "confirmDelete": "Confirmer la suppression ?",
+    "deleteTitle": "Supprimer cette donnée ?",
+    "deleteDescription": "Cette action est définitive et ne peut pas être annulée.",
     "requiredField": "Ce champ est requis.",
     "backToList": "Retour à la liste",
     "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",

@@ -16,12 +16,18 @@ import {
 } from "@/lib/notifications";
 import { getStudentInstallments } from "@/lib/fees";
 import {
+  initiateCollection,
+  momoProvider,
+} from "@/lib/payments/mobilemoney";
+import {
   feeScheduleSchema,
   paymentSchema,
   installmentSchema,
+  momoInitiateSchema,
   type FeeScheduleValues,
   type PaymentValues,
   type InstallmentValues,
+  type MomoInitiateValues,
 } from "@/lib/validation/fees";
 
 export async function createFeeSchedule(values: FeeScheduleValues) {
@@ -185,4 +191,63 @@ export async function remindOverdue(studentId: string, schoolYearId: string) {
     overdue: overdueAmount,
   });
   return { success: true as const, overdueAmount };
+}
+
+/** Starts a Mobile Money collection; confirmation arrives via the webhook. */
+export async function initiateMobileMoneyPayment(values: MomoInitiateValues) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const parsed = momoInitiateSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const student = await prisma.student.findFirst({
+    where: {
+      id: parsed.data.student_id,
+      establishmentId: profile.establishmentId,
+    },
+    select: { id: true },
+  });
+  if (!student) return { error: "forbidden" as const };
+
+  const externalRef = `MOMO-${randomUUID()}`;
+  const tx = await prisma.mobileMoneyTransaction.create({
+    data: {
+      establishmentId: profile.establishmentId,
+      studentId: parsed.data.student_id,
+      schoolYearId: parsed.data.school_year_id,
+      amount: parsed.data.amount,
+      phone: parsed.data.phone,
+      provider: momoProvider(),
+      externalRef,
+    },
+  });
+
+  const result = await initiateCollection({
+    amount: parsed.data.amount,
+    phone: parsed.data.phone,
+    externalRef,
+    description: `Scolarité ${parsed.data.student_id}`,
+  });
+
+  if (!result.ok) {
+    await prisma.mobileMoneyTransaction.update({
+      where: { id: tx.id },
+      data: { status: "failed" },
+    });
+    return {
+      error:
+        result.error === "momo_not_configured"
+          ? ("not_configured" as const)
+          : ("initiate_failed" as const),
+    };
+  }
+
+  await prisma.mobileMoneyTransaction.update({
+    where: { id: tx.id },
+    data: { providerRef: result.providerRef ?? null },
+  });
+  await logAudit(profile, "initiate", "momo", tx.id, {
+    amount: parsed.data.amount,
+  });
+  revalidatePath("/", "layout");
+  return { success: true as const };
 }

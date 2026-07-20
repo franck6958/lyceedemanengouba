@@ -16,7 +16,9 @@ import { ReportCardSection } from "./report-card-section";
 import { DisciplineSection } from "./discipline-section";
 import { FeesSection } from "./fees-section";
 import { InstallmentsSection } from "./installments-section";
+import { MomoSection } from "./momo-section";
 import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
+import { momoEnabled } from "@/lib/payments/mobilemoney";
 
 export default async function StudentDetailPage({
   params,
@@ -63,7 +65,15 @@ export default async function StudentDetailPage({
   const installmentsData = canManage && currentSchoolYear
     ? await getStudentInstallments(id, currentSchoolYear.id)
     : null;
+  const momoTransactions = canManage && currentSchoolYear
+    ? await prisma.mobileMoneyTransaction.findMany({
+        where: { studentId: id },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      })
+    : [];
   const tInst = await getTranslations("installments");
+  const tMomo = await getTranslations("momo");
 
   const currentEnrollment = enrollments[0];
   const terms = currentEnrollment
@@ -211,6 +221,28 @@ export default async function StudentDetailPage({
               }))}
               overdueAmount={installmentsData.overdueAmount}
               canManage={canManage}
+            />
+          </div>
+        </Card>
+      )}
+
+      {canManage && currentSchoolYear && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">{tMomo("title")}</CardTitle>
+          </CardHeader>
+          <div className="px-6 pb-6">
+            <MomoSection
+              studentId={id}
+              schoolYearId={currentSchoolYear.id}
+              enabled={momoEnabled()}
+              transactions={momoTransactions.map((tx) => ({
+                id: tx.id,
+                amount: tx.amount,
+                phone: tx.phone,
+                status: tx.status,
+                createdAt: formatDate(tx.createdAt),
+              }))}
             />
           </div>
         </Card>

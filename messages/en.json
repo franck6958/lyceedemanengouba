@@ -127,6 +127,22 @@
       "myAnnouncements": "The school's announcements"
     }
   },
+  "momo": {
+    "title": "Mobile Money payment",
+    "pay": "Pay by Mobile Money",
+    "phone": "Phone number",
+    "amount": "Amount",
+    "initiate": "Start payment",
+    "pending": "Pending",
+    "success": "Confirmed",
+    "failed": "Failed",
+    "date": "Date",
+    "status": "Status",
+    "none": "No transaction.",
+    "initiated": "Payment started. Confirm on the phone; the receipt is generated on confirmation.",
+    "notConfigured": "Mobile Money payment is not configured by the school.",
+    "error": "Payment failed."
+  },
   "push": {
     "title": "Push notifications",
     "desc": "Get alerts (absences, results, fees) directly on this device.",
@@ -315,7 +331,11 @@
     "actions": "Actions",
     "loading": "Loading...",
     "noResults": "No results.",
+    "confirm": "Confirm",
+    "confirmTitle": "Please confirm",
     "confirmDelete": "Confirm deletion?",
+    "deleteTitle": "Delete this item?",
+    "deleteDescription": "This action is permanent and cannot be undone.",
     "requiredField": "This field is required.",
     "backToList": "Back to list",
     "results": "{count, plural, =0 {No results} one {# result} other {# results}}",

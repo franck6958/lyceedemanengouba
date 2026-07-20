@@ -25,3 +25,11 @@ export const installmentSchema = z.object({
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 export type InstallmentValues = z.infer<typeof installmentSchema>;
+
+export const momoInitiateSchema = z.object({
+  student_id: z.string().min(1),
+  school_year_id: z.string().min(1),
+  amount: z.number().int().positive(),
+  phone: z.string().min(6).max(20),
+});
+export type MomoInitiateValues = z.infer<typeof momoInitiateSchema>;

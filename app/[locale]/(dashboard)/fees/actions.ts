@@ -9,12 +9,19 @@ import {
   REGISTRAR_ROLES,
 } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
-import { notifyStudentGuardians, paymentTemplate } from "@/lib/notifications";
+import {
+  notifyStudentGuardians,
+  paymentTemplate,
+  feeReminderTemplate,
+} from "@/lib/notifications";
+import { getStudentInstallments } from "@/lib/fees";
 import {
   feeScheduleSchema,
   paymentSchema,
+  installmentSchema,
   type FeeScheduleValues,
   type PaymentValues,
+  type InstallmentValues,
 } from "@/lib/validation/fees";
 
 export async function createFeeSchedule(values: FeeScheduleValues) {
@@ -95,4 +102,87 @@ export async function recordPayment(values: PaymentValues) {
 
   revalidatePath("/", "layout");
   return { success: true as const, receiptNumber };
+}
+
+export async function createInstallment(values: InstallmentValues) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const parsed = installmentSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const student = await prisma.student.findFirst({
+    where: {
+      id: parsed.data.student_id,
+      establishmentId: profile.establishmentId,
+    },
+    select: { id: true },
+  });
+  if (!student) return { error: "forbidden" as const };
+
+  let installmentId: string;
+  try {
+    const inst = await prisma.feeInstallment.create({
+      data: {
+        establishmentId: profile.establishmentId,
+        studentId: parsed.data.student_id,
+        schoolYearId: parsed.data.school_year_id,
+        label: parsed.data.label,
+        amount: parsed.data.amount,
+        dueDate: new Date(parsed.data.due_date),
+      },
+    });
+    installmentId = inst.id;
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "unknown" };
+  }
+
+  await logAudit(profile, "create", "fee_installment", installmentId);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function deleteInstallment(installmentId: string) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const inst = await prisma.feeInstallment.findFirst({
+    where: { id: installmentId, establishmentId: profile.establishmentId },
+    select: { id: true },
+  });
+  if (!inst) return { error: "not_found" as const };
+
+  await prisma.feeInstallment.delete({ where: { id: installmentId } });
+  await logAudit(profile, "delete", "fee_installment", installmentId);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+/** Notifies a student's guardians of their overdue fee balance (best-effort). */
+export async function remindOverdue(studentId: string, schoolYearId: string) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+
+  const student = await prisma.student.findFirst({
+    where: { id: studentId, establishmentId: profile.establishmentId },
+    select: { firstName: true, lastName: true },
+  });
+  if (!student) return { error: "forbidden" as const };
+
+  const { overdueAmount } = await getStudentInstallments(
+    studentId,
+    schoolYearId
+  );
+  if (overdueAmount <= 0) return { error: "no_overdue" as const };
+
+  await notifyStudentGuardians(
+    profile.establishmentId,
+    studentId,
+    "fee_due_reminder",
+    (locale) =>
+      feeReminderTemplate(locale, {
+        studentName: `${student.lastName} ${student.firstName}`,
+        overdueAmount,
+      })
+  );
+
+  await logAudit(profile, "remind", "fee_installment", studentId, {
+    overdue: overdueAmount,
+  });
+  return { success: true as const, overdueAmount };
 }

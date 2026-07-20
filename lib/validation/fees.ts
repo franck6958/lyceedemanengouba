@@ -16,3 +16,12 @@ export const paymentSchema = z.object({
   reference: z.string().optional(),
 });
 export type PaymentValues = z.infer<typeof paymentSchema>;
+
+export const installmentSchema = z.object({
+  student_id: z.string().min(1),
+  school_year_id: z.string().min(1),
+  label: z.string().min(1).max(100),
+  amount: z.number().int().positive(),
+  due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+export type InstallmentValues = z.infer<typeof installmentSchema>;

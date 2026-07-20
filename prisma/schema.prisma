@@ -72,11 +72,12 @@ model Establishment {
   staff         Staff[]
   users         User[]
   auditLogs     AuditLog[]
-  feeSchedules  FeeSchedule[]
-  announcements Announcement[]
-  notifications Notification[]
-  threads       Thread[]
-  lessons       Lesson[]
+  feeSchedules    FeeSchedule[]
+  announcements   Announcement[]
+  notifications   Notification[]
+  threads         Thread[]
+  lessons         Lesson[]
+  feeInstallments FeeInstallment[]
 }
 
 model SchoolYear {
@@ -89,11 +90,12 @@ model SchoolYear {
   isCurrent       Boolean       @default(false)
   createdAt       DateTime      @default(now())
 
-  classes      Class[]
-  enrollments  Enrollment[]
-  terms        Term[]
-  feeSchedules FeeSchedule[]
-  payments     Payment[]
+  classes         Class[]
+  enrollments     Enrollment[]
+  terms           Term[]
+  feeSchedules    FeeSchedule[]
+  payments        Payment[]
+  feeInstallments FeeInstallment[]
 
   @@unique([establishmentId, label])
 }
@@ -186,12 +188,13 @@ model Student {
   guardians   StudentGuardian[]
   enrollments Enrollment[]
   userLink    User?
-  grades        Grade[]
-  remarks       ReportCardRemark[]
-  absences      Absence[]
-  sanctions     Sanction[]
-  payments      Payment[]
-  notifications Notification[]
+  grades          Grade[]
+  remarks         ReportCardRemark[]
+  absences        Absence[]
+  sanctions       Sanction[]
+  payments        Payment[]
+  notifications   Notification[]
+  feeInstallments FeeInstallment[]
 
   @@unique([establishmentId, matricule])
 }
@@ -422,6 +425,22 @@ model FeeSchedule {
   category        String
   amount          Int
   createdAt       DateTime      @default(now())
+}
+
+model FeeInstallment {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  studentId       String
+  student         Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  schoolYearId    String
+  schoolYear      SchoolYear    @relation(fields: [schoolYearId], references: [id], onDelete: Cascade)
+  label           String
+  amount          Int
+  dueDate         DateTime      @db.Date
+  createdAt       DateTime      @default(now())
+
+  @@index([studentId, schoolYearId])
 }
 
 model Payment {

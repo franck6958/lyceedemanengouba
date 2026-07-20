@@ -127,6 +127,24 @@
       "myAnnouncements": "Les annonces de l'établissement"
     }
   },
+  "installments": {
+    "title": "Échéancier",
+    "add": "Ajouter une échéance",
+    "label": "Libellé",
+    "amount": "Montant",
+    "dueDate": "Échéance",
+    "status": "Statut",
+    "paid": "Payé",
+    "overdue": "En retard",
+    "upcoming": "À venir",
+    "none": "Aucune échéance définie.",
+    "remind": "Relancer",
+    "reminded": "Relance envoyée.",
+    "noOverdue": "Aucun impayé à relancer.",
+    "overdueTotal": "Impayés en retard : {amount}",
+    "added": "Échéance ajoutée.",
+    "error": "Action impossible."
+  },
   "stats": {
     "students": "Élèves",
     "staff": "Personnel",

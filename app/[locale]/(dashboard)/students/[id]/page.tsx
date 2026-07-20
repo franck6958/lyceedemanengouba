@@ -15,7 +15,8 @@ import { GuardiansManager } from "./guardians-manager";
 import { ReportCardSection } from "./report-card-section";
 import { DisciplineSection } from "./discipline-section";
 import { FeesSection } from "./fees-section";
-import { computeStudentBalance } from "@/lib/fees";
+import { InstallmentsSection } from "./installments-section";
+import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
 
 export default async function StudentDetailPage({
   params,
@@ -59,6 +60,10 @@ export default async function StudentDetailPage({
   const balance = canManage && currentSchoolYear
     ? await computeStudentBalance(id, currentSchoolYear.id)
     : null;
+  const installmentsData = canManage && currentSchoolYear
+    ? await getStudentInstallments(id, currentSchoolYear.id)
+    : null;
+  const tInst = await getTranslations("installments");
 
   const currentEnrollment = enrollments[0];
   const terms = currentEnrollment
@@ -181,6 +186,30 @@ export default async function StudentDetailPage({
               totalPaid={balance.totalPaid}
               balance={balance.balance}
               payments={balance.payments}
+              canManage={canManage}
+            />
+          </div>
+        </Card>
+      )}
+
+      {canManage && currentSchoolYear && installmentsData && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">{tInst("title")}</CardTitle>
+          </CardHeader>
+          <div className="px-6 pb-6">
+            <InstallmentsSection
+              studentId={id}
+              schoolYearId={currentSchoolYear.id}
+              installments={installmentsData.rows.map((r) => ({
+                id: r.id,
+                label: r.label,
+                amount: r.amount,
+                dueDate: formatDate(r.dueDate),
+                covered: r.covered,
+                overdue: r.overdue,
+              }))}
+              overdueAmount={installmentsData.overdueAmount}
               canManage={canManage}
             />
           </div>

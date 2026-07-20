@@ -59,6 +59,23 @@ export function paymentTemplate(
   };
 }
 
+export function feeReminderTemplate(
+  locale: NotificationLocale,
+  p: { studentName: string; overdueAmount: number }
+): NotificationContent {
+  const amount = `${p.overdueAmount.toLocaleString("fr-FR")} FCFA`;
+  if (locale === "en") {
+    return {
+      subject: `Overdue fees — ${p.studentName}`,
+      body: `Dear parent,\n\nThe fees for ${p.studentName} show an overdue balance of ${amount}. Please contact the bursar's office to regularise the situation.\n\n— EDUBIOBALA`,
+    };
+  }
+  return {
+    subject: `Frais en retard — ${p.studentName}`,
+    body: `Bonjour,\n\nLes frais de ${p.studentName} présentent un solde en retard de ${amount}. Merci de vous rapprocher de l'intendance pour régulariser la situation.\n\n— EDUBIOBALA`,
+  };
+}
+
 export function announcementTemplate(
   locale: NotificationLocale,
   p: { title: string; body: string }

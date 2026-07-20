@@ -127,6 +127,24 @@
       "myAnnouncements": "The school's announcements"
     }
   },
+  "installments": {
+    "title": "Payment plan",
+    "add": "Add an instalment",
+    "label": "Label",
+    "amount": "Amount",
+    "dueDate": "Due date",
+    "status": "Status",
+    "paid": "Paid",
+    "overdue": "Overdue",
+    "upcoming": "Upcoming",
+    "none": "No instalment defined.",
+    "remind": "Send reminder",
+    "reminded": "Reminder sent.",
+    "noOverdue": "No overdue amount to remind.",
+    "overdueTotal": "Overdue: {amount}",
+    "added": "Instalment added.",
+    "error": "Action failed."
+  },
   "stats": {
     "students": "Students",
     "staff": "Staff",

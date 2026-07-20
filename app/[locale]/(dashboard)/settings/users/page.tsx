@@ -52,6 +52,7 @@ export default async function UsersSettingsPage() {
       ),
     }));
 
+  const now = new Date();
   const rows: UserRow[] = users.map((u) => {
     const linked = u.staff ?? u.student ?? u.guardian;
     return {
@@ -60,6 +61,7 @@ export default async function UsersSettingsPage() {
       role: u.role,
       section_scope: u.sectionScope,
       linkedName: linked ? `${linked.lastName} ${linked.firstName}` : null,
+      locked: u.lockedUntil ? u.lockedUntil > now : false,
     };
   });
 
@@ -74,6 +76,7 @@ export default async function UsersSettingsPage() {
           staff={availableStaff}
           students={availableStudents}
           guardians={availableGuardians}
+          currentUserId={profile.id}
         />
       </CardContent>
     </Card>

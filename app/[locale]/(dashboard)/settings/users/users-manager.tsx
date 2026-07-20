@@ -5,7 +5,15 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus, UserCog } from "lucide-react";
+import {
+  KeyRound,
+  Link2,
+  LockOpen,
+  MoreHorizontal,
+  Plus,
+  Trash2,
+  UserCog,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +24,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -43,7 +58,13 @@ import {
   createUserAccountSchema,
   type CreateUserAccountValues,
 } from "@/lib/validation/users";
-import { createUserAccount } from "./actions";
+import {
+  createUserAccount,
+  deleteUserAccount,
+  relinkUserAccount,
+  resetUserPassword,
+  unlockUserAccount,
+} from "./actions";
 
 export type UserRow = {
   id: string;
@@ -51,6 +72,7 @@ export type UserRow = {
   role: UserRole;
   section_scope: "FR" | "EN" | null;
   linkedName: string | null;
+  locked: boolean;
 };
 
 export type GuardianOption = {
@@ -59,6 +81,9 @@ export type GuardianOption = {
   lastName: string;
   children: string[];
 };
+
+/** Roles whose account must be linked to a person to be usable. */
+const PORTAL_ROLES: UserRole[] = ["parent", "eleve"];
 
 const CREATABLE_ROLES: UserRole[] = [
   "super_admin",
@@ -83,11 +108,13 @@ export function UsersManager({
   staff,
   students,
   guardians,
+  currentUserId,
 }: {
   users: UserRow[];
   staff: Staff[];
   students: Student[];
   guardians: GuardianOption[];
+  currentUserId: string;
 }) {
   const t = useTranslations("settings.users");
   const tRoles = useTranslations("roles");
@@ -106,6 +133,14 @@ export function UsersManager({
         return t("errors.student_linked");
       case "guardian_linked":
         return t("errors.guardian_linked");
+      case "weak_password":
+        return t("errors.weak_password");
+      case "self_delete":
+        return t("errors.self_delete");
+      case "last_admin":
+        return t("errors.last_admin");
+      case "not_found":
+        return t("errors.not_found");
       case "invalid":
         return t("errors.invalid");
       default:
@@ -323,30 +358,308 @@ export function UsersManager({
             <TableHead>E-mail</TableHead>
             <TableHead>{t("role")}</TableHead>
             <TableHead>Lié à</TableHead>
+            <TableHead className="w-10 text-right">
+              {tCommon("actions")}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {users.length === 0 && (
-            <TableEmpty colSpan={3} icon={<UserCog />}>
+            <TableEmpty colSpan={4} icon={<UserCog />}>
               {tCommon("noResults")}
             </TableEmpty>
           )}
-          {users.map((u) => (
-            <TableRow key={u.id}>
-              <TableCell className="font-medium">{u.email}</TableCell>
-              <TableCell>
-                <Badge variant="outline">{tRoles(u.role)}</Badge>
-                {u.section_scope && (
-                  <Badge variant="secondary" className="ml-2">
-                    {tSections(u.section_scope)}
-                  </Badge>
-                )}
-              </TableCell>
-              <TableCell>{u.linkedName ?? "—"}</TableCell>
-            </TableRow>
-          ))}
+          {users.map((u) => {
+            const unlinked = PORTAL_ROLES.includes(u.role) && !u.linkedName;
+            return (
+              <TableRow key={u.id}>
+                <TableCell className="font-medium">
+                  {u.email}
+                  {u.id === currentUserId && (
+                    <span className="ml-1 text-xs text-muted-foreground">
+                      ({t("you")})
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline">{tRoles(u.role)}</Badge>
+                  {u.section_scope && (
+                    <Badge variant="secondary" className="ml-2">
+                      {tSections(u.section_scope)}
+                    </Badge>
+                  )}
+                  {u.locked && (
+                    <Badge variant="destructive" className="ml-2">
+                      {t("locked")}
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {u.linkedName ?? (
+                    unlinked ? (
+                      <Badge
+                        variant="outline"
+                        className="border-amber-500/40 text-amber-600 dark:text-amber-400"
+                      >
+                        {t("unlinked")}
+                      </Badge>
+                    ) : (
+                      "—"
+                    )
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  <UserRowActions
+                    user={u}
+                    isSelf={u.id === currentUserId}
+                    staff={staff}
+                    students={students}
+                    guardians={guardians}
+                    errorMessage={errorMessage}
+                  />
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>
+  );
+}
+
+function UserRowActions({
+  user,
+  isSelf,
+  staff,
+  students,
+  guardians,
+  errorMessage,
+}: {
+  user: UserRow;
+  isSelf: boolean;
+  staff: Staff[];
+  students: Student[];
+  guardians: GuardianOption[];
+  errorMessage: (code: string) => string;
+}) {
+  const t = useTranslations("settings.users");
+  const tCommon = useTranslations("common");
+  const [dialog, setDialog] = useState<"relink" | "password" | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const run = (
+    fn: () => Promise<{ error?: string } | undefined>,
+    onDone?: () => void
+  ) =>
+    startTransition(async () => {
+      const result = await fn();
+      if (result?.error) {
+        toast.error(errorMessage(result.error));
+      } else {
+        toast.success(tCommon("save"));
+        onDone?.();
+      }
+    });
+
+  const handleDelete = () => {
+    if (!confirm(tCommon("confirmDelete"))) return;
+    run(() => deleteUserAccount(user.id));
+  };
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={tCommon("actions")}
+            disabled={isPending}
+          >
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => setDialog("relink")}>
+            <Link2 className="size-4" />
+            {t("actionRelink")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setDialog("password")}>
+            <KeyRound className="size-4" />
+            {t("actionResetPassword")}
+          </DropdownMenuItem>
+          {user.locked && (
+            <DropdownMenuItem
+              onSelect={() => run(() => unlockUserAccount(user.id))}
+            >
+              <LockOpen className="size-4" />
+              {t("actionUnlock")}
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={isSelf}
+            onSelect={handleDelete}
+          >
+            <Trash2 className="size-4" />
+            {tCommon("delete")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {dialog === "relink" && (
+        <RelinkDialog
+          user={user}
+          staff={staff}
+          students={students}
+          guardians={guardians}
+          onClose={() => setDialog(null)}
+          errorMessage={errorMessage}
+        />
+      )}
+      {dialog === "password" && (
+        <ResetPasswordDialog
+          user={user}
+          onClose={() => setDialog(null)}
+          errorMessage={errorMessage}
+        />
+      )}
+    </>
+  );
+}
+
+function RelinkDialog({
+  user,
+  staff,
+  students,
+  guardians,
+  onClose,
+  errorMessage,
+}: {
+  user: UserRow;
+  staff: Staff[];
+  students: Student[];
+  guardians: GuardianOption[];
+  onClose: () => void;
+  errorMessage: (code: string) => string;
+}) {
+  const t = useTranslations("settings.users");
+  const tCommon = useTranslations("common");
+  const [linkId, setLinkId] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  const options: { id: string; label: string }[] =
+    user.role === "parent"
+      ? guardians.map((g) => ({
+          id: g.id,
+          label: `${g.lastName} ${g.firstName}${
+            g.children.length > 0 ? ` — ${g.children.join(", ")}` : ""
+          }`,
+        }))
+      : user.role === "eleve"
+        ? students.map((s) => ({
+            id: s.id,
+            label: `${s.lastName} ${s.firstName} (${s.matricule})`,
+          }))
+        : staff.map((s) => ({ id: s.id, label: `${s.lastName} ${s.firstName}` }));
+
+  const submit = () => {
+    if (!linkId) return;
+    startTransition(async () => {
+      const result = await relinkUserAccount(user.id, linkId);
+      if (result?.error) {
+        toast.error(errorMessage(result.error));
+      } else {
+        toast.success(tCommon("save"));
+        onClose();
+      }
+    });
+  };
+
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("relinkTitle")}</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-1.5">
+          <Label>{t("linkTarget")}</Label>
+          <Select value={linkId} onValueChange={setLinkId}>
+            <SelectTrigger>
+              <SelectValue placeholder="—" />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((o) => (
+                <SelectItem key={o.id} value={o.id}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {options.length === 0 && (
+            <p className="text-xs text-muted-foreground">{t("noLinkTargets")}</p>
+          )}
+        </div>
+        <DialogFooter>
+          <Button onClick={submit} disabled={isPending || !linkId}>
+            {tCommon("save")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ResetPasswordDialog({
+  user,
+  onClose,
+  errorMessage,
+}: {
+  user: UserRow;
+  onClose: () => void;
+  errorMessage: (code: string) => string;
+}) {
+  const t = useTranslations("settings.users");
+  const tCommon = useTranslations("common");
+  const [password, setPassword] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  const submit = () => {
+    startTransition(async () => {
+      const result = await resetUserPassword(user.id, password);
+      if (result?.error) {
+        toast.error(errorMessage(result.error));
+      } else {
+        toast.success(t("passwordReset"));
+        onClose();
+      }
+    });
+  };
+
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("resetPasswordTitle")}</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="reset-password">{t("newPassword")}</Label>
+          <Input
+            id="reset-password"
+            type="text"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">{t("passwordHint")}</p>
+        </div>
+        <DialogFooter>
+          <Button onClick={submit} disabled={isPending || password.length < 8}>
+            {tCommon("save")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

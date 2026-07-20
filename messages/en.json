@@ -127,6 +127,17 @@
       "myAnnouncements": "The school's announcements"
     }
   },
+  "push": {
+    "title": "Push notifications",
+    "desc": "Get alerts (absences, results, fees) directly on this device.",
+    "enable": "Enable",
+    "disable": "Disable",
+    "enabled": "Notifications enabled.",
+    "disabled": "Notifications disabled.",
+    "notConfigured": "Push notifications are not configured by the school.",
+    "unsupported": "This device does not support push notifications.",
+    "error": "Action failed."
+  },
   "installments": {
     "title": "Payment plan",
     "add": "Add an instalment",

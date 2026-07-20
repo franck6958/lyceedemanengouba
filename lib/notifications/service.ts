@@ -2,8 +2,41 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "./email";
 import { sendSms } from "./sms";
+import { sendPush } from "./push";
 import type { NotificationLocale, NotificationContent } from "./templates";
 import type { NotificationEvent } from "@/lib/generated/prisma/client";
+
+/** Best-effort web-push to every device a guardian's user account has registered. */
+async function pushToGuardian(
+  guardianId: string,
+  content: NotificationContent
+): Promise<void> {
+  try {
+    const user = await prisma.user.findFirst({
+      where: { guardianId },
+      select: { id: true },
+    });
+    if (!user) return;
+    const subs = await prisma.pushSubscription.findMany({
+      where: { userId: user.id },
+    });
+    await Promise.all(
+      subs.map(async (s) => {
+        const res = await sendPush(
+          { endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth },
+          { title: content.subject, body: content.body }
+        );
+        if (!res.ok && res.gone) {
+          await prisma.pushSubscription
+            .delete({ where: { id: s.id } })
+            .catch(() => {});
+        }
+      })
+    );
+  } catch (error) {
+    console.error("push_notification_failed", error);
+  }
+}
 
 async function resolveGuardianLocale(
   guardianId: string
@@ -86,7 +119,7 @@ export async function notifyGuardiansOfStudents(
     Array.from(guardians.entries()).map(async ([guardianId, guardian]) => {
       const locale = await resolveGuardianLocale(guardianId);
       const content = build(locale);
-      const tasks: Promise<void>[] = [];
+      const tasks: Promise<void>[] = [pushToGuardian(guardianId, content)];
       if (guardian.email) {
         tasks.push(
           dispatchOne({

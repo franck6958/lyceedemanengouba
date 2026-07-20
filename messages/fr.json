@@ -127,6 +127,17 @@
       "myAnnouncements": "Les annonces de l'établissement"
     }
   },
+  "push": {
+    "title": "Notifications push",
+    "desc": "Recevez les alertes (absences, résultats, frais) directement sur cet appareil.",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "enabled": "Notifications activées.",
+    "disabled": "Notifications désactivées.",
+    "notConfigured": "Les notifications push ne sont pas configurées par l'établissement.",
+    "unsupported": "Cet appareil ne prend pas en charge les notifications push.",
+    "error": "Action impossible."
+  },
   "installments": {
     "title": "Échéancier",
     "add": "Ajouter une échéance",

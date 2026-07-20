@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { KeyRound } from "lucide-react";
+import { KeyRound, BellRing } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth/session";
 import { ChangePasswordForm } from "./change-password-form";
+import { PushToggle } from "./push-toggle";
 
 function initials(email: string | null): string {
   const local = (email ?? "").split("@")[0] ?? "";
@@ -73,6 +74,19 @@ export default async function AccountPage() {
               </div>
             ))}
           </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BellRing className="size-4 text-primary" />
+            {t("push.title")}
+          </CardTitle>
+          <CardDescription>{t("push.desc")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PushToggle />
         </CardContent>
       </Card>
 

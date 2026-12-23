@@ -12,6 +12,12 @@ import {
   type CreateUserAccountValues,
 } from "@/lib/validation/users";
 
+/** Only a super_admin may create or manage super_admin accounts; otherwise
+ *  the direction could take over one and gain its rights. */
+function canManageRole(profile: { role: UserRole }, role: UserRole): boolean {
+  return role !== "super_admin" || profile.role === "super_admin";
+}
+
 type LinkField = "staffId" | "studentId" | "guardianId";
 
 /** The link column a role is backed by (guardian for parents, student for
@@ -48,6 +54,8 @@ export async function createUserAccount(values: CreateUserAccountValues) {
   if (!parsed.success) return { error: "invalid" as const };
 
   const { role } = parsed.data;
+  if (!canManageRole(profile, role)) return { error: "forbidden" as const };
+
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
 
   // Only ever persist the link that belongs to the selected role, so a link
@@ -97,6 +105,7 @@ export async function resetUserPassword(userId: string, password: string) {
 
   const user = await findScopedUser(profile, userId);
   if (!user) return { error: "not_found" as const };
+  if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
 
   const passwordHash = await bcrypt.hash(parsed.data, 12);
   // A fresh password also clears any failed-attempt lockout.
@@ -114,6 +123,7 @@ export async function unlockUserAccount(userId: string) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
   const user = await findScopedUser(profile, userId);
   if (!user) return { error: "not_found" as const };
+  if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
 
   await prisma.user.update({
     where: { id: userId },
@@ -131,6 +141,7 @@ export async function relinkUserAccount(userId: string, linkId: string) {
 
   const user = await findScopedUser(profile, userId);
   if (!user) return { error: "not_found" as const };
+  if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
 
   const field = linkFieldForRole(user.role);
   const scope = { establishmentId: profile.establishmentId };
@@ -168,6 +179,7 @@ export async function deleteUserAccount(userId: string) {
 
   const user = await findScopedUser(profile, userId);
   if (!user) return { error: "not_found" as const };
+  if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
 
   // Never delete the last super_admin — it would lock everyone out of admin.
   if (user.role === "super_admin") {

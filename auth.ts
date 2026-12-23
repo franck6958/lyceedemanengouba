@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -8,6 +9,14 @@ import { loginSchema } from "@/lib/validation/auth";
 // MAX_ATTEMPTS consecutive failed sign-ins.
 const MAX_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
+
+/**
+ * Fingerprint of the stored password hash, kept in the (encrypted) session
+ * token. It changes with the password, which revokes older sessions.
+ */
+function credentialVersion(passwordHash: string): string {
+  return createHash("sha256").update(passwordHash).digest("base64url");
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -70,6 +79,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           studentId: user.studentId,
           guardianId: user.guardianId,
           preferredLocale: user.preferredLocale,
+          credentialVersion: credentialVersion(user.passwordHash),
         };
       },
     }),
@@ -84,7 +94,43 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.studentId = user.studentId;
         token.guardianId = user.guardianId;
         token.preferredLocale = user.preferredLocale;
+        token.credentialVersion = user.credentialVersion;
+        return token;
       }
+
+      // Re-check the account on every request: returning null ends the session
+      // when the account was deleted or its password changed, and role / link
+      // changes apply immediately instead of at the next sign-in.
+      if (!token.sub) return null;
+      const account = await prisma.user.findUnique({
+        where: { id: token.sub },
+        select: {
+          email: true,
+          passwordHash: true,
+          establishmentId: true,
+          role: true,
+          sectionScope: true,
+          staffId: true,
+          studentId: true,
+          guardianId: true,
+          preferredLocale: true,
+        },
+      });
+      if (
+        !account ||
+        token.credentialVersion !== credentialVersion(account.passwordHash)
+      ) {
+        return null;
+      }
+
+      token.email = account.email;
+      token.establishmentId = account.establishmentId;
+      token.role = account.role;
+      token.sectionScope = account.sectionScope;
+      token.staffId = account.staffId;
+      token.studentId = account.studentId;
+      token.guardianId = account.guardianId;
+      token.preferredLocale = account.preferredLocale;
       return token;
     },
     session: async ({ session, token }) => {

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import {
   requireActionProfile,
   ADMIN_ROLES,
+  COUNCIL_ROLES,
   ForbiddenError,
 } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
@@ -143,27 +144,45 @@ export async function saveRemark(values: RemarkValues) {
   );
   const parsed = remarkSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
+  const { student_id: studentId, term_id: termId, remark, details } = parsed.data;
+
+  if (details && !COUNCIL_ROLES.includes(profile.role)) {
+    return { error: "forbidden" as const };
+  }
+  if (!details && !remark) return { error: "invalid" as const };
+  if (
+    details?.unjustifiedHours != null &&
+    details.absenceHours != null &&
+    details.unjustifiedHours > details.absenceHours
+  ) {
+    return { error: "unjustified_exceeds_total" as const };
+  }
+
+  const [student, term, previous] = await Promise.all([
+    prisma.student.findFirst({
+      where: { id: studentId, establishmentId: profile.establishmentId },
+      select: { firstName: true, lastName: true, establishmentId: true },
+    }),
+    prisma.term.findFirst({
+      where: {
+        id: termId,
+        schoolYear: { establishmentId: profile.establishmentId },
+      },
+      select: { name: true, schoolYearId: true },
+    }),
+    prisma.reportCardRemark.findUnique({
+      where: { studentId_termId: { studentId, termId } },
+      select: { remark: true },
+    }),
+  ]);
+  if (!student || !term) return { error: "not_found" as const };
 
   try {
+    const data = { remark, authorId: profile.staffId, ...details };
     await prisma.reportCardRemark.upsert({
-      where: {
-        studentId_termId: {
-          studentId: parsed.data.student_id,
-          termId: parsed.data.term_id,
-        },
-      },
-      create: {
-        studentId: parsed.data.student_id,
-        termId: parsed.data.term_id,
-        remark: parsed.data.remark,
-        decision: parsed.data.decision || null,
-        authorId: profile.staffId,
-      },
-      update: {
-        remark: parsed.data.remark,
-        decision: parsed.data.decision || null,
-        authorId: profile.staffId,
-      },
+      where: { studentId_termId: { studentId, termId } },
+      create: { studentId, termId, ...data },
+      update: data,
     });
   } catch (error) {
     return { error: error instanceof Error ? error.message : "unknown" };
@@ -173,35 +192,33 @@ export async function saveRemark(values: RemarkValues) {
     profile,
     "update",
     "report_card_remark",
-    parsed.data.student_id,
-    { term_id: parsed.data.term_id }
+    studentId,
+    { term_id: termId }
   );
 
-  // Notify guardians that the report card for this term is available.
-  const [student, term, enrollment] = await Promise.all([
-    prisma.student.findUnique({
-      where: { id: parsed.data.student_id },
-      select: { firstName: true, lastName: true, establishmentId: true },
-    }),
-    prisma.term.findUnique({
-      where: { id: parsed.data.term_id },
-      select: { name: true },
-    }),
-    prisma.enrollment.findFirst({
-      where: { studentId: parsed.data.student_id },
-      orderBy: { enrolledAt: "desc" },
-      select: { classId: true },
-    }),
-  ]);
-  if (student && term && enrollment) {
+  // Tell guardians once, when the council's remark is first written: later
+  // corrections must not send them the same message again.
+  const enrollment =
+    remark && !previous?.remark
+      ? await prisma.enrollment.findUnique({
+          where: {
+            studentId_schoolYearId: {
+              studentId,
+              schoolYearId: term.schoolYearId,
+            },
+          },
+          select: { classId: true },
+        })
+      : null;
+  if (enrollment) {
     const report = await computeStudentTermReport(
-      parsed.data.student_id,
+      studentId,
       enrollment.classId,
-      parsed.data.term_id
+      termId
     );
     await notifyStudentGuardians(
       student.establishmentId,
-      parsed.data.student_id,
+      studentId,
       "results_published",
       (locale) =>
         resultsTemplate(locale, {

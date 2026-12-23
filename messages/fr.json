@@ -406,7 +406,11 @@
     "level": "Niveau",
     "capacity": "Effectif",
     "coefficient": "Coefficient",
-    "subjectsInClass": "Matières de la classe"
+    "subjectsInClass": "Matières de la classe",
+    "mainTeacher": "Professeur principal",
+    "noMainTeacher": "Aucun",
+    "mainTeacherError": "Impossible d'enregistrer le professeur principal.",
+    "mainTeacherSaved": "Professeur principal enregistré."
   },
   "settings": {
     "establishment": {
@@ -700,5 +704,34 @@
     "footer": {
       "bilingual": "Français · English"
     }
+  },
+  "reportCard": {
+    "term": "Période",
+    "pdf": "Bulletin PDF",
+    "noTerms": "Aucune période définie pour l'année scolaire en cours.",
+    "conductTitle": "Conduite de la période",
+    "conductHint": "Laissez tout vide pour imprimer les absences de l'année issues de l'appel.",
+    "councilTitle": "Décisions du conseil de classe",
+    "remark": "Appréciation du conseil de classe",
+    "save": "Enregistrer",
+    "saved": "Bulletin mis à jour.",
+    "fields": {
+      "absenceHours": "Absences totales (heures)",
+      "unjustifiedHours": "Non justifiées (heures)",
+      "detentionHours": "Consignes (heures)",
+      "exclusionDays": "Exclusions (jours)",
+      "workBlame": "Blâme travail",
+      "conductWarning": "Avertissement conduite",
+      "conductBlame": "Blâme conduite",
+      "honourRoll": "Tableau d'honneur",
+      "encouragements": "Encouragements",
+      "congratulations": "Félicitations"
+    },
+    "errors": {
+      "unjustified": "Les absences non justifiées ne peuvent pas dépasser le total.",
+      "generic": "Enregistrement impossible. Vérifiez les valeurs saisies."
+    },
+    "councilHeld": "Le conseil de classe a délibéré",
+    "councilHint": "Cochez les décisions prises : les autres sont imprimées NON. Avant le conseil, les cases restent vides sur le bulletin."
   }
 }

@@ -23,6 +23,7 @@ declare module "next-auth" {
     studentId: string | null;
     guardianId: string | null;
     preferredLocale: string;
+    credentialVersion: string;
   }
 }
 
@@ -35,5 +36,6 @@ declare module "@auth/core/jwt" {
     studentId: string | null;
     guardianId: string | null;
     preferredLocale: string;
+    credentialVersion?: string;
   }
 }

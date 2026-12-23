@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { signIn } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getSessionProfile } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
@@ -38,6 +39,14 @@ export async function changePassword(values: ChangePasswordValues) {
   });
 
   await logAudit(profile, "update", "user_password", user.id);
+
+  // The password change revokes every existing session, including this one:
+  // sign in again so only the user's other devices are disconnected.
+  await signIn("credentials", {
+    email: user.email,
+    password: parsed.data.newPassword,
+    redirect: false,
+  });
 
   return { success: true as const };
 }

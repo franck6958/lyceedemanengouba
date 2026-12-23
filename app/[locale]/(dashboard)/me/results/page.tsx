@@ -132,7 +132,7 @@ export default async function MyResultsPage({
                 href={`/students/${active.id}/report-card?termId=${term.id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
+                className="inline-flex items-center gap-1.5 rounded-full border border-primary/65 bg-card px-4 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-soft dark:bg-transparent"
               >
                 <Download className="size-3.5" />
                 {t("results.downloadPdf")}

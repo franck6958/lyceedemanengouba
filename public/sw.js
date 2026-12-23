@@ -1,7 +1,7 @@
 // EDUBIOBALA service worker — offline shell + static asset caching.
 // Deliberately does NOT cache authenticated pages/data (they must stay fresh);
 // it only provides an offline fallback for navigations and caches static assets.
-const CACHE = "edubiobala-v1";
+const CACHE = "edubiobala-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/192.png", "/icons/512.png"];
 

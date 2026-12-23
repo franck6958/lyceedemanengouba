@@ -6,7 +6,7 @@ export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-gradient text-primary-foreground shadow-md ring-1 ring-white/15",
+        "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-grad-brand text-white shadow-[0_8px_20px_-10px_rgb(124_92_220/70%)]",
         className
       )}
     >

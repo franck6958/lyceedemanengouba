@@ -39,7 +39,7 @@ export default async function TimetablePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
       <Card>
         <CardHeader>
           <CardTitle className="text-sm">{t("consult")}</CardTitle>

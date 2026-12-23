@@ -617,7 +617,7 @@ export function StudentsManager({
       </p>
 
       {rosters.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border bg-card py-16 text-muted-foreground shadow-sm">
+        <div className="flex flex-col items-center gap-2 rounded-2xl border bg-card py-16 text-muted-foreground shadow-sm">
           <Users className="size-8 opacity-40" />
           <p className="text-sm">{tCommon("noResults")}</p>
         </div>

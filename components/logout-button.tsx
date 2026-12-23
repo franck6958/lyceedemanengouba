@@ -14,11 +14,13 @@ export function LogoutButton() {
     <Button
       variant="ghost"
       size="sm"
+      aria-label={t("logout")}
+      title={t("logout")}
       disabled={isPending}
       onClick={() => startTransition(() => logout())}
     >
       <LogOut className="size-4" />
-      {t("logout")}
+      <span className="hidden sm:inline">{t("logout")}</span>
     </Button>
   );
 }

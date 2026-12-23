@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { chipTone } from "@/lib/chip-tone";
 import { cn } from "@/lib/utils";
 import { NAV_GROUP_ORDER, type NavGroup } from "@/lib/nav";
 import { navIcon } from "@/components/nav-icons";
@@ -47,8 +48,8 @@ function BrandBlock({
     >
       <BrandMark className="size-10" />
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-sm font-bold tracking-tight">{brand.name}</p>
-        <p className="truncate text-xs text-sidebar-foreground/60">
+        <p className="truncate text-lg font-bold leading-tight tracking-[-0.03em]">{brand.name}</p>
+        <p className="truncate text-xs text-muted-foreground">
           {brand.tagline}
         </p>
       </div>
@@ -56,34 +57,81 @@ function BrandBlock({
   );
 }
 
-function UserCard({
+function AccountLink({
   user,
   roleLabel,
-  onNavigate,
 }: {
   user: ShellProps["user"];
   roleLabel: string;
-  onNavigate?: () => void;
 }) {
   const t = useTranslations();
   return (
     <Link
       href="/account"
-      onClick={onNavigate}
       aria-label={t("account.title")}
-      className="group flex items-center gap-3 rounded-xl border border-sidebar-border bg-background/40 p-2.5 transition-colors hover:bg-sidebar-accent/60"
+      title={user.email}
+      className="flex items-center gap-3 rounded-2xl p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 xl:pr-3"
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-gradient text-xs font-bold text-primary-foreground shadow-sm ring-1 ring-white/15">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-grad-nav text-xs font-bold text-white dark:text-[#140f22]">
         {user.initials}
       </span>
-      <div className="min-w-0 flex-1 leading-tight">
-        <p className="truncate text-sm font-medium text-sidebar-foreground">
+      <span className="hidden min-w-0 leading-tight xl:block">
+        <span className="block max-w-44 truncate text-sm font-bold">
           {user.email}
-        </p>
-        <p className="truncate text-xs text-sidebar-foreground/60">{roleLabel}</p>
-      </div>
-      <ChevronRight className="size-4 shrink-0 text-sidebar-foreground/40 transition-transform group-hover:translate-x-0.5" />
+        </span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {roleLabel}
+        </span>
+      </span>
     </Link>
+  );
+}
+
+function BottomNav({
+  items,
+  pathname,
+}: {
+  items: ShellNavItem[];
+  pathname: string;
+}) {
+  const t = useTranslations();
+  return (
+    <nav
+      aria-label={t("nav.menu")}
+      className="fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),10px)] z-40 grid auto-cols-fr grid-flow-col rounded-[1.4rem] border bg-card/95 px-1.5 py-2 shadow-lg backdrop-blur lg:hidden"
+    >
+      {items.slice(0, 5).map((item, i) => {
+        const Icon = navIcon(item.icon);
+        const active = isActive(pathname, item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 text-[0.65rem]",
+              active
+                ? "font-bold text-brand-ink"
+                : "font-medium text-muted-foreground"
+            )}
+          >
+            <span
+              className={cn(
+                "grid size-9 place-items-center rounded-xl",
+                active
+                  ? "bg-grad-nav text-white dark:text-[#140f22]"
+                  : chipTone(i)
+              )}
+            >
+              <Icon className="size-[1.1rem]" />
+            </span>
+            <span className="max-w-full truncate">
+              {t(`nav.${item.labelKey}`)}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -105,7 +153,7 @@ function NavList({
     <nav className="flex flex-col gap-5">
       {groups.map((group: NavGroup) => (
         <div key={group} className="flex flex-col gap-1">
-          <p className="px-3 pb-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/45">
+          <p className="eyebrow px-3 pb-1.5 text-[0.68rem]">
             {t(`nav.groups.${group}`)}
           </p>
           {items
@@ -120,23 +168,23 @@ function NavList({
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/nav relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    "flex min-h-11 items-center gap-3 rounded-2xl px-3 py-2 text-sm font-medium outline-none transition-all focus-visible:ring-[3px] focus-visible:ring-ring/50",
                     active
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground/75 hover:bg-sidebar-accent/55 hover:text-sidebar-accent-foreground"
+                      ? "bg-grad-nav text-white shadow-[0_10px_24px_-12px_rgb(124_92_220/80%)] dark:text-[#140f22]"
+                      : "text-muted-foreground hover:bg-brand-soft hover:text-foreground"
                   )}
                 >
-                  {active && (
-                    <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary" />
-                  )}
-                  <Icon
+                  <span
+                    aria-hidden
                     className={cn(
-                      "size-[1.15rem] shrink-0 transition-colors",
+                      "grid size-7 shrink-0 place-items-center rounded-lg",
                       active
-                        ? "text-sidebar-primary"
-                        : "text-sidebar-foreground/55 group-hover/nav:text-sidebar-accent-foreground"
+                        ? "bg-white/25 dark:bg-black/15"
+                        : chipTone(items.indexOf(item))
                     )}
-                  />
+                  >
+                    <Icon className="size-[0.95rem]" />
+                  </span>
                   <span className="truncate">{t(`nav.${item.labelKey}`)}</span>
                 </Link>
               );
@@ -177,13 +225,13 @@ export function DashboardShell({ brand, user, items, children }: ShellProps) {
 
   return (
     <div className="flex min-h-svh bg-background">
+      <div aria-hidden className="fixed inset-x-0 top-0 z-60 h-1 bg-grad-tri" />
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col gap-6 border-r border-sidebar-border bg-sidebar px-3 py-5 lg:flex xl:w-72">
+      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col gap-6 border-r border-sidebar-border bg-sidebar px-4 pb-5 pt-7 lg:flex xl:w-[17rem]">
         <BrandBlock brand={brand} />
         <div className="-mr-1 flex-1 overflow-y-auto pr-1">
           <NavList items={items} pathname={pathname} />
         </div>
-        <UserCard user={user} roleLabel={roleLabel} />
       </aside>
 
       {/* Mobile drawer */}
@@ -193,9 +241,9 @@ export function DashboardShell({ brand, user, items, children }: ShellProps) {
             type="button"
             aria-label={t("common.cancel")}
             onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-foreground/40 backdrop-blur-sm animate-in fade-in"
+            className="absolute inset-0 bg-[#1e1b4b]/40 backdrop-blur-xs animate-in fade-in"
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-6 border-r border-sidebar-border bg-sidebar px-3 py-5 shadow-xl animate-in slide-in-from-left duration-300">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-6 border-r border-sidebar-border bg-sidebar px-4 pb-5 pt-7 shadow-xl animate-in slide-in-from-left duration-300">
             <div className="flex items-center justify-between">
               <BrandBlock brand={brand} onNavigate={closeDrawer} />
               <Button
@@ -214,14 +262,16 @@ export function DashboardShell({ brand, user, items, children }: ShellProps) {
                 onNavigate={closeDrawer}
               />
             </div>
-            <UserCard user={user} roleLabel={roleLabel} onNavigate={closeDrawer} />
+            <div className="sm:hidden">
+              <LocaleSwitcher />
+            </div>
           </aside>
         </div>
       )}
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky top-0 z-30 flex h-16 items-center gap-3 border-b px-4 sm:px-6">
+        <header className="glass sticky top-0 z-30 flex h-20 items-center gap-3 px-4 pt-1 sm:px-6 lg:px-8">
           <Button
             variant="ghost"
             size="icon"
@@ -232,24 +282,25 @@ export function DashboardShell({ brand, user, items, children }: ShellProps) {
             <Menu className="size-5" />
           </Button>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold sm:text-base">
+            <p className="truncate text-base font-bold tracking-tight sm:text-lg">
               {activeLabel}
-            </p>
-            <p className="hidden truncate text-xs text-muted-foreground sm:block">
-              {roleLabel}
             </p>
           </div>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <ThemeToggle />
-            <LocaleSwitcher />
-            <div className="hidden h-6 w-px bg-border sm:block" />
+            <div className="hidden sm:block">
+              <LocaleSwitcher />
+            </div>
+            <AccountLink user={user} roleLabel={roleLabel} />
             <LogoutButton />
           </div>
         </header>
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-10">
           <div className="mx-auto w-full max-w-7xl animate-in-up">{children}</div>
         </main>
       </div>
+
+      <BottomNav items={items} pathname={pathname} />
     </div>
   );
 }

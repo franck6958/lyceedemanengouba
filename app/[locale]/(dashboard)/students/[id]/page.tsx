@@ -124,7 +124,7 @@ export default async function StudentDetailPage({
                 href={`/students/${id}/certificate`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
+                className="inline-flex items-center gap-1.5 rounded-full border border-primary/65 bg-card px-4 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft dark:bg-transparent"
               >
                 <FileText className="size-4" />
                 {tx("certificate")}

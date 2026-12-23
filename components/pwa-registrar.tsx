@@ -63,7 +63,7 @@ export function PwaRegistrar() {
   if (banner === "hidden") return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-md items-center gap-3 rounded-xl border bg-card p-3 shadow-lg sm:inset-x-auto sm:right-4">
+    <div className="fixed inset-x-3 bottom-24 z-50 lg:bottom-4 mx-auto flex max-w-md items-center gap-3 rounded-2xl border bg-card p-3 shadow-lg sm:inset-x-auto sm:right-4">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">{t("installTitle")}</p>
         <p className="text-xs text-muted-foreground">
@@ -74,7 +74,7 @@ export function PwaRegistrar() {
         <button
           type="button"
           onClick={install}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-grad-brand px-3.5 py-1.5 text-xs font-semibold text-white transition hover:brightness-105 dark:text-[#140f22]"
         >
           <Download className="size-3.5" />
           {t("install")}

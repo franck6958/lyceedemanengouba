@@ -29,12 +29,12 @@ export function ChildSwitcher({
 
   return (
     <div className="flex items-center gap-2">
-      <Label className="text-primary-foreground/90">{t("child")}</Label>
+      <Label className="text-muted-foreground">{t("child")}</Label>
       <Select
         value={activeId}
         onValueChange={(id) => router.replace(`${pathname}?child=${id}`)}
       >
-        <SelectTrigger className="w-56 border-white/30 bg-white/10 text-primary-foreground">
+        <SelectTrigger className="w-56">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

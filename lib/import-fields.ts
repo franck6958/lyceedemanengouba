@@ -23,13 +23,13 @@ export const TEMPLATE_HEADERS: Record<ImportEntity, string[]> = {
 
 export const TEMPLATE_EXAMPLE: Record<ImportEntity, string[]> = {
   students: [
-    "LBO-2026-001",
+    "LBN-2026-001",
     "NKOLO",
     "Jean",
     "M",
     "2010-05-14",
-    "Obala",
-    "Obala centre",
+    "Nkongsamba",
+    "Nkongsamba centre",
     "3e A",
     "NKOLO Paul",
     "699000000",

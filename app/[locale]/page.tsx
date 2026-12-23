@@ -101,7 +101,7 @@ async function AppPreview() {
           <div className="hidden w-40 shrink-0 border-r p-3 sm:block">
             <div className="mb-4 flex items-center gap-2">
               <BrandMark className="size-6 rounded-lg" />
-              <span className="text-xs font-bold">{tApp("name")}</span>
+              <span className="min-w-0 truncate text-[10px] font-bold tracking-tight">{tApp("name")}</span>
             </div>
             {menu.map(({ key, icon: Icon }, i) => (
               <div

@@ -1,7 +1,7 @@
-// EDUBIOBALA service worker — offline shell + static asset caching.
+// EDUBINKONGSAMBA service worker — offline shell + static asset caching.
 // Deliberately does NOT cache authenticated pages/data (they must stay fresh);
 // it only provides an offline fallback for navigations and caches static assets.
-const CACHE = "edubiobala-v2";
+const CACHE = "edubinkongsamba-v3";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/192.png", "/icons/512.png"];
 
@@ -34,7 +34,7 @@ self.addEventListener("push", (event) => {
     data = {};
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "EDUBIOBALA", {
+    self.registration.showNotification(data.title || "EDUBINKONGSAMBA", {
       body: data.body || "",
       icon: "/icons/192.png",
       badge: "/icons/192.png",

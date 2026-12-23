@@ -68,6 +68,9 @@ export function EstablishmentForm({
         <Label htmlFor="email">{t("email")}</Label>
         <Input id="email" type="email" {...register("email")} />
       </div>
+      <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">
+        {t("publicHint")}
+      </p>
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor="bulletinHeader">{t("bulletinHeader")}</Label>
         <Textarea

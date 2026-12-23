@@ -415,6 +415,7 @@
       "address": "Adresse",
       "phone": "Téléphone",
       "email": "E-mail",
+      "publicHint": "L'adresse, le téléphone et l'e-mail sont affichés sur la page d'accueil publique.",
       "bulletinHeader": "En-tête du bulletin",
       "bulletinFooter": "Pied de page du bulletin",
       "bulletinHint": "Texte affiché en haut / bas des bulletins (ex. mention officielle, devise, signature)."
@@ -543,7 +544,8 @@
     "nav": {
       "features": "Fonctionnalités",
       "spaces": "Espaces",
-      "faq": "Questions fréquentes"
+      "faq": "Questions fréquentes",
+      "contact": "Contact"
     },
     "hero": {
       "title": "Toute la vie du lycée,",
@@ -678,6 +680,14 @@
         "q": "La plateforme est-elle disponible en anglais ?",
         "a": "Oui. Le sélecteur FR / EN permet de changer de langue à tout moment."
       }
+    },
+    "contact": {
+      "title": "Contacter le lycée",
+      "text": "Une question sur votre compte ou la scolarité ? L'administration du lycée vous répond.",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "address": "Adresse",
+      "map": "Voir sur la carte"
     },
     "cta": {
       "title": "Prêt à retrouver votre espace ?",

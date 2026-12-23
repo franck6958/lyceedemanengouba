@@ -10,9 +10,12 @@ import {
   GraduationCap,
   Languages,
   LayoutDashboard,
+  Mail,
+  MapPin,
   Megaphone,
   MessagesSquare,
   Moon,
+  Phone,
   ShieldCheck,
   Smartphone,
   Users,
@@ -24,9 +27,10 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
+import { getPublicContact, type PublicContact } from "@/lib/public-contact";
 import { cn } from "@/lib/utils";
 
-const SECTIONS = ["features", "spaces", "faq"] as const;
+const SECTIONS = ["features", "spaces", "faq", "contact"] as const;
 
 const FEATURES = [
   { key: "grades", icon: ClipboardList },
@@ -184,11 +188,101 @@ async function AppPreview() {
   );
 }
 
+async function ContactSection({ contact }: { contact: PublicContact }) {
+  const t = await getTranslations("landing");
+  const linkClass =
+    "w-fit break-words underline-offset-4 hover:text-brand-ink hover:underline";
+  const cards = [
+    contact.phones.length > 0 && {
+      key: "phone",
+      icon: Phone,
+      content: contact.phones.map((phone) => (
+        <a
+          key={phone}
+          href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+          className={linkClass}
+        >
+          {phone}
+        </a>
+      )),
+    },
+    contact.email && {
+      key: "email",
+      icon: Mail,
+      content: (
+        <a
+          href={`mailto:${contact.email}`}
+          className={cn(linkClass, "break-all")}
+        >
+          {contact.email}
+        </a>
+      ),
+    },
+    contact.address && {
+      key: "address",
+      icon: MapPin,
+      content: (
+        <>
+          <span className="whitespace-pre-line">{contact.address}</span>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(linkClass, "text-sm text-brand-ink")}
+          >
+            {t("contact.map")}
+          </a>
+        </>
+      ),
+    },
+  ].filter((card) => !!card);
+
+  return (
+    <section
+      id="contact"
+      className="scroll-mt-16 border-y bg-card/60 py-20 lg:py-28"
+    >
+      <div className="mx-auto max-w-5xl px-5 sm:px-8">
+        <SectionHeading
+          eyebrow={t("nav.contact")}
+          title={t("contact.title")}
+          text={t("contact.text")}
+        />
+        <ul className="mt-14 flex flex-wrap justify-center gap-4">
+          {cards.map(({ key, icon: Icon, content }, i) => (
+            <li
+              key={key}
+              className="flex w-full gap-4 rounded-2xl border bg-card p-5 shadow-sm md:w-auto md:min-w-72 md:max-w-sm md:flex-1"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-11 shrink-0 place-items-center rounded-2xl",
+                  chipTone(i)
+                )}
+              >
+                <Icon className="size-5" />
+              </span>
+              <div className="flex min-w-0 flex-col gap-1 font-semibold">
+                <h3 className="text-sm font-medium text-muted-foreground">
+                  {t(`contact.${key}`)}
+                </h3>
+                {content}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 /** Public home page. Signed-in users are sent to /dashboard by `proxy.ts`. */
 export default async function HomePage() {
   const t = await getTranslations("landing");
   const tApp = await getTranslations("app");
   const tAuth = await getTranslations("auth");
+  const contact = await getPublicContact();
 
   return (
     <div className="min-h-svh bg-background">
@@ -212,7 +306,7 @@ export default async function HomePage() {
             aria-label={t("navLabel")}
             className="ml-6 hidden items-center gap-1 lg:flex"
           >
-            {SECTIONS.map((id) => (
+            {SECTIONS.filter((id) => id !== "contact" || contact).map((id) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -415,7 +509,14 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-28">
+        {contact && <ContactSection contact={contact} />}
+
+        <section
+          className={cn(
+            "mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-28",
+            contact && "pt-20 lg:pt-28"
+          )}
+        >
           <div className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-14 text-center text-white sm:px-12 sm:py-20">
             <div aria-hidden className="absolute inset-0">
               <span className="blob -right-16 -top-20 size-64 bg-white/10" />

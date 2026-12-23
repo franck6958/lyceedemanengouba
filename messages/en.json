@@ -463,6 +463,7 @@
         "weak_password": "Password too weak: at least 8 characters with letters and digits.",
         "self_delete": "You cannot delete your own account.",
         "last_admin": "You cannot delete the last super administrator.",
+        "forbidden": "Only a super administrator can manage this type of account.",
         "not_found": "This account no longer exists.",
         "invalid": "Please check the form fields.",
         "unknown": "The account could not be created."

@@ -10,6 +10,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { ClassSubjectsManager } from "./class-subjects-manager";
+import { MainTeacherSelect } from "./main-teacher-select";
 
 export default async function ClassDetailPage({
   params,
@@ -30,12 +31,14 @@ export default async function ClassDetailPage({
 
   const klass = await prisma.class.findFirst({
     where: { id, establishmentId: profile.establishmentId },
-    include: { section: true },
+    include: { section: true, mainTeacher: true },
   });
 
   if (!klass) notFound();
 
-  const [assigned, allSubjects] = await Promise.all([
+  const canManage = REGISTRAR_ROLES.includes(profile.role);
+
+  const [assigned, allSubjects, staff] = await Promise.all([
     prisma.classSubject.findMany({
       where: { classId: id },
       include: { subject: true },
@@ -47,6 +50,13 @@ export default async function ClassDetailPage({
       },
       orderBy: { nameFr: "asc" },
     }),
+    canManage
+      ? prisma.staff.findMany({
+          where: { establishmentId: profile.establishmentId },
+          select: { id: true, firstName: true, lastName: true },
+          orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+        })
+      : [],
   ]);
 
   const assignedIds = new Set(assigned.map((a) => a.subjectId));
@@ -83,6 +93,21 @@ export default async function ClassDetailPage({
               </a>
             </div>
           </div>
+          {canManage ? (
+            <MainTeacherSelect
+              classId={id}
+              mainTeacherId={klass.mainTeacherId}
+              staff={staff.map((s) => ({
+                id: s.id,
+                name: `${s.lastName} ${s.firstName}`,
+              }))}
+            />
+          ) : klass.mainTeacher ? (
+            <p className="text-sm text-muted-foreground">
+              {t("mainTeacher")} : {klass.mainTeacher.lastName}{" "}
+              {klass.mainTeacher.firstName}
+            </p>
+          ) : null}
         </CardHeader>
       </Card>
 
@@ -92,7 +117,7 @@ export default async function ClassDetailPage({
             classId={id}
             assigned={assigned}
             availableSubjects={availableSubjects}
-            canManage={REGISTRAR_ROLES.includes(profile.role)}
+            canManage={canManage}
           />
         </CardHeader>
       </Card>

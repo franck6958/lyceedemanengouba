@@ -98,3 +98,27 @@ export async function removeClassSubject(classId: string, subjectId: string) {
   revalidatePath("/", "layout");
   return { success: true as const };
 }
+
+/** Sets (or clears, with null) the main teacher printed on report cards. */
+export async function setMainTeacher(classId: string, staffId: string | null) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const scope = { establishmentId: profile.establishmentId };
+
+  if (staffId) {
+    const staff = await prisma.staff.findFirst({
+      where: { id: staffId, ...scope },
+      select: { id: true },
+    });
+    if (!staff) return { error: "not_found" as const };
+  }
+
+  const { count } = await prisma.class.updateMany({
+    where: { id: classId, ...scope },
+    data: { mainTeacherId: staffId },
+  });
+  if (count === 0) return { error: "not_found" as const };
+
+  await logAudit(profile, "update", "class_main_teacher", classId, { staffId });
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}

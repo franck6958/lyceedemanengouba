@@ -137,6 +137,8 @@ model Class {
   name            String
   level           String
   capacity        Int           @default(0)
+  mainTeacherId   String?
+  mainTeacher     Staff?        @relation("ClassMainTeacher", fields: [mainTeacherId], references: [id], onDelete: SetNull)
   createdAt       DateTime      @default(now())
 
   classSubjects    ClassSubject[]
@@ -273,6 +275,7 @@ model Staff {
   remarksAuthored  ReportCardRemark[] @relation("RemarkAuthor")
   announcements    Announcement[]     @relation("AnnouncementAuthor")
   lessons          Lesson[]           @relation("StaffLessons")
+  mainClasses      Class[]            @relation("ClassMainTeacher")
 }
 
 model StaffAssignment {
@@ -398,6 +401,18 @@ model ReportCardRemark {
   remark    String
   decision  String?
   authorId  String?
+  // Conduct for the term; null = not recorded.
+  absenceHours     Decimal? @db.Decimal(6, 2)
+  unjustifiedHours Decimal? @db.Decimal(6, 2)
+  detentionHours   Decimal? @db.Decimal(6, 2)
+  exclusionDays    Decimal? @db.Decimal(6, 2)
+  // Class council decisions; null = not decided yet.
+  workBlame        Boolean?
+  conductWarning   Boolean?
+  conductBlame     Boolean?
+  honourRoll       Boolean?
+  encouragements   Boolean?
+  congratulations  Boolean?
   author    Staff?   @relation("RemarkAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
 

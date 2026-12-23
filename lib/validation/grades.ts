@@ -29,10 +29,26 @@ export const gradesBatchSchema = z.object({
 });
 export type GradesBatchValues = z.infer<typeof gradesBatchSchema>;
 
+const conductValue = z.number().min(0).max(999).nullable();
+
 export const remarkSchema = z.object({
   student_id: z.string().min(1),
   term_id: z.string().min(1),
-  remark: z.string().min(1),
-  decision: z.string().optional(),
+  remark: z.string().trim().max(500),
+  /** Conduct figures and council decisions; only sent by those who may set them. */
+  details: z
+    .object({
+      absenceHours: conductValue,
+      unjustifiedHours: conductValue,
+      detentionHours: conductValue,
+      exclusionDays: conductValue,
+      workBlame: z.boolean().nullable(),
+      conductWarning: z.boolean().nullable(),
+      conductBlame: z.boolean().nullable(),
+      honourRoll: z.boolean().nullable(),
+      encouragements: z.boolean().nullable(),
+      congratulations: z.boolean().nullable(),
+    })
+    .optional(),
 });
 export type RemarkValues = z.infer<typeof remarkSchema>;

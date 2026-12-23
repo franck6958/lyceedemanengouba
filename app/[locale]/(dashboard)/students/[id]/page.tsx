@@ -8,11 +8,15 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
-import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
+import {
+  requireRole,
+  COUNCIL_ROLES,
+  REGISTRAR_ROLES,
+} from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { EnrollmentHistory } from "./enrollment-history";
 import { GuardiansManager } from "./guardians-manager";
-import { ReportCardSection } from "./report-card-section";
+import { ReportCardSection, type TermRecord } from "./report-card-section";
 import { DisciplineSection } from "./discipline-section";
 import { FeesSection } from "./fees-section";
 import { InstallmentsSection } from "./installments-section";
@@ -89,9 +93,31 @@ export default async function StudentDetailPage({
   const remarks = await prisma.reportCardRemark.findMany({
     where: { studentId: id, termId: { in: terms.map((t) => t.id) } },
   });
-  const remarksByTerm = Object.fromEntries(
-    remarks.map((r) => [r.termId, r.remark])
+  const hours = (value: { toString(): string } | null) =>
+    value === null ? null : Number(value);
+  const recordsByTerm: Record<string, TermRecord> = Object.fromEntries(
+    remarks.map((r) => [
+      r.termId,
+      {
+        remark: r.remark,
+        council: {
+          workBlame: r.workBlame,
+          conductWarning: r.conductWarning,
+          conductBlame: r.conductBlame,
+          honourRoll: r.honourRoll,
+          encouragements: r.encouragements,
+          congratulations: r.congratulations,
+        },
+        conduct: {
+          absenceHours: hours(r.absenceHours),
+          unjustifiedHours: hours(r.unjustifiedHours),
+          detentionHours: hours(r.detentionHours),
+          exclusionDays: hours(r.exclusionDays),
+        },
+      },
+    ])
   );
+  const canManageCouncil = COUNCIL_ROLES.includes(profile.role);
 
   const [absences, sanctions] = await Promise.all([
     prisma.absence.findMany({
@@ -161,8 +187,9 @@ export default async function StudentDetailPage({
           <ReportCardSection
             studentId={id}
             terms={terms}
-            remarksByTerm={remarksByTerm}
-            canManage={canManage || profile.role === "enseignant"}
+            recordsByTerm={recordsByTerm}
+            canManageRemark={canManageCouncil || profile.role === "enseignant"}
+            canManageCouncil={canManageCouncil}
           />
         </div>
       </Card>

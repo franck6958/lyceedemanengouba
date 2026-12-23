@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSession, INTERNAL_ROLES } from "@/lib/auth/session";
 import { canPortalViewStudent } from "@/lib/portal";
 import { computeReportCard } from "@/lib/report-card";
+import { CONDUCT_FIELDS, COUNCIL_FIELDS } from "@/lib/report-card-fields";
 import { ReportCardDocument } from "./report-card-document";
 
 /** DD/MM/YYYY, as on official documents. */
@@ -58,7 +59,10 @@ export async function GET(
     where: {
       studentId_schoolYearId: { studentId: id, schoolYearId: term.schoolYearId },
     },
-    include: { class: { include: { section: true } }, schoolYear: true },
+    include: {
+      class: { include: { section: true, mainTeacher: true } },
+      schoolYear: true,
+    },
   });
   if (!enrollment) {
     return NextResponse.json({ error: "no_enrollment" }, { status: 404 });
@@ -110,6 +114,12 @@ export async function GET(
   const countSanctions = (pattern: RegExp) =>
     sanctions.filter((s) => pattern.test(s.type)).length;
 
+  const mainTeacher = enrollment.class.mainTeacher;
+  const conduct = CONDUCT_FIELDS.map((field) => {
+    const value = remark?.[field] ?? null;
+    return value === null ? null : Number(value);
+  });
+
   const buffer = await renderToBuffer(
     createElement(ReportCardDocument, {
       lang,
@@ -122,6 +132,11 @@ export async function GET(
       repeater: enrollment.status === "repeating" || sameLevelBefore > 0,
       schoolYearLabel: enrollment.schoolYear.label,
       data,
+      mainTeacher: mainTeacher
+        ? `${mainTeacher.lastName} ${mainTeacher.firstName}`
+        : "",
+      council: COUNCIL_FIELDS.map((field) => remark?.[field] ?? null),
+      conduct: conduct.some((value) => value !== null) ? conduct : null,
       absencesTotal,
       absencesUnjustified,
       detentions: countSanctions(/consigne|retenue|detention/i),

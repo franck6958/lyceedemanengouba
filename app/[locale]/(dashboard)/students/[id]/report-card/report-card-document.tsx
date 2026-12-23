@@ -54,11 +54,15 @@ const LABELS = {
     passCount: "NBRE MOYENNE",
     best: "MOY. PREMIER",
     lowest: "MOY. DERNIER",
+    conductTerm: "CONDUITE",
     conduct: "CONDUITE (année)",
     absences: "ABS. TOTALES",
     unjustified: "ABS. NON JUST.",
     detentions: "CONSIGNES",
     exclusions: "EXCLUSIONS",
+    detentionHours: "CONSIGNES (Hrs)",
+    exclusionDays: "EXCLUSIONS (Jrs)",
+    hours: "Heure(s)",
     days: "Jour(s)",
     council: "CONSEIL DE CLASSE",
     councilItems: [
@@ -119,11 +123,15 @@ const LABELS = {
     passCount: "NO. PASSED",
     best: "HIGHEST AVG.",
     lowest: "LOWEST AVG.",
+    conductTerm: "CONDUCT",
     conduct: "CONDUCT (year)",
     absences: "TOTAL ABSENCES",
     unjustified: "UNJUSTIFIED",
     detentions: "DETENTIONS",
     exclusions: "SUSPENSIONS",
+    detentionHours: "DETENTIONS (Hrs)",
+    exclusionDays: "SUSPENSIONS (Days)",
+    hours: "hour(s)",
     days: "day(s)",
     council: "CLASS COUNCIL",
     councilItems: [
@@ -263,6 +271,12 @@ export type ReportCardDocumentProps = {
   repeater: boolean;
   schoolYearLabel: string;
   data: ReportCardData;
+  mainTeacher: string;
+  /** In the order of COUNCIL_FIELDS; null prints an empty box. */
+  council: (boolean | null)[];
+  /** In the order of CONDUCT_FIELDS; null when nothing was recorded for the
+   *  term, in which case the year's attendance register is used. */
+  conduct: (number | null)[] | null;
   absencesTotal: number;
   absencesUnjustified: number;
   detentions: number;
@@ -406,6 +420,22 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
     </View>
   );
 
+  const withUnit = (value: number | null, unit: string) =>
+    value === null ? "" : `${num(value)} ${unit}`;
+  const conductLines: [string, string][] = props.conduct
+    ? [
+        [t.absences, withUnit(props.conduct[0], t.hours)],
+        [t.unjustified, withUnit(props.conduct[1], t.hours)],
+        [t.detentionHours, withUnit(props.conduct[2], t.hours)],
+        [t.exclusionDays, withUnit(props.conduct[3], t.days)],
+      ]
+    : [
+        [t.absences, `${props.absencesTotal} ${t.days}`],
+        [t.unjustified, `${props.absencesUnjustified} ${t.days}`],
+        [t.detentions, String(props.detentions)],
+        [t.exclusions, String(props.exclusions)],
+      ];
+
   // The four summary blocks share the same number of 16pt lines.
   const summaryLines = Math.max(6, data.sequenceRecap.length);
   const blank = (count: number) =>
@@ -504,7 +534,11 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
             <View style={[s.cell, { width: 66 }]}>
               <Text style={[s.bold, s.center]}>{t.classMaster}</Text>
             </View>
-            <View style={[s.cell, s.last, { flex: 1 }]} />
+            <View style={[s.cell, s.last, { flex: 1 }]}>
+              <Text style={[s.bold, { maxLines: 2, textOverflow: "ellipsis" }]}>
+                {props.mainTeacher}
+              </Text>
+            </View>
           </View>
 
           <View style={[s.row, s.under, s.bold, { height: 26, fontSize: 7 }]}>
@@ -602,18 +636,26 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
               {blank(summaryLines - 6)}
             </View>
             <View style={{ width: 142, borderRightWidth: 0.7, borderColor: LINE }}>
-              {blockTitle(t.conduct)}
-              {line(t.absences, `${props.absencesTotal} ${t.days}`, 54)}
-              {line(t.unjustified, `${props.absencesUnjustified} ${t.days}`, 54)}
-              {line(t.detentions, String(props.detentions), 54)}
-              {line(t.exclusions, String(props.exclusions), 54)}
-              {line(t.best, num(data.best), 54)}
-              {line(t.lowest, num(data.lowest), 54)}
+              {blockTitle(
+                props.conduct
+                  ? `${t.conductTerm} - ${data.termName}`
+                  : t.conduct
+              )}
+              {conductLines.map(([label, value]) => line(label, value, 58))}
+              {line(t.best, num(data.best), 58)}
+              {line(t.lowest, num(data.lowest), 58)}
               {blank(summaryLines - 6)}
             </View>
             <View style={{ flex: 1 }}>
               {blockTitle(t.council)}
-              {t.councilItems.map((label) => line(label, "", 34))}
+              {t.councilItems.map((label, i) => {
+                const decision = props.council[i];
+                return line(
+                  label,
+                  decision === null ? "" : decision ? t.yes : t.no,
+                  34
+                );
+              })}
               {blank(summaryLines - 6)}
             </View>
           </View>

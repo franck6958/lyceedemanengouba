@@ -415,6 +415,7 @@
       "address": "Address",
       "phone": "Phone",
       "email": "Email",
+      "publicHint": "The address, phone and email are shown on the public home page.",
       "bulletinHeader": "Report card header",
       "bulletinFooter": "Report card footer",
       "bulletinHint": "Text shown at the top / bottom of report cards (e.g. official heading, motto, signature)."
@@ -543,7 +544,8 @@
     "nav": {
       "features": "Features",
       "spaces": "Spaces",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "contact": "Contact"
     },
     "hero": {
       "title": "All of school life,",
@@ -678,6 +680,14 @@
         "q": "Is the platform available in French?",
         "a": "Yes. Use the FR / EN selector to change language at any time."
       }
+    },
+    "contact": {
+      "title": "Contact the school",
+      "text": "A question about your account or schooling? The school administration is here to help.",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "map": "View on the map"
     },
     "cta": {
       "title": "Ready to get back to your space?",

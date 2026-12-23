@@ -128,7 +128,7 @@ export function ImportWizard() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `edubinkongsamba-${entity}-template.csv`;
+    a.download = `edumanengouba-${entity}-template.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

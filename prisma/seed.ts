@@ -13,7 +13,7 @@ async function main() {
 
   const establishment = await prisma.establishment.create({
     data: {
-      name: "Lycée Bilingue de Nkongsamba",
+      name: "Lycée du Manengouba",
       address: "Nkongsamba, Moungo, Région du Littoral, Cameroun",
     },
   });

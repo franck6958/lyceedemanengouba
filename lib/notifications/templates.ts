@@ -9,12 +9,12 @@ export function absenceTemplate(
   if (locale === "en") {
     return {
       subject: `Absence recorded — ${p.studentName}`,
-      body: `Dear parent,\n\nAn absence was recorded for ${p.studentName} on ${p.date} (${p.justified ? "justified" : "unjustified"}).\n\n— EDUBINKONGSAMBA`,
+      body: `Dear parent,\n\nAn absence was recorded for ${p.studentName} on ${p.date} (${p.justified ? "justified" : "unjustified"}).\n\n— EDUMANENGOUBA`,
     };
   }
   return {
     subject: `Absence enregistrée — ${p.studentName}`,
-    body: `Bonjour,\n\nUne absence a été enregistrée pour ${p.studentName} le ${p.date} (${p.justified ? "justifiée" : "non justifiée"}).\n\n— EDUBINKONGSAMBA`,
+    body: `Bonjour,\n\nUne absence a été enregistrée pour ${p.studentName} le ${p.date} (${p.justified ? "justifiée" : "non justifiée"}).\n\n— EDUMANENGOUBA`,
   };
 }
 
@@ -33,12 +33,12 @@ export function resultsTemplate(
   if (locale === "en") {
     return {
       subject: `Report card available — ${p.studentName} (${p.termName})`,
-      body: `Dear parent,\n\nThe report card for ${p.studentName} — ${p.termName} is now available.\nAverage: ${average}/20 — Rank: ${rank}.\n\n— EDUBINKONGSAMBA`,
+      body: `Dear parent,\n\nThe report card for ${p.studentName} — ${p.termName} is now available.\nAverage: ${average}/20 — Rank: ${rank}.\n\n— EDUMANENGOUBA`,
     };
   }
   return {
     subject: `Bulletin disponible — ${p.studentName} (${p.termName})`,
-    body: `Bonjour,\n\nLe bulletin de ${p.studentName} — ${p.termName} est disponible.\nMoyenne : ${average}/20 — Rang : ${rank}.\n\n— EDUBINKONGSAMBA`,
+    body: `Bonjour,\n\nLe bulletin de ${p.studentName} — ${p.termName} est disponible.\nMoyenne : ${average}/20 — Rang : ${rank}.\n\n— EDUMANENGOUBA`,
   };
 }
 
@@ -50,12 +50,12 @@ export function paymentTemplate(
   if (locale === "en") {
     return {
       subject: `Payment received — ${p.studentName}`,
-      body: `Dear parent,\n\nWe confirm receipt of ${amount} for ${p.studentName} (receipt ${p.receiptNumber}).\n\n— EDUBINKONGSAMBA`,
+      body: `Dear parent,\n\nWe confirm receipt of ${amount} for ${p.studentName} (receipt ${p.receiptNumber}).\n\n— EDUMANENGOUBA`,
     };
   }
   return {
     subject: `Paiement enregistré — ${p.studentName}`,
-    body: `Bonjour,\n\nNous confirmons la réception de ${amount} pour ${p.studentName} (reçu ${p.receiptNumber}).\n\n— EDUBINKONGSAMBA`,
+    body: `Bonjour,\n\nNous confirmons la réception de ${amount} pour ${p.studentName} (reçu ${p.receiptNumber}).\n\n— EDUMANENGOUBA`,
   };
 }
 
@@ -67,12 +67,12 @@ export function feeReminderTemplate(
   if (locale === "en") {
     return {
       subject: `Overdue fees — ${p.studentName}`,
-      body: `Dear parent,\n\nThe fees for ${p.studentName} show an overdue balance of ${amount}. Please contact the bursar's office to regularise the situation.\n\n— EDUBINKONGSAMBA`,
+      body: `Dear parent,\n\nThe fees for ${p.studentName} show an overdue balance of ${amount}. Please contact the bursar's office to regularise the situation.\n\n— EDUMANENGOUBA`,
     };
   }
   return {
     subject: `Frais en retard — ${p.studentName}`,
-    body: `Bonjour,\n\nLes frais de ${p.studentName} présentent un solde en retard de ${amount}. Merci de vous rapprocher de l'intendance pour régulariser la situation.\n\n— EDUBINKONGSAMBA`,
+    body: `Bonjour,\n\nLes frais de ${p.studentName} présentent un solde en retard de ${amount}. Merci de vous rapprocher de l'intendance pour régulariser la situation.\n\n— EDUMANENGOUBA`,
   };
 }
 

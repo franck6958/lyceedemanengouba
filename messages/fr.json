@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "EDUBINKONGSAMBA",
-    "tagline": "Lycée Bilingue de Nkongsamba"
+    "name": "EDUMANENGOUBA",
+    "tagline": "Lycée du Manengouba"
   },
   "theme": {
     "toggle": "Changer de thème"
@@ -9,7 +9,7 @@
   "auth": {
     "login": {
       "title": "Connexion",
-      "subtitle": "Accédez à votre espace EDUBINKONGSAMBA",
+      "subtitle": "Accédez à votre espace EDUMANENGOUBA",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "submit": "Se connecter",
@@ -26,7 +26,7 @@
     },
     "signup": {
       "title": "Créer un compte",
-      "subtitle": "Rejoignez l'espace EDUBINKONGSAMBA",
+      "subtitle": "Rejoignez l'espace EDUMANENGOUBA",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "confirmPassword": "Confirmer le mot de passe",
@@ -42,7 +42,7 @@
       "newHereText": "Créez votre compte pour suivre la scolarité et rejoindre l'établissement.",
       "newHereCta": "Créer un compte",
       "welcomeBackTitle": "Content de vous revoir !",
-      "welcomeBackText": "Connectez-vous pour retrouver votre espace EDUBINKONGSAMBA.",
+      "welcomeBackText": "Connectez-vous pour retrouver votre espace EDUMANENGOUBA.",
       "welcomeBackCta": "Se connecter"
     },
     "switch": {
@@ -253,7 +253,7 @@
     }
   },
   "pwa": {
-    "installTitle": "Installer EDUBINKONGSAMBA",
+    "installTitle": "Installer EDUMANENGOUBA",
     "installText": "Ajoutez l'application à votre écran d'accueil pour un accès rapide.",
     "installIos": "Appuyez sur Partager, puis « Sur l'écran d'accueil ».",
     "install": "Installer",
@@ -347,7 +347,7 @@
   "dashboard": {
     "welcome": "Bonjour, {name}",
     "role": "Rôle : {role}",
-    "subtitle": "Voici votre espace de travail EDUBINKONGSAMBA. Accédez rapidement à vos modules ci-dessous.",
+    "subtitle": "Voici votre espace de travail EDUMANENGOUBA. Accédez rapidement à vos modules ci-dessous.",
     "quickAccessTitle": "Accès rapide",
     "quickAccessSubtitle": "Vos modules disponibles",
     "tiles": {

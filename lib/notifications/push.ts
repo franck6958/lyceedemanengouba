@@ -10,7 +10,7 @@ function configure(): boolean {
   if (!publicKey || !privateKey) return false;
   if (!configured) {
     webpush.setVapidDetails(
-      process.env.VAPID_SUBJECT || "mailto:admin@edubinkongsamba.local",
+      process.env.VAPID_SUBJECT || "mailto:admin@edumanengouba.local",
       publicKey,
       privateKey
     );

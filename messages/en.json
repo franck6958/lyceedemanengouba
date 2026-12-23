@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "EDUBINKONGSAMBA",
-    "tagline": "Nkongsamba Bilingual High School"
+    "name": "EDUMANENGOUBA",
+    "tagline": "Manengouba High School"
   },
   "theme": {
     "toggle": "Toggle theme"
@@ -9,7 +9,7 @@
   "auth": {
     "login": {
       "title": "Sign in",
-      "subtitle": "Access your EDUBINKONGSAMBA workspace",
+      "subtitle": "Access your EDUMANENGOUBA workspace",
       "email": "Email address",
       "password": "Password",
       "submit": "Sign in",
@@ -26,7 +26,7 @@
     },
     "signup": {
       "title": "Create an account",
-      "subtitle": "Join the EDUBINKONGSAMBA workspace",
+      "subtitle": "Join the EDUMANENGOUBA workspace",
       "email": "Email address",
       "password": "Password",
       "confirmPassword": "Confirm password",
@@ -42,7 +42,7 @@
       "newHereText": "Create your account to follow schooling and join the school.",
       "newHereCta": "Create an account",
       "welcomeBackTitle": "Welcome back!",
-      "welcomeBackText": "Sign in to get back to your EDUBINKONGSAMBA workspace.",
+      "welcomeBackText": "Sign in to get back to your EDUMANENGOUBA workspace.",
       "welcomeBackCta": "Sign in"
     },
     "switch": {
@@ -253,7 +253,7 @@
     }
   },
   "pwa": {
-    "installTitle": "Install EDUBINKONGSAMBA",
+    "installTitle": "Install EDUMANENGOUBA",
     "installText": "Add the app to your home screen for quick access.",
     "installIos": "Tap Share, then \"Add to Home Screen\".",
     "install": "Install",
@@ -347,7 +347,7 @@
   "dashboard": {
     "welcome": "Hello, {name}",
     "role": "Role: {role}",
-    "subtitle": "This is your EDUBINKONGSAMBA workspace. Jump straight to your modules below.",
+    "subtitle": "This is your EDUMANENGOUBA workspace. Jump straight to your modules below.",
     "quickAccessTitle": "Quick access",
     "quickAccessSubtitle": "Your available modules",
     "tiles": {

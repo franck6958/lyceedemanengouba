@@ -1,7 +1,7 @@
 import { GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** EDUBINKONGSAMBA monogram — a gradient tile with a graduation-cap glyph. */
+/** EDUMANENGOUBA monogram — a gradient tile with a graduation-cap glyph. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span

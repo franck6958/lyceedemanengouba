@@ -57,6 +57,7 @@ import type {
 } from "@/lib/generated/prisma/client";
 import {
   createUserAccountSchema,
+  NEW_STAFF,
   type CreateUserAccountValues,
 } from "@/lib/validation/users";
 import {
@@ -165,6 +166,7 @@ export function UsersManager({
   });
 
   const role = useWatch({ control, name: "role" });
+  const staffId = useWatch({ control, name: "staff_id" });
 
   const onSubmit = (values: CreateUserAccountValues) => {
     startTransition(async () => {
@@ -219,12 +221,20 @@ export function UsersManager({
               <div className="flex flex-col gap-1.5">
                 <Label>{t("role")}</Label>
                 <Select
-                  onValueChange={(value) =>
+                  onValueChange={(value) => {
                     setValue(
                       "role",
                       value as CreateUserAccountValues["role"]
-                    )
-                  }
+                    );
+                    // A teacher needs a staff record: when none is free, go
+                    // straight to creating one.
+                    setValue(
+                      "staff_id",
+                      value === "enseignant" && staff.length === 0
+                        ? NEW_STAFF
+                        : undefined
+                    );
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="—" />
@@ -271,12 +281,16 @@ export function UsersManager({
                 <div className="flex flex-col gap-1.5">
                   <Label>{t("linkedStaff")}</Label>
                   <Select
-                    onValueChange={(value) => setValue("staff_id", value)}
+                    value={staffId ?? ""}
+                    onValueChange={(value) =>
+                      setValue("staff_id", value, { shouldValidate: true })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="—" />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value={NEW_STAFF}>{t("newStaff")}</SelectItem>
                       {staff.map((s) => (
                         <SelectItem key={s.id} value={s.id}>
                           {s.lastName} {s.firstName}
@@ -288,6 +302,41 @@ export function UsersManager({
                     <p className="text-sm text-destructive">
                       {errors.staff_id.message}
                     </p>
+                  )}
+                  {staffId === NEW_STAFF && (
+                    <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="staff_last_name">
+                          {t("staffLastName")}
+                        </Label>
+                        <Input
+                          id="staff_last_name"
+                          {...register("staff_last_name")}
+                        />
+                        {errors.staff_last_name && (
+                          <p className="text-sm text-destructive">
+                            {errors.staff_last_name.message}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="staff_first_name">
+                          {t("staffFirstName")}
+                        </Label>
+                        <Input
+                          id="staff_first_name"
+                          {...register("staff_first_name")}
+                        />
+                        {errors.staff_first_name && (
+                          <p className="text-sm text-destructive">
+                            {errors.staff_first_name.message}
+                          </p>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground sm:col-span-2">
+                        {t("newStaffHint")}
+                      </p>
+                    </div>
                   )}
                 </div>
               )}

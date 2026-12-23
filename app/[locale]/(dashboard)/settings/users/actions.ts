@@ -9,6 +9,7 @@ import { logAudit } from "@/lib/audit";
 import { passwordSchema } from "@/lib/validation/auth";
 import {
   createUserAccountSchema,
+  NEW_STAFF,
   type CreateUserAccountValues,
 } from "@/lib/validation/users";
 
@@ -28,6 +29,15 @@ function linkFieldForRole(role: UserRole): LinkField {
   return "staffId";
 }
 
+/** Position given to a staff record created together with its account. */
+const STAFF_POSITIONS: Partial<Record<UserRole, string>> = {
+  super_admin: "Administrateur",
+  direction: "Direction",
+  censeur: "Censeur",
+  secretariat: "Secrétariat",
+  enseignant: "Enseignant",
+};
+
 /** Map a Prisma unique-constraint failure to a stable, translatable error code. */
 function mapCreateError(error: unknown): string {
   if (
@@ -36,14 +46,13 @@ function mapCreateError(error: unknown): string {
     "code" in error &&
     (error as { code?: string }).code === "P2002"
   ) {
-    const target = (error as { meta?: { target?: unknown } }).meta?.target;
-    const fields = Array.isArray(target)
-      ? target.map(String)
-      : [String(target ?? "")];
-    if (fields.some((f) => f.includes("email"))) return "email_taken";
-    if (fields.some((f) => f.includes("staffId"))) return "staff_linked";
-    if (fields.some((f) => f.includes("studentId"))) return "student_linked";
-    if (fields.some((f) => f.includes("guardianId"))) return "guardian_linked";
+    // Where the violated constraint is named depends on the Prisma driver
+    // adapter, so look for the column anywhere in the metadata.
+    const meta = JSON.stringify((error as { meta?: unknown }).meta ?? "");
+    if (meta.includes("email")) return "email_taken";
+    if (meta.includes("staffId")) return "staff_linked";
+    if (meta.includes("studentId")) return "student_linked";
+    if (meta.includes("guardianId")) return "guardian_linked";
   }
   return "unknown";
 }
@@ -60,31 +69,51 @@ export async function createUserAccount(values: CreateUserAccountValues) {
 
   // Only ever persist the link that belongs to the selected role, so a link
   // left over in the form from a previous role choice can't leak through.
+  const isStaff = role !== "eleve" && role !== "parent";
   let userId: string;
+  let newStaffId: string | null = null;
   try {
-    const user = await prisma.user.create({
-      data: {
-        email: parsed.data.email,
-        passwordHash,
-        establishmentId: profile.establishmentId,
-        role,
-        sectionScope:
-          parsed.data.section_scope && parsed.data.section_scope !== "BOTH"
-            ? parsed.data.section_scope
-            : null,
-        staffId:
-          role === "eleve" || role === "parent"
-            ? null
-            : parsed.data.staff_id || null,
-        studentId: role === "eleve" ? parsed.data.student_id || null : null,
-        guardianId: role === "parent" ? parsed.data.guardian_id || null : null,
-      },
+    // One transaction: if the account can't be created (e-mail already used),
+    // no orphan staff record is left behind.
+    const created = await prisma.$transaction(async (db) => {
+      let staffId = isStaff ? parsed.data.staff_id || null : null;
+      const createsStaff = staffId === NEW_STAFF;
+      if (createsStaff) {
+        const staff = await db.staff.create({
+          data: {
+            establishmentId: profile.establishmentId,
+            lastName: parsed.data.staff_last_name!,
+            firstName: parsed.data.staff_first_name!,
+            email: parsed.data.email,
+            position: STAFF_POSITIONS[role] ?? role,
+          },
+        });
+        staffId = staff.id;
+      }
+      const user = await db.user.create({
+        data: {
+          email: parsed.data.email,
+          passwordHash,
+          establishmentId: profile.establishmentId,
+          role,
+          sectionScope:
+            parsed.data.section_scope && parsed.data.section_scope !== "BOTH"
+              ? parsed.data.section_scope
+              : null,
+          staffId,
+          studentId: role === "eleve" ? parsed.data.student_id || null : null,
+          guardianId: role === "parent" ? parsed.data.guardian_id || null : null,
+        },
+      });
+      return { userId: user.id, newStaffId: createsStaff ? staffId : null };
     });
-    userId = user.id;
+    userId = created.userId;
+    newStaffId = created.newStaffId;
   } catch (error) {
     return { error: mapCreateError(error) };
   }
 
+  if (newStaffId) await logAudit(profile, "create", "staff", newStaffId);
   await logAudit(profile, "create", "user_account", userId, { role });
   revalidatePath("/", "layout");
   return { success: true as const };

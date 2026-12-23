@@ -4,6 +4,18 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        // The site moved to a new address. API routes (payment callbacks), build
+        // assets and the service worker must keep answering on the old one.
+        source: "/:path((?!api/|_next/|sw\\.js$).*)",
+        has: [{ type: "host", value: "edubiobala\\.vercel\\.app" }],
+        destination: "https://lyceedumanengouba.vercel.app/:path",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

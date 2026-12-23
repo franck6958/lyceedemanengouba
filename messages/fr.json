@@ -535,5 +535,155 @@
       "pass": "Passable",
       "fail": "Insuffisant"
     }
+  },
+  "landing": {
+    "skip": "Aller au contenu",
+    "navLabel": "Sections de la page",
+    "nav": {
+      "features": "Fonctionnalités",
+      "spaces": "Espaces",
+      "faq": "Questions fréquentes"
+    },
+    "hero": {
+      "title": "Toute la vie du lycée,",
+      "highlight": "réunie au même endroit.",
+      "text": "Notes, bulletins, emplois du temps, présences, scolarité et messagerie : élèves, parents, enseignants et administration se retrouvent sur une seule plateforme.",
+      "cta": "Accéder à mon espace",
+      "secondary": "Découvrir les fonctionnalités",
+      "secure": "Accès adapté à chaque rôle",
+      "mobile": "Utilisable sur téléphone",
+      "dark": "Mode sombre"
+    },
+    "preview": {
+      "space": "Espace élève",
+      "hello": "Bonjour !",
+      "averageValue": "14,5",
+      "menu": {
+        "dashboard": "Tableau de bord",
+        "grades": "Notes",
+        "timetable": "Emploi du temps",
+        "attendance": "Assiduité",
+        "messages": "Messagerie"
+      },
+      "tiles": {
+        "average": "Moyenne",
+        "absences": "Absences",
+        "messages": "Messages"
+      },
+      "today": "Cours du jour",
+      "lessons": {
+        "maths": "Mathématiques",
+        "french": "Français",
+        "english": "Anglais"
+      },
+      "progress": "Progression",
+      "toastGrade": "Nouvelle note",
+      "toastAttendance": "Appel enregistré"
+    },
+    "facts": {
+      "label": "La plateforme en bref",
+      "spaces": {
+        "value": "4",
+        "label": "espaces dédiés"
+      },
+      "roles": {
+        "value": "7",
+        "label": "profils d'accès"
+      },
+      "languages": {
+        "value": "2",
+        "label": "langues : français et anglais"
+      }
+    },
+    "features": {
+      "title": "Tout ce dont le lycée a besoin, au même endroit",
+      "text": "Chaque information est saisie une seule fois, puis consultée par les personnes concernées.",
+      "grades": {
+        "title": "Notes & bulletins",
+        "text": "Saisie par matière et par séquence, moyennes calculées et bulletins en PDF."
+      },
+      "timetable": {
+        "title": "Emplois du temps",
+        "text": "La semaine de chaque classe et de chaque enseignant, jour par jour."
+      },
+      "attendance": {
+        "title": "Vie scolaire",
+        "text": "Appel par classe, suivi des absences et des sanctions."
+      },
+      "fees": {
+        "title": "Scolarité & paiements",
+        "text": "Frais applicables, échéances et versements enregistrés pour chaque élève."
+      },
+      "announcements": {
+        "title": "Annonces",
+        "text": "Les informations de l'établissement diffusées aux bonnes personnes."
+      },
+      "messages": {
+        "title": "Messagerie",
+        "text": "Des échanges directs entre les familles, les enseignants et l'administration."
+      }
+    },
+    "spaces": {
+      "title": "Un espace pensé pour chacun",
+      "text": "Après la connexion, chacun retrouve les menus et les informations qui le concernent.",
+      "student": {
+        "title": "Élève",
+        "text": "Suivre sa scolarité",
+        "p1": "Notes et bulletins",
+        "p2": "Emploi du temps",
+        "p3": "Absences et sanctions",
+        "p4": "Annonces du lycée"
+      },
+      "parent": {
+        "title": "Parent",
+        "text": "Accompagner ses enfants",
+        "p1": "Suivi de chaque enfant",
+        "p2": "Résultats et assiduité",
+        "p3": "Frais et versements",
+        "p4": "Messagerie avec le lycée"
+      },
+      "teacher": {
+        "title": "Enseignant",
+        "text": "Gérer ses classes",
+        "p1": "Saisie des notes",
+        "p2": "Appel en classe",
+        "p3": "Emploi du temps",
+        "p4": "Annonces et messages"
+      },
+      "admin": {
+        "title": "Administration",
+        "text": "Piloter l'établissement",
+        "p1": "Élèves, classes et personnel",
+        "p2": "Scolarité et paiements",
+        "p3": "Statistiques de réussite",
+        "p4": "Comptes et permissions"
+      }
+    },
+    "faq": {
+      "title": "Vos questions, nos réponses",
+      "account": {
+        "q": "Comment obtenir un compte ?",
+        "a": "Les comptes sont créés par l'administration du lycée. Adressez-vous à elle pour recevoir vos identifiants."
+      },
+      "children": {
+        "q": "J'ai plusieurs enfants au lycée, me faut-il plusieurs comptes ?",
+        "a": "Non. Un seul compte parent suffit : vous passez d'un enfant à l'autre depuis votre espace."
+      },
+      "phone": {
+        "q": "Puis-je l'utiliser sur mon téléphone ?",
+        "a": "Oui, depuis le navigateur. Vous pouvez aussi ajouter la plateforme à votre écran d'accueil pour l'ouvrir comme une application."
+      },
+      "language": {
+        "q": "La plateforme est-elle disponible en anglais ?",
+        "a": "Oui. Le sélecteur FR / EN permet de changer de langue à tout moment."
+      }
+    },
+    "cta": {
+      "title": "Prêt à retrouver votre espace ?",
+      "text": "Connectez-vous avec les identifiants remis par l'administration du lycée."
+    },
+    "footer": {
+      "bilingual": "Français · English"
+    }
   }
 }

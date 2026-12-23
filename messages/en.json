@@ -535,5 +535,155 @@
       "pass": "Pass",
       "fail": "Fail"
     }
+  },
+  "landing": {
+    "skip": "Skip to content",
+    "navLabel": "Page sections",
+    "nav": {
+      "features": "Features",
+      "spaces": "Spaces",
+      "faq": "FAQ"
+    },
+    "hero": {
+      "title": "All of school life,",
+      "highlight": "together in one place.",
+      "text": "Grades, report cards, timetables, attendance, fees and messages: students, parents, teachers and administration share a single platform.",
+      "cta": "Go to my space",
+      "secondary": "Explore the features",
+      "secure": "Access tailored to each role",
+      "mobile": "Works on your phone",
+      "dark": "Dark mode"
+    },
+    "preview": {
+      "space": "Student space",
+      "hello": "Hello!",
+      "averageValue": "14.5",
+      "menu": {
+        "dashboard": "Dashboard",
+        "grades": "Grades",
+        "timetable": "Timetable",
+        "attendance": "Attendance",
+        "messages": "Messages"
+      },
+      "tiles": {
+        "average": "Average",
+        "absences": "Absences",
+        "messages": "Messages"
+      },
+      "today": "Today's lessons",
+      "lessons": {
+        "maths": "Mathematics",
+        "french": "French",
+        "english": "English"
+      },
+      "progress": "Progress",
+      "toastGrade": "New grade",
+      "toastAttendance": "Attendance saved"
+    },
+    "facts": {
+      "label": "The platform at a glance",
+      "spaces": {
+        "value": "4",
+        "label": "dedicated spaces"
+      },
+      "roles": {
+        "value": "7",
+        "label": "access profiles"
+      },
+      "languages": {
+        "value": "2",
+        "label": "languages: French and English"
+      }
+    },
+    "features": {
+      "title": "Everything the school needs, in one place",
+      "text": "Information is entered once, then available to the people it concerns.",
+      "grades": {
+        "title": "Grades & report cards",
+        "text": "Entry by subject and sequence, calculated averages and PDF report cards."
+      },
+      "timetable": {
+        "title": "Timetables",
+        "text": "The week of every class and every teacher, day by day."
+      },
+      "attendance": {
+        "title": "Student life",
+        "text": "Roll call by class, with absences and sanctions on record."
+      },
+      "fees": {
+        "title": "Fees & payments",
+        "text": "Applicable fees, instalments and payments recorded for each student."
+      },
+      "announcements": {
+        "title": "Announcements",
+        "text": "School news shared with the right people."
+      },
+      "messages": {
+        "title": "Messages",
+        "text": "Direct conversations between families, teachers and administration."
+      }
+    },
+    "spaces": {
+      "title": "A space designed for everyone",
+      "text": "After signing in, each person finds the menus and information that concern them.",
+      "student": {
+        "title": "Student",
+        "text": "Follow your schooling",
+        "p1": "Grades and report cards",
+        "p2": "Timetable",
+        "p3": "Absences and sanctions",
+        "p4": "School announcements"
+      },
+      "parent": {
+        "title": "Parent",
+        "text": "Support your children",
+        "p1": "Follow each child",
+        "p2": "Results and attendance",
+        "p3": "Fees and payments",
+        "p4": "Messages with the school"
+      },
+      "teacher": {
+        "title": "Teacher",
+        "text": "Manage your classes",
+        "p1": "Grade entry",
+        "p2": "Roll call",
+        "p3": "Timetable",
+        "p4": "Announcements and messages"
+      },
+      "admin": {
+        "title": "Administration",
+        "text": "Run the school",
+        "p1": "Students, classes and staff",
+        "p2": "Fees and payments",
+        "p3": "Success statistics",
+        "p4": "Accounts and permissions"
+      }
+    },
+    "faq": {
+      "title": "Your questions, answered",
+      "account": {
+        "q": "How do I get an account?",
+        "a": "Accounts are created by the school administration. Contact them to receive your sign-in details."
+      },
+      "children": {
+        "q": "I have several children at the school. Do I need several accounts?",
+        "a": "No. One parent account is enough: you switch between children from your space."
+      },
+      "phone": {
+        "q": "Can I use it on my phone?",
+        "a": "Yes, in your browser. You can also add the platform to your home screen and open it like an app."
+      },
+      "language": {
+        "q": "Is the platform available in French?",
+        "a": "Yes. Use the FR / EN selector to change language at any time."
+      }
+    },
+    "cta": {
+      "title": "Ready to get back to your space?",
+      "text": "Sign in with the details provided by the school administration."
+    },
+    "footer": {
+      "bilingual": "Français · English"
+    }
   }
 }

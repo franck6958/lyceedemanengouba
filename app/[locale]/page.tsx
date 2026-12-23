@@ -1,10 +1,465 @@
-import { redirect } from "@/i18n/navigation";
+import { getTranslations } from "next-intl/server";
+import {
+  ArrowRight,
+  BookOpen,
+  Building2,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ClipboardList,
+  GraduationCap,
+  Languages,
+  LayoutDashboard,
+  Megaphone,
+  MessagesSquare,
+  Moon,
+  ShieldCheck,
+  Smartphone,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { chipTone } from "@/lib/chip-tone";
+import { cn } from "@/lib/utils";
 
-export default async function RootPage({
-  params,
+const SECTIONS = ["features", "spaces", "faq"] as const;
+
+const FEATURES = [
+  { key: "grades", icon: ClipboardList },
+  { key: "timetable", icon: CalendarDays },
+  { key: "attendance", icon: ShieldCheck },
+  { key: "fees", icon: Wallet },
+  { key: "announcements", icon: Megaphone },
+  { key: "messages", icon: MessagesSquare },
+] as const;
+
+const SPACES = [
+  { key: "student", icon: GraduationCap },
+  { key: "parent", icon: Users },
+  { key: "teacher", icon: BookOpen },
+  { key: "admin", icon: Building2 },
+] as const;
+
+const POINTS = ["p1", "p2", "p3", "p4"] as const;
+const QUESTIONS = ["account", "children", "phone", "language"] as const;
+const FACTS = ["spaces", "roles", "languages"] as const;
+
+function SectionHeading({
+  eyebrow,
+  title,
+  text,
 }: {
-  params: Promise<{ locale: string }>;
+  eyebrow: string;
+  title: string;
+  text?: string;
 }) {
-  const { locale } = await params;
-  redirect({ href: "/dashboard", locale });
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 className="mt-3 text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-balance sm:text-[2.5rem]">
+        {title}
+      </h2>
+      {text && (
+        <p className="mt-4 leading-relaxed text-muted-foreground">{text}</p>
+      )}
+    </div>
+  );
+}
+
+/** Decorative mock of the student dashboard; the figures are illustrative. */
+async function AppPreview() {
+  const t = await getTranslations("landing.preview");
+  const tApp = await getTranslations("app");
+  const menu = [
+    { key: "dashboard", icon: LayoutDashboard },
+    { key: "grades", icon: ClipboardList },
+    { key: "timetable", icon: CalendarDays },
+    { key: "attendance", icon: ShieldCheck },
+    { key: "messages", icon: MessagesSquare },
+  ] as const;
+  const lessons = [
+    { time: "08:00", key: "maths", tone: "border-primary bg-brand-soft" },
+    { time: "10:00", key: "french", tone: "border-(--mint) bg-(--mint-soft)" },
+    { time: "13:00", key: "english", tone: "border-(--aqua) bg-(--aqua-soft)" },
+  ] as const;
+  const tiles = [
+    { key: "average", value: t("averageValue") },
+    { key: "absences", value: "1" },
+    { key: "messages", value: "3" },
+  ] as const;
+
+  return (
+    <div aria-hidden className="relative select-none">
+      <div className="absolute -inset-6 rounded-[2.25rem] bg-gradient-to-br from-[#a978fa]/25 via-[#2dd4bf]/15 to-[#22d3ee]/25 blur-2xl" />
+      <div className="relative overflow-hidden rounded-[1.6rem] border bg-card shadow-xl">
+        <div className="h-1.5 bg-grad-tri" />
+        <div className="flex">
+          <div className="hidden w-40 shrink-0 border-r p-3 sm:block">
+            <div className="mb-4 flex items-center gap-2">
+              <BrandMark className="size-6 rounded-lg" />
+              <span className="text-xs font-bold">{tApp("name")}</span>
+            </div>
+            {menu.map(({ key, icon: Icon }, i) => (
+              <div
+                key={key}
+                className={cn(
+                  "mb-1 flex items-center gap-2 rounded-xl px-2 py-1.5 text-[0.65rem] font-medium",
+                  i === 0
+                    ? "bg-grad-nav text-white dark:text-[#140f22]"
+                    : "text-muted-foreground"
+                )}
+              >
+                <span
+                  className={cn(
+                    "grid size-5 shrink-0 place-items-center rounded-md",
+                    i === 0 ? "bg-white/25" : chipTone(i)
+                  )}
+                >
+                  <Icon className="size-3" />
+                </span>
+                {t(`menu.${key}`)}
+              </div>
+            ))}
+          </div>
+          <div className="min-w-0 flex-1 bg-background/60 p-4 sm:p-5">
+            <p className="eyebrow text-[0.65rem]">{t("space")}</p>
+            <p className="mt-1 text-lg font-bold">{t("hello")}</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {tiles.map(({ key, value }, i) => (
+                <div key={key} className="rounded-2xl border bg-card p-2.5">
+                  <span
+                    className={cn("mb-1.5 block size-5 rounded-lg", chipTone(i))}
+                  />
+                  <p className="truncate text-[0.6rem] text-muted-foreground">
+                    {t(`tiles.${key}`)}
+                  </p>
+                  <p className="text-base font-bold">{value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 rounded-2xl border bg-card p-3">
+              <p className="text-[0.7rem] font-bold">{t("today")}</p>
+              {lessons.map(({ time, key, tone }) => (
+                <div key={key} className="mt-2 flex items-center gap-2">
+                  <span className="w-9 text-[0.6rem] font-semibold text-muted-foreground">
+                    {time}
+                  </span>
+                  <span
+                    className={cn(
+                      "flex-1 rounded-lg border-l-[3px] px-2 py-1 text-[0.65rem] font-semibold",
+                      tone
+                    )}
+                  >
+                    {t(`lessons.${key}`)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 rounded-2xl border bg-card p-3">
+              <p className="text-[0.65rem] font-bold">{t("progress")}</p>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                <span className="block h-full w-[72%] rounded-full bg-grad-brand" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute -top-7 right-6 hidden items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
+        <span className="chip-lavender grid size-9 place-items-center rounded-xl">
+          <ClipboardList className="size-4" />
+        </span>
+        <span className="text-[0.7rem] font-bold">{t("toastGrade")}</span>
+      </div>
+      <div className="absolute -bottom-7 left-8 hidden items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
+        <span className="chip-mint grid size-9 place-items-center rounded-xl">
+          <Check className="size-4" />
+        </span>
+        <span className="text-[0.7rem] font-bold">{t("toastAttendance")}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Public home page. Signed-in users are sent to /dashboard by `proxy.ts`. */
+export default async function HomePage() {
+  const t = await getTranslations("landing");
+  const tApp = await getTranslations("app");
+  const tAuth = await getTranslations("auth");
+
+  return (
+    <div className="min-h-svh bg-background">
+      <a
+        href="#content"
+        className="sr-only z-70 rounded-lg bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        {t("skip")}
+      </a>
+      <div aria-hidden className="fixed inset-x-0 top-0 z-60 h-1 bg-grad-tri" />
+
+      <header className="glass sticky top-0 z-50">
+        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-4 px-5 pt-1 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <BrandMark className="size-9" />
+            <span className="text-xl font-bold tracking-[-0.03em]">
+              {tApp("name")}
+            </span>
+          </Link>
+          <nav
+            aria-label={t("navLabel")}
+            className="ml-6 hidden items-center gap-1 lg:flex"
+          >
+            {SECTIONS.map((id) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand-ink"
+              >
+                {t(`nav.${id}`)}
+              </a>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            <LocaleSwitcher />
+            <Button asChild className="hidden sm:inline-flex">
+              <Link href="/login">
+                {tAuth("login.submit")}
+                <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main id="content">
+        <section className="bg-landing relative overflow-hidden">
+          <div aria-hidden className="bg-landing-grid absolute inset-0" />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
+            <div className="animate-in-up">
+              <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3.5 py-1.5 text-xs font-semibold text-brand-ink">
+                <span aria-hidden className="size-2 rounded-full bg-(--mint)" />
+                {tApp("tagline")}
+              </span>
+              <h1 className="mt-6 text-[2.5rem] font-bold leading-[1.05] tracking-[-0.035em] text-balance sm:text-[3.5rem]">
+                {t("hero.title")}{" "}
+                <span className="bg-grad-tri bg-clip-text text-transparent">
+                  {t("hero.highlight")}
+                </span>
+              </h1>
+              <p className="mt-6 max-w-xl leading-relaxed text-muted-foreground sm:text-lg">
+                {t("hero.text")}
+              </p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg" className="h-12">
+                  <Link href="/login">
+                    {t("hero.cta")}
+                    <ArrowRight />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="h-12">
+                  <a href="#features">{t("hero.secondary")}</a>
+                </Button>
+              </div>
+              <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-muted-foreground [&_svg]:size-4 [&_svg]:text-(--mint)">
+                <li className="flex items-center gap-2">
+                  <ShieldCheck aria-hidden />
+                  {t("hero.secure")}
+                </li>
+                <li className="flex items-center gap-2">
+                  <Smartphone aria-hidden />
+                  {t("hero.mobile")}
+                </li>
+                <li className="flex items-center gap-2">
+                  <Moon aria-hidden />
+                  {t("hero.dark")}
+                </li>
+              </ul>
+            </div>
+            <AppPreview />
+          </div>
+        </section>
+
+        <section aria-label={t("facts.label")} className="border-y bg-card">
+          <dl className="mx-auto grid max-w-4xl grid-cols-3 gap-4 px-5 py-10 text-center sm:px-8">
+            {FACTS.map((key) => (
+              <div key={key} className="flex flex-col-reverse gap-2">
+                <dt className="text-xs font-medium text-muted-foreground sm:text-sm">
+                  {t(`facts.${key}.label`)}
+                </dt>
+                <dd className="mx-auto w-fit bg-grad-brand bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
+                  {t(`facts.${key}.value`)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section
+          id="features"
+          className="mx-auto max-w-7xl scroll-mt-16 px-5 py-20 sm:px-8 lg:py-28"
+        >
+          <SectionHeading
+            eyebrow={t("nav.features")}
+            title={t("features.title")}
+            text={t("features.text")}
+          />
+          <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(({ key, icon: Icon }, i) => (
+              <li
+                key={key}
+                className="flex gap-4 rounded-2xl border bg-card p-5 shadow-sm"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-11 shrink-0 place-items-center rounded-2xl",
+                    chipTone(i)
+                  )}
+                >
+                  <Icon className="size-5" />
+                </span>
+                <div>
+                  <h3 className="font-bold">{t(`features.${key}.title`)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {t(`features.${key}.text`)}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section
+          id="spaces"
+          className="scroll-mt-16 border-y bg-card/60 py-20 lg:py-28"
+        >
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <SectionHeading
+              eyebrow={t("nav.spaces")}
+              title={t("spaces.title")}
+              text={t("spaces.text")}
+            />
+            <div className="mt-14 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {SPACES.map(({ key, icon: Icon }, i) => (
+                <article
+                  key={key}
+                  className="overflow-hidden rounded-2xl border bg-card shadow-sm"
+                >
+                  <header
+                    className={cn("flex items-center gap-3 p-5", chipTone(i))}
+                  >
+                    <span
+                      aria-hidden
+                      className="grid size-11 shrink-0 place-items-center rounded-full bg-card"
+                    >
+                      <Icon className="size-5" />
+                    </span>
+                    <div className="text-foreground">
+                      <h3 className="text-lg font-bold">
+                        {t(`spaces.${key}.title`)}
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        {t(`spaces.${key}.text`)}
+                      </p>
+                    </div>
+                  </header>
+                  <ul className="flex flex-col gap-3 p-5">
+                    {POINTS.map((point) => (
+                      <li key={point} className="flex items-start gap-2.5 text-sm">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "grid size-5 shrink-0 place-items-center rounded-full",
+                            chipTone(i)
+                          )}
+                        >
+                          <Check className="size-3" />
+                        </span>
+                        {t(`spaces.${key}.${point}`)}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="faq"
+          className="mx-auto max-w-3xl scroll-mt-16 px-5 py-20 sm:px-8 lg:py-28"
+        >
+          <SectionHeading eyebrow={t("nav.faq")} title={t("faq.title")} />
+          <div className="mt-12 flex flex-col gap-3">
+            {QUESTIONS.map((key) => (
+              <details
+                key={key}
+                className="group rounded-2xl border bg-card shadow-sm"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                  {t(`faq.${key}.q`)}
+                  <ChevronDown
+                    aria-hidden
+                    className="size-5 shrink-0 text-primary transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground">
+                  {t(`faq.${key}.a`)}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-28">
+          <div className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-14 text-center text-white sm:px-12 sm:py-20">
+            <div aria-hidden className="absolute inset-0">
+              <span className="blob -right-16 -top-20 size-64 bg-white/10" />
+              <span className="blob -bottom-20 -left-16 size-56 bg-[#2dd4bf]/25 [animation-duration:12s]" />
+            </div>
+            <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
+              <h2 className="text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-balance sm:text-[2.6rem]">
+                {t("cta.title")}
+              </h2>
+              <p className="text-white/80">{t("cta.text")}</p>
+              <Button
+                asChild
+                size="lg"
+                variant="secondary"
+                className="mt-2 h-12 bg-white text-[#6d3fd1] hover:bg-white/90"
+              >
+                <Link href="/login">
+                  {tAuth("login.submit")}
+                  <ArrowRight />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t bg-card">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:px-8">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="size-8" />
+            <div className="leading-tight">
+              <p className="font-bold text-foreground">{tApp("name")}</p>
+              <p className="text-xs">{tApp("tagline")}</p>
+            </div>
+          </div>
+          <p className="flex items-center gap-2 sm:ml-auto">
+            <Languages aria-hidden className="size-4" />
+            {t("footer.bilingual")}
+          </p>
+          <p>
+            © {new Date().getFullYear()} {tApp("name")}
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
 }

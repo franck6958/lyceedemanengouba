@@ -14,12 +14,11 @@ export async function PortalHeader({
   const t = await getTranslations("portal");
 
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-brand-gradient p-6 text-primary-foreground shadow-lg">
-      <div aria-hidden className="absolute inset-0 bg-dots opacity-[0.15]" />
-      <div className="relative flex flex-wrap items-center justify-between gap-4">
+    <section className="rounded-2xl border bg-grad-soft p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-1 text-sm text-primary-foreground/80">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {active.lastName} {active.firstName} · {t("matricule")}{" "}
             {active.matricule}
           </p>

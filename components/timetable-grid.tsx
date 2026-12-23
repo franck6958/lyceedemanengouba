@@ -47,7 +47,7 @@ export function TimetableGrid({
         return (
           <div
             key={day}
-            className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3"
+            className="flex flex-col gap-2 rounded-2xl border bg-muted/50 p-3"
           >
             <p className="text-sm font-semibold">{label}</p>
             {items.length === 0 ? (
@@ -56,7 +56,7 @@ export function TimetableGrid({
               items.map((l) => (
                 <div
                   key={l.id}
-                  className="rounded-md border bg-card p-2 text-xs shadow-sm"
+                  className="rounded-xl border border-l-4 border-l-primary bg-card p-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-medium text-muted-foreground">

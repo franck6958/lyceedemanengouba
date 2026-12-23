@@ -19,9 +19,9 @@ export const proxy = auth((req) => {
   const response = handleI18nRouting(req);
 
   const { locale, path } = localeAndPath(req.nextUrl.pathname);
-  const isPublicPath = PUBLIC_PATH_PREFIXES.some((prefix) =>
-    path.startsWith(prefix)
-  );
+  const isHome = path === "/";
+  const isPublicPath =
+    isHome || PUBLIC_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
 
   if (!req.auth && !isPublicPath) {
     const loginUrl = req.nextUrl.clone();
@@ -29,7 +29,7 @@ export const proxy = auth((req) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (req.auth && path.startsWith("/login")) {
+  if (req.auth && (isHome || path.startsWith("/login"))) {
     const dashboardUrl = req.nextUrl.clone();
     dashboardUrl.pathname = `/${locale}/dashboard`;
     return NextResponse.redirect(dashboardUrl);

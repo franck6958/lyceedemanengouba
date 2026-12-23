@@ -1,13 +1,26 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
+import {
+  BookOpen,
+  CalendarCheck,
+  ChevronRight,
+  GraduationCap,
+  Library,
+  type LucideIcon,
+  TrendingUp,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { navIcon } from "@/components/nav-icons";
+import { StatTile } from "@/components/stat-tile";
+import { chipTone } from "@/lib/chip-tone";
+import { cn } from "@/lib/utils";
 import { requireSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { computeEstablishmentStats } from "@/lib/stats";
 import { NAV_ITEMS } from "@/lib/nav";
 
-type Tile = { label: string; value: string };
+type Tile = { icon: LucideIcon; label: string; value: string };
 
 function displayName(email: string | null): string {
   const local = (email ?? "").split("@")[0] ?? "";
@@ -47,25 +60,26 @@ export default async function DashboardPage() {
     const stats = await computeEstablishmentStats(profile.establishmentId);
     if (profile.role === "secretariat") {
       tiles = [
-        { label: tt("students"), value: String(stats.studentCount) },
-        { label: tt("staff"), value: String(stats.staffCount) },
-        { label: tt("feeCollection"), value: pct(stats.feeCollectionRate) },
+        { icon: GraduationCap, label: tt("students"), value: String(stats.studentCount) },
+        { icon: Users, label: tt("staff"), value: String(stats.staffCount) },
+        { icon: Wallet, label: tt("feeCollection"), value: pct(stats.feeCollectionRate) },
       ];
     } else if (profile.role === "censeur") {
       tiles = [
-        { label: tt("students"), value: String(stats.studentCount) },
-        { label: tt("passRate"), value: pct(stats.overallPassRate) },
+        { icon: GraduationCap, label: tt("students"), value: String(stats.studentCount) },
+        { icon: TrendingUp, label: tt("passRate"), value: pct(stats.overallPassRate) },
         {
+          icon: CalendarCheck,
           label: tt("justifiedAbsences"),
           value: pct(stats.absenceJustificationRate),
         },
       ];
     } else {
       tiles = [
-        { label: tt("students"), value: String(stats.studentCount) },
-        { label: tt("staff"), value: String(stats.staffCount) },
-        { label: tt("passRate"), value: pct(stats.overallPassRate) },
-        { label: tt("feeCollection"), value: pct(stats.feeCollectionRate) },
+        { icon: GraduationCap, label: tt("students"), value: String(stats.studentCount) },
+        { icon: Users, label: tt("staff"), value: String(stats.staffCount) },
+        { icon: TrendingUp, label: tt("passRate"), value: pct(stats.overallPassRate) },
+        { icon: Wallet, label: tt("feeCollection"), value: pct(stats.feeCollectionRate) },
       ];
     }
   } else if (profile.role === "enseignant" && profile.staffId) {
@@ -75,10 +89,12 @@ export default async function DashboardPage() {
     });
     tiles = [
       {
+        icon: BookOpen,
         label: tt("myClasses"),
         value: String(new Set(assignments.map((a) => a.classId)).size),
       },
       {
+        icon: Library,
         label: tt("mySubjects"),
         value: String(new Set(assignments.map((a) => a.subjectId)).size),
       },
@@ -87,42 +103,25 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Welcome hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-brand-gradient p-6 text-primary-foreground shadow-lg sm:p-8">
-        <div aria-hidden className="absolute inset-0 bg-dots opacity-[0.15]" />
-        <div
-          aria-hidden
-          className="absolute -right-16 -top-20 size-72 rounded-full bg-white/15 blur-3xl"
-        />
-        <div className="relative flex flex-col gap-4">
-          <p className="text-sm text-primary-foreground/70 first-letter:uppercase">
-            {today}
-          </p>
-          <div className="flex flex-col gap-2">
-            <h1 className="font-serif text-2xl font-medium tracking-tight sm:text-3xl">
-              {t("dashboard.welcome", { name })}
-            </h1>
-            <p className="max-w-xl text-sm text-primary-foreground/80">
-              {t("dashboard.subtitle")}
-            </p>
-          </div>
-          <span className="w-fit rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium">
-            {t(`roles.${profile.role}`)}
-          </span>
-        </div>
+      {/* Welcome */}
+      <section className="flex flex-col gap-2">
+        <p className="eyebrow">{t(`roles.${profile.role}`)}</p>
+        <h1 className="text-[1.7rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2rem]">
+          {t("dashboard.welcome", { name })}
+        </h1>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          {t("dashboard.subtitle")}
+        </p>
+        <p className="text-sm text-muted-foreground first-letter:uppercase">
+          {today}
+        </p>
       </section>
 
       {/* Role KPIs */}
       {tiles.length > 0 && (
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {tiles.map((tile) => (
-            <div
-              key={tile.label}
-              className="rounded-xl border bg-card p-4 shadow-sm"
-            >
-              <p className="text-sm text-muted-foreground">{tile.label}</p>
-              <p className="mt-1 text-2xl font-semibold">{tile.value}</p>
-            </div>
+          {tiles.map((tile, i) => (
+            <StatTile key={tile.label} tone={i} {...tile} />
           ))}
         </section>
       )}
@@ -130,7 +129,7 @@ export default async function DashboardPage() {
       {/* Quick access */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-lg font-semibold tracking-tight">
+          <h2 className="text-xl font-bold tracking-tight">
             {t("dashboard.quickAccessTitle")}
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -138,19 +137,24 @@ export default async function DashboardPage() {
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shortcuts.map((item) => {
+          {shortcuts.map((item, i) => {
             const Icon = navIcon(item.icon);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="group relative flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+                className="group relative flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
               >
-                <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <span
+                  className={cn(
+                    "grid size-11 place-items-center rounded-2xl",
+                    chipTone(i)
+                  )}
+                >
                   <Icon className="size-5" />
                 </span>
                 <div className="pr-6">
-                  <h3 className="font-semibold tracking-tight">
+                  <h3 className="font-bold tracking-tight">
                     {t(`nav.${item.labelKey}`)}
                   </h3>
                   <p className="mt-1 text-sm text-muted-foreground">

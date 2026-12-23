@@ -45,11 +45,11 @@ export default async function AccountPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-lg font-bold text-primary-foreground shadow-md ring-1 ring-white/15">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-grad-nav text-lg font-bold text-white dark:text-[#140f22]">
           {initials(profile.email)}
         </span>
         <div className="min-w-0">
-          <h1 className="truncate font-serif text-2xl font-medium tracking-tight">
+          <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">
             {t("account.title")}
           </h1>
           <p className="truncate text-sm text-muted-foreground">

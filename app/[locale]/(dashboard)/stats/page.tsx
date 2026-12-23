@@ -1,22 +1,19 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Download } from "lucide-react";
+import {
+  CalendarCheck,
+  Download,
+  GraduationCap,
+  TrendingUp,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { StatTile } from "@/components/stat-tile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { computeEstablishmentStats } from "@/lib/stats";
 
 function formatPercent(value: number | null) {
   return value === null ? "—" : `${value.toFixed(0)} %`;
-}
-
-function StatTile({ label, value }: { label: string; value: string }) {
-  return (
-    <Card>
-      <CardContent className="pt-6">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-2xl font-semibold">{value}</p>
-      </CardContent>
-    </Card>
-  );
 }
 
 function PassBar({
@@ -34,9 +31,9 @@ function PassBar({
         <span className="font-medium">{label}</span>
         <span className="text-muted-foreground">{detail}</span>
       </div>
-      <div className="h-2 w-full rounded-full bg-muted">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="h-2 rounded-full bg-primary"
+          className="h-full rounded-full bg-grad-brand"
           style={{ width: `${passRate ?? 0}%` }}
         />
       </div>
@@ -61,7 +58,7 @@ export default async function StatsPage() {
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/stats/export"
-            className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
+            className="inline-flex items-center gap-1.5 rounded-full border border-primary/65 bg-card px-4 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft dark:bg-transparent"
           >
             <Download className="size-4" />
             {tx("excel")}
@@ -69,17 +66,33 @@ export default async function StatsPage() {
         </div>
       )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <StatTile label={t("students")} value={stats.studentCount.toString()} />
-        <StatTile label={t("staff")} value={stats.staffCount.toString()} />
         <StatTile
+          icon={GraduationCap}
+          tone={0}
+          label={t("students")}
+          value={stats.studentCount.toString()}
+        />
+        <StatTile
+          icon={Users}
+          tone={1}
+          label={t("staff")}
+          value={stats.staffCount.toString()}
+        />
+        <StatTile
+          icon={TrendingUp}
+          tone={2}
           label={t("passRate")}
           value={formatPercent(stats.overallPassRate)}
         />
         <StatTile
+          icon={CalendarCheck}
+          tone={3}
           label={t("justifiedAbsences")}
           value={formatPercent(stats.absenceJustificationRate)}
         />
         <StatTile
+          icon={Wallet}
+          tone={0}
           label={t("feeCollection")}
           value={formatPercent(stats.feeCollectionRate)}
         />

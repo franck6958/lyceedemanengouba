@@ -1,8 +1,10 @@
-/** Administrative identity printed on official documents. The French name,
- *  address and phone come from the establishment settings. */
+/** Administrative identity, exactly as printed on the official report card. */
 export const SCHOOL = {
+  nameFr: "LYCEE DU MANENGOUBA",
   nameEn: "GHS-MANENGOUBA",
+  contactFr: "BP: 47 Nkongsamba Tel: (237) 33 49 15 22",
+  contactEn: "PO Box: 47 Nkongsamba Tel: (237) 33 49 15 22",
   city: "Nkongsamba",
-  region: { fr: "LITTORAL", en: "LITTORAL" },
-  department: { fr: "MOUNGO", en: "MOUNGO" },
+  region: "LITTORAL",
+  department: "MOUNGO",
 } as const;

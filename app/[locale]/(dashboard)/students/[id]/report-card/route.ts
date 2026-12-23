@@ -113,9 +113,6 @@ export async function GET(
   const buffer = await renderToBuffer(
     createElement(ReportCardDocument, {
       lang,
-      establishmentName: establishment.name,
-      establishmentAddress: establishment.address,
-      establishmentPhone: establishment.phone,
       studentName: `${student.lastName} ${student.firstName}`,
       matricule: student.matricule,
       gender: student.gender,

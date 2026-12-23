@@ -60,6 +60,31 @@ function isGroupOne(name: string): boolean {
   return !NATIONAL.test(n) && LANGUAGES.test(n);
 }
 
+/** Subject order of the official report card; other subjects come last. */
+const SUBJECT_ORDER = [
+  /^langue(?!.*nationa)|^francais|^french|orthographe|grammaire/,
+  /litterature|literature|composition|redaction/,
+  /philosoph/,
+  /anglais|english/,
+  /espagnol|spanish|allemand|german/,
+  /culture nationale|national culture/,
+  /langues? nationale|national language/,
+  /travail manuel|manual labour/,
+  /science|svt|physique|chimie|physics|chemistry|biology/,
+  /^eps\b|^e\.p\.s|sport|physical education/,
+  /informatique|computer/,
+  /^ecm\b|civique|citizenship/,
+  /geograph/,
+  /histoire|history/,
+  /math/,
+];
+
+function subjectPosition(name: string): number {
+  const n = normalize(name);
+  const index = SUBJECT_ORDER.findIndex((pattern) => pattern.test(n));
+  return index === -1 ? SUBJECT_ORDER.length : index;
+}
+
 /** Everything the report card prints about results, for one student and term. */
 export async function computeReportCard(
   studentId: string,
@@ -150,6 +175,9 @@ export async function computeReportCard(
         .map((a) => `${a.staff.lastName} ${a.staff.firstName}`),
     };
   });
+
+  // Stable sort: subjects at the same position stay in alphabetical order.
+  rows.sort((a, b) => subjectPosition(a.nameFr) - subjectPosition(b.nameFr));
 
   const toGroup = (groupRows: ReportCardRow[]): ReportCardGroup => {
     const totals = weigh(

@@ -21,16 +21,16 @@ const LABELS = {
     enrolled: "EFFECTIF",
     report: "BULLETIN",
     repeater: "REDOUBLANT",
-    year: "ANNÉE SCOLAIRE",
+    year: "ANNEE SCOLAIRE",
     matricule: "MATRICULE",
-    name: "NOMS ET PRÉNOMS",
+    name: "NOMS ET PRENOMS",
     birth: "DATE ET LIEU\nDE NAISSANCE",
-    at: "À",
+    at: "A",
     sex: "SEXE",
     male: "Masculin",
     female: "Féminin",
-    classMaster: "Prof. principal",
-    subjects: "MATIÈRES",
+    classMaster: "Prof.Principal",
+    subjects: "MATIERES",
     seq: "SEQ",
     mark: "NOTE /20",
     coef: "COEF",
@@ -40,8 +40,8 @@ const LABELS = {
     teacher: "ENSEIGNANT ET SIGNATURE",
     group: "Groupe",
     total: "TOTAL",
-    seqRecap: "RAPPEL SÉQUENCES",
-    seqAverage: "MOYENNE SÉQ.",
+    seqRecap: "RAPPEL SEQUENCES",
+    seqAverage: "MOYENNE SEQ.",
     termRecap: "RAPPEL TRIMESTRES",
     termAverage: "MOYENNE TRIM.",
     annualAverage: "MOY. ANNUELLE",
@@ -49,9 +49,9 @@ const LABELS = {
     work: "TRAVAIL",
     totalPoints: "TOTAL POINTS",
     totalCoef: "TOTAL COEF",
-    average: "MOYENNE",
+    average: "MOY.",
     classAverage: "MOY. CLASSE",
-    passCount: "NBRE MOYENNES",
+    passCount: "NBRE MOYENNE",
     best: "MOY. PREMIER",
     lowest: "MOY. DERNIER",
     conduct: "CONDUITE (année)",
@@ -59,23 +59,24 @@ const LABELS = {
     unjustified: "ABS. NON JUST.",
     detentions: "CONSIGNES",
     exclusions: "EXCLUSIONS",
-    days: "jour(s)",
+    days: "Jour(s)",
     council: "CONSEIL DE CLASSE",
     councilItems: [
-      "BLÂME TRAVAIL",
-      "AVERT. CONDUITE",
-      "BLÂME CONDUITE",
+      "BLAME TRAVAIL",
+      "AVERTS CONDUITE",
+      "BLAME CONDUITE",
       "TABLEAU D'HONNEUR",
       "ENCOURAGEMENTS",
-      "FÉLICITATIONS",
+      "FELICITATIONS",
     ],
     remarks: "OBSERVATIONS DU CONSEIL DE CLASSE",
     decision: "Décision",
-    visa: "VISA DU CHEF D'ÉTABLISSEMENT",
+    visa: "VISA DU CHEF D'ETABLISSEMENT",
+    head: "LE PROVISEUR",
     on: "le",
-    parents: "SIGNATURE DES PARENTS :",
+    parents: "SIGNATURE DES PARENTS:",
     claims:
-      "Les requêtes sont recevables une (01) semaine au plus tard après la remise des bulletins.",
+      "Les requêtes sont recevables une (01) semaine au plus tard après la remise des bulletins",
     yes: "OUI",
     no: "NON",
   },
@@ -136,6 +137,7 @@ const LABELS = {
     remarks: "CLASS COUNCIL REMARKS",
     decision: "Decision",
     visa: "PRINCIPAL'S VISA",
+    head: "THE PRINCIPAL",
     on: "",
     parents: "PARENTS' SIGNATURE:",
     claims:
@@ -252,9 +254,6 @@ function Emblem() {
 
 export type ReportCardDocumentProps = {
   lang: Lang;
-  establishmentName: string;
-  establishmentAddress: string | null;
-  establishmentPhone: string | null;
   studentName: string;
   matricule: string;
   gender: string | null;
@@ -282,13 +281,6 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
     n === null ? "" : n.toFixed(2).replace(".", lang === "fr" ? "," : ".");
   const remarkFor = (n: number | null) =>
     n === null ? "" : (REMARKS.find(([min]) => n >= min)?.[1][lang] ?? "");
-
-  const contact = [
-    props.establishmentAddress,
-    props.establishmentPhone ? `Tél : ${props.establishmentPhone}` : null,
-  ]
-    .filter(Boolean)
-    .join(" - ");
 
   // Rows shrink so that even a long subject list stays on a single page.
   const rowCount = data.groups.reduce((n, g) => n + g.rows.length + 1, 0);
@@ -429,22 +421,20 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
             <Text>REPUBLIQUE DU CAMEROUN</Text>
             <Text>Paix - Travail - Patrie</Text>
             <Text>MINISTERE DES ENSEIGNEMENTS SECONDAIRES</Text>
-            <Text>DELEGATION REGIONALE DU {SCHOOL.region.fr}</Text>
-            <Text>DELEGATION DEPARTEMENTALE DU {SCHOOL.department.fr}</Text>
-            <Text>{props.establishmentName.toUpperCase()}</Text>
-            {contact ? <Text style={{ fontSize: 7 }}>{contact}</Text> : null}
+            <Text>DELEGATION REGIONALE DU {SCHOOL.region}</Text>
+            <Text>DELEGATION DEPARTEMENTALE DU {SCHOOL.department}</Text>
+            <Text>{SCHOOL.nameFr}</Text>
+            <Text style={{ fontSize: 7 }}>{SCHOOL.contactFr}</Text>
           </View>
           <Emblem />
           <View style={s.official}>
             <Text>REPUBLIC OF CAMEROON</Text>
             <Text>Peace - Work - Fatherland</Text>
             <Text>MINISTRY OF SECONDARY EDUCATION</Text>
-            <Text>REGIONAL DELEGATION OF {SCHOOL.region.en}</Text>
-            <Text>DIVISIONAL DELEGATION OF {SCHOOL.department.en}</Text>
+            <Text>REGIONAL DELEGATION OF {SCHOOL.region}</Text>
+            <Text>DIVISIONAL DELEGATION OF {SCHOOL.department}</Text>
             <Text>{SCHOOL.nameEn}</Text>
-            {contact ? (
-              <Text style={{ fontSize: 7 }}>{contact.replace("Tél", "Tel")}</Text>
-            ) : null}
+            <Text style={{ fontSize: 7 }}>{SCHOOL.contactEn}</Text>
           </View>
         </View>
 
@@ -533,11 +523,41 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
                 </Text>
               </View>
             ))}
+            <View
+              style={{
+                width: COLUMNS.mark + COLUMNS.coef + COLUMNS.points,
+                borderRightWidth: 0.7,
+                borderColor: LINE,
+              }}
+            >
+              <View style={[s.under, { height: 11, justifyContent: "center" }]}>
+                <Text style={[s.center, { fontSize: 6.5 }]}>
+                  {data.termName}
+                </Text>
+              </View>
+              <View style={[s.row, { flex: 1, fontSize: 6 }]}>
+                {(
+                  [
+                    [t.mark, COLUMNS.mark],
+                    [t.coef, COLUMNS.coef],
+                    [t.points, COLUMNS.points],
+                  ] as const
+                ).map(([label, width], i) => (
+                  <View
+                    key={label}
+                    style={[
+                      s.cell,
+                      { width, paddingHorizontal: 1 },
+                      i === 2 ? s.last : {},
+                    ]}
+                  >
+                    <Text style={s.center}>{label}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
             {(
               [
-                [t.mark, COLUMNS.mark],
-                [t.coef, COLUMNS.coef],
-                [t.points, COLUMNS.points],
                 [t.rank, COLUMNS.rank],
                 [t.mention, COLUMNS.mention],
                 [t.teacher, COLUMNS.teacher],
@@ -545,7 +565,7 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
             ).map(([label, width], i) => (
               <View
                 key={label}
-                style={[s.cell, { width }, i === 5 ? s.last : {}]}
+                style={[s.cell, { width }, i === 2 ? s.last : {}]}
               >
                 <Text style={s.center}>{label}</Text>
               </View>
@@ -570,9 +590,9 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
                 54
               )}
               {line(t.totalCoef, num(data.coefficientTotal), 54)}
-              {line(t.average, num(data.average), 54, true)}
+              {line(`${t.average} ${data.termName}`, num(data.average), 54, true)}
               {line(
-                t.rank,
+                `${t.rank} ${data.termName}`,
                 data.rank !== null ? `${data.rank} / ${data.classSize}` : "",
                 54,
                 true
@@ -641,6 +661,7 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
                   .filter(Boolean)
                   .join(" ")}
               </Text>
+              <Text style={[s.center, { marginTop: 5 }]}>{t.head}</Text>
             </View>
           </View>
           <View

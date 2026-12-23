@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { passwordSchema } from "@/lib/validation/auth";
 
+/** staff_id value asking for a new staff record instead of an existing one. */
+export const NEW_STAFF = "new";
+
 export const createUserAccountSchema = z
   .object({
     email: z.email(),
@@ -16,6 +19,8 @@ export const createUserAccountSchema = z
     ]),
     section_scope: z.enum(["FR", "EN", "BOTH"]).optional(),
     staff_id: z.string().optional(),
+    staff_last_name: z.string().trim().max(100).optional(),
+    staff_first_name: z.string().trim().max(100).optional(),
     student_id: z.string().optional(),
     guardian_id: z.string().optional(),
   })
@@ -26,6 +31,14 @@ export const createUserAccountSchema = z
   .refine((data) => data.role !== "enseignant" || !!data.staff_id, {
     message: "Un enseignant doit être lié à une fiche personnel.",
     path: ["staff_id"],
+  })
+  .refine((data) => data.staff_id !== NEW_STAFF || !!data.staff_last_name, {
+    message: "Le nom est obligatoire.",
+    path: ["staff_last_name"],
+  })
+  .refine((data) => data.staff_id !== NEW_STAFF || !!data.staff_first_name, {
+    message: "Le prénom est obligatoire.",
+    path: ["staff_first_name"],
   })
   .refine((data) => data.role !== "parent" || !!data.guardian_id, {
     message: "Un parent doit être lié à une fiche tuteur.",

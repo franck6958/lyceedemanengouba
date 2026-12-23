@@ -50,7 +50,7 @@ function BrandBlock({
     >
       <BrandMark className="size-10" />
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-lg font-bold leading-tight tracking-[-0.03em]">{brand.name}</p>
+        <p className="truncate text-base font-bold leading-tight tracking-[-0.03em]">{brand.name}</p>
         <p className="truncate text-xs text-muted-foreground">
           {brand.tagline}
         </p>

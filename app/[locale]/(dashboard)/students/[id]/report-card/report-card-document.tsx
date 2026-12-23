@@ -1,254 +1,663 @@
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
-import type { MentionCode, SubjectAverage } from "@/lib/grades";
-
-const styles = StyleSheet.create({
-  page: { padding: 32, fontSize: 10, fontFamily: "Helvetica" },
-  header: { marginBottom: 16, textAlign: "center" },
-  bulletinHeader: { fontSize: 9, color: "#333333", marginBottom: 6 },
-  bulletinFooter: {
-    marginTop: 20,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderColor: "#cccccc",
-    fontSize: 9,
-    color: "#555555",
-    textAlign: "center",
-  },
-  title: { fontSize: 14, fontWeight: 700, marginBottom: 4 },
-  subtitle: { fontSize: 10, color: "#555555" },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  table: { display: "flex", width: "100%", borderWidth: 1, borderColor: "#cccccc" },
-  tableRow: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#cccccc" },
-  tableHeaderCell: {
-    flex: 1,
-    padding: 4,
-    fontWeight: 700,
-    backgroundColor: "#f0f0f0",
-  },
-  tableCell: { flex: 1, padding: 4 },
-  summary: {
-    marginTop: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  block: { marginTop: 12 },
-  blockLabel: { fontWeight: 700 },
-});
+import {
+  Circle,
+  Document,
+  Page,
+  Path,
+  Rect,
+  StyleSheet,
+  Svg,
+  Text,
+  View,
+} from "@react-pdf/renderer";
+import type { ReportCardData, ReportCardGroup } from "@/lib/report-card";
+import { SCHOOL } from "@/lib/school";
 
 type Lang = "fr" | "en";
 
-const LABELS: Record<Lang, Record<string, string>> = {
+const LABELS = {
   fr: {
-    reportCard: "Bulletin de notes",
-    term: "Période",
-    year: "Année",
-    student: "Élève",
-    matricule: "Matricule",
-    class: "Classe",
-    subject: "Matière",
-    coefficient: "Coefficient",
-    average: "Moyenne",
-    termAverage: "Moyenne générale",
-    rank: "Rang",
-    mention: "Mention",
-    annualAverage: "Moyenne annuelle",
-    annualRank: "Rang annuel",
-    attendance: "Assiduité",
-    absences: "Absences",
-    justified: "justifiées",
-    unjustified: "non justifiées",
-    councilRemark: "Appréciation du conseil de classe",
+    title: "BULLETIN DE NOTES",
+    class: "CLASSE",
+    enrolled: "EFFECTIF",
+    report: "BULLETIN",
+    repeater: "REDOUBLANT",
+    year: "ANNÉE SCOLAIRE",
+    matricule: "MATRICULE",
+    name: "NOMS ET PRÉNOMS",
+    birth: "DATE ET LIEU\nDE NAISSANCE",
+    at: "À",
+    sex: "SEXE",
+    male: "Masculin",
+    female: "Féminin",
+    classMaster: "Prof. principal",
+    subjects: "MATIÈRES",
+    seq: "SEQ",
+    mark: "NOTE /20",
+    coef: "COEF",
+    points: "N x C",
+    rank: "RANG",
+    mention: "MENTION",
+    teacher: "ENSEIGNANT ET SIGNATURE",
+    group: "Groupe",
+    total: "TOTAL",
+    seqRecap: "RAPPEL SÉQUENCES",
+    seqAverage: "MOYENNE SÉQ.",
+    termRecap: "RAPPEL TRIMESTRES",
+    termAverage: "MOYENNE TRIM.",
+    annualAverage: "MOY. ANNUELLE",
+    annualRank: "RANG ANNUEL",
+    work: "TRAVAIL",
+    totalPoints: "TOTAL POINTS",
+    totalCoef: "TOTAL COEF",
+    average: "MOYENNE",
+    classAverage: "MOY. CLASSE",
+    passCount: "NBRE MOYENNES",
+    best: "MOY. PREMIER",
+    lowest: "MOY. DERNIER",
+    conduct: "CONDUITE (année)",
+    absences: "ABS. TOTALES",
+    unjustified: "ABS. NON JUST.",
+    detentions: "CONSIGNES",
+    exclusions: "EXCLUSIONS",
+    days: "jour(s)",
+    council: "CONSEIL DE CLASSE",
+    councilItems: [
+      "BLÂME TRAVAIL",
+      "AVERT. CONDUITE",
+      "BLÂME CONDUITE",
+      "TABLEAU D'HONNEUR",
+      "ENCOURAGEMENTS",
+      "FÉLICITATIONS",
+    ],
+    remarks: "OBSERVATIONS DU CONSEIL DE CLASSE",
     decision: "Décision",
+    visa: "VISA DU CHEF D'ÉTABLISSEMENT",
+    on: "le",
+    parents: "SIGNATURE DES PARENTS :",
+    claims:
+      "Les requêtes sont recevables une (01) semaine au plus tard après la remise des bulletins.",
+    yes: "OUI",
+    no: "NON",
   },
   en: {
-    reportCard: "Report Card",
-    term: "Term",
-    year: "Year",
-    student: "Student",
-    matricule: "Student ID",
-    class: "Class",
-    subject: "Subject",
-    coefficient: "Coefficient",
-    average: "Average",
-    termAverage: "Term Average",
-    rank: "Rank",
-    mention: "Grade",
-    annualAverage: "Annual Average",
-    annualRank: "Annual Rank",
-    attendance: "Attendance",
-    absences: "Absences",
-    justified: "justified",
-    unjustified: "unjustified",
-    councilRemark: "Class council remark",
+    title: "REPORT CARD",
+    class: "CLASS",
+    enrolled: "ENROLMENT",
+    report: "REPORT",
+    repeater: "REPEATER",
+    year: "SCHOOL YEAR",
+    matricule: "STUDENT ID",
+    name: "FULL NAME",
+    birth: "DATE AND PLACE\nOF BIRTH",
+    at: "AT",
+    sex: "SEX",
+    male: "Male",
+    female: "Female",
+    classMaster: "Class master",
+    subjects: "SUBJECTS",
+    seq: "SEQ",
+    mark: "MARK /20",
+    coef: "COEF",
+    points: "M x C",
+    rank: "RANK",
+    mention: "REMARK",
+    teacher: "TEACHER AND SIGNATURE",
+    group: "Group",
+    total: "TOTAL",
+    seqRecap: "SEQUENCE SUMMARY",
+    seqAverage: "AVERAGE SEQ.",
+    termRecap: "TERM SUMMARY",
+    termAverage: "AVERAGE TERM",
+    annualAverage: "ANNUAL AVG.",
+    annualRank: "ANNUAL RANK",
+    work: "WORK",
+    totalPoints: "TOTAL POINTS",
+    totalCoef: "TOTAL COEF",
+    average: "AVERAGE",
+    classAverage: "CLASS AVG.",
+    passCount: "NO. PASSED",
+    best: "HIGHEST AVG.",
+    lowest: "LOWEST AVG.",
+    conduct: "CONDUCT (year)",
+    absences: "TOTAL ABSENCES",
+    unjustified: "UNJUSTIFIED",
+    detentions: "DETENTIONS",
+    exclusions: "SUSPENSIONS",
+    days: "day(s)",
+    council: "CLASS COUNCIL",
+    councilItems: [
+      "WORK WARNING",
+      "CONDUCT WARNING",
+      "CONDUCT BLAME",
+      "HONOUR ROLL",
+      "ENCOURAGEMENTS",
+      "CONGRATULATIONS",
+    ],
+    remarks: "CLASS COUNCIL REMARKS",
     decision: "Decision",
+    visa: "PRINCIPAL'S VISA",
+    on: "",
+    parents: "PARENTS' SIGNATURE:",
+    claims:
+      "Complaints are accepted no later than one (01) week after report cards are issued.",
+    yes: "YES",
+    no: "NO",
   },
 };
 
-const MENTIONS: Record<Lang, Record<MentionCode, string>> = {
-  fr: {
-    excellent: "Excellent",
-    very_good: "Très Bien",
-    good: "Bien",
-    fairly_good: "Assez Bien",
-    pass: "Passable",
-    fail: "Insuffisant",
+/** Lowest average for each remark, best first. */
+const REMARKS: [number, Record<Lang, string>][] = [
+  [18, { fr: "Excellent", en: "Excellent" }],
+  [16, { fr: "Très Bien", en: "Very Good" }],
+  [14, { fr: "Bien", en: "Good" }],
+  [12, { fr: "Assez Bien", en: "Fairly Good" }],
+  [10, { fr: "Passable", en: "Pass" }],
+  [9, { fr: "Médiocre", en: "Mediocre" }],
+  [8, { fr: "Insuffisant", en: "Insufficient" }],
+  [5, { fr: "Faible", en: "Weak" }],
+  [0, { fr: "Très Faible", en: "Very Weak" }],
+];
+
+const LINE = "#222222";
+const SHADE = "#d9d9d9";
+
+const s = StyleSheet.create({
+  page: {
+    paddingHorizontal: 24,
+    paddingVertical: 20,
+    fontSize: 7.5,
+    fontFamily: "Helvetica",
+    color: "#111111",
   },
-  en: {
-    excellent: "Excellent",
-    very_good: "Very Good",
-    good: "Good",
-    fairly_good: "Fairly Good",
-    pass: "Pass",
-    fail: "Fail",
+  row: { flexDirection: "row" },
+  bold: { fontFamily: "Helvetica-Bold" },
+  official: {
+    width: 220,
+    fontFamily: "Times-Bold",
+    fontSize: 8,
+    textAlign: "center",
+    lineHeight: 1.25,
   },
+  title: {
+    marginTop: 8,
+    fontFamily: "Helvetica-Bold",
+    fontSize: 15,
+    textAlign: "center",
+  },
+  term: {
+    marginTop: 3,
+    fontFamily: "Helvetica-Bold",
+    fontSize: 9.5,
+    textAlign: "center",
+  },
+  note: { marginTop: 3, fontSize: 7.5, textAlign: "center" },
+  infoBox: {
+    flexDirection: "row",
+    marginTop: 7,
+    marginBottom: 6,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+    borderWidth: 1.2,
+    borderColor: LINE,
+    borderRadius: 5,
+  },
+  infoLine: { flexDirection: "row", marginVertical: 1.5 },
+  box: { borderWidth: 1, borderColor: LINE },
+  cell: {
+    justifyContent: "center",
+    paddingHorizontal: 3,
+    borderRightWidth: 0.7,
+    borderColor: LINE,
+  },
+  last: { borderRightWidth: 0 },
+  center: { textAlign: "center" },
+  right: { textAlign: "right" },
+  under: { borderBottomWidth: 0.7, borderColor: LINE },
+  blockTitle: {
+    height: 17,
+    justifyContent: "center",
+    borderBottomWidth: 0.7,
+    borderColor: LINE,
+  },
+});
+
+const COLUMNS = {
+  sequences: 62,
+  mark: 36,
+  coef: 30,
+  points: 38,
+  rank: 28,
+  mention: 58,
+  teacher: 138,
 };
+
+function Emblem() {
+  return (
+    <Svg width={62} height={62} viewBox="0 0 62 62">
+      <Circle cx={31} cy={31} r={30} stroke={LINE} strokeWidth={1.4} fill="#ffffff" />
+      <Circle cx={31} cy={31} r={26.5} stroke={LINE} strokeWidth={0.6} fill="none" />
+      <Path d="M31 11 L49 19 L31 27 L13 19 Z" fill={LINE} />
+      <Path d="M20 24 L20 31 Q31 37 42 31 L42 24 L31 29 Z" fill={LINE} />
+      <Path d="M47 20 L47 31" stroke={LINE} strokeWidth={1.2} />
+      <Rect x={15} y={39} width={10.7} height={9} fill="#007a5e" />
+      <Rect x={25.7} y={39} width={10.6} height={9} fill="#ce1126" />
+      <Rect x={36.3} y={39} width={10.7} height={9} fill="#fcd116" />
+      <Path
+        d="M31 40.4 L31.8 42.7 L34.2 42.7 L32.3 44.1 L33 46.4 L31 45 L29 46.4 L29.7 44.1 L27.8 42.7 L30.2 42.7 Z"
+        fill="#fcd116"
+      />
+    </Svg>
+  );
+}
 
 export type ReportCardDocumentProps = {
   lang: Lang;
   establishmentName: string;
+  establishmentAddress: string | null;
+  establishmentPhone: string | null;
   studentName: string;
   matricule: string;
+  gender: string | null;
+  dob: string;
+  pob: string | null;
   className: string;
-  termName: string;
+  repeater: boolean;
   schoolYearLabel: string;
-  subjects: SubjectAverage[];
-  average: number | null;
-  mention: MentionCode | null;
-  rank: number | null;
-  classSize: number;
-  annualAverage: number | null;
-  annualRank: number | null;
-  annualClassSize: number;
+  data: ReportCardData;
   absencesTotal: number;
-  absencesJustified: number;
+  absencesUnjustified: number;
+  detentions: number;
+  exclusions: number;
   remark: string | null;
   decision: string | null;
+  issuedAt: string;
   bulletinHeader: string | null;
   bulletinFooter: string | null;
 };
 
-export function ReportCardDocument({
-  lang,
-  establishmentName,
-  studentName,
-  matricule,
-  className,
-  termName,
-  schoolYearLabel,
-  subjects,
-  average,
-  mention,
-  rank,
-  classSize,
-  annualAverage,
-  annualRank,
-  annualClassSize,
-  absencesTotal,
-  absencesJustified,
-  remark,
-  decision,
-  bulletinHeader,
-  bulletinFooter,
-}: ReportCardDocumentProps) {
+export function ReportCardDocument(props: ReportCardDocumentProps) {
+  const { lang, data } = props;
   const t = LABELS[lang];
-  const fmt = (n: number | null) => (n !== null ? n.toFixed(2) : "-");
-  const subjectName = (s: SubjectAverage) => (lang === "en" ? s.nameEn : s.nameFr);
-  const absencesUnjustified = absencesTotal - absencesJustified;
+  const num = (n: number | null) =>
+    n === null ? "" : n.toFixed(2).replace(".", lang === "fr" ? "," : ".");
+  const remarkFor = (n: number | null) =>
+    n === null ? "" : (REMARKS.find(([min]) => n >= min)?.[1][lang] ?? "");
+
+  const contact = [
+    props.establishmentAddress,
+    props.establishmentPhone ? `Tél : ${props.establishmentPhone}` : null,
+  ]
+    .filter(Boolean)
+    .join(" - ");
+
+  // Rows shrink so that even a long subject list stays on a single page.
+  const rowCount = data.groups.reduce((n, g) => n + g.rows.length + 1, 0);
+  const rowHeight = Math.max(8, Math.min(16, 295 / Math.max(rowCount, 1)));
+  const rowFont = rowHeight < 11 ? 6 : 7.5;
+  const seqWidth = COLUMNS.sequences / Math.max(data.sequences.length, 1);
+  const seqWeight =
+    data.sequences.length > 0
+      ? `${Math.round(100 / data.sequences.length)} %`
+      : "";
+
+  const resultCells = (v: {
+    scores: (number | null)[];
+    average: number | null;
+    coefficient: number;
+    points: number | null;
+    rank: string;
+    teacher: string;
+  }) => (
+    <>
+      {v.scores.map((score, i) => (
+        <View key={i} style={[s.cell, { width: seqWidth, paddingHorizontal: 1 }]}>
+          <Text style={s.center}>{num(score)}</Text>
+        </View>
+      ))}
+      <View style={[s.cell, { width: COLUMNS.mark }]}>
+        <Text style={[s.center, s.bold]}>{num(v.average)}</Text>
+      </View>
+      <View style={[s.cell, { width: COLUMNS.coef }]}>
+        <Text style={s.center}>{num(v.coefficient)}</Text>
+      </View>
+      <View style={[s.cell, { width: COLUMNS.points }]}>
+        <Text style={s.center}>{num(v.points)}</Text>
+      </View>
+      <View style={[s.cell, { width: COLUMNS.rank }]}>
+        <Text style={s.center}>{v.rank}</Text>
+      </View>
+      <View style={[s.cell, { width: COLUMNS.mention }]}>
+        <Text>{remarkFor(v.average)}</Text>
+      </View>
+      <View style={[s.cell, s.last, { width: COLUMNS.teacher }]}>
+        <Text style={{ maxLines: 1, textOverflow: "ellipsis", fontSize: 6.5 }}>
+          {v.teacher}
+        </Text>
+      </View>
+    </>
+  );
+
+  const renderGroup = (group: ReportCardGroup, index: number) => (
+    <View key={index}>
+      {group.rows.map((r) => (
+        <View
+          key={r.subjectId}
+          style={[s.row, s.under, { height: rowHeight, fontSize: rowFont }]}
+        >
+          <View style={[s.cell, { flex: 1 }]}>
+            <Text style={{ maxLines: 1, textOverflow: "ellipsis" }}>
+              {(lang === "en" ? r.nameEn : r.nameFr).toUpperCase()}
+            </Text>
+          </View>
+          {resultCells({
+            scores: r.scores,
+            average: r.average,
+            coefficient: r.coefficient,
+            points: r.average !== null ? r.average * r.coefficient : null,
+            rank: r.rank !== null ? String(r.rank) : "",
+            teacher: r.teachers.join(", "),
+          })}
+        </View>
+      ))}
+      <View
+        style={[
+          s.row,
+          s.under,
+          s.bold,
+          { height: rowHeight, fontSize: rowFont, backgroundColor: SHADE },
+        ]}
+      >
+        <View
+          style={[
+            s.cell,
+            s.row,
+            { flex: 1, justifyContent: "space-between", alignItems: "center" },
+          ]}
+        >
+          <Text>
+            {t.group} {index + 1}
+          </Text>
+          <Text>{t.total}</Text>
+        </View>
+        {resultCells({
+          scores: group.sequenceAverages,
+          average: group.average,
+          coefficient: group.coefficientTotal,
+          points: group.average !== null ? group.pointsTotal : null,
+          rank: "",
+          teacher: "",
+        })}
+      </View>
+    </View>
+  );
+
+  const line = (
+    label: string,
+    value: string,
+    valueWidth: number,
+    strong = false
+  ) => (
+    <View key={label} style={[s.row, s.under, { height: 16 }]}>
+      <View style={[s.cell, { flex: 1 }]}>
+        <Text style={{ fontSize: 7 }}>{label}</Text>
+      </View>
+      <View style={[s.cell, s.last, { width: valueWidth }]}>
+        <Text style={[s.center, s.bold, strong ? { fontSize: 8.5 } : {}]}>
+          {value}
+        </Text>
+      </View>
+    </View>
+  );
+  const blockTitle = (label: string) => (
+    <View style={s.blockTitle}>
+      <Text style={[s.center, s.bold, { fontSize: 7.5 }]}>{label}</Text>
+    </View>
+  );
+
+  // The four summary blocks share the same number of 16pt lines.
+  const summaryLines = Math.max(6, data.sequenceRecap.length);
+  const blank = (count: number) =>
+    Array.from({ length: Math.max(0, count) }, (_, i) => (
+      <View key={`blank-${i}`} style={[s.under, { height: 16 }]} />
+    ));
 
   return (
-    <Document>
-      <Page size="A4" style={styles.page}>
-        <View style={styles.header}>
-          {bulletinHeader ? (
-            <Text style={styles.bulletinHeader}>{bulletinHeader}</Text>
-          ) : null}
-          <Text style={styles.title}>{establishmentName}</Text>
-          <Text style={styles.subtitle}>
-            {t.reportCard} — {termName} — {t.year} {schoolYearLabel}
-          </Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text>
-            {t.student} : {studentName}
-          </Text>
-          <Text>
-            {t.matricule} : {matricule}
-          </Text>
-          <Text>
-            {t.class} : {className}
-          </Text>
-        </View>
-
-        <View style={styles.table}>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableHeaderCell}>{t.subject}</Text>
-            <Text style={styles.tableHeaderCell}>{t.coefficient}</Text>
-            <Text style={styles.tableHeaderCell}>{t.average}</Text>
+    <Document title={`${t.title} - ${props.studentName}`}>
+      <Page size="A4" style={s.page}>
+        <View style={[s.row, { justifyContent: "space-between" }]}>
+          <View style={s.official}>
+            <Text>REPUBLIQUE DU CAMEROUN</Text>
+            <Text>Paix - Travail - Patrie</Text>
+            <Text>MINISTERE DES ENSEIGNEMENTS SECONDAIRES</Text>
+            <Text>DELEGATION REGIONALE DU {SCHOOL.region.fr}</Text>
+            <Text>DELEGATION DEPARTEMENTALE DU {SCHOOL.department.fr}</Text>
+            <Text>{props.establishmentName.toUpperCase()}</Text>
+            {contact ? <Text style={{ fontSize: 7 }}>{contact}</Text> : null}
           </View>
-          {subjects.map((s) => (
-            <View style={styles.tableRow} key={s.subjectId}>
-              <Text style={styles.tableCell}>{subjectName(s)}</Text>
-              <Text style={styles.tableCell}>{s.coefficient}</Text>
-              <Text style={styles.tableCell}>{fmt(s.average)}</Text>
+          <Emblem />
+          <View style={s.official}>
+            <Text>REPUBLIC OF CAMEROON</Text>
+            <Text>Peace - Work - Fatherland</Text>
+            <Text>MINISTRY OF SECONDARY EDUCATION</Text>
+            <Text>REGIONAL DELEGATION OF {SCHOOL.region.en}</Text>
+            <Text>DIVISIONAL DELEGATION OF {SCHOOL.department.en}</Text>
+            <Text>{SCHOOL.nameEn}</Text>
+            {contact ? (
+              <Text style={{ fontSize: 7 }}>{contact.replace("Tél", "Tel")}</Text>
+            ) : null}
+          </View>
+        </View>
+
+        <Text style={s.title}>{t.title}</Text>
+        <Text style={s.term}>{data.termName}</Text>
+        {props.bulletinHeader ? (
+          <Text style={s.note}>{props.bulletinHeader}</Text>
+        ) : null}
+
+        <View style={s.infoBox}>
+          {[
+            [
+              [t.class, props.className],
+              [t.enrolled, String(data.classSize)],
+            ],
+            [
+              [t.report, data.termName],
+              [t.repeater, props.repeater ? t.yes : t.no],
+            ],
+            [
+              [t.year, props.schoolYearLabel],
+              [t.matricule, props.matricule],
+            ],
+          ].map((column, i) => (
+            <View key={i} style={{ flex: 1 }}>
+              {column.map(([label, value]) => (
+                <View key={label} style={s.infoLine}>
+                  <Text style={s.bold}>{label} : </Text>
+                  <Text>{value}</Text>
+                </View>
+              ))}
             </View>
           ))}
         </View>
 
-        <View style={styles.summary}>
-          <Text>
-            {t.termAverage} : {fmt(average)} / 20
-          </Text>
-          <Text>
-            {t.rank} : {rank !== null ? `${rank} / ${classSize}` : "-"}
-          </Text>
-          <Text>
-            {t.mention} : {mention ? MENTIONS[lang][mention] : "-"}
-          </Text>
-        </View>
-
-        <View style={styles.summary}>
-          <Text>
-            {t.annualAverage} : {fmt(annualAverage)} / 20
-          </Text>
-          <Text>
-            {t.annualRank} :{" "}
-            {annualRank !== null ? `${annualRank} / ${annualClassSize}` : "-"}
-          </Text>
-        </View>
-
-        <View style={styles.block}>
-          <Text>
-            <Text style={styles.blockLabel}>{t.attendance} : </Text>
-            {absencesTotal} {t.absences} ({absencesJustified} {t.justified},{" "}
-            {absencesUnjustified} {t.unjustified})
-          </Text>
-        </View>
-
-        {(remark || decision) && (
-          <View style={styles.block}>
-            {remark && (
-              <Text>
-                <Text style={styles.blockLabel}>{t.councilRemark} : </Text>
-                {remark}
-              </Text>
-            )}
-            {decision && (
-              <Text>
-                <Text style={styles.blockLabel}>{t.decision} : </Text>
-                {decision}
-              </Text>
-            )}
+        <View style={s.box}>
+          <View style={[s.row, s.under, { height: 17 }]}>
+            <View style={[s.cell, { width: 120 }]}>
+              <Text style={s.bold}>{t.name}</Text>
+            </View>
+            <View style={[s.cell, s.last, { flex: 1 }]}>
+              <Text style={[s.bold, { fontSize: 9 }]}>{props.studentName}</Text>
+            </View>
           </View>
-        )}
+          <View style={[s.row, s.under, { height: 25 }]}>
+            <View style={[s.cell, { width: 120 }]}>
+              <Text style={[s.bold, s.center]}>{t.birth}</Text>
+            </View>
+            <View style={[s.cell, { width: 130 }]}>
+              <Text style={s.center}>
+                {props.dob}
+                {props.pob ? `\n${t.at} ${props.pob.toUpperCase()}` : ""}
+              </Text>
+            </View>
+            <View style={[s.cell, { width: 36 }]}>
+              <Text style={[s.bold, s.center]}>{t.sex}</Text>
+            </View>
+            <View style={[s.cell, { width: 52 }]}>
+              <Text style={s.center}>
+                {props.gender === "M"
+                  ? t.male
+                  : props.gender === "F"
+                    ? t.female
+                    : ""}
+              </Text>
+            </View>
+            <View style={[s.cell, { width: 66 }]}>
+              <Text style={[s.bold, s.center]}>{t.classMaster}</Text>
+            </View>
+            <View style={[s.cell, s.last, { flex: 1 }]} />
+          </View>
 
-        {bulletinFooter ? (
-          <Text style={styles.bulletinFooter}>{bulletinFooter}</Text>
-        ) : null}
+          <View style={[s.row, s.under, s.bold, { height: 26, fontSize: 7 }]}>
+            <View style={[s.cell, { flex: 1 }]}>
+              <Text>{t.subjects}</Text>
+            </View>
+            {data.sequences.map((_, i) => (
+              <View
+                key={i}
+                style={[s.cell, { width: seqWidth, paddingHorizontal: 1 }]}
+              >
+                <Text style={[s.center, { fontSize: 6.5 }]}>
+                  {t.seq} {i + 1 + data.sequenceOffset}
+                  {"\n"}
+                  {seqWeight}
+                </Text>
+              </View>
+            ))}
+            {(
+              [
+                [t.mark, COLUMNS.mark],
+                [t.coef, COLUMNS.coef],
+                [t.points, COLUMNS.points],
+                [t.rank, COLUMNS.rank],
+                [t.mention, COLUMNS.mention],
+                [t.teacher, COLUMNS.teacher],
+              ] as const
+            ).map(([label, width], i) => (
+              <View
+                key={label}
+                style={[s.cell, { width }, i === 5 ? s.last : {}]}
+              >
+                <Text style={s.center}>{label}</Text>
+              </View>
+            ))}
+          </View>
+
+          {data.groups.map(renderGroup)}
+
+          <View style={[s.row, { borderTopWidth: 0.6, borderColor: LINE }]}>
+            <View style={{ width: 118, borderRightWidth: 0.7, borderColor: LINE }}>
+              {blockTitle(t.seqRecap)}
+              {data.sequenceRecap.map((v, i) =>
+                line(`${t.seqAverage} ${i + 1}`, num(v), 36)
+              )}
+              {blank(summaryLines - data.sequenceRecap.length)}
+            </View>
+            <View style={{ width: 148, borderRightWidth: 0.7, borderColor: LINE }}>
+              {blockTitle(`${t.work} - ${data.termName}`)}
+              {line(
+                t.totalPoints,
+                data.average !== null ? num(data.pointsTotal) : "",
+                54
+              )}
+              {line(t.totalCoef, num(data.coefficientTotal), 54)}
+              {line(t.average, num(data.average), 54, true)}
+              {line(
+                t.rank,
+                data.rank !== null ? `${data.rank} / ${data.classSize}` : "",
+                54,
+                true
+              )}
+              {line(t.classAverage, num(data.classAverage), 54)}
+              {line(t.passCount, String(data.passCount), 54)}
+              {blank(summaryLines - 6)}
+            </View>
+            <View style={{ width: 142, borderRightWidth: 0.7, borderColor: LINE }}>
+              {blockTitle(t.conduct)}
+              {line(t.absences, `${props.absencesTotal} ${t.days}`, 54)}
+              {line(t.unjustified, `${props.absencesUnjustified} ${t.days}`, 54)}
+              {line(t.detentions, String(props.detentions), 54)}
+              {line(t.exclusions, String(props.exclusions), 54)}
+              {line(t.best, num(data.best), 54)}
+              {line(t.lowest, num(data.lowest), 54)}
+              {blank(summaryLines - 6)}
+            </View>
+            <View style={{ flex: 1 }}>
+              {blockTitle(t.council)}
+              {t.councilItems.map((label) => line(label, "", 34))}
+              {blank(summaryLines - 6)}
+            </View>
+          </View>
+
+          <View style={[s.row, { minHeight: 84 }]}>
+            <View style={{ width: 118, borderRightWidth: 0.7, borderColor: LINE }}>
+              {blockTitle(t.termRecap)}
+              {data.termRecap.map((v, i) =>
+                line(`${t.termAverage} ${i + 1}`, num(v), 36)
+              )}
+              {data.annual
+                ? [
+                    line(t.annualAverage, num(data.annual.average), 36),
+                    line(
+                      t.annualRank,
+                      data.annual.rank !== null
+                        ? `${data.annual.rank}/${data.annual.classSize}`
+                        : "",
+                      36
+                    ),
+                  ]
+                : null}
+            </View>
+            <View style={{ width: 218, borderRightWidth: 0.7, borderColor: LINE }}>
+              {blockTitle(t.remarks)}
+              <View style={{ padding: 6 }}>
+                <Text style={[s.center, s.bold, { fontSize: 8 }]}>
+                  {props.remark ?? ""}
+                </Text>
+                {props.decision ? (
+                  <Text style={[s.center, { marginTop: 5 }]}>
+                    {t.decision} : {props.decision}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={[s.blockTitle, { backgroundColor: "#333333" }]}>
+                <Text style={[s.center, s.bold, { color: "#ffffff" }]}>
+                  {t.visa}
+                </Text>
+              </View>
+              <Text style={[s.center, { marginTop: 5 }]}>
+                {[SCHOOL.city + ",", t.on, props.issuedAt]
+                  .filter(Boolean)
+                  .join(" ")}
+              </Text>
+            </View>
+          </View>
+          <View
+            style={{
+              height: 26,
+              padding: 4,
+              borderTopWidth: 0.7,
+              borderColor: LINE,
+            }}
+          >
+            <Text style={s.bold}>{t.parents}</Text>
+          </View>
+        </View>
+
+        <Text style={[s.note, { marginTop: 5 }]}>
+          {props.bulletinFooter ?? t.claims}
+        </Text>
       </Page>
     </Document>
   );

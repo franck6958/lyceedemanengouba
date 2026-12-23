@@ -30,7 +30,7 @@ export async function sendSms({
       body: JSON.stringify({
         to,
         message: body,
-        sender: process.env.SMS_SENDER_ID || "EDUBIOBALA",
+        sender: process.env.SMS_SENDER_ID || "EDUMANENG",
       }),
     });
 

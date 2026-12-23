@@ -77,6 +77,7 @@ export default async function UsersSettingsPage() {
           students={availableStudents}
           guardians={availableGuardians}
           currentUserId={profile.id}
+          canManageSuperAdmins={profile.role === "super_admin"}
         />
       </CardContent>
     </Card>

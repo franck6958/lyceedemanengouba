@@ -110,12 +110,14 @@ export function UsersManager({
   students,
   guardians,
   currentUserId,
+  canManageSuperAdmins,
 }: {
   users: UserRow[];
   staff: Staff[];
   students: Student[];
   guardians: GuardianOption[];
   currentUserId: string;
+  canManageSuperAdmins: boolean;
 }) {
   const t = useTranslations("settings.users");
   const tRoles = useTranslations("roles");
@@ -140,6 +142,8 @@ export function UsersManager({
         return t("errors.self_delete");
       case "last_admin":
         return t("errors.last_admin");
+      case "forbidden":
+        return t("errors.forbidden");
       case "not_found":
         return t("errors.not_found");
       case "invalid":
@@ -226,7 +230,9 @@ export function UsersManager({
                     <SelectValue placeholder="—" />
                   </SelectTrigger>
                   <SelectContent>
-                    {CREATABLE_ROLES.map((r) => (
+                    {CREATABLE_ROLES.filter(
+                      (r) => canManageSuperAdmins || r !== "super_admin"
+                    ).map((r) => (
                       <SelectItem key={r} value={r}>
                         {tRoles(r)}
                       </SelectItem>
@@ -410,14 +416,16 @@ export function UsersManager({
                   )}
                 </TableCell>
                 <TableCell className="text-right">
-                  <UserRowActions
-                    user={u}
-                    isSelf={u.id === currentUserId}
-                    staff={staff}
-                    students={students}
-                    guardians={guardians}
-                    errorMessage={errorMessage}
-                  />
+                  {(canManageSuperAdmins || u.role !== "super_admin") && (
+                    <UserRowActions
+                      user={u}
+                      isSelf={u.id === currentUserId}
+                      staff={staff}
+                      students={students}
+                      guardians={guardians}
+                      errorMessage={errorMessage}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             );

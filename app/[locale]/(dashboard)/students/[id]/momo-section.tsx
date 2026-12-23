@@ -67,6 +67,12 @@ export function MomoSection({
         toast.error(t("notConfigured"));
         return;
       }
+      if (res?.error === "initiate_uncertain") {
+        toast.warning(t("uncertain"));
+        setOpen(false);
+        router.refresh();
+        return;
+      }
       if (res?.error) {
         toast.error(t("error"));
         return;

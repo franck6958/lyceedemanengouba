@@ -1,8 +1,43 @@
 import "server-only";
 import crypto from "crypto";
 
+/**
+ * The webhook secret is required too: without it every confirmation is
+ * rejected, so money would be collected and never recorded.
+ */
 export function momoEnabled(): boolean {
-  return Boolean(process.env.MOMO_API_URL && process.env.MOMO_API_KEY);
+  return Boolean(
+    process.env.MOMO_API_URL &&
+      process.env.MOMO_API_KEY &&
+      process.env.MOMO_WEBHOOK_SECRET
+  );
+}
+
+const REQUEST_TIMEOUT_MS = 20_000;
+
+const STATUSES: Record<string, "success" | "failed" | "pending"> = {
+  success: "success",
+  successful: "success",
+  completed: "success",
+  complete: "success",
+  failed: "failed",
+  failure: "failed",
+  cancelled: "failed",
+  canceled: "failed",
+  expired: "failed",
+  rejected: "failed",
+  pending: "pending",
+  processing: "pending",
+  created: "pending",
+  initiated: "pending",
+};
+
+/** Normalizes an aggregator status; anything unrecognized is "unknown". */
+export function parseMomoStatus(
+  status: unknown
+): "success" | "failed" | "pending" | "unknown" {
+  if (typeof status !== "string") return "unknown";
+  return STATUSES[status.trim().toLowerCase()] ?? "unknown";
 }
 
 export function momoProvider(): string {
@@ -11,7 +46,9 @@ export function momoProvider(): string {
 
 export type InitiateResult =
   | { ok: true; providerRef?: string }
-  | { ok: false; error: string };
+  // uncertain: the aggregator may have accepted the request (timeout, network
+  // or server error), so the customer could still be charged.
+  | { ok: false; error: string; uncertain: boolean };
 
 /**
  * Initiates a Mobile Money collection with the configured aggregator
@@ -24,10 +61,13 @@ export async function initiateCollection(input: {
   externalRef: string;
   description: string;
 }): Promise<InitiateResult> {
-  if (!momoEnabled()) return { ok: false, error: "momo_not_configured" };
+  if (!momoEnabled()) {
+    return { ok: false, error: "momo_not_configured", uncertain: false };
+  }
   try {
     const response = await fetch(process.env.MOMO_API_URL!, {
       method: "POST",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.MOMO_API_KEY}`,
@@ -42,7 +82,11 @@ export async function initiateCollection(input: {
     });
     if (!response.ok) {
       const text = await response.text().catch(() => "");
-      return { ok: false, error: `momo_${response.status}: ${text.slice(0, 200)}` };
+      return {
+        ok: false,
+        error: `momo_${response.status}: ${text.slice(0, 200)}`,
+        uncertain: response.status >= 500,
+      };
     }
     const data = (await response.json().catch(() => ({}))) as {
       reference?: string;
@@ -51,7 +95,11 @@ export async function initiateCollection(input: {
     };
     return { ok: true, providerRef: data.reference ?? data.transactionId ?? data.id };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "momo_error" };
+    return {
+      ok: false,
+      error: e instanceof Error ? e.message : "momo_error",
+      uncertain: true,
+    };
   }
 }
 

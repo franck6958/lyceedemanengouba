@@ -141,7 +141,8 @@
     "none": "No transaction.",
     "initiated": "Payment started. Confirm on the phone; the receipt is generated on confirmation.",
     "notConfigured": "Mobile Money payment is not configured by the school.",
-    "error": "Payment failed."
+    "error": "Payment failed.",
+    "uncertain": "No clear answer from the operator. The customer may have been charged: check before trying again."
   },
   "push": {
     "title": "Push notifications",

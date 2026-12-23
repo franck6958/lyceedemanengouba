@@ -208,6 +208,17 @@ export async function initiateMobileMoneyPayment(values: MomoInitiateValues) {
   });
   if (!student) return { error: "forbidden" as const };
 
+  // Checked before charging: an invalid year would make the confirmed payment
+  // impossible to record.
+  const schoolYear = await prisma.schoolYear.findFirst({
+    where: {
+      id: parsed.data.school_year_id,
+      establishmentId: profile.establishmentId,
+    },
+    select: { id: true },
+  });
+  if (!schoolYear) return { error: "forbidden" as const };
+
   const externalRef = `MOMO-${randomUUID()}`;
   const tx = await prisma.mobileMoneyTransaction.create({
     data: {
@@ -229,8 +240,14 @@ export async function initiateMobileMoneyPayment(values: MomoInitiateValues) {
   });
 
   if (!result.ok) {
-    await prisma.mobileMoneyTransaction.update({
-      where: { id: tx.id },
+    console.error("[momo] initiate failed", { externalRef, error: result.error });
+    if (result.uncertain) {
+      // Stay pending: the webhook will settle it if the request went through.
+      revalidatePath("/", "layout");
+      return { error: "initiate_uncertain" as const };
+    }
+    await prisma.mobileMoneyTransaction.updateMany({
+      where: { id: tx.id, status: "pending" },
       data: { status: "failed" },
     });
     return {

@@ -141,7 +141,8 @@
     "none": "Aucune transaction.",
     "initiated": "Paiement lancé. Confirmez sur le téléphone ; le reçu sera généré à la confirmation.",
     "notConfigured": "Le paiement Mobile Money n'est pas configuré par l'établissement.",
-    "error": "Paiement impossible."
+    "error": "Paiement impossible.",
+    "uncertain": "Réponse incertaine de l'opérateur. Le client a peut-être été débité : vérifiez avant de relancer."
   },
   "push": {
     "title": "Notifications push",

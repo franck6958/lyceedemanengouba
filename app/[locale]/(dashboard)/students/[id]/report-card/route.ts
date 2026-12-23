@@ -4,12 +4,12 @@ import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { prisma } from "@/lib/prisma";
 import { requireSession, INTERNAL_ROLES } from "@/lib/auth/session";
 import { canPortalViewStudent } from "@/lib/portal";
-import {
-  computeStudentTermReport,
-  computeStudentYearReport,
-  mentionForAverage,
-} from "@/lib/grades";
+import { computeReportCard } from "@/lib/report-card";
 import { ReportCardDocument } from "./report-card-document";
+
+/** DD/MM/YYYY, as on official documents. */
+const printDate = (date: Date) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Douala" }).format(date);
 
 export async function GET(
   request: NextRequest,
@@ -42,63 +42,98 @@ export async function GET(
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
-  const enrollment = await prisma.enrollment.findFirst({
-    where: { studentId: id },
-    orderBy: { enrolledAt: "desc" },
+  const term = await prisma.term.findFirst({
+    where: {
+      id: termId,
+      schoolYear: { establishmentId: profile.establishmentId },
+    },
+  });
+  if (!term) {
+    return NextResponse.json({ error: "not_found" }, { status: 404 });
+  }
+
+  // The enrollment of the term's own year, so past report cards keep the
+  // class the student was in at the time.
+  const enrollment = await prisma.enrollment.findUnique({
+    where: {
+      studentId_schoolYearId: { studentId: id, schoolYearId: term.schoolYearId },
+    },
     include: { class: { include: { section: true } }, schoolYear: true },
   });
   if (!enrollment) {
     return NextResponse.json({ error: "no_enrollment" }, { status: 404 });
   }
 
-  const [term, remark, establishment, report, yearReport, absenceTotal, absenceJustified] =
-    await Promise.all([
-      prisma.term.findUnique({ where: { id: termId } }),
-      prisma.reportCardRemark.findUnique({
-        where: { studentId_termId: { studentId: id, termId } },
-      }),
-      prisma.establishment.findUnique({
-        where: { id: profile.establishmentId },
-      }),
-      computeStudentTermReport(id, enrollment.classId, termId),
-      computeStudentYearReport(id, enrollment.classId),
-      prisma.absence.count({
-        where: { studentId: id, classId: enrollment.classId },
-      }),
-      prisma.absence.count({
-        where: { studentId: id, classId: enrollment.classId, justified: true },
-      }),
-    ]);
+  const absenceScope = { studentId: id, classId: enrollment.classId };
+  const [
+    data,
+    remark,
+    establishment,
+    absencesTotal,
+    absencesUnjustified,
+    sanctions,
+    sameLevelBefore,
+  ] = await Promise.all([
+    computeReportCard(id, enrollment.class, termId),
+    prisma.reportCardRemark.findUnique({
+      where: { studentId_termId: { studentId: id, termId } },
+    }),
+    prisma.establishment.findUnique({
+      where: { id: profile.establishmentId },
+    }),
+    prisma.absence.count({ where: absenceScope }),
+    prisma.absence.count({ where: { ...absenceScope, justified: false } }),
+    prisma.sanction.findMany({
+      where: {
+        studentId: id,
+        date: {
+          gte: enrollment.schoolYear.startDate,
+          lte: enrollment.schoolYear.endDate,
+        },
+      },
+      select: { type: true },
+    }),
+    prisma.enrollment.count({
+      where: {
+        studentId: id,
+        class: { level: enrollment.class.level },
+        schoolYear: { startDate: { lt: enrollment.schoolYear.startDate } },
+      },
+    }),
+  ]);
 
-  if (!term || !establishment) {
+  if (!data || !establishment) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
   const lang = enrollment.class.section.code === "EN" ? "en" : "fr";
+  const countSanctions = (pattern: RegExp) =>
+    sanctions.filter((s) => pattern.test(s.type)).length;
 
   const buffer = await renderToBuffer(
     createElement(ReportCardDocument, {
       lang,
       establishmentName: establishment.name,
+      establishmentAddress: establishment.address,
+      establishmentPhone: establishment.phone,
       studentName: `${student.lastName} ${student.firstName}`,
       matricule: student.matricule,
+      gender: student.gender,
+      dob: student.dob ? printDate(student.dob) : "",
+      pob: student.pob,
       className: enrollment.class.name,
-      termName: term.name,
+      repeater: enrollment.status === "repeating" || sameLevelBefore > 0,
       schoolYearLabel: enrollment.schoolYear.label,
-      subjects: report.subjects,
-      average: report.average,
-      mention: mentionForAverage(report.average),
-      rank: report.rank,
-      classSize: report.classSize,
-      annualAverage: yearReport.average,
-      annualRank: yearReport.rank,
-      annualClassSize: yearReport.classSize,
-      absencesTotal: absenceTotal,
-      absencesJustified: absenceJustified,
+      data,
+      absencesTotal,
+      absencesUnjustified,
+      detentions: countSanctions(/consigne|retenue|detention/i),
+      exclusions: countSanctions(/exclu|renvoi|suspen/i),
       remark: remark?.remark ?? null,
       decision: remark?.decision ?? null,
-      bulletinHeader: establishment.bulletinHeader ?? null,
-      bulletinFooter: establishment.bulletinFooter ?? null,
+      issuedAt: printDate(new Date()),
+      bulletinHeader: establishment.bulletinHeader,
+      bulletinFooter: establishment.bulletinFooter,
     }) as unknown as ReactElement<DocumentProps>
   );
 

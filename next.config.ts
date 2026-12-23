@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
         source: "/:path((?!api/|_next/|sw\\.js$).*)",
         has: [{ type: "host", value: "edubiobala\\.vercel\\.app" }],
         destination: "https://lyceedumanengouba.vercel.app/:path",
-        permanent: false,
+        permanent: true,
       },
     ];
   },

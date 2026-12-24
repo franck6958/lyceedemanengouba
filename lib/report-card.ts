@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { computeStudentTermReport, computeStudentYearReport } from "@/lib/grades";
+import { computeTermRanking, computeYearReports } from "@/lib/grades";
 
 export type ReportCardRow = {
   subjectId: string;
@@ -85,13 +85,14 @@ function subjectPosition(name: string): number {
   return index === -1 ? SUBJECT_ORDER.length : index;
 }
 
-/** Everything the report card prints about results, for one student and term. */
-export async function computeReportCard(
-  studentId: string,
+/** Everything the report cards print about results, for students of one class.
+ *  The class data is loaded once, however many students are asked for. */
+export async function computeReportCards(
+  studentIds: string[],
   cls: { id: string; schoolYearId: string; sectionId: string },
   termId: string
 ) {
-  const [terms, classSubjects, assignments, enrollments, own] =
+  const [terms, classSubjects, assignments, enrollments, ranking] =
     await Promise.all([
       prisma.term.findMany({
         where: { schoolYearId: cls.schoolYearId, sectionId: cls.sectionId },
@@ -112,7 +113,7 @@ export async function computeReportCard(
         select: { studentId: true },
       }),
       // Same source as the portal, so both always show the same rank.
-      computeStudentTermReport(studentId, cls.id, termId),
+      computeTermRanking(cls.id, termId),
     ]);
 
   const termIndex = terms.findIndex((t) => t.id === termId);
@@ -153,94 +154,103 @@ export async function computeReportCard(
       }))
     );
 
-  const rows: ReportCardRow[] = classSubjects.map((cs) => {
-    const average = subjectAverage(studentId, cs.subjectId, term.sequences);
-    // Equal averages share the same rank.
-    const better = enrollments.filter((e) => {
-      const other = subjectAverage(e.studentId, cs.subjectId, term.sequences);
-      return other !== null && average !== null && other > average;
-    }).length;
-    return {
-      subjectId: cs.subjectId,
-      nameFr: cs.subject.nameFr,
-      nameEn: cs.subject.nameEn,
-      scores: term.sequences.map((s) =>
-        scoreOf(studentId, cs.subjectId, s.id)
-      ),
-      average,
-      coefficient: Number(cs.coefficient),
-      rank: average !== null ? better + 1 : null,
-      teachers: assignments
-        .filter((a) => a.subjectId === cs.subjectId)
-        .map((a) => `${a.staff.lastName} ${a.staff.firstName}`),
-    };
-  });
-
-  // Stable sort: subjects at the same position stay in alphabetical order.
-  rows.sort((a, b) => subjectPosition(a.nameFr) - subjectPosition(b.nameFr));
-
-  const toGroup = (groupRows: ReportCardRow[]): ReportCardGroup => {
-    const totals = weigh(
-      groupRows.map((r) => ({ value: r.average, coefficient: r.coefficient }))
-    );
-    return {
-      rows: groupRows,
-      sequenceAverages: term.sequences.map(
-        (_, i) =>
-          weigh(
-            groupRows.map((r) => ({
-              value: r.scores[i],
-              coefficient: r.coefficient,
-            }))
-          ).average
-      ),
-      average: totals.average,
-      coefficientTotal: totals.coefficients,
-      pointsTotal: totals.points,
-    };
-  };
-
   const classAverages = enrollments
     .map((e) => overall(e.studentId, term.sequences).average)
     .filter((v): v is number => v !== null);
-  const totals = overall(studentId, term.sequences);
 
   // A re-printed report card must not reveal results of later terms.
   const upToNow = terms.slice(0, termIndex + 1);
   const isLastTerm = terms.length > 1 && termIndex === terms.length - 1;
+  const annual = isLastTerm
+    ? await computeYearReports(studentIds, cls.id)
+    : null;
 
-  return {
-    termName: term.name,
-    sequences: term.sequences.map((s) => ({ id: s.id })),
-    /** Sequences are numbered across the year: term 2 starts at SEQ 3. */
-    sequenceOffset: terms
-      .slice(0, termIndex)
-      .reduce((n, t) => n + t.sequences.length, 0),
-    groups: [
-      toGroup(rows.filter((r) => isGroupOne(r.nameFr))),
-      toGroup(rows.filter((r) => !isGroupOne(r.nameFr))),
-    ].filter((g) => g.rows.length > 0),
-    pointsTotal: totals.points,
-    coefficientTotal: totals.coefficients,
-    average: totals.average,
-    rank: own.rank,
-    classSize: own.classSize,
-    classAverage: mean(classAverages),
-    passCount: classAverages.filter((a) => a >= 10).length,
-    best: classAverages.length > 0 ? Math.max(...classAverages) : null,
-    lowest: classAverages.length > 0 ? Math.min(...classAverages) : null,
-    sequenceRecap: terms.flatMap((t) =>
-      t.sequences.map((s) =>
-        upToNow.includes(t) ? overall(studentId, [s]).average : null
-      )
-    ),
-    termRecap: terms.map((t) =>
-      upToNow.includes(t) ? overall(studentId, t.sequences).average : null
-    ),
-    annual: isLastTerm ? await computeStudentYearReport(studentId, cls.id) : null,
+  const build = (studentId: string) => {
+    const own = ranking.find((r) => r.studentId === studentId);
+
+    const rows: ReportCardRow[] = classSubjects.map((cs) => {
+      const average = subjectAverage(studentId, cs.subjectId, term.sequences);
+      // Equal averages share the same rank.
+      const better = enrollments.filter((e) => {
+        const other = subjectAverage(e.studentId, cs.subjectId, term.sequences);
+        return other !== null && average !== null && other > average;
+      }).length;
+      return {
+        subjectId: cs.subjectId,
+        nameFr: cs.subject.nameFr,
+        nameEn: cs.subject.nameEn,
+        scores: term.sequences.map((s) =>
+          scoreOf(studentId, cs.subjectId, s.id)
+        ),
+        average,
+        coefficient: Number(cs.coefficient),
+        rank: average !== null ? better + 1 : null,
+        teachers: assignments
+          .filter((a) => a.subjectId === cs.subjectId)
+          .map((a) => `${a.staff.lastName} ${a.staff.firstName}`),
+      };
+    });
+
+    // Stable sort: subjects at the same position stay in alphabetical order.
+    rows.sort((a, b) => subjectPosition(a.nameFr) - subjectPosition(b.nameFr));
+
+    const toGroup = (groupRows: ReportCardRow[]): ReportCardGroup => {
+      const totals = weigh(
+        groupRows.map((r) => ({ value: r.average, coefficient: r.coefficient }))
+      );
+      return {
+        rows: groupRows,
+        sequenceAverages: term.sequences.map(
+          (_, i) =>
+            weigh(
+              groupRows.map((r) => ({
+                value: r.scores[i],
+                coefficient: r.coefficient,
+              }))
+            ).average
+        ),
+        average: totals.average,
+        coefficientTotal: totals.coefficients,
+        pointsTotal: totals.points,
+      };
+    };
+
+    const totals = overall(studentId, term.sequences);
+
+    return {
+      termName: term.name,
+      sequences: term.sequences.map((s) => ({ id: s.id })),
+      /** Sequences are numbered across the year: term 2 starts at SEQ 3. */
+      sequenceOffset: terms
+        .slice(0, termIndex)
+        .reduce((n, t) => n + t.sequences.length, 0),
+      groups: [
+        toGroup(rows.filter((r) => isGroupOne(r.nameFr))),
+        toGroup(rows.filter((r) => !isGroupOne(r.nameFr))),
+      ].filter((g) => g.rows.length > 0),
+      pointsTotal: totals.points,
+      coefficientTotal: totals.coefficients,
+      average: totals.average,
+      rank: own?.rank ?? null,
+      classSize: own?.classSize ?? ranking.length,
+      classAverage: mean(classAverages),
+      passCount: classAverages.filter((a) => a >= 10).length,
+      best: classAverages.length > 0 ? Math.max(...classAverages) : null,
+      lowest: classAverages.length > 0 ? Math.min(...classAverages) : null,
+      sequenceRecap: terms.flatMap((t) =>
+        t.sequences.map((s) =>
+          upToNow.includes(t) ? overall(studentId, [s]).average : null
+        )
+      ),
+      termRecap: terms.map((t) =>
+        upToNow.includes(t) ? overall(studentId, t.sequences).average : null
+      ),
+      annual: annual?.get(studentId) ?? null,
+    };
   };
+
+  return new Map(studentIds.map((id) => [id, build(id)]));
 }
 
-export type ReportCardData = NonNullable<
-  Awaited<ReturnType<typeof computeReportCard>>
->;
+type ReportCards = NonNullable<Awaited<ReturnType<typeof computeReportCards>>>;
+export type ReportCardData = ReportCards extends Map<string, infer T> ? T : never;

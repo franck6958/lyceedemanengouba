@@ -254,7 +254,7 @@ export type ReportCardDocumentProps = {
   bulletinFooter: string | null;
 };
 
-export function ReportCardDocument(props: ReportCardDocumentProps) {
+function ReportCardPage(props: ReportCardDocumentProps) {
   const { lang, data } = props;
   const t = LABELS[lang];
   const num = (n: number | null) =>
@@ -409,8 +409,7 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
     ));
 
   return (
-    <Document title={`${t.title} - ${props.studentName}`}>
-      <Page size="A4" style={s.page}>
+    <Page size="A4" style={s.page}>
         <View style={[s.row, { justifyContent: "space-between" }]}>
           <View style={s.official}>
             <Text>REPUBLIQUE DU CAMEROUN</Text>
@@ -687,6 +686,22 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
           {props.bulletinFooter ?? t.claims}
         </Text>
       </Page>
+  );
+}
+
+/** One page per report card. */
+export function ReportCardDocument({
+  title,
+  cards,
+}: {
+  title: string;
+  cards: ReportCardDocumentProps[];
+}) {
+  return (
+    <Document title={title}>
+      {cards.map((card) => (
+        <ReportCardPage key={card.matricule} {...card} />
+      ))}
     </Document>
   );
 }

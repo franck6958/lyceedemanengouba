@@ -1,6 +1,6 @@
 // Fills the sections that seed-demo-data.ts leaves empty: staff, assignments,
 // timetables, accounts for every role, announcements, sanctions, grades of the
-// remaining sequences, report card remarks, messages, Mobile Money transactions and the audit log.
+// remaining sequences, report card remarks, council decisions, conduct, messages, Mobile Money transactions and the audit log.
 // Local databases only. Each block is skipped when its data already exists, and
 // everything is written in one transaction. Nothing is sent to anyone.
 //
@@ -247,24 +247,6 @@ async function main() {
       const monitorFr = await byPosition("Surveillant");
       const monitorEn = await byPosition("Discipline");
 
-      // Main teachers: the one with the most important subject of the class
-      const noMainTeacher = await tx.class.findMany({
-        where: { schoolYearId: year.id, mainTeacherId: null },
-        include: { classSubjects: { orderBy: [{ coefficient: "desc" }, { subjectId: "asc" }] }, staffAssignments: true },
-        orderBy: { name: "asc" },
-      });
-      const chosen = new Set<string>();
-      for (const c of noMainTeacher) {
-        const candidates = c.classSubjects.flatMap((cs) =>
-          c.staffAssignments.filter((a) => a.subjectId === cs.subjectId).map((a) => a.staffId)
-        );
-        const mainTeacherId = candidates.find((id) => !chosen.has(id)) ?? candidates[0];
-        if (!mainTeacherId) continue;
-        chosen.add(mainTeacherId);
-        await tx.class.update({ where: { id: c.id }, data: { mainTeacherId } });
-      }
-      console.log(`Main teachers: ${chosen.size} set.`);
-
       // Timetables: each class keeps its own room
       if ((await tx.lesson.count({ where: { establishmentId } })) === 0) {
         const assignments = await tx.staffAssignment.findMany({ where: { class: { schoolYearId: year.id } } });
@@ -347,6 +329,30 @@ async function main() {
         });
         console.log("Demo pupil absences: created.");
       }
+
+      // Main teachers: the one with the most important subject of the class. The
+      // teacher account always gets one, so that it can print report cards.
+      const noMainTeacher = await tx.class.findMany({
+        where: { schoolYearId: year.id, mainTeacherId: null },
+        include: { classSubjects: { orderBy: [{ coefficient: "desc" }, { subjectId: "asc" }] }, staffAssignments: true },
+        orderBy: { name: "asc" },
+      });
+      const chosen = new Set<string>();
+      if (teacherLink && noMainTeacher.some((c) => c.id === teacherLink.classId)) {
+        await tx.class.update({ where: { id: teacherLink.classId }, data: { mainTeacherId: teacherLink.staffId } });
+        chosen.add(teacherLink.staffId);
+      }
+      for (const c of noMainTeacher) {
+        if (c.id === teacherLink?.classId) continue;
+        const candidates = c.classSubjects.flatMap((cs) =>
+          c.staffAssignments.filter((a) => a.subjectId === cs.subjectId).map((a) => a.staffId)
+        );
+        const mainTeacherId = candidates.find((id) => !chosen.has(id)) ?? candidates[0];
+        if (!mainTeacherId) continue;
+        chosen.add(mainTeacherId);
+        await tx.class.update({ where: { id: c.id }, data: { mainTeacherId } });
+      }
+      console.log(`Main teachers: ${chosen.size} set.`);
 
       // Contact details left empty by the base seeds
       const noAddress = await tx.student.findMany({ where: { establishmentId, address: null }, select: { id: true } });
@@ -438,6 +444,34 @@ async function main() {
         console.log(`Grades: ${rows.length} created for ${emptySequences.length} sequences.`);
       } else console.log("Grades: every sequence already has some, skipped.");
 
+      // The first term is complete: every pupil has every grade
+      const missing = await tx.$queryRaw<{ studentId: string; subjectId: string; classId: string; sequenceId: string; level: number }[]>`
+        SELECT e."studentId", cs."subjectId", e."classId", q.id AS "sequenceId",
+               COALESCE(
+                 (SELECT AVG(g.score) FROM "Grade" g WHERE g."studentId" = e."studentId" AND g."subjectId" = cs."subjectId"),
+                 (SELECT AVG(g.score) FROM "Grade" g WHERE g."studentId" = e."studentId"), 10)::float8 AS level
+        FROM "Enrollment" e
+        JOIN "Class" c ON c.id = e."classId"
+        JOIN "ClassSubject" cs ON cs."classId" = c.id
+        JOIN "Term" t ON t."schoolYearId" = c."schoolYearId" AND t."sectionId" = c."sectionId" AND t."order" = 1
+        JOIN "Sequence" q ON q."termId" = t.id
+        WHERE c."schoolYearId" = ${year.id} AND e.status = 'active'
+          AND NOT EXISTS (SELECT 1 FROM "Grade" g WHERE g."studentId" = e."studentId" AND g."subjectId" = cs."subjectId" AND g."sequenceId" = q.id)
+        ORDER BY 1, 2, 4`;
+      if (missing.length > 0) {
+        const teachers = new Map(
+          (await tx.staffAssignment.findMany({ where: { class: { schoolYearId: year.id } } }))
+            .map((a) => [`${a.classId}|${a.subjectId}`, a.staffId])
+        );
+        await tx.grade.createMany({
+          data: missing.map(({ level, ...m }) => ({
+            ...m, enteredById: teachers.get(`${m.classId}|${m.subjectId}`) ?? null,
+            score: Math.round(Math.min(19.5, Math.max(0.5, level + (rand() - 0.5) * 2)) * 4) / 4,
+          })),
+        });
+      }
+      console.log(`First term: ${missing.length} missing grades filled.`);
+
       // Report card remarks, for the terms that have grades but no remark
       const remarkedTerms = new Set(
         (await tx.reportCardRemark.findMany({ where: { term: { schoolYearId: year.id } }, distinct: ["termId"], select: { termId: true } }))
@@ -469,6 +503,43 @@ async function main() {
         await tx.reportCardRemark.createMany({ data });
         console.log(`Report card remarks: ${data.length} created.`);
       } else console.log("Report card remarks: already present, skipped.");
+
+      // Council decisions left empty on existing remarks. The free-text decision
+      // of earlier versions of this script is replaced by the official boxes.
+      const undecided = await tx.reportCardRemark.findMany({
+        where: {
+          term: { schoolYearId: year.id }, workBlame: null, conductWarning: null, conductBlame: null,
+          honourRoll: null, encouragements: null, congratulations: null,
+        },
+        select: { id: true, remark: true },
+      });
+      for (const [, remark, council] of [...REMARKS.FR, ...REMARKS.EN]) {
+        const ids = undecided.filter((u) => u.remark === remark).map((u) => u.id);
+        await tx.reportCardRemark.updateMany({
+          where: { id: { in: ids } },
+          data: {
+            workBlame: false, conductWarning: false, conductBlame: false,
+            honourRoll: false, encouragements: false, congratulations: false,
+            ...council, decision: null,
+          },
+        });
+      }
+      console.log(`Council decisions: ${undecided.length} remarks completed.`);
+
+      // First-term conduct, from the attendance register (7 hours a day) and the
+      // sanctions of the term
+      const termEnd = new Date(Date.UTC(year.startDate.getUTCFullYear(), 11, 31));
+      const conduct = await tx.$executeRaw`
+        UPDATE "ReportCardRemark" r SET
+          "absenceHours" = 7 * (SELECT COUNT(*) FROM "Absence" a WHERE a."studentId" = r."studentId" AND a.date BETWEEN ${year.startDate} AND ${termEnd}),
+          "unjustifiedHours" = 7 * (SELECT COUNT(*) FROM "Absence" a WHERE a."studentId" = r."studentId" AND NOT a.justified AND a.date BETWEEN ${year.startDate} AND ${termEnd}),
+          "detentionHours" = 2 * (SELECT COUNT(*) FROM "Sanction" s WHERE s."studentId" = r."studentId" AND s.type ~* 'retenue|detention' AND s.date BETWEEN ${year.startDate} AND ${termEnd}),
+          "exclusionDays" = 3 * (SELECT COUNT(*) FROM "Sanction" s WHERE s."studentId" = r."studentId" AND s.type ~* 'exclu|suspen' AND s.date BETWEEN ${year.startDate} AND ${termEnd}),
+          "conductWarning" = EXISTS (SELECT 1 FROM "Sanction" s WHERE s."studentId" = r."studentId" AND s.type ~* 'avertissement|warning' AND s.date BETWEEN ${year.startDate} AND ${termEnd}),
+          "conductBlame" = EXISTS (SELECT 1 FROM "Sanction" s WHERE s."studentId" = r."studentId" AND s.type ~* 'blâme|reprimand' AND s.date BETWEEN ${year.startDate} AND ${termEnd})
+        FROM "Term" t
+        WHERE t.id = r."termId" AND t."schoolYearId" = ${year.id} AND t."order" = 1 AND r."absenceHours" IS NULL`;
+      console.log(`First-term conduct: ${conduct} report cards completed.`);
 
       // Mobile Money: confirmed ones match existing payments
       if ((await tx.mobileMoneyTransaction.count({ where: { establishmentId } })) === 0) {

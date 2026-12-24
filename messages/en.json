@@ -205,6 +205,11 @@
     "rosterPdf": "List (PDF)",
     "rosterExcel": "List (Excel)"
   },
+  "classReportCards": {
+    "title": "Class report cards: {name}",
+    "description": "Every report card of the class in one PDF, one student per page. It can take about twenty seconds to prepare.",
+    "noGrades": "No grades entered yet."
+  },
   "import": {
     "title": "Data import",
     "subtitle": "Bulk-import students and staff from a CSV file (Excel export).",

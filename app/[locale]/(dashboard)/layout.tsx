@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
 import { NotificationBell } from "@/components/notification-bell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
-import { ADMIN_ROLES, requireSession } from "@/lib/auth/session";
+import { ADMIN_ROLES, INTERNAL_ROLES, requireSession } from "@/lib/auth/session";
 import { NAV_ITEMS } from "@/lib/nav";
 import { getUnreadNotifications } from "@/lib/notifications/inbox";
 import { getPortalGuardian } from "@/lib/portal";
@@ -58,6 +58,7 @@ export default async function DashboardLayout({
           : initialsFromEmail(profile.email),
         }}
         items={items}
+        searchRecords={INTERNAL_ROLES.includes(profile.role)}
         headerAction={
           profile.role === "parent" && (
             <NotificationBell initial={await getUnreadNotifications(profile)} />

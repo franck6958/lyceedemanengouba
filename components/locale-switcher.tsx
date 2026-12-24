@@ -1,38 +1,45 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
+/** Shows the current language; one click moves to the other one. */
 export function LocaleSwitcher() {
+  const t = useTranslations("language");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+  const [pending, startTransition] = useTransition();
+
+  const { locales } = routing;
+  const next =
+    locales[(locales.findIndex((l) => l === locale) + 1) % locales.length];
+  const label = t("switch");
 
   return (
-    <Select
-      value={locale}
-      onValueChange={(nextLocale) => {
-        router.replace(pathname, { locale: nextLocale });
-      }}
+    <Button
+      variant="ghost"
+      size="icon"
+      // Browser translation would otherwise rewrite the language code.
+      translate="no"
+      aria-label={`${locale.toUpperCase()} – ${label}`}
+      title={label}
+      aria-busy={pending}
+      disabled={pending}
+      onClick={() =>
+        startTransition(() => {
+          // Keep the query (selected child, page number...).
+          router.replace(`${pathname}${window.location.search}`, {
+            locale: next,
+          });
+        })
+      }
+      className="border bg-card text-xs font-bold text-brand-ink hover:bg-brand-soft hover:text-brand-ink"
     >
-      <SelectTrigger className="w-20" aria-label="Language">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {routing.locales.map((l) => (
-          <SelectItem key={l} value={l}>
-            {l.toUpperCase()}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      {locale.toUpperCase()}
+    </Button>
   );
 }

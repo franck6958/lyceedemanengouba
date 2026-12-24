@@ -6,6 +6,22 @@
   "theme": {
     "toggle": "Changer de thème"
   },
+  "language": {
+    "switch": "Passer en anglais"
+  },
+  "search": {
+    "open": "Rechercher",
+    "placeholder": "Élève, classe, page...",
+    "placeholderPages": "Rechercher une page...",
+    "empty": "Aucun résultat.",
+    "error": "Recherche impossible. Vérifiez votre connexion.",
+    "groups": {
+      "pages": "Pages",
+      "student": "Élèves",
+      "class": "Classes",
+      "staff": "Personnel"
+    }
+  },
   "auth": {
     "login": {
       "title": "Connexion",

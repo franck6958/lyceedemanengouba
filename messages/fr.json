@@ -795,7 +795,12 @@
       "label": "Libellé",
       "startDate": "Date de début",
       "endDate": "Date de fin",
-      "current": "Année en cours"
+      "current": "Année en cours",
+      "edit": "Modifier l'année scolaire",
+      "saved": "Année scolaire enregistrée.",
+      "error": "Action impossible. Veuillez réessayer.",
+      "endBeforeStart": "La fin doit être après le début.",
+      "datesHint": "Les bulletins ne comptent que les sanctions données entre ces deux dates."
     },
     "sections": {
       "title": "Sections",

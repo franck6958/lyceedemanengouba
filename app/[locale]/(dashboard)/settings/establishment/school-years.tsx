@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,7 +14,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,11 +31,12 @@ import {
   schoolYearSchema,
   type SchoolYearValues,
 } from "@/lib/validation/settings";
-import { createSchoolYear, setCurrentSchoolYear } from "./actions";
+import { saveSchoolYear, setCurrentSchoolYear } from "./actions";
 
 export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
   const t = useTranslations("settings.schoolYears");
   const tCommon = useTranslations("common");
+  const [editing, setEditing] = useState<SchoolYear | null>(null);
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -47,14 +47,23 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
     formState: { errors },
   } = useForm<SchoolYearValues>({ resolver: zodResolver(schoolYearSchema) });
 
+  const openForm = (year: SchoolYear | null) => {
+    setEditing(year);
+    reset({
+      label: year?.label ?? "",
+      start_date: year ? formatDate(year.startDate) : "",
+      end_date: year ? formatDate(year.endDate) : "",
+    });
+    setOpen(true);
+  };
+
   const onSubmit = (values: SchoolYearValues) => {
     startTransition(async () => {
-      const result = await createSchoolYear(values);
-      if (result?.error) {
-        toast.error(tCommon("requiredField"));
+      const result = await saveSchoolYear(editing?.id ?? null, values);
+      if ("error" in result) {
+        toast.error(t("error"));
       } else {
-        toast.success(tCommon("save"));
-        reset();
+        toast.success(t("saved"));
         setOpen(false);
       }
     });
@@ -71,16 +80,14 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">{t("title")}</h3>
+        <Button size="sm" variant="outline" onClick={() => openForm(null)}>
+          <Plus className="size-4" />
+          {t("new")}
+        </Button>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" variant="outline">
-              <Plus className="size-4" />
-              {t("new")}
-            </Button>
-          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{t("new")}</DialogTitle>
+              <DialogTitle>{t(editing ? "edit" : "new")}</DialogTitle>
             </DialogHeader>
             <form
               onSubmit={handleSubmit(onSubmit)}
@@ -107,17 +114,29 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
                     type="date"
                     {...register("start_date")}
                   />
+                  {errors.start_date && (
+                    <p className="text-sm text-destructive">
+                      {tCommon("requiredField")}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="end_date">{t("endDate")}</Label>
                   <Input id="end_date" type="date" {...register("end_date")} />
                   {errors.end_date && (
                     <p className="text-sm text-destructive">
-                      {errors.end_date.message}
+                      {errors.end_date.type === "custom"
+                        ? t("endBeforeStart")
+                        : tCommon("requiredField")}
                     </p>
                   )}
                 </div>
               </div>
+              {editing && (
+                <p className="text-xs text-muted-foreground">
+                  {t("datesHint")}
+                </p>
+              )}
               <DialogFooter>
                 <Button type="submit" disabled={isPending}>
                   {tCommon("save")}
@@ -167,6 +186,16 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
                     {t("current")}
                   </Button>
                 )}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={isPending}
+                  aria-label={`${tCommon("edit")} : ${year.label}`}
+                  onClick={() => openForm(year)}
+                >
+                  <Pencil className="size-4" />
+                  {tCommon("edit")}
+                </Button>
               </TableCell>
             </TableRow>
           ))}

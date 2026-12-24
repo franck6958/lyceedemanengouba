@@ -795,7 +795,12 @@
       "label": "Label",
       "startDate": "Start date",
       "endDate": "End date",
-      "current": "Current year"
+      "current": "Current year",
+      "edit": "Edit the academic year",
+      "saved": "Academic year saved.",
+      "error": "Something went wrong. Please try again.",
+      "endBeforeStart": "The end must come after the start.",
+      "datesHint": "Report cards only count sanctions given between these two dates."
     },
     "sections": {
       "title": "Sections",

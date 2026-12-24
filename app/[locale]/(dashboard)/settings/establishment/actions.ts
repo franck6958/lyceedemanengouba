@@ -37,21 +37,42 @@ export async function updateEstablishment(values: EstablishmentValues) {
   return { success: true as const };
 }
 
-export async function createSchoolYear(values: SchoolYearValues) {
+/** Creates a school year, or changes it when an id is given. */
+export async function saveSchoolYear(
+  id: string | null,
+  values: SchoolYearValues
+) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = schoolYearSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
-  const schoolYear = await prisma.schoolYear.create({
-    data: {
-      establishmentId: profile.establishmentId,
-      label: parsed.data.label,
-      startDate: new Date(parsed.data.start_date),
-      endDate: new Date(parsed.data.end_date),
-    },
-  });
+  const { establishmentId } = profile;
+  const data = {
+    label: parsed.data.label,
+    startDate: new Date(parsed.data.start_date),
+    endDate: new Date(parsed.data.end_date),
+  };
+  let entityId = id;
+  if (id) {
+    const { count } = await prisma.schoolYear.updateMany({
+      where: { id, establishmentId },
+      data,
+    });
+    if (count === 0) return { error: "not_found" as const };
+  } else {
+    const schoolYear = await prisma.schoolYear.create({
+      data: { ...data, establishmentId },
+    });
+    entityId = schoolYear.id;
+  }
 
-  await logAudit(profile, "create", "school_year", schoolYear.id);
+  await logAudit(
+    profile,
+    id ? "update" : "create",
+    "school_year",
+    entityId!,
+    id ? parsed.data : undefined
+  );
   revalidatePath("/", "layout");
   return { success: true as const };
 }

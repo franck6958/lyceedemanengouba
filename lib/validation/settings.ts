@@ -12,9 +12,9 @@ export type EstablishmentValues = z.infer<typeof establishmentSchema>;
 
 export const schoolYearSchema = z
   .object({
-    label: z.string().min(1),
-    start_date: z.string().min(1),
-    end_date: z.string().min(1),
+    label: z.string().trim().min(1).max(40),
+    start_date: z.iso.date(),
+    end_date: z.iso.date(),
   })
   .refine((data) => data.end_date > data.start_date, {
     message: "La date de fin doit être après la date de début.",

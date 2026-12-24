@@ -1,8 +1,9 @@
 "use client";
 
-import { type CSSProperties, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BookOpen, DoorOpen, Trash2, UserRound } from "lucide-react";
+import { useSchoolClock } from "@/lib/use-school-clock";
 import { cn } from "@/lib/utils";
 
 export type GridLesson = {
@@ -45,16 +46,6 @@ const tint = (hue: string): CSSProperties => ({
   backgroundColor: `color-mix(in srgb, ${hue} 14%, var(--card))`,
   borderColor: `color-mix(in srgb, ${hue} 38%, var(--card))`,
 });
-
-/** The time at the school (UTC+1 all year round), as "YYYY-MM-DDTHH:MM". */
-const readClock = () =>
-  new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16);
-const watchClock = (onChange: () => void) => {
-  const timer = setInterval(onChange, 20_000);
-  return () => clearInterval(timer);
-};
-/** Unknown while the server renders: the page may be shown much later. */
-const noClock = () => "";
 
 const capitalize = (text: string) =>
   text.charAt(0).toLocaleUpperCase() + text.slice(1);
@@ -116,7 +107,7 @@ export function TimetableGrid({
   showClass?: boolean;
 }) {
   const t = useTranslations("timetable");
-  const clock = useSyncExternalStore(watchClock, readClock, noClock);
+  const clock = useSchoolClock();
   const [picked, setPicked] = useState<number | null>(null);
 
   if (lessons.length === 0) {

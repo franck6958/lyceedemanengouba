@@ -870,7 +870,7 @@
     }
   },
   "portal": {
-    "child": "Enfant",
+    "switchChild": "Choisir l'enfant",
     "student": "Élève",
     "class": "Classe",
     "matricule": "Matricule",

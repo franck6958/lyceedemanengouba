@@ -1,8 +1,13 @@
 import { chipTone } from "@/lib/chip-tone";
-import type { Child } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 
-export function ChildAvatar({ child, tone }: { child: Child; tone: number }) {
+export function ChildAvatar({
+  child,
+  tone,
+}: {
+  child: { firstName: string; lastName: string };
+  tone: number;
+}) {
   return (
     <span
       aria-hidden

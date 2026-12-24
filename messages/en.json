@@ -870,7 +870,7 @@
     }
   },
   "portal": {
-    "child": "Child",
+    "switchChild": "Choose the child",
     "student": "Student",
     "class": "Class",
     "matricule": "Student ID",

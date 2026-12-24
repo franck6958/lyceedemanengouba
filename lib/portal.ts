@@ -10,6 +10,8 @@ export type PortalStudent = {
   firstName: string;
   lastName: string;
   matricule: string;
+  /** Class of the current school year. */
+  className: string | null;
 };
 
 /**
@@ -26,14 +28,24 @@ export async function getPortalStudents(
     firstName: true,
     lastName: true,
     matricule: true,
+    enrollments: {
+      where: { schoolYear: { isCurrent: true } },
+      orderBy: { enrolledAt: "desc" },
+      take: 1,
+      select: { class: { select: { name: true } } },
+    },
   } as const;
+  const withClass = <T extends { enrollments: { class: { name: string } }[] }>({
+    enrollments,
+    ...student
+  }: T) => ({ ...student, className: enrollments[0]?.class.name ?? null });
 
   if (profile.role === "eleve" && profile.studentId) {
     const student = await prisma.student.findFirst({
       where: { id: profile.studentId, establishmentId: profile.establishmentId },
       select,
     });
-    return student ? [student] : [];
+    return student ? [withClass(student)] : [];
   }
 
   if (profile.role === "parent" && profile.guardianId) {
@@ -45,7 +57,7 @@ export async function getPortalStudents(
       include: { student: { select } },
       orderBy: [{ isPrimary: "desc" }, { student: { lastName: "asc" } }],
     });
-    return links.map((l) => l.student);
+    return links.map((l) => withClass(l.student));
   }
 
   return [];

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "LYMAN",
+    "name": "LYMANKONG",
     "tagline": "Manengouba High School"
   },
   "theme": {
@@ -25,7 +25,7 @@
   "auth": {
     "login": {
       "title": "Sign in",
-      "subtitle": "Access your LYMAN workspace",
+      "subtitle": "Access your LYMANKONG workspace",
       "email": "Email address",
       "password": "Password",
       "submit": "Sign in",
@@ -407,7 +407,7 @@
     }
   },
   "pwa": {
-    "installTitle": "Install LYMAN",
+    "installTitle": "Install LYMANKONG",
     "installText": "Add the app to your home screen for quick access.",
     "installIos": "Tap Share, then \"Add to Home Screen\".",
     "install": "Install",
@@ -954,7 +954,7 @@
         "refuseTitle": "Refuse {name}'s request?",
         "refuseText": "The request will be deleted. The person can send a new one.",
         "refused": "Request refused.",
-        "mailSubject": "Your LYMAN account is open",
+        "mailSubject": "Your LYMANKONG account is open",
         "mailBody": "Hello {name},\n\nLycée du Manengouba has accepted your account request. You can now sign in with this email address and the password you chose.\n\nLycée du Manengouba"
       }
     }

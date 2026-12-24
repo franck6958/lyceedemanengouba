@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "LYMAN",
+    "name": "LYMANKONG",
     "tagline": "Lycée du Manengouba"
   },
   "theme": {
@@ -25,7 +25,7 @@
   "auth": {
     "login": {
       "title": "Connexion",
-      "subtitle": "Accédez à votre espace LYMAN",
+      "subtitle": "Accédez à votre espace LYMANKONG",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "submit": "Se connecter",
@@ -407,7 +407,7 @@
     }
   },
   "pwa": {
-    "installTitle": "Installer LYMAN",
+    "installTitle": "Installer LYMANKONG",
     "installText": "Ajoutez l'application à votre écran d'accueil pour un accès rapide.",
     "installIos": "Appuyez sur Partager, puis « Sur l'écran d'accueil ».",
     "install": "Installer",
@@ -954,7 +954,7 @@
         "refuseTitle": "Refuser la demande de {name} ?",
         "refuseText": "La demande sera supprimée. La personne pourra en envoyer une nouvelle.",
         "refused": "Demande refusée.",
-        "mailSubject": "Votre compte LYMAN est ouvert",
+        "mailSubject": "Votre compte LYMANKONG est ouvert",
         "mailBody": "Bonjour {name},\n\nLe Lycée du Manengouba a accepté votre demande de compte. Vous pouvez maintenant vous connecter avec cette adresse e-mail et le mot de passe que vous avez choisi.\n\nLycée du Manengouba"
       }
     }

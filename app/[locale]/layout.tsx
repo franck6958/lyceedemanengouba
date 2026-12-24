@@ -40,10 +40,10 @@ export async function generateMetadata({
   return {
     title: t("name"),
     description: t("tagline"),
-    applicationName: "LYMAN",
+    applicationName: "LYMANKONG",
     appleWebApp: {
       capable: true,
-      title: "LYMAN",
+      title: "LYMANKONG",
       statusBarStyle: "default",
     },
     icons: { apple: "/icons/180.png?v=2" },

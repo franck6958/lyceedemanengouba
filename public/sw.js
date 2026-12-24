@@ -1,7 +1,7 @@
-// LYMAN service worker — offline shell + static asset caching.
+// LYMANKONG service worker — offline shell + static asset caching.
 // Deliberately does NOT cache authenticated pages/data (they must stay fresh);
 // it only provides an offline fallback for navigations and caches static assets.
-const CACHE = "edumanengouba-v6";
+const CACHE = "lymankong-v7";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/192.png?v=2", "/icons/512.png?v=2", "/logo-lycee.png"];
 
@@ -34,7 +34,7 @@ self.addEventListener("push", (event) => {
     data = {};
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "LYMAN", {
+    self.registration.showNotification(data.title || "LYMANKONG", {
       body: data.body || "",
       icon: "/icons/192.png?v=2",
       badge: "/icons/192.png?v=2",

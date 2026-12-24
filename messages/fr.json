@@ -710,7 +710,8 @@
     "noYear": "Aucune année scolaire active.",
     "results": {
       "title": "Notes & Bulletins",
-      "annualTitle": "Synthèse annuelle",
+      "evolution": "Évolution",
+      "scale": "Le trait sur chaque barre marque la moyenne de 10 / 20.",
       "annualAverage": "Moyenne annuelle",
       "annualRank": "Rang annuel",
       "subject": "Matière",

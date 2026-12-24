@@ -710,7 +710,8 @@
     "noYear": "No active school year.",
     "results": {
       "title": "Grades & Report Cards",
-      "annualTitle": "Annual summary",
+      "evolution": "Progress",
+      "scale": "The mark on each bar shows the pass mark, 10 / 20.",
       "annualAverage": "Annual average",
       "annualRank": "Annual rank",
       "subject": "Subject",

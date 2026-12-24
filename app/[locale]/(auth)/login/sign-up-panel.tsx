@@ -35,9 +35,9 @@ import { ErrorBox, Field, PasswordField } from "./fields";
 import { requestAccount } from "./signup-actions";
 
 const PROFILES = [
-  { key: "parent", icon: Users, chip: "chip-lavender" },
-  { key: "teacher", icon: GraduationCap, chip: "chip-mint" },
-  { key: "administration", icon: Building2, chip: "chip-aqua" },
+  { key: "parent", space: "parent", icon: Users, chip: "chip-lavender" },
+  { key: "teacher", space: "teacher", icon: GraduationCap, chip: "chip-mint" },
+  { key: "administration", space: "admin", icon: Building2, chip: "chip-aqua" },
 ] as const;
 type Profile = (typeof PROFILES)[number]["key"];
 
@@ -131,6 +131,7 @@ function RequestSent({ email, onDone }: { email: string; onDone: () => void }) {
 
 export function SignUpPanel({ onDone }: { onDone: () => void }) {
   const t = useTranslations("auth.signup");
+  const tSpaces = useTranslations("landing.spaces");
   const tRoles = useTranslations("roles");
   const tCommon = useTranslations("common");
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -266,11 +267,11 @@ export function SignUpPanel({ onDone }: { onDone: () => void }) {
       <form noValidate onSubmit={submit} className="flex flex-col gap-5 max-md:flex-1">
         <fieldset className={inStep(1)}>
           <legend className="mb-2.5 text-sm font-semibold max-md:sr-only">{t("whoAreYou")}</legend>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {PROFILES.map(({ key, icon: Icon, chip }) => (
+          <div className="grid grid-cols-3 gap-2 max-md:grid-cols-1 max-md:gap-3 md:gap-3">
+            {PROFILES.map(({ key, space, icon: Icon, chip }) => (
               <label
                 key={key}
-                className="group relative flex cursor-pointer flex-col items-center gap-2.5 rounded-2xl border-[1.5px] border-input bg-card px-1.5 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-sm has-checked:border-primary has-checked:bg-brand-soft has-focus-visible:ring-4 has-focus-visible:ring-primary/20"
+                className="group relative flex cursor-pointer flex-col items-center gap-2.5 rounded-2xl border-[1.5px] border-input bg-card px-1.5 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-sm has-checked:border-primary has-checked:bg-brand-soft has-focus-visible:ring-4 has-focus-visible:ring-primary/20 max-md:flex-row max-md:gap-4 max-md:rounded-3xl max-md:p-4 max-md:text-left max-md:hover:translate-y-0"
               >
                 <input
                   type="radio"
@@ -279,11 +280,16 @@ export function SignUpPanel({ onDone }: { onDone: () => void }) {
                   checked={profile === key}
                   onChange={() => chooseProfile(key)}
                 />
-                <span className={cn("grid size-11 place-items-center rounded-2xl", chip)}>
+                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl max-md:text-foreground!", chip)}>
                   <Icon aria-hidden className="size-5" />
                 </span>
-                <span className="text-xs font-semibold sm:text-sm">{t(`profiles.${key}`)}</span>
-                <span className="absolute right-2 top-2 hidden size-4.5 place-items-center rounded-full bg-primary text-primary-foreground peer-checked:grid">
+                <span className="text-xs font-semibold max-md:flex-1 max-md:text-base sm:text-sm">
+                  {t(`profiles.${key}`)}
+                  <span className="block text-sm font-normal text-muted-foreground md:hidden">
+                    {tSpaces(`${space}.text`)}
+                  </span>
+                </span>
+                <span className="absolute right-2 top-2 hidden size-4.5 place-items-center rounded-full bg-primary text-primary-foreground peer-checked:grid max-md:static max-md:size-6 max-md:bg-brand-ink">
                   <Check aria-hidden className="size-3" strokeWidth={3} />
                 </span>
               </label>

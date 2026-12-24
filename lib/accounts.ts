@@ -15,6 +15,13 @@ export const STAFF_POSITIONS: Partial<Record<UserRole, string>> = {
   enseignant: "Enseignant",
 };
 
+/** How a guardian's relationship to a pupil is written on the record. */
+export const RELATIONSHIP_LABELS: Record<string, { fr: string; en: string }> = {
+  mother: { fr: "Mère", en: "Mother" },
+  father: { fr: "Père", en: "Father" },
+  guardian: { fr: "Tuteur", en: "Guardian" },
+};
+
 /** Map a Prisma unique-constraint failure to a stable, translatable error code. */
 export function mapCreateError(error: unknown): string {
   if (

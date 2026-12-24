@@ -5,13 +5,20 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import type { UserRole } from "@/lib/generated/prisma/client";
-import { canManageRole, mapCreateError, STAFF_POSITIONS } from "@/lib/accounts";
+import {
+  canManageRole,
+  mapCreateError,
+  RELATIONSHIP_LABELS,
+  STAFF_POSITIONS,
+} from "@/lib/accounts";
 import { logAudit } from "@/lib/audit";
 import { passwordSchema } from "@/lib/validation/auth";
 import {
   createUserAccountSchema,
   NEW_STAFF,
+  newLinkedRecordSchema,
   type CreateUserAccountValues,
+  type NewLinkedRecordValues,
 } from "@/lib/validation/users";
 
 type LinkField = "staffId" | "studentId" | "guardianId";
@@ -165,6 +172,87 @@ export async function relinkUserAccount(userId: string, linkId: string) {
   }
 
   await logAudit(profile, "relink", "user_account", userId, { field });
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+/** Creates the staff or guardian record of an existing account and links it. */
+export async function createLinkedRecord(
+  userId: string,
+  values: NewLinkedRecordValues
+) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = newLinkedRecordSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const { establishmentId } = profile;
+  const user = await prisma.user.findFirst({
+    where: { id: userId, establishmentId },
+    select: { role: true, email: true, preferredLocale: true },
+  });
+  if (!user) return { error: "not_found" as const };
+  if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
+  // Pupils are created by enrolling them, never from their account.
+  if (user.role === "eleve") return { error: "invalid" as const };
+
+  const isParent = user.role === "parent";
+  const { relationship } = parsed.data;
+  const studentIds = isParent ? [...new Set(parsed.data.student_ids)] : [];
+  if (isParent) {
+    if (!relationship || studentIds.length === 0) {
+      return { error: "invalid" as const };
+    }
+    const found = await prisma.student.count({
+      where: { id: { in: studentIds }, establishmentId },
+    });
+    if (found !== studentIds.length) return { error: "invalid" as const };
+  }
+
+  const person = {
+    establishmentId,
+    lastName: parsed.data.last_name,
+    firstName: parsed.data.first_name,
+    email: user.email,
+  };
+  let recordId: string;
+  try {
+    recordId = await prisma.$transaction(async (db) => {
+      const record = isParent
+        ? await db.guardian.create({ data: person })
+        : await db.staff.create({
+            data: { ...person, position: STAFF_POSITIONS[user.role] ?? user.role },
+          });
+      const label = RELATIONSHIP_LABELS[relationship ?? "guardian"];
+      for (const studentId of studentIds) {
+        const isPrimary =
+          (await db.studentGuardian.count({ where: { studentId } })) === 0;
+        await db.studentGuardian.create({
+          data: {
+            studentId,
+            guardianId: record.id,
+            relationship: user.preferredLocale === "en" ? label.en : label.fr,
+            isPrimary,
+          },
+        });
+      }
+      await db.user.update({
+        where: { id: userId },
+        data: {
+          staffId: isParent ? null : record.id,
+          studentId: null,
+          guardianId: isParent ? record.id : null,
+        },
+      });
+      return record.id;
+    });
+  } catch (error) {
+    return { error: mapCreateError(error) };
+  }
+
+  await logAudit(profile, "create", isParent ? "guardian" : "staff", recordId);
+  await logAudit(profile, "relink", "user_account", userId, {
+    field: linkFieldForRole(user.role),
+  });
   revalidatePath("/", "layout");
   return { success: true as const };
 }

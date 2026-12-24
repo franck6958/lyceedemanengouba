@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { findClaimedChildren, findLinkOptions } from "@/lib/account-requests";
-import { canManageRole, mapCreateError, STAFF_POSITIONS } from "@/lib/accounts";
+import {
+  canManageRole,
+  mapCreateError,
+  RELATIONSHIP_LABELS,
+  STAFF_POSITIONS,
+} from "@/lib/accounts";
 import { logAudit } from "@/lib/audit";
 import {
   requireActionProfile,
@@ -13,12 +18,6 @@ import { tellDecision } from "@/lib/auth/request-decision";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NEW_STAFF as NEW_RECORD } from "@/lib/validation/users";
-
-const RELATIONSHIP_LABELS: Record<string, { fr: string; en: string }> = {
-  mother: { fr: "Mère", en: "Mother" },
-  father: { fr: "Père", en: "Father" },
-  guardian: { fr: "Tuteur", en: "Guardian" },
-};
 
 /** Accounts of the direction can only be accepted by a super_admin. */
 function canAccept(profile: SessionProfile, role: UserRole): boolean {

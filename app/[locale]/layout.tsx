@@ -46,7 +46,7 @@ export async function generateMetadata({
       title: "EDUMANENGOUBA",
       statusBarStyle: "default",
     },
-    icons: { apple: "/icons/180.png" },
+    icons: { apple: "/icons/180.png?v=2" },
   };
 }
 

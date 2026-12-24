@@ -928,6 +928,12 @@
     "noYear": "Aucune année scolaire active.",
     "results": {
       "title": "Notes & Bulletins",
+      "chooseTerm": "Choisir la période",
+      "strengths": "Points forts",
+      "toImprove": "À renforcer",
+      "allPassed": "Toutes les matières notées ont la moyenne.",
+      "allSubjects": "Toutes les matières",
+      "changeHint": "La flèche compare avec la période précédente.",
       "evolution": "Évolution",
       "scale": "Le trait sur chaque barre marque la moyenne de 10 / 20.",
       "annualAverage": "Moyenne annuelle",

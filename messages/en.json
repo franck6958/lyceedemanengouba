@@ -928,6 +928,12 @@
     "noYear": "No active school year.",
     "results": {
       "title": "Grades & Report Cards",
+      "chooseTerm": "Choose the term",
+      "strengths": "Strengths",
+      "toImprove": "Needs work",
+      "allPassed": "Every graded subject is at the pass mark or above.",
+      "allSubjects": "All subjects",
+      "changeHint": "The arrow compares with the previous term.",
       "evolution": "Progress",
       "scale": "The mark on each bar shows the pass mark, 10 / 20.",
       "annualAverage": "Annual average",

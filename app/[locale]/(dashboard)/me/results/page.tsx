@@ -8,7 +8,8 @@ import {
 } from "@/lib/grades";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
-import { AnnualSummary, TermResults } from "./results-view";
+import { AnnualSummary, getResultLabels, TermResults } from "./results-view";
+import { TermTabs } from "./term-tabs";
 
 export default async function MyResultsPage({
   searchParams,
@@ -67,6 +68,12 @@ export default async function MyResultsPage({
     ),
   ]);
 
+  const { score } = await getResultLabels();
+  // The term parents come for: the last one with grades.
+  const latest =
+    termReports.findLast(({ report }) => report.average !== null) ??
+    termReports[0];
+
   return (
     <div className="flex flex-col gap-6">
       {header}
@@ -81,14 +88,27 @@ export default async function MyResultsPage({
 
       {terms.length === 0 && <PortalEmpty message={t("results.noTerms")} />}
 
-      {termReports.map(({ term, report }) => (
-        <TermResults
-          key={term.id}
-          term={term}
-          report={report}
-          pdfHref={`/students/${active.id}/report-card?termId=${term.id}`}
+      {latest && (
+        <TermTabs
+          // Another child starts again from their own latest term.
+          key={active.id}
+          label={t("results.chooseTerm")}
+          initial={latest.term.id}
+          terms={termReports.map(({ term, report }, i) => ({
+            id: term.id,
+            name: term.name,
+            average: score(report.average),
+            content: (
+              <TermResults
+                term={term}
+                report={report}
+                previous={termReports[i - 1]?.report}
+                pdfHref={`/students/${active.id}/report-card?termId=${term.id}`}
+              />
+            ),
+          }))}
         />
-      ))}
+      )}
     </div>
   );
 }

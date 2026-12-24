@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { NAV_GROUP_ORDER, type NavGroup } from "@/lib/nav";
 import { navIcon } from "@/components/nav-icons";
 import { BrandMark } from "@/components/brand-mark";
+import { LinkPending } from "@/components/link-pending";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -127,7 +128,7 @@ function BottomNav({
                   : chipTone(i)
               )}
             >
-              <Icon className="size-[1.1rem]" />
+              <LinkPending><Icon className="size-[1.1rem]" /></LinkPending>
             </span>
             <span className="max-w-full truncate">
               {t.has(`nav.short.${item.labelKey}`)
@@ -189,7 +190,7 @@ function NavList({
                         : chipTone(items.indexOf(item))
                     )}
                   >
-                    <Icon className="size-[0.95rem]" />
+                    <LinkPending><Icon className="size-[0.95rem]" /></LinkPending>
                   </span>
                   <span className="truncate">{t(`nav.${item.labelKey}`)}</span>
                   {item.badge > 0 && (

@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { authConfig } from "@/auth.config";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validation/auth";
 
@@ -19,10 +20,7 @@ function credentialVersion(passwordHash: string): string {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  session: { strategy: "jwt" },
-  pages: {
-    signIn: "/login",
-  },
+  ...authConfig,
   providers: [
     Credentials({
       credentials: {
@@ -90,20 +88,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    ...authConfig.callbacks,
     jwt: async ({ token, user }) => {
-      if (user) {
-        token.establishmentId = user.establishmentId;
-        token.role = user.role;
-        token.sectionScope = user.sectionScope;
-        token.staffId = user.staffId;
-        token.studentId = user.studentId;
-        token.guardianId = user.guardianId;
-        token.preferredLocale = user.preferredLocale;
-        token.credentialVersion = user.credentialVersion;
-        return token;
-      }
+      if (user) return authConfig.callbacks.jwt({ token, user });
 
-      // Re-check the account on every request: returning null ends the session
+      // Re-check the account whenever a page or an action reads the session: returning null ends the session
       // when the account was deleted or its password changed, and role / link
       // changes apply immediately instead of at the next sign-in.
       if (!token.sub) return null;
@@ -137,17 +126,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       token.guardianId = account.guardianId;
       token.preferredLocale = account.preferredLocale;
       return token;
-    },
-    session: async ({ session, token }) => {
-      session.user.id = token.sub!;
-      session.user.establishmentId = token.establishmentId;
-      session.user.role = token.role;
-      session.user.sectionScope = token.sectionScope;
-      session.user.staffId = token.staffId;
-      session.user.studentId = token.studentId;
-      session.user.guardianId = token.guardianId;
-      session.user.preferredLocale = token.preferredLocale;
-      return session;
     },
   },
 });

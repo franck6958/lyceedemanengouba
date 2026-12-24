@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { navIcon } from "@/components/nav-icons";
+import { LinkPending } from "@/components/link-pending";
 import { StatTile } from "@/components/stat-tile";
 import { ChildLinks } from "@/components/child-links";
 import { chipTone } from "@/lib/chip-tone";
@@ -168,7 +169,9 @@ export default async function DashboardPage() {
                     chipTone(i)
                   )}
                 >
-                  <Icon className="size-5" />
+                  <LinkPending>
+                    <Icon className="size-5" />
+                  </LinkPending>
                 </span>
                 <div className="pr-6">
                   <h3 className="font-bold tracking-tight">

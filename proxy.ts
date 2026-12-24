@@ -1,8 +1,10 @@
 import createMiddleware from "next-intl/middleware";
+import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
-import { auth } from "./auth";
+import { authConfig } from "./auth.config";
 import { routing } from "./i18n/routing";
 
+const { auth } = NextAuth(authConfig);
 const handleI18nRouting = createMiddleware(routing);
 
 const PUBLIC_PATH_PREFIXES = ["/login"];
@@ -29,7 +31,10 @@ export const proxy = auth((req) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (req.auth && (isHome || path.startsWith("/login"))) {
+  // "expired" comes from a page that found the account gone or its password
+  // changed: the cookie still looks valid here, so don't send it back there.
+  const expired = req.nextUrl.searchParams.has("expired");
+  if (req.auth && !expired && (isHome || path.startsWith("/login"))) {
     const dashboardUrl = req.nextUrl.clone();
     dashboardUrl.pathname = `/${locale}/dashboard`;
     return NextResponse.redirect(dashboardUrl);

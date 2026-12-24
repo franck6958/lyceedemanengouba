@@ -26,17 +26,26 @@ export type SectionPassRate = {
   passRate: number | null;
 };
 
-/** Pass rate = share of students whose mean score (>= 10/20) is passing. */
-function passRateFromScores(scoresByStudent: Map<string, number[]>) {
-  let passing = 0;
-  let graded = 0;
-  for (const scores of scoresByStudent.values()) {
-    if (scores.length === 0) continue;
-    graded += 1;
-    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-    if (avg >= 10) passing += 1;
+type Total = { sum: number; count: number };
+
+function addTo(totals: Map<string, Total>, studentId: string, grade: Total) {
+  const total = totals.get(studentId);
+  if (total) {
+    total.sum += grade.sum;
+    total.count += grade.count;
+  } else {
+    totals.set(studentId, { ...grade });
   }
-  return { graded, passing, passRate: graded > 0 ? (passing / graded) * 100 : null };
+}
+
+/** Pass rate = share of students whose mean score (>= 10/20) is passing. */
+function passRateOf(totals: Map<string, Total>) {
+  const graded = totals.size;
+  let passing = 0;
+  for (const { sum, count } of totals.values()) {
+    if (sum / count >= 10) passing += 1;
+  }
+  return { graded, passRate: graded > 0 ? (passing / graded) * 100 : null };
 }
 
 export async function computeEstablishmentStats(establishmentId: string) {
@@ -60,46 +69,83 @@ export async function computeEstablishmentStats(establishmentId: string) {
     };
   }
 
-  const [classes, sections] = await Promise.all([
+  const inYear = { class: { schoolYearId: currentYear.id } };
+  const [
+    classes,
+    sections,
+    subjects,
+    gradeTotals,
+    totalAbsences,
+    justifiedAbsences,
+    feeSchedules,
+    paymentSum,
+    activeEnrollments,
+  ] = await Promise.all([
     prisma.class.findMany({
       where: { schoolYearId: currentYear.id },
-      include: { enrollments: { where: { status: "active" } } },
+      include: {
+        enrollments: {
+          where: { status: "active" },
+          select: { studentId: true },
+        },
+      },
       orderBy: { name: "asc" },
     }),
     prisma.section.findMany({
       where: { establishmentId },
       orderBy: { code: "asc" },
     }),
+    prisma.subject.findMany({
+      where: { grades: { some: inYear } },
+      select: { id: true, nameFr: true, nameEn: true },
+    }),
+    // One line per student and subject instead of every single grade.
+    prisma.grade.groupBy({
+      by: ["classId", "studentId", "subjectId"],
+      where: inYear,
+      _sum: { score: true },
+      _count: { score: true },
+    }),
+    prisma.absence.count({ where: inYear }),
+    prisma.absence.count({ where: { ...inYear, justified: true } }),
+    prisma.feeSchedule.findMany({ where: { schoolYearId: currentYear.id } }),
+    prisma.payment.aggregate({
+      where: { schoolYearId: currentYear.id },
+      _sum: { amount: true },
+    }),
+    prisma.enrollment.groupBy({
+      by: ["classId"],
+      where: { schoolYearId: currentYear.id, status: "active" },
+      _count: true,
+    }),
   ]);
-  const yearClassIds = classes.map((c) => c.id);
 
-  const grades = await prisma.grade.findMany({
-    where: { classId: { in: yearClassIds } },
-    select: {
-      subjectId: true,
-      studentId: true,
-      classId: true,
-      score: true,
-      subject: { select: { nameFr: true, nameEn: true } },
-    },
-  });
+  const activeByClass = new Map(
+    classes.map((c) => [c.id, new Set(c.enrollments.map((e) => e.studentId))])
+  );
+  const totalsByClass = new Map<string, Map<string, Total>>(
+    classes.map((c) => [c.id, new Map()])
+  );
+  const totalsBySubject = new Map<string, Map<string, Total>>(
+    subjects.map((s) => [s.id, new Map()])
+  );
+  for (const g of gradeTotals) {
+    const grade = { sum: Number(g._sum.score), count: g._count.score };
+    if (activeByClass.get(g.classId)?.has(g.studentId)) {
+      addTo(totalsByClass.get(g.classId)!, g.studentId, grade);
+    }
+    const subject = totalsBySubject.get(g.subjectId);
+    if (subject) addTo(subject, g.studentId, grade);
+  }
 
   // Per-class.
   const classStats: ClassPassRate[] = classes.map((c) => {
-    const studentIds = new Set(c.enrollments.map((e) => e.studentId));
-    const scoresByStudent = new Map<string, number[]>();
-    for (const g of grades) {
-      if (g.classId !== c.id || !studentIds.has(g.studentId)) continue;
-      const arr = scoresByStudent.get(g.studentId) ?? [];
-      arr.push(Number(g.score));
-      scoresByStudent.set(g.studentId, arr);
-    }
-    const { graded, passRate } = passRateFromScores(scoresByStudent);
+    const { graded, passRate } = passRateOf(totalsByClass.get(c.id)!);
     return {
       classId: c.id,
       className: c.name,
       sectionId: c.sectionId,
-      studentCount: studentIds.size,
+      studentCount: c.enrollments.length,
       gradedCount: graded,
       passRate,
     };
@@ -115,31 +161,13 @@ export async function computeEstablishmentStats(establishmentId: string) {
       : null;
 
   // Per-subject.
-  const bySubject = new Map<
-    string,
-    { nameFr: string; nameEn: string; scores: Map<string, number[]> }
-  >();
-  for (const g of grades) {
-    let entry = bySubject.get(g.subjectId);
-    if (!entry) {
-      entry = {
-        nameFr: g.subject.nameFr,
-        nameEn: g.subject.nameEn,
-        scores: new Map(),
-      };
-      bySubject.set(g.subjectId, entry);
-    }
-    const arr = entry.scores.get(g.studentId) ?? [];
-    arr.push(Number(g.score));
-    entry.scores.set(g.studentId, arr);
-  }
-  const subjectStats: SubjectPassRate[] = Array.from(bySubject.entries())
-    .map(([subjectId, e]) => {
-      const { graded, passRate } = passRateFromScores(e.scores);
+  const subjectStats: SubjectPassRate[] = subjects
+    .map((subject) => {
+      const { graded, passRate } = passRateOf(totalsBySubject.get(subject.id)!);
       return {
-        subjectId,
-        nameFr: e.nameFr,
-        nameEn: e.nameEn,
+        subjectId: subject.id,
+        nameFr: subject.nameFr,
+        nameEn: subject.nameEn,
         gradedCount: graded,
         passRate,
       };
@@ -167,25 +195,8 @@ export async function computeEstablishmentStats(establishmentId: string) {
     };
   });
 
-  const [totalAbsences, justifiedAbsences] = await Promise.all([
-    prisma.absence.count({ where: { class: { schoolYearId: currentYear.id } } }),
-    prisma.absence.count({
-      where: { class: { schoolYearId: currentYear.id }, justified: true },
-    }),
-  ]);
   const absenceJustificationRate =
     totalAbsences > 0 ? (justifiedAbsences / totalAbsences) * 100 : null;
-
-  const [feeSchedules, paymentSum, activeEnrollments] = await Promise.all([
-    prisma.feeSchedule.findMany({ where: { schoolYearId: currentYear.id } }),
-    prisma.payment.aggregate({
-      where: { schoolYearId: currentYear.id },
-      _sum: { amount: true },
-    }),
-    prisma.enrollment.findMany({
-      where: { schoolYearId: currentYear.id, status: "active" },
-    }),
-  ]);
 
   const globalFeeSum = feeSchedules
     .filter((f) => !f.classId)
@@ -200,7 +211,8 @@ export async function computeEstablishmentStats(establishmentId: string) {
     }
   }
   const totalDue = activeEnrollments.reduce(
-    (sum, e) => sum + globalFeeSum + (perClassFeeSum.get(e.classId) ?? 0),
+    (sum, e) =>
+      sum + e._count * (globalFeeSum + (perClassFeeSum.get(e.classId) ?? 0)),
     0
   );
   const totalPaid = paymentSum._sum.amount ?? 0;

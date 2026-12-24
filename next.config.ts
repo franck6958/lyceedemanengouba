@@ -4,6 +4,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Going back to a page seen in the last 30 seconds is immediate. Any change
+    // made by the user clears this cache (revalidatePath).
+    staleTimes: { dynamic: 30 },
+  },
   async redirects() {
     return [
       {

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
   BookOpen,
@@ -278,7 +278,16 @@ async function ContactSection({ contact }: { contact: PublicContact }) {
 }
 
 /** Public home page. Signed-in users are sent to /dashboard by `proxy.ts`. */
-export default async function HomePage() {
+// Also retries after a build or a visit that could not reach the database.
+export const revalidate = 300;
+
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations("landing");
   const tApp = await getTranslations("app");
   const tAuth = await getTranslations("auth");

@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ChildAvatar } from "@/components/child-links";
+import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
 import { PortalEmpty } from "@/components/portal-empty";
 import { Link } from "@/i18n/navigation";
@@ -153,7 +154,9 @@ export default async function MyChildrenPage() {
                       href={`/me/${key}?child=${child.id}`}
                       className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/65 px-4 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft"
                     >
-                      <Icon className="size-4" />
+                      <LinkPending>
+                        <Icon className="size-4" />
+                      </LinkPending>
                       {t(key)}
                     </Link>
                   );

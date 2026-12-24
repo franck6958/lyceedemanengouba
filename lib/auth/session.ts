@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getLocale } from "next-intl/server";
 import type { SectionCode, UserRole } from "@/lib/generated/prisma/client";
 import { auth } from "@/auth";
@@ -20,7 +21,8 @@ export type SessionProfile = {
 
 export class ForbiddenError extends Error {}
 
-export async function getSessionProfile(): Promise<SessionProfile | null> {
+/** Cached for the request: the layout and the page both need it. */
+export const getSessionProfile = cache(async (): Promise<SessionProfile | null> => {
   const session = await auth();
   if (!session?.user) return null;
 
@@ -35,14 +37,14 @@ export async function getSessionProfile(): Promise<SessionProfile | null> {
     guardianId: session.user.guardianId,
     preferredLocale: session.user.preferredLocale,
   };
-}
+});
 
 /** Page-level guard: redirects to /login if there is no session. */
 export async function requireSession(): Promise<SessionProfile> {
   const profile = await getSessionProfile();
   if (!profile) {
     const locale = await getLocale();
-    redirect({ href: "/login", locale });
+    redirect({ href: { pathname: "/login", query: { expired: "1" } }, locale });
   }
   return profile!;
 }

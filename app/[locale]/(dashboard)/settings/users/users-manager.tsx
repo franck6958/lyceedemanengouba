@@ -1,16 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
+  ChevronLeft,
+  ChevronRight,
   KeyRound,
   Link2,
   LockOpen,
   MoreHorizontal,
   Plus,
+  Search,
   Trash2,
   UserCog,
 } from "lucide-react";
@@ -50,6 +53,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { fold } from "@/lib/fold";
+import { cn } from "@/lib/utils";
 import type {
   UserRole,
   Staff,
@@ -63,10 +68,10 @@ import {
 import {
   createUserAccount,
   deleteUserAccount,
-  relinkUserAccount,
   resetUserPassword,
   unlockUserAccount,
 } from "./actions";
+import { RelinkDialog } from "./relink-dialog";
 
 export type UserRow = {
   id: string;
@@ -86,6 +91,29 @@ export type GuardianOption = {
 
 /** Roles whose account must be linked to a person to be usable. */
 const PORTAL_ROLES: UserRole[] = ["parent", "eleve"];
+
+const PAGE_SIZE = 10;
+const ALL = "all";
+
+const ROLE_TONES: Record<UserRole, string> = {
+  super_admin: "chip-lavender",
+  direction: "chip-lavender",
+  censeur: "chip-periwinkle",
+  secretariat: "chip-periwinkle",
+  enseignant: "chip-aqua",
+  eleve: "chip-mint",
+  parent: "bg-muted text-muted-foreground",
+};
+
+function initials(user: UserRow) {
+  const words = (user.linkedName ?? user.email ?? "").split(/\s+/);
+  return words
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0))
+    .join("")
+    .toUpperCase();
+}
 
 const CREATABLE_ROLES: UserRole[] = [
   "super_admin",
@@ -125,7 +153,23 @@ export function UsersManager({
   const tSections = useTranslations("sections");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<string>(ALL);
+  const [page, setPage] = useState(1);
   const [isPending, startTransition] = useTransition();
+
+  const matches = useMemo(() => {
+    const words = fold(query).split(/\s+/).filter(Boolean);
+    return users.filter((u) => {
+      if (roleFilter !== ALL && u.role !== roleFilter) return false;
+      const text = fold(`${u.email ?? ""} ${u.linkedName ?? ""}`);
+      return words.every((w) => text.includes(w));
+    });
+  }, [users, query, roleFilter]);
+  // Deleting the last row of the last page must not leave an empty page.
+  const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * PAGE_SIZE;
 
   const errorMessage = (code: string) => {
     switch (code) {
@@ -182,12 +226,50 @@ export function UsersManager({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">{t("title")}</h3>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <div className="relative flex-1 md:max-w-sm">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            placeholder={t("search")}
+            aria-label={t("search")}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            className="h-11 pl-10"
+          />
+        </div>
+        <Select
+          value={roleFilter}
+          onValueChange={(value) => {
+            setRoleFilter(value);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger
+            aria-label={t("role")}
+            className="w-full data-[size=default]:h-11 md:w-56"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>{t("allRoles")}</SelectItem>
+            {CREATABLE_ROLES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {tRoles(r)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm">
+            <Button className="h-11 md:ml-auto">
               <Plus className="size-4" />
               {t("new")}
             </Button>
@@ -405,66 +487,92 @@ export function UsersManager({
           </DialogContent>
         </Dialog>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {tCommon("results", { count: users.length })}
-      </p>
-      <Table>
+      <Table className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead>E-mail</TableHead>
-            <TableHead>{t("role")}</TableHead>
-            <TableHead>Lié à</TableHead>
-            <TableHead className="w-10 text-right">
-              {tCommon("actions")}
+            <TableHead className="md:w-[42%]">E-mail</TableHead>
+            <TableHead className="max-md:hidden">{t("role")}</TableHead>
+            <TableHead className="max-md:hidden">{t("linkedTo")}</TableHead>
+            <TableHead className="w-14 text-right max-md:px-2 md:w-24">
+              <span className="max-md:sr-only">{tCommon("actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {users.length === 0 && (
+          {matches.length === 0 && (
             <TableEmpty colSpan={4} icon={<UserCog />}>
               {tCommon("noResults")}
             </TableEmpty>
           )}
-          {users.map((u) => {
-            const unlinked = PORTAL_ROLES.includes(u.role) && !u.linkedName;
+          {matches.slice(start, start + PAGE_SIZE).map((u) => {
+            const badges = (
+              <>
+                <Badge className={cn(ROLE_TONES[u.role], "text-foreground!")}>
+                  {tRoles(u.role)}
+                </Badge>
+                {u.section_scope && (
+                  <Badge variant="secondary">{tSections(u.section_scope)}</Badge>
+                )}
+                {u.locked && (
+                  <Badge variant="destructive">{t("locked")}</Badge>
+                )}
+              </>
+            );
+            const unlinked = PORTAL_ROLES.includes(u.role) && !u.linkedName && (
+              <Badge
+                variant="outline"
+                className="border-amber-500/40 text-amber-600 dark:text-amber-400"
+              >
+                {t("unlinked")}
+              </Badge>
+            );
             return (
               <TableRow key={u.id}>
-                <TableCell className="font-medium">
-                  {u.email}
-                  {u.id === currentUserId && (
-                    <span className="ml-1 text-xs text-muted-foreground">
-                      ({t("you")})
+                <TableCell className="whitespace-normal max-md:px-3">
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold",
+                        ROLE_TONES[u.role]
+                      )}
+                    >
+                      {initials(u)}
                     </span>
-                  )}
+                    <div className="min-w-0">
+                      <p className="font-medium wrap-anywhere">
+                        {u.email}
+                        {u.id === currentUserId && (
+                          <span className="ml-1.5 inline-block text-xs font-normal text-muted-foreground">
+                            ({t("you")})
+                          </span>
+                        )}
+                      </p>
+                      {/* On a phone, the other columns fold under the e-mail. */}
+                      <div className="md:hidden">
+                        {u.linkedName && (
+                          <p className="text-xs text-muted-foreground">
+                            {u.linkedName}
+                          </p>
+                        )}
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {badges}
+                          {unlinked}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </TableCell>
-                <TableCell>
-                  <Badge variant="outline">{tRoles(u.role)}</Badge>
-                  {u.section_scope && (
-                    <Badge variant="secondary" className="ml-2">
-                      {tSections(u.section_scope)}
-                    </Badge>
-                  )}
-                  {u.locked && (
-                    <Badge variant="destructive" className="ml-2">
-                      {t("locked")}
-                    </Badge>
-                  )}
+                <TableCell className="whitespace-normal max-md:hidden">
+                  <div className="flex flex-wrap gap-1.5">{badges}</div>
                 </TableCell>
-                <TableCell>
-                  {u.linkedName ?? (
-                    unlinked ? (
-                      <Badge
-                        variant="outline"
-                        className="border-amber-500/40 text-amber-600 dark:text-amber-400"
-                      >
-                        {t("unlinked")}
-                      </Badge>
-                    ) : (
-                      "—"
-                    )
-                  )}
+                <TableCell className="whitespace-normal wrap-anywhere max-md:hidden">
+                  {u.linkedName ??
+                    (unlinked || (
+                      <span className="text-muted-foreground">—</span>
+                    ))}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right max-md:px-2">
                   {(canManageSuperAdmins || u.role !== "super_admin") && (
                     <UserRowActions
                       user={u}
@@ -481,7 +589,104 @@ export function UsersManager({
           })}
         </TableBody>
       </Table>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <p role="status" className="text-sm text-muted-foreground tabular-nums">
+          {matches.length > 0
+            ? t("range", {
+                from: start + 1,
+                to: Math.min(start + PAGE_SIZE, matches.length),
+                total: matches.length,
+              })
+            : tCommon("results", { count: 0 })}
+        </p>
+        {totalPages > 1 && (
+          <Pagination
+            page={safePage}
+            totalPages={totalPages}
+            onChange={setPage}
+          />
+        )}
+      </div>
     </div>
+  );
+}
+
+/** First, last and nearby pages; null marks a gap. Always 7 slots at most. */
+function pageSlots(page: number, total: number): (number | null)[] {
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  if (total <= 7) return range(1, total);
+  if (page <= 4) return [...range(1, 5), null, total];
+  if (page >= total - 3) return [1, null, ...range(total - 4, total)];
+  return [1, null, page - 1, page, page + 1, null, total];
+}
+
+function Pagination({
+  page,
+  totalPages,
+  onChange,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (page: number) => void;
+}) {
+  const t = useTranslations("settings.users");
+  const tCommon = useTranslations("common");
+
+  return (
+    <nav
+      aria-label={t("pages")}
+      className="flex items-center gap-2 max-sm:w-full max-sm:justify-between"
+    >
+      <Button
+        variant="outline"
+        disabled={page <= 1}
+        onClick={() => onChange(page - 1)}
+      >
+        <ChevronLeft className="size-4" />
+        {tCommon("previous")}
+      </Button>
+      <span className="text-sm text-muted-foreground tabular-nums lg:hidden">
+        {page} / {totalPages}
+      </span>
+      <ul className="flex items-center gap-1 max-lg:hidden">
+        {pageSlots(page, totalPages).map((slot, i) => (
+          <li key={i} className="grid min-w-9 place-items-center">
+            {slot === null ? (
+              <span aria-hidden className="text-muted-foreground">
+                …
+              </span>
+            ) : (
+              <Button
+                variant="ghost"
+                aria-label={tCommon("pageOf", {
+                  page: slot,
+                  total: totalPages,
+                })}
+                aria-current={slot === page ? "page" : undefined}
+                onClick={() => onChange(slot)}
+                className={cn(
+                  "h-9 min-w-9 px-2 font-medium tabular-nums",
+                  slot === page &&
+                    "bg-brand-soft font-bold text-brand-ink hover:bg-brand-soft hover:text-brand-ink"
+                )}
+              >
+                {slot}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <Button
+        variant="outline"
+        disabled={page >= totalPages}
+        onClick={() => onChange(page + 1)}
+      >
+        {tCommon("next")}
+        <ChevronRight className="size-4" />
+      </Button>
+    </nav>
   );
 }
 
@@ -519,6 +724,24 @@ function UserRowActions({
         onDone?.();
       }
     });
+
+  const linkOptions = (): { id: string; label: string }[] => {
+    if (user.role === "parent") {
+      return guardians.map((g) => ({
+        id: g.id,
+        label: `${g.lastName} ${g.firstName}${
+          g.children.length > 0 ? ` — ${g.children.join(", ")}` : ""
+        }`,
+      }));
+    }
+    if (user.role === "eleve") {
+      return students.map((s) => ({
+        id: s.id,
+        label: `${s.lastName} ${s.firstName} (${s.matricule})`,
+      }));
+    }
+    return staff.map((s) => ({ id: s.id, label: `${s.lastName} ${s.firstName}` }));
+  };
 
   const handleDelete = async () => {
     const ok = await confirm({
@@ -575,10 +798,9 @@ function UserRowActions({
 
       {dialog === "relink" && (
         <RelinkDialog
-          user={user}
-          staff={staff}
-          students={students}
-          guardians={guardians}
+          userId={user.id}
+          role={user.role}
+          options={linkOptions()}
           onClose={() => setDialog(null)}
           errorMessage={errorMessage}
         />
@@ -591,88 +813,6 @@ function UserRowActions({
         />
       )}
     </>
-  );
-}
-
-function RelinkDialog({
-  user,
-  staff,
-  students,
-  guardians,
-  onClose,
-  errorMessage,
-}: {
-  user: UserRow;
-  staff: Staff[];
-  students: Student[];
-  guardians: GuardianOption[];
-  onClose: () => void;
-  errorMessage: (code: string) => string;
-}) {
-  const t = useTranslations("settings.users");
-  const tCommon = useTranslations("common");
-  const [linkId, setLinkId] = useState("");
-  const [isPending, startTransition] = useTransition();
-
-  const options: { id: string; label: string }[] =
-    user.role === "parent"
-      ? guardians.map((g) => ({
-          id: g.id,
-          label: `${g.lastName} ${g.firstName}${
-            g.children.length > 0 ? ` — ${g.children.join(", ")}` : ""
-          }`,
-        }))
-      : user.role === "eleve"
-        ? students.map((s) => ({
-            id: s.id,
-            label: `${s.lastName} ${s.firstName} (${s.matricule})`,
-          }))
-        : staff.map((s) => ({ id: s.id, label: `${s.lastName} ${s.firstName}` }));
-
-  const submit = () => {
-    if (!linkId) return;
-    startTransition(async () => {
-      const result = await relinkUserAccount(user.id, linkId);
-      if (result?.error) {
-        toast.error(errorMessage(result.error));
-      } else {
-        toast.success(tCommon("save"));
-        onClose();
-      }
-    });
-  };
-
-  return (
-    <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("relinkTitle")}</DialogTitle>
-        </DialogHeader>
-        <div className="flex flex-col gap-1.5">
-          <Label>{t("linkTarget")}</Label>
-          <Select value={linkId} onValueChange={setLinkId}>
-            <SelectTrigger>
-              <SelectValue placeholder="—" />
-            </SelectTrigger>
-            <SelectContent>
-              {options.map((o) => (
-                <SelectItem key={o.id} value={o.id}>
-                  {o.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {options.length === 0 && (
-            <p className="text-xs text-muted-foreground">{t("noLinkTargets")}</p>
-          )}
-        </div>
-        <DialogFooter>
-          <Button onClick={submit} disabled={isPending || !linkId}>
-            {tCommon("save")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 

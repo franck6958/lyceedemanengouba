@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -17,18 +18,25 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import type { Absence, Sanction } from "@/lib/generated/prisma/client";
-import { formatDate } from "@/lib/format";
 import { sanctionSchema, type SanctionValues } from "@/lib/validation/discipline";
 import { createSanction } from "../../discipline/actions";
+import { Panel, PanelEmpty } from "./panel";
+
+export type AbsenceItem = {
+  id: string;
+  date: Date;
+  justified: boolean;
+  justification: string | null;
+};
+export type SanctionItem = {
+  id: string;
+  type: string;
+  reason: string;
+  date: Date;
+};
+
+/** Enough to see the recent ones; the rest is one tap away. */
+const SHOWN = 8;
 
 export function DisciplineSection({
   studentId,
@@ -37,13 +45,96 @@ export function DisciplineSection({
   canManage,
 }: {
   studentId: string;
-  absences: Absence[];
-  sanctions: Sanction[];
+  absences: AbsenceItem[];
+  sanctions: SanctionItem[];
   canManage: boolean;
 }) {
+  const t = useTranslations("studentRecord");
+  const tLife = useTranslations("portal.attendance");
+  const format = useFormatter();
+  const [showAll, setShowAll] = useState(false);
+  // Calendar dates are stored at midnight UTC.
+  const longDate = (date: Date) =>
+    format.dateTime(date, { dateStyle: "long", timeZone: "UTC" });
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <Panel title={tLife("absences")}>
+        {absences.length === 0 ? (
+          <PanelEmpty>{tLife("noAbsences")}</PanelEmpty>
+        ) : (
+          <>
+            <ul className="flex flex-col divide-y">
+              {(showAll ? absences : absences.slice(0, SHOWN)).map((a) => (
+                <li
+                  key={a.id}
+                  className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{longDate(a.date)}</p>
+                    {a.justification && (
+                      <p className="mt-0.5 text-sm wrap-break-word text-muted-foreground">
+                        {a.justification}
+                      </p>
+                    )}
+                  </div>
+                  <Badge
+                    variant={a.justified ? "secondary" : "destructive"}
+                    className="px-3 py-1"
+                  >
+                    {tLife(a.justified ? "justified" : "unjustified")}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+            {!showAll && absences.length > SHOWN && (
+              <Button
+                variant="outline"
+                className="mt-4 w-full"
+                onClick={() => setShowAll(true)}
+              >
+                {t("showAll", { count: absences.length })}
+              </Button>
+            )}
+          </>
+        )}
+      </Panel>
+
+      <Panel
+        title={tLife("sanctions")}
+        action={canManage && <AddSanction studentId={studentId} />}
+      >
+        {sanctions.length === 0 ? (
+          <PanelEmpty>{tLife("noSanctions")}</PanelEmpty>
+        ) : (
+          <ul className="flex flex-col divide-y">
+            {sanctions.map((s) => (
+              <li key={s.id} className="py-3.5 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                  <p className="font-semibold wrap-break-word">{s.type}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {longDate(s.date)}
+                  </p>
+                </div>
+                <p className="mt-0.5 text-sm wrap-break-word text-muted-foreground">
+                  {s.reason}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+function AddSanction({ studentId }: { studentId: string }) {
+  const t = useTranslations("studentRecord");
+  const tLife = useTranslations("portal.attendance");
+  const tStudents = useTranslations("students");
+  const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-
   const {
     register,
     handleSubmit,
@@ -54,137 +145,62 @@ export function DisciplineSection({
     defaultValues: { student_id: studentId },
   });
 
-  const onSubmit = (values: SanctionValues) => {
+  const onSubmit = (values: SanctionValues) =>
     startTransition(async () => {
       const result = await createSanction(values);
       if (result?.error) {
-        toast.error(result.error);
-      } else {
-        toast.success("Sanction enregistrée.");
-        reset({ student_id: studentId });
-        setOpen(false);
+        toast.error(tStudents("actionError"));
+        return;
       }
+      toast.success(t("sanctionAdded"));
+      reset({ student_id: studentId });
+      setOpen(false);
     });
-  };
+
+  const field = (
+    name: "type" | "reason" | "date",
+    label: string,
+    props?: React.ComponentProps<"input">
+  ) => (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={`sanction-${name}`}>{label}</Label>
+      <Input
+        id={`sanction-${name}`}
+        aria-invalid={!!errors[name]}
+        {...props}
+        {...register(name)}
+      />
+      {errors[name] && (
+        <p className="text-sm text-destructive">{tCommon("requiredField")}</p>
+      )}
+    </div>
+  );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h3 className="mb-2 text-sm font-semibold">Absences</h3>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Justifiée</TableHead>
-              <TableHead>Motif</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {absences.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3} className="text-center text-muted-foreground">
-                  Aucune absence enregistrée.
-                </TableCell>
-              </TableRow>
-            )}
-            {absences.map((a) => (
-              <TableRow key={a.id}>
-                <TableCell>{formatDate(a.date)}</TableCell>
-                <TableCell>
-                  {a.justified ? (
-                    <Badge variant="secondary">Justifiée</Badge>
-                  ) : (
-                    <Badge variant="destructive">Non justifiée</Badge>
-                  )}
-                </TableCell>
-                <TableCell>{a.justification}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">Sanctions</h3>
-          {canManage && (
-            <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="outline">
-                  <Plus className="size-4" />
-                  Ajouter
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Nouvelle sanction</DialogTitle>
-                </DialogHeader>
-                <form
-                  onSubmit={handleSubmit(onSubmit)}
-                  className="flex flex-col gap-4"
-                >
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="type">Type</Label>
-                    <Input
-                      id="type"
-                      placeholder="Avertissement, blâme, exclusion..."
-                      {...register("type")}
-                    />
-                    {errors.type && (
-                      <p className="text-sm text-destructive">
-                        Ce champ est requis.
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="reason">Motif</Label>
-                    <Input id="reason" {...register("reason")} />
-                    {errors.reason && (
-                      <p className="text-sm text-destructive">
-                        Ce champ est requis.
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="date">Date</Label>
-                    <Input id="date" type="date" {...register("date")} />
-                  </div>
-                  <DialogFooter>
-                    <Button type="submit" disabled={isPending}>
-                      Enregistrer
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
-          )}
-        </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Motif</TableHead>
-              <TableHead>Date</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sanctions.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3} className="text-center text-muted-foreground">
-                  Aucune sanction.
-                </TableCell>
-              </TableRow>
-            )}
-            {sanctions.map((s) => (
-              <TableRow key={s.id}>
-                <TableCell className="font-medium">{s.type}</TableCell>
-                <TableCell>{s.reason}</TableCell>
-                <TableCell>{formatDate(s.date)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline">
+          <Plus className="size-4" />
+          {tCommon("add")}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("newSanction")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          {field("type", tLife("type"), {
+            placeholder: t("sanctionPlaceholder"),
+          })}
+          {field("reason", tLife("reason"))}
+          {field("date", tLife("date"), { type: "date" })}
+          <DialogFooter>
+            <Button type="submit" disabled={isPending}>
+              {tCommon("save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

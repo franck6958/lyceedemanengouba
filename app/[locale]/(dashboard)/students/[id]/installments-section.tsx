@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, Trash2, BellRing } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
@@ -15,47 +15,34 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import type { InstallmentRow } from "@/lib/fees";
 import {
   createInstallment,
   deleteInstallment,
   remindOverdue,
 } from "../../fees/actions";
-
-type Row = {
-  id: string;
-  label: string;
-  amount: number;
-  dueDate: string;
-  covered: boolean;
-  overdue: boolean;
-};
-
-const money = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
+import { Panel, PanelEmpty } from "./panel";
 
 export function InstallmentsSection({
   studentId,
   schoolYearId,
   installments,
   overdueAmount,
-  canManage,
 }: {
   studentId: string;
   schoolYearId: string;
-  installments: Row[];
+  installments: InstallmentRow[];
   overdueAmount: number;
-  canManage: boolean;
 }) {
   const t = useTranslations("installments");
+  const tPortal = useTranslations("portal.fees");
+  const tCommon = useTranslations("common");
+  const format = useFormatter();
+  const confirm = useConfirm();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState("");
@@ -85,7 +72,16 @@ export function InstallmentsSection({
     });
   };
 
-  const remove = (id: string) => {
+  const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
+
+  const remove = async ({ id, label }: InstallmentRow) => {
+    const ok = await confirm({
+      title: `${tCommon("delete")} : ${label}`,
+      description: tCommon("deleteDescription"),
+      confirmLabel: tCommon("delete"),
+      destructive: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       const res = await deleteInstallment(id);
       if (res?.error) toast.error(t("error"));
@@ -103,33 +99,14 @@ export function InstallmentsSection({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {overdueAmount > 0 ? (
-          <p className="text-sm font-medium text-destructive">
-            {t("overdueTotal", { amount: money(overdueAmount) })}
-          </p>
-        ) : (
-          <span />
-        )}
-        {canManage && (
-          <div className="flex gap-2">
-            {overdueAmount > 0 && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={isPending}
-                onClick={remind}
-              >
-                <BellRing className="size-4" />
-                {t("remind")}
-              </Button>
-            )}
+    <Panel
+      title={t("title")}
+      action={
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button size="sm">
+                <Button size="sm" variant="outline">
                   <Plus className="size-4" />
-                  {t("add")}
+                  {tCommon("add")}
                 </Button>
               </DialogTrigger>
               <DialogContent>
@@ -180,55 +157,90 @@ export function InstallmentsSection({
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          </div>
-        )}
-      </div>
-
-      {installments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("none")}</p>
-      ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("label")}</TableHead>
-              <TableHead>{t("amount")}</TableHead>
-              <TableHead>{t("dueDate")}</TableHead>
-              <TableHead>{t("status")}</TableHead>
-              {canManage && <TableHead />}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {installments.map((inst) => (
-              <TableRow key={inst.id}>
-                <TableCell>{inst.label}</TableCell>
-                <TableCell>{money(inst.amount)}</TableCell>
-                <TableCell>{inst.dueDate}</TableCell>
-                <TableCell>
-                  {inst.covered ? (
-                    <Badge variant="secondary">{t("paid")}</Badge>
-                  ) : inst.overdue ? (
-                    <Badge variant="destructive">{t("overdue")}</Badge>
-                  ) : (
-                    <Badge variant="outline">{t("upcoming")}</Badge>
-                  )}
-                </TableCell>
-                {canManage && (
-                  <TableCell>
-                    <button
-                      type="button"
-                      aria-label={t("error")}
-                      onClick={() => remove(inst.id)}
-                      className="text-muted-foreground transition-colors hover:text-destructive"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </TableCell>
-                )}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      }
+    >
+      {overdueAmount > 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-destructive/10 px-4 py-3">
+          <p className="text-sm font-semibold text-destructive">
+            {t("overdueTotal", { amount: money(overdueAmount) })}
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isPending}
+            onClick={remind}
+          >
+            <BellRing className="size-4" />
+            {t("remind")}
+          </Button>
+        </div>
       )}
-    </div>
+      {installments.length === 0 ? (
+        <PanelEmpty>{t("none")}</PanelEmpty>
+      ) : (
+        <ol className="flex flex-col divide-y">
+          {installments.map((row) => (
+            <li
+              key={row.id}
+              className="flex items-center gap-2 py-3.5 first:pt-0 last:pb-0"
+            >
+              <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold wrap-break-word">
+                    {row.label}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {format.dateTime(row.dueDate, {
+                      dateStyle: "long",
+                      // Calendar dates are stored at midnight UTC.
+                      timeZone: "UTC",
+                    })}
+                  </p>
+                </div>
+                <div className="flex flex-1 items-center justify-between gap-4 sm:justify-end">
+                  <Badge
+                    variant={row.overdue ? "destructive" : "secondary"}
+                    className={cn(
+                      "px-3 py-1",
+                      row.covered && "bg-success/10 text-success"
+                    )}
+                  >
+                    {t(
+                      row.covered
+                        ? "paid"
+                        : row.overdue
+                          ? "overdue"
+                          : "upcoming"
+                    )}
+                  </Badge>
+                  <div className="text-right tabular-nums">
+                    <p className="font-bold tracking-tight">
+                      {money(row.amount)}
+                    </p>
+                    {row.remaining > 0 && row.remaining < row.amount && (
+                      <p className="text-xs text-muted-foreground">
+                        {tPortal("remaining", {
+                          amount: money(row.remaining),
+                        })}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`${tCommon("delete")} : ${row.label}`}
+                disabled={isPending}
+                onClick={() => remove(row)}
+                className="text-destructive hover:text-destructive"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Panel>
   );
 }

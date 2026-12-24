@@ -15,6 +15,8 @@ export default async function UsersSettingsPage() {
     prisma.user.findMany({
       where: { establishmentId: profile.establishmentId },
       include: { staff: true, student: true, guardian: true },
+      // The list is paged: without an order, rows could change page.
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     }),
     prisma.staff.findMany({
       where: { establishmentId: profile.establishmentId },

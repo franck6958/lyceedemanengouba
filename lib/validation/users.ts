@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RELATIONSHIPS } from "@/lib/validation/account-request";
 import { passwordSchema } from "@/lib/validation/auth";
 
 /** staff_id value asking for a new staff record instead of an existing one. */
@@ -45,3 +46,13 @@ export const createUserAccountSchema = z
     path: ["guardian_id"],
   });
 export type CreateUserAccountValues = z.infer<typeof createUserAccountSchema>;
+
+/** New staff or guardian record for an account that already exists. The last
+ *  two fields only concern guardians. */
+export const newLinkedRecordSchema = z.object({
+  last_name: z.string().trim().min(1).max(100),
+  first_name: z.string().trim().min(1).max(100),
+  relationship: z.enum(RELATIONSHIPS).optional(),
+  student_ids: z.array(z.string().min(1)).max(20),
+});
+export type NewLinkedRecordValues = z.infer<typeof newLinkedRecordSchema>;

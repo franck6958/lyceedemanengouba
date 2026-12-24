@@ -33,9 +33,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        const user = await prisma.user.findUnique({
-          where: { email: parsed.data.email },
-        });
+        // Accounts from sign-up requests are stored in lower case; phones like
+        // to capitalise the first letter.
+        const { email } = parsed.data;
+        const user =
+          (await prisma.user.findUnique({ where: { email } })) ??
+          (await prisma.user.findUnique({
+            where: { email: email.toLowerCase() },
+          }));
         if (!user) return null;
 
         // Reject while the account is temporarily locked.

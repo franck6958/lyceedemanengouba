@@ -20,8 +20,8 @@ import { resolvePortalContext } from "@/lib/portal";
 import {
   computeStudentTermReport,
   computeStudentYearReport,
-  mentionForAverage,
 } from "@/lib/grades";
+import { mentionForAverage } from "@/lib/mentions";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
 
@@ -85,10 +85,8 @@ export default async function MyResultsPage({
     ),
   ]);
 
-  const mentionLabel = (avg: number | null) => {
-    const code = mentionForAverage(avg);
-    return code ? t(`mentions.${code}`) : "-";
-  };
+  const mentionLabel = (avg: number | null) =>
+    mentionForAverage(avg, locale === "en" ? "en" : "fr") ?? "-";
 
   return (
     <div className="flex flex-col gap-6">

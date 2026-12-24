@@ -27,7 +27,7 @@ export async function login(values: LoginValues) {
   }
 }
 
-// Public self-registration was removed: accounts are provisioned by an
-// administrator from Settings → Users & Roles, where each account is linked to
-// its staff / student / guardian record. Open sign-up produced orphan parent
-// accounts (no guardian link → empty portal) and let anyone attach to the school.
+// Signing up (signup-actions.ts) only files a request. Accounts are created by an
+// administrator from Settings → Users & Roles, where each one is linked to its
+// staff / student / guardian record: open sign-up used to produce orphan parent
+// accounts (empty portal) and let anyone attach to the school.

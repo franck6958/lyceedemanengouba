@@ -19,6 +19,8 @@ export type ShellNavItem = {
   labelKey: string;
   icon: string;
   group: NavGroup;
+  /** Number of things waiting there; hidden when 0. */
+  badge: number;
 };
 
 type ShellProps = {
@@ -188,6 +190,11 @@ function NavList({
                     <Icon className="size-[0.95rem]" />
                   </span>
                   <span className="truncate">{t(`nav.${item.labelKey}`)}</span>
+                  {item.badge > 0 && (
+                    <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-destructive px-1.5 text-xs font-bold text-destructive-foreground">
+                      {item.badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}

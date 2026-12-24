@@ -2,9 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
 import { NotificationBell } from "@/components/notification-bell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
-import { requireSession } from "@/lib/auth/session";
+import { ADMIN_ROLES, requireSession } from "@/lib/auth/session";
 import { NAV_ITEMS } from "@/lib/nav";
 import { getUnreadNotifications } from "@/lib/notifications/inbox";
+import { prisma } from "@/lib/prisma";
 
 function initialsFromEmail(email: string | null): string {
   const local = (email ?? "").split("@")[0] ?? "";
@@ -24,9 +25,21 @@ export default async function DashboardLayout({
   const profile = await requireSession();
   const t = await getTranslations();
 
+  const pendingRequests = ADMIN_ROLES.some((role) => role === profile.role)
+    ? await prisma.accountRequest.count({
+        where: { establishmentId: profile.establishmentId },
+      })
+    : 0;
+
   const items: ShellNavItem[] = NAV_ITEMS.filter((item) =>
     item.roles.includes(profile.role)
-  ).map(({ href, labelKey, icon, group }) => ({ href, labelKey, icon, group }));
+  ).map(({ href, labelKey, icon, group }) => ({
+    href,
+    labelKey,
+    icon,
+    group,
+    badge: href === "/settings/users" ? pendingRequests : 0,
+  }));
 
   return (
     <DashboardShell

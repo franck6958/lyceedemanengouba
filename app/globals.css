@@ -319,11 +319,49 @@
     animation: blob-float 9s ease-in-out infinite;
   }
 
+  /* Sign-in page: the sample report card fills in once */
+  .preview-rise {
+    animation: in-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .preview-bar {
+    transform-origin: left;
+    animation: grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .preview-ring {
+    animation: draw-ring 1.3s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .preview-pop {
+    animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .preview-rise,
+    .preview-bar,
+    .preview-ring,
+    .preview-pop,
     .animate-in-up,
     .blob {
       animation: none;
     }
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw-ring {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
   }
 }
 

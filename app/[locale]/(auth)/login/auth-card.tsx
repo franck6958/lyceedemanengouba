@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark, SchoolCrest } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
@@ -142,7 +142,7 @@ function BrandPanel() {
       </div>
 
       <div className="relative flex items-center gap-3">
-        <BrandMark className="size-12 rounded-2xl" />
+        <SchoolCrest className="w-36" />
         <div className="leading-tight">
           <p className="text-2xl font-bold tracking-tight">{t("app.name")}</p>
           <p className="text-sm text-white/75">{t("app.tagline")}</p>

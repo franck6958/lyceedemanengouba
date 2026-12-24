@@ -1,4 +1,5 @@
 import { G, Path, Rect, Svg, Text } from "@react-pdf/renderer";
+import { EMBLEM } from "@/lib/emblem";
 
 /**
  * The school's crest, redrawn as vectors from its printed report card so that
@@ -82,10 +83,10 @@ export function SchoolEmblem({ width }: { width: number }) {
       <ArcText text="- SUCCES" radius={300} from={35} to={70} size={40} />
 
       {/* Mount Manengouba and the school building */}
-      <Path d="M382 163 L434 160 L500 297 L577 335 L593 305 L631 359 L665 359 L699 403 L722 404 L809 515 L238 506 L252 478 L263 477 L265 405 L339 330 Z" fill={INK} />
-      <Path d="M248 490 L743 498 L707 464 L703 416 L500 304 L267 411" {...white} />
-      <Path d="M286 476 L280 416 L511 323 L690 421 L688 476 L664 476 L658 435 L632 435 L637 481 Z" {...white} />
-      <Path d="M302 476 L303 428 L382 429 L382 477" {...white} />
+      <Path d={EMBLEM.mountain} fill={INK} />
+      <Path d={EMBLEM.roof} {...white} />
+      <Path d={EMBLEM.wall} {...white} />
+      <Path d={EMBLEM.window} {...white} />
       <Text
         x={510}
         y={464}
@@ -101,7 +102,7 @@ export function SchoolEmblem({ width }: { width: number }) {
       <Rect x={383} y={525} width={234} height={120} fill="#ce1126" />
       <Rect x={617} y={525} width={235} height={120} fill="#fcd116" />
       <Path
-        d="M500 551 L508 574 L533 574 L513 589 L520 612 L500 598 L480 612 L487 589 L467 574 L492 574 Z"
+        d={EMBLEM.star}
         fill="#fcd116"
       />
       <Path d="M148 525 L852 525 L852 645 L148 645 Z" {...line} />

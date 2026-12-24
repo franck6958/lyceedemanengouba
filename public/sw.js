@@ -1,9 +1,9 @@
 // EDUMANENGOUBA service worker — offline shell + static asset caching.
 // Deliberately does NOT cache authenticated pages/data (they must stay fresh);
 // it only provides an offline fallback for navigations and caches static assets.
-const CACHE = "edumanengouba-v3";
+const CACHE = "edumanengouba-v4";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/192.png", "/icons/512.png"];
+const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/192.png?v=2", "/icons/512.png?v=2", "/logo-lycee.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,8 +36,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "EDUMANENGOUBA", {
       body: data.body || "",
-      icon: "/icons/192.png",
-      badge: "/icons/192.png",
+      icon: "/icons/192.png?v=2",
+      badge: "/icons/192.png?v=2",
     })
   );
 });

@@ -6,6 +6,7 @@ import {
   View,
 } from "@react-pdf/renderer";
 import type { ReportCardData, ReportCardGroup } from "@/lib/report-card";
+import { mentionForAverage } from "@/lib/mentions";
 import { SCHOOL } from "@/lib/school";
 import { SchoolEmblem } from "./school-emblem";
 
@@ -152,19 +153,6 @@ const LABELS = {
   },
 };
 
-/** Lowest average for each remark, best first. */
-const REMARKS: [number, Record<Lang, string>][] = [
-  [18, { fr: "Excellent", en: "Excellent" }],
-  [16, { fr: "Très Bien", en: "Very Good" }],
-  [14, { fr: "Bien", en: "Good" }],
-  [12, { fr: "Assez Bien", en: "Fairly Good" }],
-  [10, { fr: "Passable", en: "Pass" }],
-  [9, { fr: "Médiocre", en: "Mediocre" }],
-  [8, { fr: "Insuffisant", en: "Insufficient" }],
-  [5, { fr: "Faible", en: "Weak" }],
-  [0, { fr: "Très Faible", en: "Very Weak" }],
-];
-
 const LINE = "#222222";
 const SHADE = "#d9d9d9";
 
@@ -271,8 +259,7 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
   const t = LABELS[lang];
   const num = (n: number | null) =>
     n === null ? "" : n.toFixed(2).replace(".", lang === "fr" ? "," : ".");
-  const remarkFor = (n: number | null) =>
-    n === null ? "" : (REMARKS.find(([min]) => n >= min)?.[1][lang] ?? "");
+  const remarkFor = (n: number | null) => mentionForAverage(n, lang) ?? "";
 
   // Rows shrink so that even a long subject list stays on a single page.
   const rowCount = data.groups.reduce((n, g) => n + g.rows.length + 1, 0);

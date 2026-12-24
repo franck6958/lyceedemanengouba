@@ -32,14 +32,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { ClassSubject, Subject } from "@/lib/generated/prisma/client";
+import type { Subject } from "@/lib/generated/prisma/client";
 import {
   classSubjectSchema,
   type ClassSubjectValues,
 } from "@/lib/validation/classes";
 import { addClassSubject, removeClassSubject } from "../actions";
 
-type ClassSubjectRow = ClassSubject & { subject: Subject };
+type ClassSubjectRow = {
+  subjectId: string;
+  nameFr: string;
+  coefficient: number;
+};
 
 export function ClassSubjectsManager({
   classId,
@@ -174,9 +178,9 @@ export function ClassSubjectsManager({
           {assigned.map((row) => (
             <TableRow key={row.subjectId}>
               <TableCell className="font-medium">
-                {row.subject.nameFr}
+                {row.nameFr}
               </TableCell>
-              <TableCell>{row.coefficient.toString()}</TableCell>
+              <TableCell>{row.coefficient}</TableCell>
               {canManage && (
                 <TableCell className="text-right">
                   <Button

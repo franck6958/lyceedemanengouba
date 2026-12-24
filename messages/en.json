@@ -405,6 +405,7 @@
     "name": "Name",
     "level": "Level",
     "capacity": "Capacity",
+    "enrolled": "Enrolled",
     "coefficient": "Coefficient",
     "subjectsInClass": "Class subjects",
     "mainTeacher": "Class master",
@@ -536,14 +537,6 @@
       "title": "Announcements",
       "none": "No announcement for now.",
       "all": "General"
-    },
-    "mentions": {
-      "excellent": "Excellent",
-      "very_good": "Very Good",
-      "good": "Good",
-      "fairly_good": "Fairly Good",
-      "pass": "Pass",
-      "fail": "Fail"
     }
   },
   "landing": {

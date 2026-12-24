@@ -31,7 +31,11 @@ export default async function ClassDetailPage({
 
   const klass = await prisma.class.findFirst({
     where: { id, establishmentId: profile.establishmentId },
-    include: { section: true, mainTeacher: true },
+    include: {
+      section: true,
+      mainTeacher: true,
+      _count: { select: { enrollments: { where: { status: "active" } } } },
+    },
   });
 
   if (!klass) notFound();
@@ -71,7 +75,8 @@ export default async function ClassDetailPage({
               <CardTitle>{klass.name}</CardTitle>
               <CardDescription>
                 {klass.level} · {tSections(klass.section.code)} ·{" "}
-                {t("capacity")}: {klass.capacity}
+                {t("enrolled")}: {klass._count.enrollments} · {t("capacity")}:{" "}
+                {klass.capacity}
               </CardDescription>
             </div>
             <div className="flex gap-2">
@@ -115,7 +120,12 @@ export default async function ClassDetailPage({
         <CardHeader>
           <ClassSubjectsManager
             classId={id}
-            assigned={assigned}
+            assigned={assigned.map((a) => ({
+              subjectId: a.subjectId,
+              nameFr: a.subject.nameFr,
+              // Prisma Decimals cannot be passed to Client Components.
+              coefficient: Number(a.coefficient),
+            }))}
             availableSubjects={availableSubjects}
             canManage={canManage}
           />

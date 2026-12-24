@@ -116,25 +116,6 @@ export async function computeStudentTermReport(
   };
 }
 
-/** Cameroonian /20 grade mention (bulletin mention / report-card grade). */
-export type MentionCode =
-  | "excellent"
-  | "very_good"
-  | "good"
-  | "fairly_good"
-  | "pass"
-  | "fail";
-
-export function mentionForAverage(average: number | null): MentionCode | null {
-  if (average === null) return null;
-  if (average >= 18) return "excellent";
-  if (average >= 16) return "very_good";
-  if (average >= 14) return "good";
-  if (average >= 12) return "fairly_good";
-  if (average >= 10) return "pass";
-  return "fail";
-}
-
 /** Annual average = mean of a student's non-empty term averages for the
  * school year & section of the given class, plus the class rank on that basis. */
 export async function computeStudentYearReport(

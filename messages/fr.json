@@ -404,7 +404,8 @@
     "newSubject": "Nouvelle matière",
     "name": "Nom",
     "level": "Niveau",
-    "capacity": "Effectif",
+    "capacity": "Capacité",
+    "enrolled": "Effectif",
     "coefficient": "Coefficient",
     "subjectsInClass": "Matières de la classe",
     "mainTeacher": "Professeur principal",
@@ -536,14 +537,6 @@
       "title": "Annonces",
       "none": "Aucune annonce pour le moment.",
       "all": "Général"
-    },
-    "mentions": {
-      "excellent": "Excellent",
-      "very_good": "Très Bien",
-      "good": "Bien",
-      "fairly_good": "Assez Bien",
-      "pass": "Passable",
-      "fail": "Insuffisant"
     }
   },
   "landing": {

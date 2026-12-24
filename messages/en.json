@@ -644,6 +644,7 @@
     "search": "Search",
     "actions": "Actions",
     "loading": "Loading...",
+    "loadingSlow": "The connection is a little slow, your page is on its way…",
     "noResults": "No results.",
     "confirm": "Confirm",
     "confirmTitle": "Please confirm",

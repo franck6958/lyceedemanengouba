@@ -644,6 +644,7 @@
     "search": "Rechercher",
     "actions": "Actions",
     "loading": "Chargement...",
+    "loadingSlow": "Connexion un peu lente, votre page arrive…",
     "noResults": "Aucun résultat.",
     "confirm": "Confirmer",
     "confirmTitle": "Veuillez confirmer",

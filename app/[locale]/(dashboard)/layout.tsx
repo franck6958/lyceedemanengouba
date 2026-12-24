@@ -25,17 +25,18 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const profile = await requireSession();
-  const t = await getTranslations();
-  const [guardian, photoUrl] = await Promise.all([
+  // All at once: every page waits for this.
+  const [t, guardian, photoUrl, pendingRequests, unread] = await Promise.all([
+    getTranslations(),
     getPortalGuardian(profile),
     getPhotoUrl(profile.id),
+    ADMIN_ROLES.includes(profile.role)
+      ? prisma.accountRequest.count({
+          where: { establishmentId: profile.establishmentId },
+        })
+      : 0,
+    profile.role === "parent" ? getUnreadNotifications(profile) : null,
   ]);
-
-  const pendingRequests = ADMIN_ROLES.some((role) => role === profile.role)
-    ? await prisma.accountRequest.count({
-        where: { establishmentId: profile.establishmentId },
-      })
-    : 0;
 
   const items: ShellNavItem[] = NAV_ITEMS.filter((item) =>
     item.roles.includes(profile.role)
@@ -65,9 +66,7 @@ export default async function DashboardLayout({
         items={items}
         searchRecords={INTERNAL_ROLES.includes(profile.role)}
         headerAction={
-          profile.role === "parent" && (
-            <NotificationBell initial={await getUnreadNotifications(profile)} />
-          )
+          unread && <NotificationBell initial={unread} />
         }
       >
         {children}

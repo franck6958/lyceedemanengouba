@@ -253,6 +253,7 @@ model StudentGuardian {
   isPrimary    Boolean  @default(false)
 
   @@id([studentId, guardianId])
+  @@index([guardianId])
 }
 
 model Enrollment {
@@ -267,6 +268,7 @@ model Enrollment {
   enrolledAt   DateTime         @default(now())
 
   @@unique([studentId, schoolYearId])
+  @@index([classId])
 }
 
 model Staff {
@@ -470,6 +472,7 @@ model Grade {
   createdAt   DateTime @default(now())
 
   @@unique([studentId, subjectId, sequenceId])
+  @@index([classId, studentId, subjectId, score])
 }
 
 model ReportCardRemark {
@@ -517,6 +520,7 @@ model Absence {
   createdAt     DateTime @default(now())
 
   @@unique([studentId, date])
+  @@index([classId])
 }
 
 model Sanction {
@@ -529,6 +533,8 @@ model Sanction {
   decidedById String?
   decidedBy   Staff?   @relation("SanctionDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now())
+
+  @@index([studentId])
 }
 
 // ---------------------------------------------------------------------------
@@ -598,6 +604,8 @@ model Payment {
   recordedById  String?
   recordedBy    Staff?     @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
   createdAt     DateTime   @default(now())
+
+  @@index([studentId, schoolYearId])
 }
 
 // ---------------------------------------------------------------------------

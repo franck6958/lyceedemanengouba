@@ -217,10 +217,11 @@
   },
   "notifications": {
     "title": "Notifications",
-    "subtitle": "Vous êtes prévenu à chaque appel, que votre enfant soit présent ou absent.",
+    "subtitle": "Appels, absences et bulletins de vos enfants.",
     "empty": "Aucune notification pour le moment.",
     "new": "Nouveau",
-    "unread": "{count, plural, one {# notification non lue} other {# notifications non lues}}"
+    "unread": "{count, plural, one {# notification non lue} other {# notifications non lues}}",
+    "openReportCard": "Voir le bulletin"
   },
   "push": {
     "title": "Notifications push",
@@ -285,8 +286,23 @@
   },
   "classReportCards": {
     "title": "Bulletins de la classe : {name}",
-    "description": "Tous les bulletins de la classe dans un seul PDF, un élève par page. La préparation peut prendre une vingtaine de secondes.",
-    "noGrades": "Aucune note saisie pour le moment."
+    "description": "Ouvrez tous les bulletins de la classe dans un seul PDF, un élève par page, puis envoyez-les aux parents. La préparation peut prendre une vingtaine de secondes.",
+    "noGrades": "Aucune note saisie pour le moment.",
+    "send": {
+      "button": "Envoyer aux parents",
+      "again": "Renvoyer aux parents",
+      "sending": "Envoi en cours…",
+      "title": "Envoyer les bulletins : {term} ?",
+      "description": "Chaque parent de la classe {name} sera prévenu et pourra ouvrir le bulletin de son enfant. Vérifiez d’abord le PDF.",
+      "descriptionAgain": "Les parents de la classe {name} ont déjà été prévenus. Ils recevront un nouveau message.",
+      "confirm": "Envoyer",
+      "sentAt": "Envoyé aux parents le {date}",
+      "notSent": "Pas encore envoyé aux parents",
+      "success": "{count, plural, one {Bulletin envoyé pour # élève.} other {Bulletins envoyés pour # élèves.}}",
+      "withoutParent": "{count, plural, one {# élève n’a pas de parent avec un compte.} other {# élèves n’ont pas de parent avec un compte.}}",
+      "noParent": "Aucun parent de cette classe n’a encore de compte.",
+      "error": "L’envoi a échoué. Réessayez."
+    }
   },
   "import": {
     "title": "Import de données",

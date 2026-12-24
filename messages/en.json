@@ -217,10 +217,11 @@
   },
   "notifications": {
     "title": "Notifications",
-    "subtitle": "You are notified at every roll call, whether your child is present or absent.",
+    "subtitle": "Roll calls, absences and report cards of your children.",
     "empty": "No notifications yet.",
     "new": "New",
-    "unread": "{count, plural, one {# unread notification} other {# unread notifications}}"
+    "unread": "{count, plural, one {# unread notification} other {# unread notifications}}",
+    "openReportCard": "View report card"
   },
   "push": {
     "title": "Push notifications",
@@ -285,8 +286,23 @@
   },
   "classReportCards": {
     "title": "Class report cards: {name}",
-    "description": "Every report card of the class in one PDF, one student per page. It can take about twenty seconds to prepare.",
-    "noGrades": "No grades entered yet."
+    "description": "Open every report card of the class in one PDF, one student per page, then send them to parents. It can take about twenty seconds to prepare.",
+    "noGrades": "No grades entered yet.",
+    "send": {
+      "button": "Send to parents",
+      "again": "Send again",
+      "sending": "Sending…",
+      "title": "Send report cards: {term}?",
+      "description": "Every parent of {name} will be told and can open their child’s report card. Check the PDF first.",
+      "descriptionAgain": "The parents of {name} have already been told. They will get another message.",
+      "confirm": "Send",
+      "sentAt": "Sent to parents on {date}",
+      "notSent": "Not sent to parents yet",
+      "success": "{count, plural, one {Report card sent for # student.} other {Report cards sent for # students.}}",
+      "withoutParent": "{count, plural, one {# student has no parent with an account.} other {# students have no parent with an account.}}",
+      "noParent": "No parent of this class has an account yet.",
+      "error": "Sending failed. Please try again."
+    }
   },
   "import": {
     "title": "Data import",

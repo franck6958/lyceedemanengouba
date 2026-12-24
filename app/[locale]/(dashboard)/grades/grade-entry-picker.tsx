@@ -64,7 +64,7 @@ export function GradeEntryPicker({
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+    <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
       <div className="flex flex-col gap-1.5">
         <Label>Classe</Label>
         <Select

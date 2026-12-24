@@ -55,11 +55,7 @@ import {
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { fold } from "@/lib/fold";
 import { cn } from "@/lib/utils";
-import type {
-  UserRole,
-  Staff,
-  Student,
-} from "@/lib/generated/prisma/client";
+import type { UserRole } from "@/lib/generated/prisma/client";
 import {
   createUserAccountSchema,
   NEW_STAFF,
@@ -81,6 +77,9 @@ export type UserRow = {
   linkedName: string | null;
   locked: boolean;
 };
+
+export type StaffOption = { id: string; firstName: string; lastName: string };
+export type StudentOption = StaffOption & { matricule: string };
 
 export type GuardianOption = {
   id: string;
@@ -142,8 +141,8 @@ export function UsersManager({
   canManageSuperAdmins,
 }: {
   users: UserRow[];
-  staff: Staff[];
-  students: Student[];
+  staff: StaffOption[];
+  students: StudentOption[];
   guardians: GuardianOption[];
   currentUserId: string;
   canManageSuperAdmins: boolean;
@@ -700,8 +699,8 @@ function UserRowActions({
 }: {
   user: UserRow;
   isSelf: boolean;
-  staff: Staff[];
-  students: Student[];
+  staff: StaffOption[];
+  students: StudentOption[];
   guardians: GuardianOption[];
   errorMessage: (code: string) => string;
 }) {

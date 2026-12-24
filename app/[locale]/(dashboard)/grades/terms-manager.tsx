@@ -1,233 +1,245 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { CircleCheck, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type {
-  Section,
-  Sequence,
-  Term,
-} from "@/lib/generated/prisma/client";
-import {
-  termSchema,
-  sequenceSchema,
-  type TermValues,
-  type SequenceValues,
-} from "@/lib/validation/grades";
-import { createTerm, createSequence } from "./actions";
+import { chipTone } from "@/lib/chip-tone";
+import { cn } from "@/lib/utils";
+import { createSequence, createTerm } from "./actions";
 
-type TermRow = Term & { sequences: Sequence[]; section: Section };
+type Period = { id: string; name: string; order: number };
+type TermRow = Period & { sequences: Period[] };
+export type SectionTerms = {
+  id: string;
+  code: "FR" | "EN";
+  terms: TermRow[];
+};
 
+/** A school year has three terms of two sequences. */
+const TERMS = 3;
+const SEQUENCES = 2;
+
+/** Suggested names, in the language the section works in. */
+const NAMES = {
+  FR: { term: "Trimestre", sequence: "Séquence" },
+  EN: { term: "Term", sequence: "Sequence" },
+} as const;
+
+/** What is being added, with its place and the name suggested for it. */
+type Adding = {
+  parent: { sectionId: string } | { term: TermRow };
+  order: number;
+  name: string;
+};
+
+const freeOrder = (periods: Period[], max: number) =>
+  Array.from({ length: max }, (_, i) => i + 1).find(
+    (order) => !periods.some((p) => p.order === order)
+  );
+
+/** The terms of each section side by side, with what is still missing. */
 export function TermsManager({
-  terms,
   sections,
   schoolYearId,
 }: {
-  terms: TermRow[];
-  sections: Section[];
-  schoolYearId: string | null;
+  sections: SectionTerms[];
+  schoolYearId: string;
 }) {
-  const [termOpen, setTermOpen] = useState(false);
-  const [sequenceOpen, setSequenceOpen] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  const termForm = useForm<TermValues>({
-    resolver: zodResolver(termSchema),
-    defaultValues: { school_year_id: schoolYearId ?? "" },
-  });
-  const sequenceForm = useForm<SequenceValues>({
-    resolver: zodResolver(sequenceSchema),
-  });
-
-  const onCreateTerm = (values: TermValues) => {
-    startTransition(async () => {
-      const result = await createTerm(values);
-      if (result?.error) toast.error(result.error);
-      else {
-        toast.success("Période créée.");
-        termForm.reset();
-        setTermOpen(false);
-      }
-    });
-  };
-
-  const onCreateSequence = (termId: string) => (values: SequenceValues) => {
-    startTransition(async () => {
-      const result = await createSequence({ ...values, term_id: termId });
-      if (result?.error) toast.error(result.error);
-      else {
-        toast.success("Séquence créée.");
-        sequenceForm.reset();
-        setSequenceOpen(null);
-      }
-    });
-  };
-
-  if (!schoolYearId) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Définissez une année scolaire courante avant de créer des périodes.
-      </p>
-    );
-  }
+  const t = useTranslations("terms");
+  const tSections = useTranslations("sections");
+  const [adding, setAdding] = useState<Adding | null>(null);
 
   return (
-    <div className="flex flex-col gap-4">
-      <Dialog open={termOpen} onOpenChange={setTermOpen}>
-        <DialogTrigger asChild>
-          <Button size="sm" variant="outline" className="self-start">
-            <Plus className="size-4" />
-            Nouveau trimestre
-          </Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Nouveau trimestre</DialogTitle>
-          </DialogHeader>
-          <form
-            onSubmit={termForm.handleSubmit((values) =>
-              onCreateTerm({ ...values, school_year_id: schoolYearId })
-            )}
-            className="flex flex-col gap-4"
-          >
-            <div className="flex flex-col gap-1.5">
-              <Label>Section</Label>
-              <Select
-                onValueChange={(v) => termForm.setValue("section_id", v)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="—" />
-                </SelectTrigger>
-                <SelectContent>
-                  {sections.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.nameFr}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="term-name">Nom</Label>
-              <Input
-                id="term-name"
-                placeholder="Trimestre 1"
-                {...termForm.register("name")}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="term-order">Ordre</Label>
-              <Input
-                id="term-order"
-                type="number"
-                min={1}
-                max={3}
-                {...termForm.register("order", { valueAsNumber: true })}
-              />
-            </div>
-            <DialogFooter>
-              <Button type="submit" disabled={isPending}>
-                Enregistrer
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+    <div className="flex flex-col gap-6">
+      {sections.map((section, i) => {
+        const names = NAMES[section.code];
+        const nextTerm = freeOrder(section.terms, TERMS);
+        const complete =
+          nextTerm === undefined &&
+          section.terms.every((term) => !freeOrder(term.sequences, SEQUENCES));
 
-      <div className="flex flex-col gap-3">
-        {terms.length === 0 && (
-          <p className="text-sm text-muted-foreground">Aucune période.</p>
-        )}
-        {terms.map((term) => (
-          <div key={term.id} className="rounded-md border p-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="font-medium">{term.name}</span>
-                <Badge variant="outline">{term.section.nameFr}</Badge>
-              </div>
-              <Dialog
-                open={sequenceOpen === term.id}
-                onOpenChange={(open) => {
-                  setSequenceOpen(open ? term.id : null);
-                  if (open) sequenceForm.reset({ term_id: term.id });
-                }}
-              >
-                <DialogTrigger asChild>
-                  <Button size="sm" variant="ghost">
-                    <Plus className="size-4" />
-                    Séquence
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Nouvelle séquence — {term.name}</DialogTitle>
-                  </DialogHeader>
-                  <form
-                    onSubmit={sequenceForm.handleSubmit(
-                      onCreateSequence(term.id)
-                    )}
-                    className="flex flex-col gap-4"
-                  >
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="seq-name">Nom</Label>
-                      <Input
-                        id="seq-name"
-                        placeholder="Séquence 1"
-                        {...sequenceForm.register("name")}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="seq-order">Ordre</Label>
-                      <Input
-                        id="seq-order"
-                        type="number"
-                        min={1}
-                        max={2}
-                        {...sequenceForm.register("order", {
-                          valueAsNumber: true,
-                        })}
-                      />
-                    </div>
-                    <DialogFooter>
-                      <Button type="submit" disabled={isPending}>
-                        Enregistrer
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </DialogContent>
-              </Dialog>
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {term.sequences.map((seq) => (
-                <Badge key={seq.id} variant="secondary">
-                  {seq.name}
+        return (
+          <section key={section.id} className="flex flex-col gap-3">
+            <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold tracking-tight">
+                {tSections(section.code)}
+              </h3>
+              {complete && (
+                <Badge className="bg-success/10 px-3 py-1 text-success">
+                  <CircleCheck aria-hidden />
+                  {t("complete")}
                 </Badge>
-              ))}
+              )}
             </div>
-          </div>
-        ))}
-      </div>
+            <ol className="grid gap-3 md:grid-cols-3">
+              {section.terms.map((term) => {
+                const next = freeOrder(term.sequences, SEQUENCES);
+                return (
+                  <li
+                    key={term.id}
+                    className="flex min-w-0 flex-col gap-3 rounded-2xl border p-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "grid size-9 shrink-0 place-items-center rounded-xl font-bold tabular-nums",
+                          chipTone(i)
+                        )}
+                      >
+                        {term.order}
+                      </span>
+                      <p className="min-w-0 font-semibold wrap-break-word">
+                        {term.name}
+                      </p>
+                    </div>
+                    <ul className="flex flex-wrap gap-2">
+                      {term.sequences.map((sequence) => (
+                        <li
+                          key={sequence.id}
+                          className="flex min-h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium"
+                        >
+                          {sequence.name}
+                        </li>
+                      ))}
+                      {next && (
+                        <li>
+                          <button
+                            type="button"
+                            aria-label={t("addSequenceTo", { term: term.name })}
+                            onClick={() =>
+                              setAdding({
+                                parent: { term },
+                                order: next,
+                                // Numbered through the year, not the term.
+                                name: `${names.sequence} ${(term.order - 1) * SEQUENCES + next}`,
+                              })
+                            }
+                            className="flex min-h-9 items-center gap-1.5 rounded-full border border-dashed border-primary/65 px-3.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft"
+                          >
+                            <Plus aria-hidden className="size-4" />
+                            {t("sequence")}
+                          </button>
+                        </li>
+                      )}
+                    </ul>
+                  </li>
+                );
+              })}
+              {nextTerm && (
+                <li>
+                  <button
+                    type="button"
+                    aria-label={`${t("newTerm")} : ${tSections(section.code)}`}
+                    onClick={() =>
+                      setAdding({
+                        parent: { sectionId: section.id },
+                        order: nextTerm,
+                        name: `${names.term} ${nextTerm}`,
+                      })
+                    }
+                    className="flex size-full min-h-16 items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/65 p-4 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft"
+                  >
+                    <Plus aria-hidden className="size-4" />
+                    {t("newTerm")}
+                  </button>
+                </li>
+              )}
+            </ol>
+          </section>
+        );
+      })}
+
+      {adding && (
+        <AddDialog
+          adding={adding}
+          schoolYearId={schoolYearId}
+          onClose={() => setAdding(null)}
+        />
+      )}
     </div>
+  );
+}
+
+function AddDialog({
+  adding: { parent, order, name: suggested },
+  schoolYearId,
+  onClose,
+}: {
+  adding: Adding;
+  schoolYearId: string;
+  onClose: () => void;
+}) {
+  const t = useTranslations("terms");
+  const tCommon = useTranslations("common");
+  const [name, setName] = useState(suggested);
+  const [isPending, startTransition] = useTransition();
+  const isTerm = "sectionId" in parent;
+
+  const save = () =>
+    startTransition(async () => {
+      const values = { name: name.trim(), order };
+      const result = isTerm
+        ? await createTerm({
+            ...values,
+            section_id: parent.sectionId,
+            school_year_id: schoolYearId,
+          })
+        : await createSequence({ ...values, term_id: parent.term.id });
+      if (result.error) {
+        toast.error(t(result.error === "duplicate" ? "duplicate" : "error"));
+        return;
+      }
+      toast.success(t(isTerm ? "termCreated" : "sequenceCreated"));
+      onClose();
+    });
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {isTerm
+              ? t("newTerm")
+              : t("newSequence", { term: parent.term.name })}
+          </DialogTitle>
+          <DialogDescription>{t("nameHint")}</DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+          className="flex flex-col gap-4"
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="period-name">{t("name")}</Label>
+            <Input
+              id="period-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={isPending || !name.trim()}>
+              {tCommon("save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -6,6 +6,8 @@ import { getPendingRequests } from "@/lib/account-requests";
 import { AccountRequests } from "./account-requests";
 import { UsersManager, type UserRow } from "./users-manager";
 
+const personName = { firstName: true, lastName: true } as const;
+
 export default async function UsersSettingsPage() {
   const profile = await requireRole(...ADMIN_ROLES);
 
@@ -14,27 +16,39 @@ export default async function UsersSettingsPage() {
   const [users, staff, students, guardians, requests] = await Promise.all([
     prisma.user.findMany({
       where: { establishmentId: profile.establishmentId },
-      include: { staff: true, student: true, guardian: true },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        sectionScope: true,
+        lockedUntil: true,
+        staffId: true,
+        studentId: true,
+        guardianId: true,
+        staff: { select: personName },
+        student: { select: personName },
+        guardian: { select: personName },
+      },
       // The list is paged: without an order, rows could change page.
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     }),
     prisma.staff.findMany({
       where: { establishmentId: profile.establishmentId },
+      select: { id: true, ...personName },
       orderBy: { lastName: "asc" },
     }),
     prisma.student.findMany({
       where: { establishmentId: profile.establishmentId },
+      select: { id: true, matricule: true, ...personName },
       orderBy: { lastName: "asc" },
     }),
     prisma.guardian.findMany({
       where: { establishmentId: profile.establishmentId },
       orderBy: { lastName: "asc" },
-      include: {
-        students: {
-          include: {
-            student: { select: { firstName: true, lastName: true } },
-          },
-        },
+      select: {
+        id: true,
+        ...personName,
+        students: { select: { student: { select: personName } } },
       },
     }),
     getPendingRequests(profile.establishmentId),

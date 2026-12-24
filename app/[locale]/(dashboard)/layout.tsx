@@ -24,15 +24,15 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const profile = await requireSession();
-  const t = await getTranslations();
-  const [guardian, photoUrl] = await Promise.all([
-    getPortalGuardian(profile),
-    getPhotoUrl(profile.id),
-  ]);
-
   const isAdmin = ADMIN_ROLES.includes(profile.role);
   const hasBell = isAdmin || profile.role === "parent";
-  const unread = hasBell ? await getUnreadNotifications(profile) : null;
+  // All at once: every page waits for this.
+  const [t, guardian, photoUrl, unread] = await Promise.all([
+    getTranslations(),
+    getPortalGuardian(profile),
+    getPhotoUrl(profile.id),
+    hasBell ? getUnreadNotifications(profile) : null,
+  ]);
 
   const items: ShellNavItem[] = NAV_ITEMS.filter((item) =>
     item.roles.includes(profile.role)

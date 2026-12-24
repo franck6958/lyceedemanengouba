@@ -7,7 +7,12 @@ import { LoaderCircle } from "lucide-react";
 export function LinkPending({ children }: { children: React.ReactNode }) {
   const { pending } = useLinkStatus();
   return pending ? (
-    <LoaderCircle aria-hidden className="size-4 shrink-0 animate-spin" />
+    <LoaderCircle
+      aria-hidden
+      // Starts the progress line at the top of the screen.
+      data-loading
+      className="size-4 shrink-0 animate-spin"
+    />
   ) : (
     children
   );

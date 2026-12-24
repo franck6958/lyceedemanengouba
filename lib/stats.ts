@@ -26,26 +26,58 @@ export type SectionPassRate = {
   passRate: number | null;
 };
 
-type Total = { sum: number; count: number };
+type PassCount = { id: string; graded: number; passing: number };
 
-function addTo(totals: Map<string, Total>, studentId: string, grade: Total) {
-  const total = totals.get(studentId);
-  if (total) {
-    total.sum += grade.sum;
-    total.count += grade.count;
-  } else {
-    totals.set(studentId, { ...grade });
-  }
+/**
+ * Students with grades, and those whose mean score is passing (>= 10/20), per
+ * class and per subject. Counted by the database: a school year holds some
+ * 100,000 grades, far too many to bring here on every visit.
+ *
+ * The classes are given as an array rather than with IN: it lets the index on
+ * "Grade" be used, which is several times faster.
+ */
+async function countPassing(schoolYearId: string) {
+  const [byClass, bySubject] = await Promise.all([
+    prisma.$queryRaw<PassCount[]>`
+      SELECT s.id, COUNT(*)::int AS graded,
+             (COUNT(*) FILTER (WHERE s.total >= 10 * s.n))::int AS passing
+      FROM (
+        SELECT "classId" AS id, "studentId", SUM(score) AS total, COUNT(*) AS n
+        FROM "Grade"
+        WHERE "classId" = ANY(ARRAY(
+          SELECT id FROM "Class" WHERE "schoolYearId" = ${schoolYearId}
+        ))
+        GROUP BY "classId", "studentId"
+      ) s
+      JOIN "Enrollment" e
+        ON e."studentId" = s."studentId" AND e."classId" = s.id
+       AND e.status = 'active'
+      GROUP BY s.id
+    `,
+    prisma.$queryRaw<PassCount[]>`
+      SELECT s.id, COUNT(*)::int AS graded,
+             (COUNT(*) FILTER (WHERE s.total >= 10 * s.n))::int AS passing
+      FROM (
+        SELECT "subjectId" AS id, SUM(score) AS total, COUNT(*) AS n
+        FROM "Grade"
+        WHERE "classId" = ANY(ARRAY(
+          SELECT id FROM "Class" WHERE "schoolYearId" = ${schoolYearId}
+        ))
+        GROUP BY "subjectId", "studentId"
+      ) s
+      GROUP BY s.id
+    `,
+  ]);
+  const byId = (rows: PassCount[]) => new Map(rows.map((r) => [r.id, r]));
+  return { byClass: byId(byClass), bySubject: byId(bySubject) };
 }
 
-/** Pass rate = share of students whose mean score (>= 10/20) is passing. */
-function passRateOf(totals: Map<string, Total>) {
-  const graded = totals.size;
-  let passing = 0;
-  for (const { sum, count } of totals.values()) {
-    if (sum / count >= 10) passing += 1;
-  }
-  return { graded, passRate: graded > 0 ? (passing / graded) * 100 : null };
+function passRateOf(count: PassCount | undefined) {
+  const graded = count?.graded ?? 0;
+  return {
+    graded,
+    passRate: count && graded > 0 ? (count.passing / graded) * 100 : null,
+  };
 }
 
 export async function computeEstablishmentStats(establishmentId: string) {
@@ -76,7 +108,7 @@ export async function computeEstablishmentStats(establishmentId: string) {
     classes,
     sections,
     subjects,
-    gradeTotals,
+    passing,
     totalAbsences,
     justifiedAbsences,
     feeSchedules,
@@ -85,11 +117,11 @@ export async function computeEstablishmentStats(establishmentId: string) {
   ] = await Promise.all([
     prisma.class.findMany({
       where: { schoolYearId: currentYear.id },
-      include: {
-        enrollments: {
-          where: { status: "active" },
-          select: { studentId: true },
-        },
+      select: {
+        id: true,
+        name: true,
+        sectionId: true,
+        _count: { select: { enrollments: { where: { status: "active" } } } },
       },
       orderBy: { name: "asc" },
     }),
@@ -98,16 +130,10 @@ export async function computeEstablishmentStats(establishmentId: string) {
       orderBy: { code: "asc" },
     }),
     prisma.subject.findMany({
-      where: { grades: { some: inYear } },
+      where: { establishmentId },
       select: { id: true, nameFr: true, nameEn: true },
     }),
-    // One line per student and subject instead of every single grade.
-    prisma.grade.groupBy({
-      by: ["classId", "studentId", "subjectId"],
-      where: inYear,
-      _sum: { score: true },
-      _count: { score: true },
-    }),
+    countPassing(currentYear.id),
     prisma.absence.count({ where: inYear }),
     prisma.absence.count({ where: { ...inYear, justified: true } }),
     prisma.feeSchedule.findMany({ where: { schoolYearId: currentYear.id } }),
@@ -122,32 +148,14 @@ export async function computeEstablishmentStats(establishmentId: string) {
     }),
   ]);
 
-  const activeByClass = new Map(
-    classes.map((c) => [c.id, new Set(c.enrollments.map((e) => e.studentId))])
-  );
-  const totalsByClass = new Map<string, Map<string, Total>>(
-    classes.map((c) => [c.id, new Map()])
-  );
-  const totalsBySubject = new Map<string, Map<string, Total>>(
-    subjects.map((s) => [s.id, new Map()])
-  );
-  for (const g of gradeTotals) {
-    const grade = { sum: Number(g._sum.score), count: g._count.score };
-    if (activeByClass.get(g.classId)?.has(g.studentId)) {
-      addTo(totalsByClass.get(g.classId)!, g.studentId, grade);
-    }
-    const subject = totalsBySubject.get(g.subjectId);
-    if (subject) addTo(subject, g.studentId, grade);
-  }
-
   // Per-class.
   const classStats: ClassPassRate[] = classes.map((c) => {
-    const { graded, passRate } = passRateOf(totalsByClass.get(c.id)!);
+    const { graded, passRate } = passRateOf(passing.byClass.get(c.id));
     return {
       classId: c.id,
       className: c.name,
       sectionId: c.sectionId,
-      studentCount: c.enrollments.length,
+      studentCount: c._count.enrollments,
       gradedCount: graded,
       passRate,
     };
@@ -164,8 +172,11 @@ export async function computeEstablishmentStats(establishmentId: string) {
 
   // Per-subject.
   const subjectStats: SubjectPassRate[] = subjects
+    .filter((subject) => passing.bySubject.has(subject.id))
     .map((subject) => {
-      const { graded, passRate } = passRateOf(totalsBySubject.get(subject.id)!);
+      const { graded, passRate } = passRateOf(
+        passing.bySubject.get(subject.id)
+      );
       return {
         subjectId: subject.id,
         nameFr: subject.nameFr,

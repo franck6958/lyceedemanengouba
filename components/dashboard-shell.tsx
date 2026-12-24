@@ -249,7 +249,7 @@ export function DashboardShell({
 
   return (
     <div className="flex min-h-svh bg-background">
-      <div aria-hidden className="fixed inset-x-0 top-0 z-60 h-1 bg-grad-tri" />
+      <div aria-hidden className="page-progress bg-grad-tri" />
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col gap-6 border-r border-sidebar-border bg-sidebar px-4 pb-5 pt-7 lg:flex xl:w-[17rem]">
         <BrandBlock brand={brand} />
@@ -336,7 +336,7 @@ export function DashboardShell({
           </div>
         </header>
         <main className="flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-10">
-          <div className="mx-auto w-full max-w-7xl animate-in-up">{children}</div>
+          <div className="mx-auto w-full max-w-7xl page-stage">{children}</div>
         </main>
       </div>
 

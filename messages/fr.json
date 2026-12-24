@@ -646,6 +646,7 @@
     "search": "Rechercher",
     "actions": "Actions",
     "loading": "Chargement...",
+    "loadingSlow": "Connexion un peu lente, votre page arrive…",
     "noResults": "Aucun résultat.",
     "confirm": "Confirmer",
     "confirmTitle": "Veuillez confirmer",
@@ -1041,6 +1042,22 @@
     "duplicateClass": "Une classe de cette section porte déjà ce nom.",
     "duplicateSubject": "Cette matière existe déjà dans cette section.",
     "error": "Action impossible. Veuillez réessayer."
+  },
+  "terms": {
+    "title": "Périodes",
+    "subtitle": "Les trimestres de l'année et leurs séquences, pour chaque section.",
+    "complete": "Année complète",
+    "sequence": "Séquence",
+    "newTerm": "Nouveau trimestre",
+    "newSequence": "Nouvelle séquence : {term}",
+    "addSequenceTo": "Ajouter une séquence : {term}",
+    "name": "Nom",
+    "nameHint": "Ce nom apparaît lors de la saisie des notes.",
+    "termCreated": "Trimestre créé.",
+    "sequenceCreated": "Séquence créée.",
+    "duplicate": "Cette période existe déjà. Rechargez la page.",
+    "error": "Action impossible. Veuillez réessayer.",
+    "noYear": "Définissez l'année scolaire en cours dans Administration > Établissement avant de créer des trimestres."
   },
   "settings": {
     "establishment": {

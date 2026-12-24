@@ -646,6 +646,7 @@
     "search": "Search",
     "actions": "Actions",
     "loading": "Loading...",
+    "loadingSlow": "The connection is a little slow, your page is on its way…",
     "noResults": "No results.",
     "confirm": "Confirm",
     "confirmTitle": "Please confirm",
@@ -1041,6 +1042,22 @@
     "duplicateClass": "A class in this section already has this name.",
     "duplicateSubject": "This subject already exists in this section.",
     "error": "Something went wrong. Please try again."
+  },
+  "terms": {
+    "title": "Terms",
+    "subtitle": "The terms of the year and their sequences, for each section.",
+    "complete": "Year complete",
+    "sequence": "Sequence",
+    "newTerm": "New term",
+    "newSequence": "New sequence: {term}",
+    "addSequenceTo": "Add a sequence: {term}",
+    "name": "Name",
+    "nameHint": "This name appears when entering grades.",
+    "termCreated": "Term created.",
+    "sequenceCreated": "Sequence created.",
+    "duplicate": "This period already exists. Reload the page.",
+    "error": "Something went wrong. Please try again.",
+    "noYear": "Set the current school year in Administration > School before creating terms."
   },
   "settings": {
     "establishment": {

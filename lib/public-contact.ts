@@ -1,9 +1,10 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { SCHOOL } from "@/lib/school";
 
 export type PublicContact = {
-  address: string | null;
+  address: string;
   phones: string[];
   email: string | null;
 };
@@ -21,26 +22,23 @@ const loadContact = unstable_cache(
 
 /**
  * School contact details for the public home page, as entered in the
- * establishment settings. Null when none are set, or when the database is
- * unreachable: the home page must still render.
+ * establishment settings. An empty address or phone number falls back to the
+ * official one, also when the database is unreachable: the home page must
+ * still render.
  */
-export async function getPublicContact(): Promise<PublicContact | null> {
-  try {
-    const row = await loadContact();
-    const contact = {
-      address: row?.address?.trim() || null,
-      // The settings field is free text and may hold several numbers.
-      phones: (row?.phone ?? "")
-        .split(/[/,;]/)
-        .map((phone) => phone.trim())
-        .filter(Boolean),
-      email: row?.email?.trim() || null,
-    };
-    return contact.address || contact.phones.length > 0 || contact.email
-      ? contact
-      : null;
-  } catch (error) {
+export async function getPublicContact(): Promise<PublicContact> {
+  const row = await loadContact().catch((error) => {
     console.error("Could not load the public contact details", error);
     return null;
-  }
+  });
+  // The settings field is free text and may hold several numbers.
+  const phones = (row?.phone ?? "")
+    .split(/[/,;]/)
+    .map((phone) => phone.trim())
+    .filter(Boolean);
+  return {
+    address: row?.address?.trim() || SCHOOL.city,
+    phones: phones.length > 0 ? phones : [SCHOOL.phone],
+    email: row?.email?.trim() || null,
+  };
 }

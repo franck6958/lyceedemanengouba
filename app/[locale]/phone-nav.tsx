@@ -13,7 +13,7 @@ const TABS = [
 ] as const;
 
 /** Bottom bar of the public home page; follows the section being read. */
-export function PhoneNav({ hasContact }: { hasContact: boolean }) {
+export function PhoneNav() {
   const t = useTranslations("landing.phone");
   const [active, setActive] = useState<string>("content");
 
@@ -37,20 +37,18 @@ export function PhoneNav({ hasContact }: { hasContact: boolean }) {
 
   return (
     <nav aria-label={t("navLabel")} className={cn(PHONE_NAV, "md:hidden")}>
-      {TABS.filter(({ id }) => id !== "contact" || hasContact).map(
-        ({ id, key, icon: Icon }) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            aria-current={active === id ? "true" : undefined}
-            className={phoneNavLink(active === id)}
-          >
-            <PhoneNavItem active={active === id} label={t(key)}>
-              <Icon aria-hidden />
-            </PhoneNavItem>
-          </a>
-        )
-      )}
+      {TABS.map(({ id, key, icon: Icon }) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={active === id ? "true" : undefined}
+          className={phoneNavLink(active === id)}
+        >
+          <PhoneNavItem active={active === id} label={t(key)}>
+            <Icon aria-hidden />
+          </PhoneNavItem>
+        </a>
+      ))}
     </nav>
   );
 }

@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Mail } from "lucide-react";
-import { BrandMark, SchoolCrest } from "@/components/brand-mark";
+import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { SchoolScene } from "@/components/school-scene";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
@@ -41,67 +42,75 @@ function SignInPanel({ phone }: { phone?: string }) {
   };
 
   return (
-    <div className="flex w-full flex-col gap-8 max-md:flex-1 max-md:gap-6">
-      <PhoneTopBar />
-      <div className="flex justify-center md:hidden">
-        <SchoolCrest width={148} />
+    <div className="flex w-full flex-col max-md:flex-1">
+      {/* Phones: the school's landscape fills what the form leaves free. */}
+      <div className="relative left-1/2 -mt-2 min-h-44 w-screen flex-1 -translate-x-1/2 overflow-hidden md:hidden">
+        <SchoolScene className="absolute inset-0 size-full dark:brightness-75" />
+        <div className="relative px-6 pt-2 text-[#22005d] [&>div>a]:ml-[-0.4rem] [&>div>a]:size-11 [&>div>a]:bg-[#dccbff]/85 dark:[&>div>a]:bg-[#a598bf]/85">
+          <PhoneTopBar />
+        </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <h2 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.1rem]">
-          {t("auth.login.title")}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t("auth.login.subtitle")}</p>
-      </div>
+      <div className="flex flex-col gap-8 max-md:relative max-md:left-1/2 max-md:-mt-7 max-md:w-screen max-md:-translate-x-1/2 max-md:gap-5 max-md:rounded-t-[1.75rem] max-md:bg-background max-md:px-6 max-md:pt-6">
+        <div className="flex items-center gap-4 max-md:mx-auto max-md:w-full max-md:max-w-[27rem]">
+          <div className="flex min-w-0 flex-1 flex-col gap-2 max-md:gap-1">
+            <h2 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.1rem]">
+              {t("auth.login.title")}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t("auth.login.subtitle")}</p>
+          </div>
+          <BrandMark className="h-14 rounded-xl md:hidden" />
+        </div>
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 max-md:mx-auto max-md:mt-1 max-md:w-full max-md:max-w-[27rem]">
+          <Field
+            id="signin-email"
+            icon={Mail}
+            label={t("auth.login.email")}
+            type="email"
+            autoComplete="email"
+            error={errors.email && t("auth.signup.errors.email")}
+            {...register("email")}
+          />
+          <PasswordField
+            id="signin-password"
+            label={t("auth.login.password")}
+            autoComplete="current-password"
+            error={errors.password && t("auth.login.passwordError")}
+            {...register("password")}
+          />
+          {phone && (
+            <p className="-my-1 text-sm text-muted-foreground md:hidden">
+              {t("auth.login.forgot")}{" "}
+              <a
+                href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                className="inline-block whitespace-nowrap py-1 font-semibold text-brand-ink"
+              >
+                {t("auth.login.call", { phone })}
+              </a>
+            </p>
+          )}
+          {error && <ErrorBox>{error}</ErrorBox>}
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isPending}
+            className={cn("mt-1 h-13 w-full text-base", PHONE_BUTTON)}
+          >
+            {isPending ? t("common.loading") : t("auth.login.submit")}
+            {!isPending && <ArrowRight className="max-md:hidden" />}
+          </Button>
+        </form>
 
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 max-md:flex-1 max-md:gap-6">
-        <Field
-          id="signin-email"
-          icon={Mail}
-          label={t("auth.login.email")}
-          type="email"
-          autoComplete="email"
-          error={errors.email && t("auth.signup.errors.email")}
-          {...register("email")}
-        />
-        <PasswordField
-          id="signin-password"
-          label={t("auth.login.password")}
-          autoComplete="current-password"
-          error={errors.password && t("auth.login.passwordError")}
-          {...register("password")}
-        />
-        {phone && (
-          <p className="text-sm text-muted-foreground md:hidden">
-            {t("auth.login.forgot")}{" "}
-            <a
-              href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-              className="whitespace-nowrap font-semibold text-brand-ink"
-            >
-              {t("auth.login.call", { phone })}
-            </a>
-          </p>
-        )}
-        {error && <ErrorBox>{error}</ErrorBox>}
         <Button
-          type="submit"
-          size="lg"
-          disabled={isPending}
-          className={cn("mt-1 h-13 w-full text-base max-md:mt-auto", PHONE_BUTTON)}
+          asChild
+          variant="outline"
+          className="-mt-2 h-14 border-muted-foreground bg-transparent text-base max-md:mx-auto max-md:w-full max-md:max-w-[27rem] md:hidden"
         >
-          {isPending ? t("common.loading") : t("auth.login.submit")}
-          {!isPending && <ArrowRight className="max-md:hidden" />}
+          <Link href="/login/signup">{t("auth.signup.title")}</Link>
         </Button>
-      </form>
-
-      <Link
-        href="/login/signup"
-        className="-my-3 flex min-h-12 items-center justify-center text-center text-[0.95rem] font-semibold text-brand-ink md:hidden"
-      >
-        {t("auth.login.noAccount")}
-      </Link>
-      <p className="text-balance text-center text-xs text-muted-foreground">
-        {t("auth.login.pendingNote")}
-      </p>
+        <p className="text-balance text-center text-xs text-muted-foreground">
+          {t("auth.login.pendingNote")}
+        </p>
+      </div>
     </div>
   );
 }

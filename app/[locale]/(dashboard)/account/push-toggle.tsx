@@ -7,20 +7,14 @@ import { BellRing, BellOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { savePushSubscription, removePushSubscription } from "./push-actions";
+import {
+  enablePush,
+  getPushState,
+  type PushState,
+} from "@/lib/notifications/push-client";
+import { removePushSubscription } from "./push-actions";
 
-const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-
-function urlBase64ToUint8Array(base64: string) {
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-  const normalized = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(normalized);
-  const out = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
-}
-
-type State = "loading" | "unsupported" | "notConfigured" | "off" | "on";
+type State = PushState | "loading";
 
 export function PushToggle() {
   const t = useTranslations("push");
@@ -29,22 +23,7 @@ export function PushToggle() {
 
   useEffect(() => {
     let active = true;
-    const apply = (s: State) => {
-      if (active) setState(s);
-    };
-    (async () => {
-      if (!VAPID) return apply("notConfigured");
-      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-        return apply("unsupported");
-      }
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.getSubscription();
-        apply(sub ? "on" : "off");
-      } catch {
-        apply("off");
-      }
-    })();
+    getPushState().then((s) => active && setState(s));
     return () => {
       active = false;
     };
@@ -53,17 +32,7 @@ export function PushToggle() {
   const subscribe = async () => {
     setBusy(true);
     try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID!),
-      });
-      const json = sub.toJSON();
-      const res = await savePushSubscription({
-        endpoint: json.endpoint!,
-        keys: { p256dh: json.keys!.p256dh, auth: json.keys!.auth },
-      });
-      if (res?.error) throw new Error(res.error);
+      await enablePush();
       setState("on");
       toast.success(t("enabled"));
     } catch {

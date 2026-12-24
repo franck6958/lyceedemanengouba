@@ -356,6 +356,7 @@
     "desc": "Recevez les alertes (absences, résultats, frais, demandes de compte) directement sur cet appareil.",
     "enable": "Activer",
     "disable": "Désactiver",
+    "prompt": "Recevez vos alertes tout de suite, même application fermée.",
     "statusOn": "Activées sur cet appareil",
     "statusOff": "Désactivées sur cet appareil",
     "enabled": "Notifications activées.",

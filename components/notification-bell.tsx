@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bell,
+  BellRing,
   CircleCheck,
   CircleX,
   Clock,
@@ -33,15 +34,23 @@ import {
   unlockChimeOnGesture,
 } from "@/lib/notifications/chime";
 import type { Feed, FeedItem } from "@/lib/notifications/feed-types";
+import { enablePush, getPushState } from "@/lib/notifications/push-client";
 import { cn } from "@/lib/utils";
 
 export const NOTIFICATIONS_READ_EVENT = "notifications:read";
 
-const POLL_MS = 20_000;
+/** While the person is using the app. */
+const POLL_MS = 10_000;
+/** On screen, but untouched for a while. */
+const IDLE_POLL_MS = 30_000;
+const IDLE_AFTER_MS = 2 * 60_000;
 /** Slower when the app is behind other windows, but it still rings. */
 const HIDDEN_POLL_MS = 60_000;
 /** An older entry that comes back into the list is not an arrival. */
 const LATE_MS = 2 * 60_000;
+
+/** Pages made of what the bell announces. */
+const LIVE_PAGES = ["/dashboard", "/messages", "/me/notifications"];
 
 const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   message: { icon: MessageCircle, tone: "chip-aqua" },
@@ -87,11 +96,15 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
     announce.current = (arrivals, sound) => {
       if (sound) ringFor(arrivals[0].key);
       setRings((n) => n + 1);
-      // An open conversation shows the new message by itself; a request also
-      // updates the menu and the list of requests.
+      // The page on screen shows what just arrived by itself; a request also
+      // updates the menu.
       if (
-        pathname.startsWith("/messages") ||
-        arrivals.some((item) => item.kind === "account_request")
+        LIVE_PAGES.some((page) => pathname.startsWith(page)) ||
+        arrivals.some(
+          (item) =>
+            item.kind === "account_request" ||
+            item.href.split("?")[0] === pathname
+        )
       ) {
         router.refresh();
       }
@@ -143,17 +156,24 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     let active = true;
+    let usedAt = Date.now();
+    const pollDelay = () => {
+      if (document.visibilityState !== "visible") return HIDDEN_POLL_MS;
+      return Date.now() - usedAt < IDLE_AFTER_MS ? POLL_MS : IDLE_POLL_MS;
+    };
     const schedule = () => {
       clearTimeout(timer);
       if (!active) return;
-      timer = setTimeout(
-        tick,
-        document.visibilityState === "visible" ? POLL_MS : HIDDEN_POLL_MS
-      );
+      timer = setTimeout(tick, pollDelay());
     };
     const tick = () => void refresh().finally(schedule);
     const onVisibility = () =>
       document.visibilityState === "visible" ? tick() : schedule();
+    const onUse = () => {
+      const wasIdle = Date.now() - usedAt >= IDLE_AFTER_MS;
+      usedAt = Date.now();
+      if (wasIdle) tick();
+    };
     const onRead = () => void refresh();
     // A push alert wakes the open tabs at once. In a hidden one, the device
     // already plays its own sound.
@@ -166,6 +186,9 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
     const relock = unlockChimeOnGesture();
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener(NOTIFICATIONS_READ_EVENT, onRead);
+    window.addEventListener("online", tick);
+    window.addEventListener("pointerdown", onUse);
+    window.addEventListener("keydown", onUse);
     navigator.serviceWorker?.addEventListener("message", onPush);
     return () => {
       active = false;
@@ -173,6 +196,9 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
       relock();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener(NOTIFICATIONS_READ_EVENT, onRead);
+      window.removeEventListener("online", tick);
+      window.removeEventListener("pointerdown", onUse);
+      window.removeEventListener("keydown", onUse);
       navigator.serviceWorker?.removeEventListener("message", onPush);
     };
   }, [refresh]);
@@ -247,6 +273,8 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
             {muted ? <VolumeX /> : <Volume2 />}
           </Button>
         </div>
+
+        <PushPrompt />
 
         {items.length === 0 ? (
           <div
@@ -333,5 +361,49 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
         )}
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** Offers alerts on this device, instant and even with the app closed. Hidden
+ *  once they are on, or refused in the browser. */
+function PushPrompt() {
+  const t = useTranslations("push");
+  const [shown, setShown] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getPushState().then((state) => {
+      if (active) setShown(state === "off" && Notification.permission !== "denied");
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!shown) return null;
+
+  const enable = async () => {
+    setBusy(true);
+    try {
+      await enablePush();
+      toast.success(t("enabled"));
+      setShown(false);
+    } catch {
+      toast.error(t("error"));
+      setShown(Notification.permission !== "denied");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-3 border-b bg-brand-soft/60 px-4 py-3">
+      <BellRing aria-hidden className="size-5 shrink-0 text-brand-ink" />
+      <p className="min-w-0 flex-1 text-xs">{t("prompt")}</p>
+      <Button size="sm" disabled={busy} onClick={enable}>
+        {t("enable")}
+      </Button>
+    </div>
   );
 }

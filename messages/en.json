@@ -356,6 +356,7 @@
     "desc": "Get alerts (absences, results, fees, account requests) directly on this device.",
     "enable": "Enable",
     "disable": "Disable",
+    "prompt": "Get your alerts right away, even with the app closed.",
     "statusOn": "On for this device",
     "statusOff": "Off for this device",
     "enabled": "Notifications enabled.",

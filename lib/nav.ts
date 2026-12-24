@@ -3,6 +3,8 @@ import type { UserRole } from "@/lib/auth/session";
 export type NavGroup =
   | "overview"
   | "portal"
+  | "family"
+  | "school"
   | "academic"
   | "management"
   | "admin";
@@ -18,6 +20,8 @@ export type NavItem = {
 export const NAV_GROUP_ORDER: NavGroup[] = [
   "overview",
   "portal",
+  "family",
+  "school",
   "academic",
   "management",
   "admin",
@@ -46,49 +50,99 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: "myResults",
     icon: "grades",
     group: "portal",
-    roles: ["eleve", "parent"],
+    roles: ["eleve"],
   },
   {
     href: "/me/timetable",
     labelKey: "myTimetable",
     icon: "timetable",
     group: "portal",
-    roles: ["eleve", "parent"],
+    roles: ["eleve"],
   },
   {
     href: "/me/attendance",
     labelKey: "myAttendance",
     icon: "discipline",
     group: "portal",
-    roles: ["eleve", "parent"],
-  },
-  {
-    href: "/me/notifications",
-    labelKey: "myNotifications",
-    icon: "notifications",
-    group: "portal",
-    roles: ["parent"],
+    roles: ["eleve"],
   },
   {
     href: "/me/fees",
     labelKey: "myFees",
     icon: "fees",
     group: "portal",
-    roles: ["eleve", "parent"],
+    roles: ["eleve"],
   },
   {
     href: "/me/announcements",
     labelKey: "myAnnouncements",
     icon: "announcements",
     group: "portal",
-    roles: ["eleve", "parent"],
+    roles: ["eleve"],
   },
   {
     href: "/messages",
     labelKey: "messages",
     icon: "messages",
     group: "portal",
-    roles: ["eleve", "parent"],
+    roles: ["eleve"],
+  },
+  // Parents share the pupils' pages, under labels that speak of their children.
+  {
+    href: "/me/children",
+    labelKey: "children",
+    icon: "children",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
+    href: "/me/results",
+    labelKey: "childrenResults",
+    icon: "grades",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
+    href: "/me/timetable",
+    labelKey: "childrenTimetable",
+    icon: "timetable",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
+    href: "/me/attendance",
+    labelKey: "childrenAttendance",
+    icon: "discipline",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
+    href: "/me/fees",
+    labelKey: "childrenFees",
+    icon: "fees",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
+    href: "/me/notifications",
+    labelKey: "myNotifications",
+    icon: "notifications",
+    group: "school",
+    roles: ["parent"],
+  },
+  {
+    href: "/me/announcements",
+    labelKey: "schoolAnnouncements",
+    icon: "announcements",
+    group: "school",
+    roles: ["parent"],
+  },
+  {
+    href: "/messages",
+    labelKey: "schoolMessages",
+    icon: "messages",
+    group: "school",
+    roles: ["parent"],
   },
   {
     href: "/students",

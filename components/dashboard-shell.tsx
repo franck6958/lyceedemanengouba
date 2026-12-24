@@ -25,7 +25,7 @@ export type ShellNavItem = {
 
 type ShellProps = {
   brand: { name: string; tagline: string };
-  user: { email: string; roleKey: string; initials: string };
+  user: { name: string; email: string; roleKey: string; initials: string };
   items: ShellNavItem[];
   /** Extra control shown first on the right of the header. */
   headerAction?: React.ReactNode;
@@ -81,7 +81,7 @@ function AccountLink({
       </span>
       <span className="hidden min-w-0 leading-tight xl:block">
         <span className="block max-w-44 truncate text-sm font-bold">
-          {user.email}
+          {user.name}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
           {roleLabel}
@@ -130,7 +130,9 @@ function BottomNav({
               <Icon className="size-[1.1rem]" />
             </span>
             <span className="max-w-full truncate">
-              {t(`nav.${item.labelKey}`)}
+              {t.has(`nav.short.${item.labelKey}`)
+                ? t(`nav.short.${item.labelKey}`)
+                : t(`nav.${item.labelKey}`)}
             </span>
           </Link>
         );

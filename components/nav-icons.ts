@@ -15,6 +15,7 @@ import {
   Upload,
   UserCog,
   Users,
+  UsersRound,
   Wallet,
 } from "lucide-react";
 
@@ -22,6 +23,7 @@ import {
 export const NAV_ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
   students: GraduationCap,
+  children: UsersRound,
   classes: BookOpen,
   grades: ClipboardList,
   timetable: CalendarDays,

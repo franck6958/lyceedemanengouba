@@ -117,6 +117,7 @@ model Holiday {
   establishmentId String
   establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
   name            String
+  nameEn          String? // the name above is shown in English too when empty
   startDate       DateTime      @db.Date
   endDate         DateTime      @db.Date
   createdAt       DateTime      @default(now())

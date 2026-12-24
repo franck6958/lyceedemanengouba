@@ -25,6 +25,7 @@ export type SchoolYearValues = z.infer<typeof schoolYearSchema>;
 export const holidaySchema = z
   .object({
     name: z.string().trim().min(1).max(80),
+    name_en: z.string().trim().max(80).optional(),
     start_date: z.iso.date(),
     end_date: z.iso.date(),
   })

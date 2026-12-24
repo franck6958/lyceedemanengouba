@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { CalendarOff } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -12,6 +12,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { findRollCallClass } from "@/lib/attendance";
+import { holidayName } from "@/lib/holidays";
 import { AttendanceGrid } from "./attendance-grid";
 
 export default async function AttendancePage({
@@ -20,6 +21,7 @@ export default async function AttendancePage({
   params: Promise<{ classId: string; date: string }>;
 }) {
   const { classId, date } = await params;
+  const locale = await getLocale();
   const profile = await requireRole(
     "super_admin",
     "direction",
@@ -42,7 +44,7 @@ export default async function AttendancePage({
         startDate: { lte: dateObj },
         endDate: { gte: dateObj },
       },
-      select: { name: true },
+      select: { name: true, nameEn: true },
     }),
     prisma.enrollment.findMany({
       where: { classId, status: "active" },
@@ -79,7 +81,9 @@ export default async function AttendancePage({
           <Alert>
             <CalendarOff className="text-warning" />
             <AlertDescription className="text-foreground">
-              {t("rollCallWarning", { name: holiday.name })}
+              {t("rollCallWarning", {
+                name: holidayName(holiday, locale),
+              })}
             </AlertDescription>
           </Alert>
         )}

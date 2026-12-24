@@ -19,23 +19,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { HolidayPeriod } from "@/lib/holidays";
 import { holidaySchema, type HolidayValues } from "@/lib/validation/settings";
-import type { PublicHoliday } from "@/lib/public-holidays";
 import { deleteHoliday, saveHoliday } from "./actions";
-import { PublicHolidaysDialog } from "./public-holidays-dialog";
+import { PublicHolidaysDialog, type PublicHolidayRow } from "./public-holidays-dialog";
+
+type Holiday = HolidayPeriod & { nameFr: string; nameEn: string };
 
 export function HolidaysManager({
   holidays,
   publicHolidays,
 }: {
-  holidays: HolidayPeriod[];
+  holidays: Holiday[];
   /** Those of the school year that are not in the list yet. */
-  publicHolidays: PublicHoliday[];
+  publicHolidays: PublicHolidayRow[];
 }) {
   const t = useTranslations("holidays");
   const tCommon = useTranslations("common");
   const format = useFormatter();
   const confirm = useConfirm();
-  const [editing, setEditing] = useState<HolidayPeriod | null>(null);
+  const [editing, setEditing] = useState<Holiday | null>(null);
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -46,10 +47,11 @@ export function HolidaysManager({
     formState: { errors },
   } = useForm<HolidayValues>({ resolver: zodResolver(holidaySchema) });
 
-  const openForm = (holiday: HolidayPeriod | null) => {
+  const openForm = (holiday: Holiday | null) => {
     setEditing(holiday);
     reset({
-      name: holiday?.name ?? "",
+      name: holiday?.nameFr ?? "",
+      name_en: holiday?.nameEn ?? "",
       start_date: holiday?.start ?? "",
       end_date: holiday?.end ?? "",
     });
@@ -68,7 +70,7 @@ export function HolidaysManager({
     });
   };
 
-  const handleDelete = async (holiday: HolidayPeriod) => {
+  const handleDelete = async (holiday: Holiday) => {
     const ok = await confirm({
       title: t("deleteTitle", { name: holiday.name }),
       description: t("deleteText"),
@@ -166,6 +168,22 @@ export function HolidaysManager({
                   {tCommon("requiredField")}
                 </p>
               )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="holiday_name_en">{t("nameEn")}</Label>
+              <Input
+                id="holiday_name_en"
+                placeholder={t("nameEnPlaceholder")}
+                maxLength={80}
+                aria-describedby="holiday_name_en_hint"
+                {...register("name_en")}
+              />
+              <p
+                id="holiday_name_en_hint"
+                className="text-xs text-muted-foreground"
+              >
+                {t("nameEnHint")}
+              </p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">

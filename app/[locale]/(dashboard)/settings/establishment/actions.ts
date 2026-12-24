@@ -88,6 +88,7 @@ export async function saveHoliday(id: string | null, values: HolidayValues) {
   const { establishmentId } = profile;
   const data = {
     name: parsed.data.name,
+    nameEn: parsed.data.name_en || null,
     startDate: new Date(parsed.data.start_date),
     endDate: new Date(parsed.data.end_date),
   };
@@ -125,6 +126,7 @@ export async function addHolidays(values: HolidayValues[]) {
     .map((h) => ({
       establishmentId,
       name: h.name,
+      nameEn: h.name_en || null,
       startDate: new Date(h.start_date),
       endDate: new Date(h.end_date),
     }))

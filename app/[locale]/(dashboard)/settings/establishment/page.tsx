@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   Card,
   CardContent,
@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_ROLES, requireRole } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
+import { holidayName } from "@/lib/holidays";
 import { getPublicHolidays } from "@/lib/public-holidays";
 import { EstablishmentForm } from "./establishment-form";
 import { HolidaysManager } from "./holidays-manager";
@@ -18,6 +19,12 @@ import { SectionsManager } from "./sections-manager";
 export default async function EstablishmentSettingsPage() {
   const profile = await requireRole(...ADMIN_ROLES);
   const t = await getTranslations("settings.establishment");
+  const locale = await getLocale();
+  // Holidays are recorded in both languages whatever the reader's own.
+  const [tFr, tEn] = await Promise.all([
+    getTranslations({ locale: "fr", namespace: "holidays.public" }),
+    getTranslations({ locale: "en", namespace: "holidays.public" }),
+  ]);
 
   const [establishment, schoolYears, sections] = await Promise.all([
     prisma.establishment.findUnique({
@@ -44,7 +51,9 @@ export default async function EstablishmentSettingsPage() {
   });
   const holidays = holidayRows.map((h) => ({
     id: h.id,
-    name: h.name,
+    name: holidayName(h, locale),
+    nameFr: h.name,
+    nameEn: h.nameEn ?? "",
     start: formatDate(h.startDate),
     end: formatDate(h.endDate),
   }));
@@ -91,7 +100,11 @@ export default async function EstablishmentSettingsPage() {
           <Separator />
           <HolidaysManager
             holidays={holidays}
-            publicHolidays={publicHolidays}
+            publicHolidays={publicHolidays.map((h) => ({
+              ...h,
+              nameFr: tFr(h.key),
+              nameEn: tEn(h.key),
+            }))}
           />
           <Separator />
           <SectionsManager sections={sections} />

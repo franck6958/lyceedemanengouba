@@ -19,11 +19,16 @@ import { Input } from "@/components/ui/input";
 import type { PublicHoliday } from "@/lib/public-holidays";
 import { addHolidays } from "./actions";
 
+export type PublicHolidayRow = PublicHoliday & {
+  nameFr: string;
+  nameEn: string;
+};
+
 /** Public holidays missing from the list; the reader confirms before adding. */
 export function PublicHolidaysDialog({
   holidays,
 }: {
-  holidays: PublicHoliday[];
+  holidays: PublicHolidayRow[];
 }) {
   const t = useTranslations("holidays");
   const format = useFormatter();
@@ -49,7 +54,8 @@ export function PublicHolidaysDialog({
     startTransition(async () => {
       const result = await addHolidays(
         selected.map((r) => ({
-          name: r.name,
+          name: r.nameFr,
+          name_en: r.nameEn,
           start_date: r.date,
           end_date: r.date,
         }))

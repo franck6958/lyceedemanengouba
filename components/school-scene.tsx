@@ -183,3 +183,81 @@ export function SchoolLandscape({ className }: { className?: string }) {
     </PlayWhenSeen>
   );
 }
+
+const STARS = [
+  [70, 50, 2],
+  [190, 120, 1.5],
+  [300, 42, 1.5],
+  [352, 128, 1.2],
+  [560, 34, 1.6],
+  [760, 60, 1.2],
+  [905, 30, 1.8],
+  [1090, 165, 1.4],
+  [1130, 56, 2],
+  [1240, 130, 1.4],
+  [1330, 40, 1.6],
+  [120, 190, 1.3],
+  [1190, 210, 1.2],
+  [250, 210, 1.2],
+];
+
+/** The end of the day, at the foot of the page: stars out, one last light on. */
+export function SchoolEvening() {
+  return (
+    <PlayWhenSeen threshold={0.5} className="absolute inset-0 overflow-hidden">
+      <svg
+        aria-hidden="true"
+        width="1400"
+        height="320"
+        className="absolute left-1/2 top-0 -translate-x-1/2"
+      >
+        {STARS.map(([cx, cy, r], i) => (
+          <circle
+            key={cx}
+            className="scene-light"
+            style={after(0.7 + ((i * 5) % STARS.length) * 0.13)}
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill="#ffffff"
+          />
+        ))}
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1400 150"
+        width="1400"
+        height="150"
+        className="absolute bottom-0 left-1/2 -translate-x-1/2"
+      >
+        <path
+          className="scene-rise"
+          d="M0 96C160 60 300 84 420 70C560 54 640 86 780 76C900 68 960 40 1010 22L1050 20C1066 42 1096 66 1130 78L1160 68L1200 92L1400 104V220H0Z"
+          fill="#1c1250"
+          fillOpacity=".55"
+        />
+        <g className="scene-rise" style={after(0.12)}>
+          <path
+            d="M0 122C240 104 520 126 760 122C1000 118 1220 126 1400 112V220H0Z"
+            fill="#140c3d"
+          />
+        </g>
+      </svg>
+      {/* Set from the left edge, to stay in view on narrow panels. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 190 150"
+        width="190"
+        height="150"
+        className="absolute bottom-0 left-[7%]"
+      >
+        <g className="scene-rise" style={after(0.12)}>
+          <g transform="translate(0 -66) scale(.46)">
+            <School />
+          </g>
+          <path d="M0 123H190V220H0Z" fill="#140c3d" />
+        </g>
+      </svg>
+    </PlayWhenSeen>
+  );
+}

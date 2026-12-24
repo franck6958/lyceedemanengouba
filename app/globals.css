@@ -354,7 +354,32 @@
     animation: scene-wave 2.2s var(--delay, 0s) ease-in-out infinite;
   }
 
-  [data-scene="waiting"] :is(.scene-rise, .scene-sun, .scene-light, .scene-hoist, .scene-wave) {
+
+  /* The rest of the home page, each part as it is scrolled to */
+  .scene-enter {
+    animation: scene-enter 0.6s var(--delay, 0s) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .scene-draw > svg > * {
+    animation: scene-draw 0.9s calc(var(--delay, 0s) + 0.25s) ease-in-out both;
+  }
+  .scene-tick > svg > * {
+    animation: scene-draw 0.4s var(--tick, 0s) ease-out both;
+  }
+  .scene-count::before {
+    --count: var(--to);
+    counter-reset: count var(--count);
+    content: counter(count);
+    animation: scene-count 1s calc(var(--delay, 0s) + 0.2s) ease-out both;
+  }
+  .scene-ring > svg {
+    animation: scene-ring 0.9s calc(var(--delay, 0s) + 0.5s) ease-in-out both;
+  }
+  .scene-drop > svg {
+    animation: scene-drop 0.7s calc(var(--delay, 0s) + 0.3s) both;
+  }
+
+  :is([data-scene="waiting"], [data-scene="waiting"] *),
+  [data-scene="waiting"] *::before {
     animation-play-state: paused;
   }
 
@@ -364,6 +389,12 @@
     .scene-light,
     .scene-hoist,
     .scene-wave,
+    .scene-enter,
+    .scene-draw > svg > *,
+    .scene-tick > svg > *,
+    .scene-count::before,
+    .scene-ring > svg,
+    .scene-drop > svg,
     .preview-rise,
     .preview-bar,
     .preview-ring,
@@ -406,6 +437,64 @@
   }
 }
 
+@keyframes scene-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* No icon has a line longer than 80; the dashes go once it is drawn. */
+@keyframes scene-draw {
+  from {
+    stroke-dasharray: 80;
+    stroke-dashoffset: 80;
+  }
+  99% {
+    stroke-dasharray: 80;
+    stroke-dashoffset: 0;
+  }
+}
+
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes scene-count {
+  from {
+    --count: 0;
+  }
+}
+
+@keyframes scene-ring {
+  15%,
+  45%,
+  75% {
+    transform: rotate(-14deg);
+  }
+  30%,
+  60%,
+  90% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes scene-drop {
+  from {
+    transform: translateY(-22px);
+    animation-timing-function: ease-in;
+  }
+  55% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translateY(-5px);
+    animation-timing-function: ease-in;
+  }
+}
+
 @keyframes scene-wave {
   0%,
   100% {
@@ -437,5 +526,34 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Without JavaScript nothing would start the scenes: show them finished. */
+@media (scripting: none) {
+  [data-scene],
+  [data-scene] *,
+  [data-scene] *::before {
+    animation: none !important;
+  }
+}
+
+/* Questions on the home page: the answer unfolds where browsers can do it */
+.unfold {
+  interpolate-size: allow-keywords;
+}
+.unfold::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 0.3s allow-discrete;
+}
+.unfold[open]::details-content {
+  height: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .unfold::details-content {
+    transition: none;
   }
 }

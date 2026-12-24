@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
@@ -23,7 +24,8 @@ import {
 } from "lucide-react";
 import { BrandMark, SchoolCrest } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { SchoolLandscape } from "@/components/school-scene";
+import { Reveal } from "@/components/play-when-seen";
+import { SchoolEvening, SchoolLandscape } from "@/components/school-scene";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -77,7 +79,7 @@ function SectionHeading({
   text?: string;
 }) {
   return (
-    <div className="mx-auto max-w-2xl text-center max-md:text-left">
+    <Reveal className="mx-auto max-w-2xl text-center max-md:text-left">
       <p className="eyebrow max-md:hidden">{eyebrow}</p>
       <h2 className="mt-3 text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-balance max-md:mt-0 max-md:text-2xl md:text-[2.5rem]">
         {title}
@@ -87,7 +89,21 @@ function SectionHeading({
           {text}
         </p>
       )}
-    </div>
+    </Reveal>
+  );
+}
+
+/** Counts up to the value; read out as it is. */
+function CountUp({ value }: { value: string }) {
+  return (
+    <>
+      <span className="sr-only">{value}</span>
+      <span
+        aria-hidden
+        className="scene-count"
+        style={{ "--to": Number(value) } as CSSProperties}
+      />
+    </>
   );
 }
 
@@ -273,8 +289,10 @@ async function ContactSection({ contact }: { contact: PublicContact }) {
           )}
         >
           {cards.map(({ key, icon: Icon, content }, i) => (
-            <li
+            <Reveal
+              as="li"
               key={key}
+              delay={i * 0.12}
               className={cn(
                 "flex w-full gap-4 rounded-2xl border bg-card p-5 shadow-sm max-md:p-4 md:w-auto md:min-w-72 md:max-w-sm md:flex-1",
                 PHONE_ROW
@@ -284,7 +302,12 @@ async function ContactSection({ contact }: { contact: PublicContact }) {
                 aria-hidden
                 className={cn(
                   "grid size-11 shrink-0 place-items-center rounded-2xl max-md:text-foreground!",
-                  chipTone(i)
+                  chipTone(i),
+                  key === "address"
+                    ? "scene-drop"
+                    : key === "phone"
+                      ? "scene-ring"
+                      : "scene-draw"
                 )}
               >
                 <Icon className="size-5" />
@@ -295,7 +318,7 @@ async function ContactSection({ contact }: { contact: PublicContact }) {
                 </h3>
                 {content}
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </div>
@@ -417,8 +440,9 @@ export default async function HomePage({
         <section aria-label={t("facts.label")} className="px-5 pt-6 md:hidden">
           <dl className="grid grid-cols-2 gap-3">
             {FACTS.map(({ key, icon: Icon }, i) => (
-              <div
+              <Reveal
                 key={key}
+                delay={i * 0.12}
                 className={cn(
                   "relative flex flex-col-reverse justify-end gap-1 rounded-3xl p-4 last:col-span-2",
                   chipTone(i)
@@ -428,13 +452,13 @@ export default async function HomePage({
                   {t(`facts.${key}.label`)}
                 </dt>
                 <dd className="text-4xl font-bold tracking-tight text-foreground">
-                  {t(`facts.${key}.value`)}
+                  <CountUp value={t(`facts.${key}.value`)} />
                   <Icon
                     aria-hidden
                     className="absolute right-4 top-4 size-6"
                   />
                 </dd>
-              </div>
+              </Reveal>
             ))}
           </dl>
         </section>
@@ -443,15 +467,19 @@ export default async function HomePage({
           className="border-y bg-card max-md:hidden"
         >
           <dl className="mx-auto grid max-w-4xl grid-cols-3 gap-4 px-5 py-10 text-center sm:px-8">
-            {FACTS.map(({ key }) => (
-              <div key={key} className="flex flex-col-reverse gap-2">
+            {FACTS.map(({ key }, i) => (
+              <Reveal
+                key={key}
+                delay={i * 0.12}
+                className="flex flex-col-reverse gap-2"
+              >
                 <dt className="text-xs font-medium text-muted-foreground sm:text-sm">
                   {t(`facts.${key}.label`)}
                 </dt>
                 <dd className="mx-auto w-fit bg-grad-brand bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
-                  {t(`facts.${key}.value`)}
+                  <CountUp value={t(`facts.${key}.value`)} />
                 </dd>
-              </div>
+              </Reveal>
             ))}
           </dl>
         </section>
@@ -472,8 +500,10 @@ export default async function HomePage({
             )}
           >
             {FEATURES.map(({ key, icon: Icon }, i) => (
-              <li
+              <Reveal
+                as="li"
                 key={key}
+                delay={(i % 3) * 0.1}
                 className={cn(
                   "flex gap-4 rounded-2xl border bg-card p-5 shadow-sm max-md:p-4",
                   PHONE_ROW
@@ -482,7 +512,7 @@ export default async function HomePage({
                 <span
                   aria-hidden
                   className={cn(
-                    "grid size-11 shrink-0 place-items-center rounded-2xl max-md:text-foreground!",
+                    "scene-draw grid size-11 shrink-0 place-items-center rounded-2xl max-md:text-foreground!",
                     chipTone(i)
                   )}
                 >
@@ -494,7 +524,7 @@ export default async function HomePage({
                     {t(`features.${key}.text`)}
                   </p>
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </section>
@@ -512,8 +542,10 @@ export default async function HomePage({
             {/* Phones: cards to swipe through, the next one peeking in. */}
             <div className="mt-14 grid gap-5 max-md:-mx-5 max-md:mt-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] sm:max-md:-mx-8 sm:max-md:scroll-px-8 sm:max-md:px-8 md:grid-cols-2 xl:grid-cols-4">
               {SPACES.map(({ key, icon: Icon }, i) => (
-                <article
+                <Reveal
+                  as="article"
                   key={key}
+                  delay={i * 0.12}
                   className="overflow-hidden rounded-2xl border bg-card shadow-sm max-md:w-[78%] max-md:max-w-72 max-md:shrink-0 max-md:snap-start max-md:rounded-3xl max-md:border-0 max-md:shadow-none"
                 >
                   <header
@@ -524,7 +556,7 @@ export default async function HomePage({
                   >
                     <span
                       aria-hidden
-                      className="grid size-11 shrink-0 place-items-center rounded-full bg-card"
+                      className="scene-draw grid size-11 shrink-0 place-items-center rounded-full bg-card"
                     >
                       <Icon className="size-5" />
                     </span>
@@ -538,12 +570,17 @@ export default async function HomePage({
                     </div>
                   </header>
                   <ul className="flex flex-col gap-3 p-5 max-md:p-4">
-                    {POINTS.map((point) => (
+                    {POINTS.map((point, n) => (
                       <li key={point} className="flex items-start gap-2.5 text-sm">
                         <span
                           aria-hidden
+                          style={
+                            {
+                              "--tick": `${0.5 + i * 0.12 + n * 0.16}s`,
+                            } as CSSProperties
+                          }
                           className={cn(
-                            "grid size-5 shrink-0 place-items-center rounded-full max-md:text-foreground!",
+                            "scene-tick grid size-5 shrink-0 place-items-center rounded-full max-md:text-foreground!",
                             chipTone(i)
                           )}
                         >
@@ -553,7 +590,7 @@ export default async function HomePage({
                       </li>
                     ))}
                   </ul>
-                </article>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -567,11 +604,13 @@ export default async function HomePage({
           <div
             className={cn("mt-12 flex flex-col gap-3 max-md:mt-5", PHONE_LIST)}
           >
-            {QUESTIONS.map((key) => (
-              <details
+            {QUESTIONS.map((key, i) => (
+              <Reveal
+                as="details"
                 key={key}
+                delay={i * 0.06}
                 className={cn(
-                  "group rounded-2xl border bg-card shadow-sm",
+                  "unfold group rounded-2xl border bg-card shadow-sm",
                   PHONE_ROW
                 )}
               >
@@ -585,7 +624,7 @@ export default async function HomePage({
                 <p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground max-md:px-4 max-md:pb-4">
                   {t(`faq.${key}.a`)}
                 </p>
-              </details>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -595,11 +634,11 @@ export default async function HomePage({
         <section
           className="mx-auto max-w-7xl px-5 pb-20 pt-20 max-md:hidden sm:px-8 lg:pb-28 lg:pt-28"
         >
-          <div className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-14 text-center text-white sm:px-12 sm:py-20">
+          <div className="relative overflow-hidden rounded-[2rem] bg-hero px-12 pb-36 pt-20 text-center text-white">
             <div aria-hidden className="absolute inset-0">
               <span className="blob -right-16 -top-20 size-64 bg-white/10" />
-              <span className="blob -bottom-20 -left-16 size-56 bg-[#2dd4bf]/25 [animation-duration:12s]" />
             </div>
+            <SchoolEvening />
             <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
               <h2 className="text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-balance sm:text-[2.6rem]">
                 {t("cta.title")}
@@ -620,7 +659,7 @@ export default async function HomePage({
           </div>
         </section>
         <section className="px-5 pb-10 pt-12 md:hidden">
-          <div className="rounded-3xl bg-brand-soft p-5">
+          <Reveal className="rounded-3xl bg-brand-soft p-5">
             <h2 className="text-balance text-xl font-bold leading-tight tracking-[-0.02em]">
               {t("cta.title")}
             </h2>
@@ -628,7 +667,7 @@ export default async function HomePage({
             <Button asChild className={cn(PHONE_BUTTON, "mt-5 w-full")}>
               <Link href="/login">{tAuth("login.submit")}</Link>
             </Button>
-          </div>
+          </Reveal>
         </section>
       </main>
 

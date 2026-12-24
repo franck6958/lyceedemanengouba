@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import {
   Bell,
   ChevronRight,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { LinkPending } from "@/components/link-pending";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
@@ -44,6 +45,30 @@ function mainText({ event, body }: Item): string {
   return paragraphs.length > 2 ? paragraphs.slice(1, -1).join("\n\n") : body;
 }
 
+/**
+ * Subjects read "Bulletin disponible — Child (Trimestre 1)" or "Annonce : Title".
+ * Splitting them puts the child or the title first, and the rest around it.
+ */
+function subjectParts({ event, subject }: Item) {
+  const [, kind, rest] = subject?.match(/^(.+?)(?: — | ?: )(.+)$/) ?? [];
+  if (!kind) return { kind: null, title: subject, period: null };
+  const [, title, period] =
+    (event !== "announcement_published" && rest.match(/^(.+) \(([^()]+)\)$/)) ||
+    [];
+  return { kind, title: title ?? rest, period: period ?? null };
+}
+
+/** Average and rank written in a report card message; null if not found. */
+function resultFigures({ event, body }: Item) {
+  if (event !== "results_published") return null;
+  const found = body.match(/: (\d+(?:\.\d+)?|-)\/20 — \S+ ?: (\d+\/\d+|-)/);
+  if (!found) return null;
+  return {
+    average: found[1] === "-" ? null : Number(found[1]),
+    rank: found[2] === "-" ? null : found[2],
+  };
+}
+
 /** Calendar day at the school, as "2026-12-24". */
 function schoolDay(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date);
@@ -51,8 +76,9 @@ function schoolDay(date: Date): string {
 
 export default async function NotificationsPage() {
   const profile = await requireRole("parent");
-  const [t, locale, items] = await Promise.all([
+  const [t, format, locale, items] = await Promise.all([
     getTranslations(),
+    getFormatter(),
     getLocale(),
     getInbox(profile),
   ]);
@@ -141,58 +167,103 @@ export default async function NotificationsPage() {
             <h2 className="text-sm font-bold tracking-tight first-letter:uppercase">
               {dayTitle(day)}
             </h2>
-            <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
+            <ul className="flex flex-col gap-3">
               {dayItems.map((n) => {
                 const { icon: Icon, tone } = LOOKS[n.event];
+                const { kind, title, period } = subjectParts(n);
+                const figures = resultFigures(n);
                 const detail = detailOf(n);
                 return (
                   <li
                     key={n.id}
                     className={cn(
-                      "flex gap-3 p-4 sm:gap-4 sm:px-6 sm:py-5",
-                      !n.readAt && "bg-brand-soft/50"
+                      "flex gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:gap-4 sm:p-5",
+                      !n.readAt && "border-primary/65"
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        "grid size-10 shrink-0 place-items-center rounded-xl",
+                        "grid size-11 shrink-0 place-items-center rounded-2xl",
                         tone
                       )}
                     >
                       <Icon className="size-5" />
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="min-w-0 text-sm font-bold break-words sm:text-base">
-                          {n.subject}
-                        </h3>
-                        <span className="flex shrink-0 items-center gap-2 pt-0.5 text-xs text-muted-foreground">
-                          <time dateTime={n.createdAt.toISOString()}>
-                            {time.format(n.createdAt)}
-                          </time>
-                          {!n.readAt && (
-                            <span className="size-2 rounded-full bg-primary">
-                              <span className="sr-only">
-                                {t("notifications.new")}
+                    <div className="flex min-w-0 flex-1 flex-col gap-3">
+                      <div>
+                        <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                          <p className="min-w-0 font-medium">{kind}</p>
+                          <p className="flex shrink-0 items-center gap-2">
+                            <time dateTime={n.createdAt.toISOString()}>
+                              {time.format(n.createdAt)}
+                            </time>
+                            {!n.readAt && (
+                              <span className="size-2 rounded-full bg-primary">
+                                <span className="sr-only">
+                                  {t("notifications.new")}
+                                </span>
                               </span>
-                            </span>
-                          )}
-                        </span>
+                            )}
+                          </p>
+                        </div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                          <h3 className="min-w-0 font-bold tracking-tight break-words sm:text-lg">
+                            {title}
+                          </h3>
+                          {period && <Badge>{period}</Badge>}
+                        </div>
+                        {!figures && (
+                          <p className="mt-1 text-sm break-words whitespace-pre-line text-muted-foreground">
+                            {mainText(n)}
+                          </p>
+                        )}
                       </div>
-                      <p className="mt-1 text-sm break-words whitespace-pre-line text-muted-foreground">
-                        {mainText(n)}
-                      </p>
-                      {detail && (
-                        <Link
-                          href={detail.href}
-                          className="mt-1 inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-brand-ink hover:underline"
-                        >
-                          {detail.label}
-                          <LinkPending>
-                            <ChevronRight aria-hidden className="size-4" />
-                          </LinkPending>
-                        </Link>
+                      {(figures || detail) && (
+                        <div className="flex flex-wrap items-end justify-between gap-3">
+                          {figures && (
+                            <dl className="flex gap-6">
+                              <div>
+                                <dt className="text-xs text-muted-foreground">
+                                  {t("portal.results.average")}
+                                </dt>
+                                <dd
+                                  className={cn(
+                                    "text-lg font-bold tracking-tight tabular-nums",
+                                    figures.average !== null &&
+                                      (figures.average >= 10
+                                        ? "text-success"
+                                        : "text-destructive")
+                                  )}
+                                >
+                                  {figures.average === null
+                                    ? "—"
+                                    : `${format.number(figures.average, {
+                                        minimumFractionDigits: 2,
+                                      })} / 20`}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="text-xs text-muted-foreground">
+                                  {t("portal.results.rank")}
+                                </dt>
+                                <dd className="text-lg font-bold tracking-tight tabular-nums">
+                                  {figures.rank?.replace("/", " / ") ?? "—"}
+                                </dd>
+                              </div>
+                            </dl>
+                          )}
+                          {detail && (
+                            <Button asChild variant="outline" size="sm">
+                              <Link href={detail.href}>
+                                {detail.label}
+                                <LinkPending>
+                                  <ChevronRight aria-hidden className="size-4" />
+                                </LinkPending>
+                              </Link>
+                            </Button>
+                          )}
+                        </div>
                       )}
                     </div>
                   </li>

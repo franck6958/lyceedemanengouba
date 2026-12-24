@@ -167,8 +167,67 @@ export async function getAbsenceHours(studentId: string) {
   }));
 }
 
+/** The pupil's own record, with the class of the current school year. */
+export async function getPortalStudent(profile: SessionProfile) {
+  if (profile.role !== "eleve" || !profile.studentId) return null;
+  const student = await prisma.student.findFirst({
+    where: { id: profile.studentId, establishmentId: profile.establishmentId },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      enrollments: {
+        where: { schoolYear: { isCurrent: true } },
+        orderBy: { enrolledAt: "desc" },
+        take: 1,
+        select: {
+          schoolYearId: true,
+          class: { select: { id: true, name: true, sectionId: true } },
+        },
+      },
+    },
+  });
+  if (!student) return null;
+  const { enrollments, ...rest } = student;
+  return {
+    ...rest,
+    schoolYearId: enrollments[0]?.schoolYearId ?? null,
+    class: enrollments[0]?.class ?? null,
+  };
+}
+
+/**
+ * What a pupil or parent may read: announcements for everyone, for the pupil's
+ * section or class, and for the reader's own role.
+ */
+export function getAnnouncements(
+  profile: SessionProfile,
+  klass: { id: string; sectionId: string } | null,
+  take: number
+) {
+  return prisma.announcement.findMany({
+    where: {
+      establishmentId: profile.establishmentId,
+      OR: [
+        { sectionId: null, classId: null, role: null },
+        { role: profile.role },
+        ...(klass ? [{ sectionId: klass.sectionId }, { classId: klass.id }] : []),
+      ],
+    },
+    include: { author: true, section: true, class: true },
+    orderBy: { createdAt: "desc" },
+    take,
+  });
+}
+
+export type StudentInClass = {
+  id: string;
+  schoolYearId: string | null;
+  class: { id: string } | null;
+};
+
 /** This year's figures for one child; null when not enrolled. */
-export async function getChildSummary(child: Child) {
+export async function getChildSummary(child: StudentInClass) {
   if (!child.class || !child.schoolYearId) return null;
   const inClass = { studentId: child.id, classId: child.class.id };
   const [average, absences, unjustified, hours, fees] = await Promise.all([

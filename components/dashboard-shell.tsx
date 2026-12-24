@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { NAV_GROUP_ORDER, type NavGroup } from "@/lib/nav";
 import { navIcon } from "@/components/nav-icons";
 import { BrandMark } from "@/components/brand-mark";
+import { GlobalSearch } from "@/components/global-search";
 import { LinkPending } from "@/components/link-pending";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { LogoutButton } from "@/components/logout-button";
@@ -30,6 +31,8 @@ type ShellProps = {
   items: ShellNavItem[];
   /** Extra control shown first on the right of the header. */
   headerAction?: React.ReactNode;
+  /** Staff can also search students, classes and colleagues. */
+  searchRecords: boolean;
   children: React.ReactNode;
 };
 
@@ -212,6 +215,7 @@ export function DashboardShell({
   user,
   items,
   headerAction,
+  searchRecords,
   children,
 }: ShellProps) {
   const t = useTranslations();
@@ -310,6 +314,21 @@ export function DashboardShell({
             <div className="hidden sm:block">
               <LocaleSwitcher />
             </div>
+            <GlobalSearch
+              pages={[
+                ...items.map(({ href, labelKey, icon }) => ({
+                  href,
+                  icon,
+                  label: t(`nav.${labelKey}`),
+                })),
+                {
+                  href: "/account",
+                  icon: "settingsUsers",
+                  label: t("account.title"),
+                },
+              ]}
+              searchRecords={searchRecords}
+            />
             <AccountLink user={user} roleLabel={roleLabel} />
             <LogoutButton />
           </div>

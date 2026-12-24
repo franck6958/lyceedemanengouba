@@ -19,9 +19,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { HolidayPeriod } from "@/lib/holidays";
 import { holidaySchema, type HolidayValues } from "@/lib/validation/settings";
+import type { PublicHoliday } from "@/lib/public-holidays";
 import { deleteHoliday, saveHoliday } from "./actions";
+import { PublicHolidaysDialog } from "./public-holidays-dialog";
 
-export function HolidaysManager({ holidays }: { holidays: HolidayPeriod[] }) {
+export function HolidaysManager({
+  holidays,
+  publicHolidays,
+}: {
+  holidays: HolidayPeriod[];
+  /** Those of the school year that are not in the list yet. */
+  publicHolidays: PublicHoliday[];
+}) {
   const t = useTranslations("holidays");
   const tCommon = useTranslations("common");
   const format = useFormatter();
@@ -85,10 +94,15 @@ export function HolidaysManager({ holidays }: { holidays: HolidayPeriod[] }) {
           <h3 className="text-sm font-semibold">{t("title")}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{t("hint")}</p>
         </div>
-        <Button size="sm" variant="outline" onClick={() => openForm(null)}>
-          <Plus className="size-4" />
-          {t("new")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {publicHolidays.length > 0 && (
+            <PublicHolidaysDialog holidays={publicHolidays} />
+          )}
+          <Button size="sm" variant="outline" onClick={() => openForm(null)}>
+            <Plus className="size-4" />
+            {t("new")}
+          </Button>
+        </div>
       </div>
 
       {holidays.length === 0 ? (

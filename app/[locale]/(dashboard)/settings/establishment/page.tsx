@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_ROLES, requireRole } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
+import { getPublicHolidays } from "@/lib/public-holidays";
 import { EstablishmentForm } from "./establishment-form";
 import { HolidaysManager } from "./holidays-manager";
 import { SchoolYears } from "./school-years";
@@ -34,13 +35,35 @@ export default async function EstablishmentSettingsPage() {
 
   // Holidays of past years are of no use here any more.
   const currentYear = schoolYears.find((y) => y.isCurrent);
-  const holidays = await prisma.holiday.findMany({
+  const holidayRows = await prisma.holiday.findMany({
     where: {
       establishmentId: profile.establishmentId,
       ...(currentYear && { endDate: { gte: currentYear.startDate } }),
     },
     orderBy: [{ startDate: "asc" }, { endDate: "asc" }],
   });
+  const holidays = holidayRows.map((h) => ({
+    id: h.id,
+    name: h.name,
+    start: formatDate(h.startDate),
+    end: formatDate(h.endDate),
+  }));
+  // A public holiday inside the school holidays needs no line of its own.
+  const publicHolidays = currentYear
+    ? getPublicHolidays(
+        formatDate(currentYear.startDate),
+        formatDate(currentYear.endDate)
+      ).filter((p) => {
+        // An estimated feast may have been added a day or two away.
+        const margin = p.estimated ? 3 * 24 * 60 * 60 * 1000 : 0;
+        const time = Date.parse(p.date);
+        return !holidays.some(
+          (h) =>
+            Date.parse(h.start) - margin <= time &&
+            time <= Date.parse(h.end) + margin
+        );
+      })
+    : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -67,12 +90,8 @@ export default async function EstablishmentSettingsPage() {
           <SchoolYears schoolYears={schoolYears} />
           <Separator />
           <HolidaysManager
-            holidays={holidays.map((h) => ({
-              id: h.id,
-              name: h.name,
-              start: formatDate(h.startDate),
-              end: formatDate(h.endDate),
-            }))}
+            holidays={holidays}
+            publicHolidays={publicHolidays}
           />
           <Separator />
           <SectionsManager sections={sections} />

@@ -505,7 +505,26 @@
     "now": "No lessons: {dates}",
     "soon": "Next holiday: {dates}",
     "upcoming": "Upcoming holidays",
-    "rollCallWarning": "This day is a holiday ({name}). If you save the roll call, parents will still be notified."
+    "rollCallWarning": "This day is a holiday ({name}). If you save the roll call, parents will still be notified.",
+    "publicButton": "Cameroon's public holidays",
+    "publicTitle": "Cameroon's public holidays",
+    "publicText": "Tick the ones to add for the current year. Days already within a holiday are not listed.",
+    "publicEstimated": "Estimated date, to confirm with the moon",
+    "publicDate": "Date",
+    "publicSubmit": "{count, plural, =0 {Add} one {Add # day} other {Add # days}}",
+    "publicAdded": "{count, plural, =0 {These days were already recorded.} one {# public holiday added.} other {# public holidays added.}}",
+    "public": {
+      "newYear": "New Year's Day",
+      "youth": "Youth Day",
+      "labour": "Labour Day",
+      "national": "National Unity Day",
+      "assumption": "Assumption",
+      "christmas": "Christmas Day",
+      "goodFriday": "Good Friday",
+      "ascension": "Ascension Day",
+      "eidAlFitr": "End of Ramadan (Eid al-Fitr)",
+      "eidAlAdha": "Feast of the Sheep (Eid al-Adha)"
+    }
   },
   "dashboard": {
     "welcome": "Hello, {name}",

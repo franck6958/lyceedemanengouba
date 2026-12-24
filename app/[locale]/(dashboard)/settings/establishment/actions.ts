@@ -110,6 +110,37 @@ export async function saveHoliday(id: string | null, values: HolidayValues) {
   return { success: true as const };
 }
 
+/** Adds several holidays at once, skipping the days already covered. */
+export async function addHolidays(values: HolidayValues[]) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = holidaySchema.array().min(1).max(30).safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const { establishmentId } = profile;
+  const existing = await prisma.holiday.findMany({
+    where: { establishmentId },
+    select: { startDate: true, endDate: true },
+  });
+  const data = parsed.data
+    .map((h) => ({
+      establishmentId,
+      name: h.name,
+      startDate: new Date(h.start_date),
+      endDate: new Date(h.end_date),
+    }))
+    .filter(
+      (h) =>
+        !existing.some(
+          (e) => e.startDate <= h.startDate && e.endDate >= h.endDate
+        )
+    );
+  const { count } = await prisma.holiday.createMany({ data });
+
+  await logAudit(profile, "create", "holiday", undefined, { count });
+  revalidatePath("/", "layout");
+  return { success: true as const, count };
+}
+
 export async function deleteHoliday(id: string) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
   const { count } = await prisma.holiday.deleteMany({

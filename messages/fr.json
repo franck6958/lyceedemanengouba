@@ -505,7 +505,26 @@
     "now": "Pas de cours : {dates}",
     "soon": "Prochains congés : {dates}",
     "upcoming": "Congés à venir",
-    "rollCallWarning": "Ce jour est un congé ({name}). Si vous enregistrez l'appel, les parents seront quand même prévenus."
+    "rollCallWarning": "Ce jour est un congé ({name}). Si vous enregistrez l'appel, les parents seront quand même prévenus.",
+    "publicButton": "Jours fériés du Cameroun",
+    "publicTitle": "Jours fériés du Cameroun",
+    "publicText": "Cochez ceux à ajouter pour l'année en cours. Les jours déjà couverts par un congé ne sont pas proposés.",
+    "publicEstimated": "Date estimée, à confirmer selon la lune",
+    "publicDate": "Date",
+    "publicSubmit": "{count, plural, =0 {Ajouter} one {Ajouter # jour} other {Ajouter # jours}}",
+    "publicAdded": "{count, plural, =0 {Ces jours étaient déjà enregistrés.} one {# jour férié ajouté.} other {# jours fériés ajoutés.}}",
+    "public": {
+      "newYear": "Jour de l'An",
+      "youth": "Fête de la Jeunesse",
+      "labour": "Fête du Travail",
+      "national": "Fête nationale de l'Unité",
+      "assumption": "Assomption",
+      "christmas": "Noël",
+      "goodFriday": "Vendredi saint",
+      "ascension": "Ascension",
+      "eidAlFitr": "Fin du Ramadan",
+      "eidAlAdha": "Fête du Mouton (Tabaski)"
+    }
   },
   "dashboard": {
     "welcome": "Bonjour, {name}",

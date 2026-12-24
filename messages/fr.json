@@ -472,15 +472,90 @@
   "dashboard": {
     "welcome": "Bonjour, {name}",
     "role": "Rôle : {role}",
-    "subtitle": "Voici votre espace de travail EDUMANENGOUBA. Accédez rapidement à vos modules ci-dessous.",
-    "quickAccessTitle": "Accès rapide",
-    "quickAccessSubtitle": "Vos modules disponibles",
-    "tiles": {
-      "students": "Élèves",
-      "staff": "Personnel",
-      "passRate": "Taux de réussite",
-      "feeCollection": "Recouvrement",
-      "justifiedAbsences": "Absences justifiées"
+    "staff": {
+      "messages": "Ma messagerie",
+      "year": "Année scolaire {year}",
+      "noYear": "Aucune année scolaire en cours",
+      "figuresTitle": "Le lycée en bref",
+      "students": "Élèves inscrits",
+      "inClasses": "{count, plural, =0 {Aucune classe} one {Dans # classe} other {Dans # classes}}",
+      "rollCall": "Appel du jour",
+      "doneOf": "{done} sur {total}",
+      "noLessons": "Pas de cours",
+      "nothingToday": "Aucun appel à faire",
+      "notStarted": "Aucun appel fait",
+      "absent": "{count, plural, =0 {Aucun absent} one {# absent} other {# absents}}",
+      "passing": "Réussite",
+      "passingNote": "Élèves à 10 ou plus",
+      "noGrades": "Pas encore de notes",
+      "fees": "Frais encaissés",
+      "owed": "Reste {amount} FCFA",
+      "allPaid": "Tout est encaissé",
+      "noFees": "Aucun frais défini",
+      "justified": "Absences justifiées",
+      "justifiedNote": "Depuis la rentrée",
+      "noAbsences": "Aucune absence",
+      "classes": "Classes",
+      "seeClasses": "Voir les classes",
+      "toDoTitle": "À traiter",
+      "toDoEmpty": "Rien en attente. Tout est à jour.",
+      "toDo": {
+        "year": {
+          "title": "Définir l'année scolaire en cours",
+          "text": "Indispensable pour les classes, les notes et les frais"
+        },
+        "requests": {
+          "title": "{count, plural, one {# demande de compte} other {# demandes de compte}}",
+          "text": "Parents ou personnel en attente de votre accord"
+        },
+        "rollCalls": {
+          "title": "{count, plural, one {# classe sans appel} other {# classes sans appel}}",
+          "text": "Ces classes ont cours aujourd'hui"
+        },
+        "unplaced": {
+          "title": "{count, plural, one {# élève sans classe} other {# élèves sans classe}}",
+          "text": "À inscrire dans une classe"
+        },
+        "withoutTeacher": {
+          "title": "{count, plural, one {# classe sans professeur principal} other {# classes sans professeur principal}}",
+          "text": "Ouvrir la classe pour le choisir"
+        }
+      },
+      "rollCallsTitle": "Appel du jour, classe par classe",
+      "rollCallsLink": "Vie scolaire",
+      "rollCallsEmpty": "Pas de cours prévu aujourd'hui.",
+      "rollCallToDo": "À faire",
+      "tasksTitle": "Que voulez-vous faire ?",
+      "tasks": {
+        "students": {
+          "title": "Trouver un élève",
+          "text": "Fiche, classe, parents et bulletin"
+        },
+        "payments": {
+          "title": "Suivre les paiements",
+          "text": "Qui a payé et ce qui reste dû"
+        },
+        "grades": {
+          "title": "Saisir des notes",
+          "text": "Par classe, matière et séquence"
+        },
+        "reportCards": {
+          "title": "Sortir les bulletins",
+          "text": "Ouvrir une classe pour les imprimer ou les envoyer"
+        },
+        "timetable": {
+          "title": "Voir un emploi du temps",
+          "text": "D'une classe ou d'un enseignant"
+        },
+        "announce": {
+          "title": "Publier une annonce",
+          "text": "À tout le lycée, une section ou une classe"
+        },
+        "accounts": {
+          "title": "Gérer les comptes",
+          "text": "Créer un accès ou accepter une demande"
+        }
+      }
     },
     "teacher": {
       "messages": "Ma messagerie",

@@ -472,15 +472,90 @@
   "dashboard": {
     "welcome": "Hello, {name}",
     "role": "Role: {role}",
-    "subtitle": "This is your EDUMANENGOUBA workspace. Jump straight to your modules below.",
-    "quickAccessTitle": "Quick access",
-    "quickAccessSubtitle": "Your available modules",
-    "tiles": {
-      "students": "Students",
-      "staff": "Staff",
-      "passRate": "Pass rate",
-      "feeCollection": "Fee collection",
-      "justifiedAbsences": "Justified absences"
+    "staff": {
+      "messages": "My messages",
+      "year": "School year {year}",
+      "noYear": "No current school year",
+      "figuresTitle": "The school at a glance",
+      "students": "Enrolled students",
+      "inClasses": "{count, plural, =0 {No class} one {In # class} other {In # classes}}",
+      "rollCall": "Roll call",
+      "doneOf": "{done} of {total}",
+      "noLessons": "No lessons",
+      "nothingToday": "No roll call to take",
+      "notStarted": "None taken yet",
+      "absent": "{count, plural, =0 {Nobody absent} other {# absent}}",
+      "passing": "Pass rate",
+      "passingNote": "Students at 10 or above",
+      "noGrades": "No grades yet",
+      "fees": "Fees collected",
+      "owed": "{amount} FCFA left",
+      "allPaid": "Everything collected",
+      "noFees": "No fees defined",
+      "justified": "Justified absences",
+      "justifiedNote": "Since the start of the year",
+      "noAbsences": "No absences",
+      "classes": "Classes",
+      "seeClasses": "See the classes",
+      "toDoTitle": "To do",
+      "toDoEmpty": "Nothing waiting. Everything is up to date.",
+      "toDo": {
+        "year": {
+          "title": "Set the current school year",
+          "text": "Needed for classes, grades and fees"
+        },
+        "requests": {
+          "title": "{count, plural, one {# account request} other {# account requests}}",
+          "text": "Parents or staff waiting for your approval"
+        },
+        "rollCalls": {
+          "title": "{count, plural, one {# class without roll call} other {# classes without roll call}}",
+          "text": "These classes have lessons today"
+        },
+        "unplaced": {
+          "title": "{count, plural, one {# student without a class} other {# students without a class}}",
+          "text": "To be enrolled in a class"
+        },
+        "withoutTeacher": {
+          "title": "{count, plural, one {# class without a main teacher} other {# classes without a main teacher}}",
+          "text": "Open the class to choose one"
+        }
+      },
+      "rollCallsTitle": "Today's roll call, class by class",
+      "rollCallsLink": "Student life",
+      "rollCallsEmpty": "No lessons planned today.",
+      "rollCallToDo": "To do",
+      "tasksTitle": "What would you like to do?",
+      "tasks": {
+        "students": {
+          "title": "Find a student",
+          "text": "Record, class, parents and report card"
+        },
+        "payments": {
+          "title": "Follow payments",
+          "text": "Who has paid and what is still due"
+        },
+        "grades": {
+          "title": "Enter grades",
+          "text": "By class, subject and sequence"
+        },
+        "reportCards": {
+          "title": "Issue report cards",
+          "text": "Open a class to print or send them"
+        },
+        "timetable": {
+          "title": "See a timetable",
+          "text": "A class's or a teacher's"
+        },
+        "announce": {
+          "title": "Publish an announcement",
+          "text": "To the whole school, a section or a class"
+        },
+        "accounts": {
+          "title": "Manage accounts",
+          "text": "Create access or accept a request"
+        }
+      }
     },
     "teacher": {
       "messages": "My messages",

@@ -66,6 +66,8 @@ export async function computeEstablishmentStats(establishmentId: string) {
       overallPassRate: null as number | null,
       absenceJustificationRate: null as number | null,
       feeCollectionRate: null as number | null,
+      feesDue: 0,
+      feesPaid: 0,
     };
   }
 
@@ -228,5 +230,7 @@ export async function computeEstablishmentStats(establishmentId: string) {
     overallPassRate,
     absenceJustificationRate,
     feeCollectionRate,
+    feesDue: totalDue,
+    feesPaid: totalPaid,
   };
 }

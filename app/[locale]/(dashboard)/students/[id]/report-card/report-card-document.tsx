@@ -1,16 +1,13 @@
 import {
-  Circle,
   Document,
   Page,
-  Path,
-  Rect,
   StyleSheet,
-  Svg,
   Text,
   View,
 } from "@react-pdf/renderer";
 import type { ReportCardData, ReportCardGroup } from "@/lib/report-card";
 import { SCHOOL } from "@/lib/school";
+import { SchoolEmblem } from "./school-emblem";
 
 type Lang = "fr" | "en";
 
@@ -241,25 +238,6 @@ const COLUMNS = {
   teacher: 138,
 };
 
-function Emblem() {
-  return (
-    <Svg width={62} height={62} viewBox="0 0 62 62">
-      <Circle cx={31} cy={31} r={30} stroke={LINE} strokeWidth={1.4} fill="#ffffff" />
-      <Circle cx={31} cy={31} r={26.5} stroke={LINE} strokeWidth={0.6} fill="none" />
-      <Path d="M31 11 L49 19 L31 27 L13 19 Z" fill={LINE} />
-      <Path d="M20 24 L20 31 Q31 37 42 31 L42 24 L31 29 Z" fill={LINE} />
-      <Path d="M47 20 L47 31" stroke={LINE} strokeWidth={1.2} />
-      <Rect x={15} y={39} width={10.7} height={9} fill="#007a5e" />
-      <Rect x={25.7} y={39} width={10.6} height={9} fill="#ce1126" />
-      <Rect x={36.3} y={39} width={10.7} height={9} fill="#fcd116" />
-      <Path
-        d="M31 40.4 L31.8 42.7 L34.2 42.7 L32.3 44.1 L33 46.4 L31 45 L29 46.4 L29.7 44.1 L27.8 42.7 L30.2 42.7 Z"
-        fill="#fcd116"
-      />
-    </Svg>
-  );
-}
-
 export type ReportCardDocumentProps = {
   lang: Lang;
   studentName: string;
@@ -456,7 +434,7 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
             <Text>{SCHOOL.nameFr}</Text>
             <Text style={{ fontSize: 7 }}>{SCHOOL.contactFr}</Text>
           </View>
-          <Emblem />
+          <SchoolEmblem width={84} />
           <View style={s.official}>
             <Text>REPUBLIC OF CAMEROON</Text>
             <Text>Peace - Work - Fatherland</Text>
@@ -617,7 +595,7 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
               {blank(summaryLines - data.sequenceRecap.length)}
             </View>
             <View style={{ width: 148, borderRightWidth: 0.7, borderColor: LINE }}>
-              {blockTitle(`${t.work} - ${data.termName}`)}
+              {blockTitle(`${t.work}   ${data.termName}`)}
               {line(
                 t.totalPoints,
                 data.average !== null ? num(data.pointsTotal) : "",
@@ -638,7 +616,7 @@ export function ReportCardDocument(props: ReportCardDocumentProps) {
             <View style={{ width: 142, borderRightWidth: 0.7, borderColor: LINE }}>
               {blockTitle(
                 props.conduct
-                  ? `${t.conductTerm} - ${data.termName}`
+                  ? `${t.conductTerm}   ${data.termName}`
                   : t.conduct
               )}
               {conductLines.map(([label, value]) => line(label, value, 58))}

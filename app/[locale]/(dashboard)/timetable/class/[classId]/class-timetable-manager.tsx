@@ -35,12 +35,14 @@ export function ClassTimetableManager({
   lessons,
   subjects,
   teachers,
+  holidays,
   canManage,
 }: {
   classId: string;
   lessons: GridLesson[];
   subjects: Option[];
   teachers: Option[];
+  holidays: { start: string; end: string }[];
   canManage: boolean;
 }) {
   const t = useTranslations("timetable");
@@ -216,6 +218,7 @@ export function ClassTimetableManager({
         lessons={lessons}
         dayLabels={dayLabels}
         emptyLabel={t("empty")}
+        holidays={holidays}
         onDelete={canManage ? remove : undefined}
       />
     </div>

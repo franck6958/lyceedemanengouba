@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { resolvePortalContext } from "@/lib/portal";
+import { getUpcomingHolidays } from "@/lib/holidays";
 import { getClassLessons } from "@/lib/timetable";
 import { HolidayNotice, UpcomingHolidays } from "@/components/holidays";
 import { PortalHeader } from "@/components/portal-header";
@@ -62,6 +63,7 @@ export default async function MyTimetablePage({
             lessons={lessons}
             dayLabels={dayLabels}
             emptyLabel={t("empty")}
+            holidays={await getUpcomingHolidays(profile.establishmentId)}
           />
         </CardContent>
       </Card>

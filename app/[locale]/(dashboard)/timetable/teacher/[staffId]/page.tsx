@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES } from "@/lib/auth/session";
+import { getUpcomingHolidays } from "@/lib/holidays";
 import { getTeacherLessons } from "@/lib/timetable";
 import { HolidayNotice, UpcomingHolidays } from "@/components/holidays";
 import { TimetableGrid } from "@/components/timetable-grid";
@@ -56,6 +57,7 @@ export default async function TeacherTimetablePage({
             lessons={lessons}
             dayLabels={dayLabels}
             emptyLabel={t("empty")}
+            holidays={await getUpcomingHolidays(profile.establishmentId)}
             showClass
           />
         </CardContent>

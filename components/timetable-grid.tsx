@@ -46,11 +46,9 @@ const tint = (hue: string): CSSProperties => ({
   borderColor: `color-mix(in srgb, ${hue} 38%, var(--card))`,
 });
 
-/** The time at the school (UTC+1 all year round), as "day|HH:MM". */
-const readClock = () => {
-  const local = new Date(Date.now() + 60 * 60 * 1000);
-  return `${local.getUTCDay()}|${local.toISOString().slice(11, 16)}`;
-};
+/** The time at the school (UTC+1 all year round), as "YYYY-MM-DDTHH:MM". */
+const readClock = () =>
+  new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16);
 const watchClock = (onChange: () => void) => {
   const timer = setInterval(onChange, 20_000);
   return () => clearInterval(timer);
@@ -105,12 +103,15 @@ export function TimetableGrid({
   lessons,
   dayLabels,
   emptyLabel,
+  holidays,
   onDelete,
   showClass = false,
 }: {
   lessons: GridLesson[];
   dayLabels: string[];
   emptyLabel: string;
+  /** No lesson is under way on these days (YYYY-MM-DD, both ends included). */
+  holidays: { start: string; end: string }[];
   onDelete?: (id: string) => void;
   showClass?: boolean;
 }) {
@@ -126,10 +127,14 @@ export function TimetableGrid({
     );
   }
 
-  const [weekday, time = ""] = clock.split("|");
-  const today = clock ? Number(weekday) : null;
+  const [date, time = ""] = clock.split("T");
+  const today = clock ? new Date(date).getUTCDay() : null;
+  const onHoliday = holidays.some((h) => h.start <= date && date <= h.end);
   const isNow = (l: GridLesson) =>
-    l.dayOfWeek === today && l.startTime <= time && time < l.endTime;
+    !onHoliday &&
+    l.dayOfWeek === today &&
+    l.startTime <= time &&
+    time < l.endTime;
 
   // Saturday only takes up room when the class actually has lessons then.
   const days = dayLabels
@@ -154,7 +159,7 @@ export function TimetableGrid({
   const dayEnd = Math.max(...lessons.map((l) => toMinutes(l.endTime)));
   const offset = (minutes: number) => (minutes - dayStart) * PX_PER_MINUTE;
   const breaks = findBreaks(lessons);
-  const now = time ? toMinutes(time) : -1;
+  const now = time && !onHoliday ? toMinutes(time) : -1;
 
   const marks: string[] = [];
   for (const time of [

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { getUpcomingHolidays } from "@/lib/holidays";
 import { getClassLessons } from "@/lib/timetable";
 import { ClassTimetableManager } from "./class-timetable-manager";
 
@@ -59,6 +60,7 @@ export default async function ClassTimetablePage({
             lessons={lessons}
             subjects={subjects}
             teachers={teachers}
+            holidays={await getUpcomingHolidays(profile.establishmentId)}
             canManage={REGISTRAR_ROLES.includes(profile.role)}
           />
         </CardContent>

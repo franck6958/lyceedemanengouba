@@ -21,7 +21,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark, SchoolCrest } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -546,7 +546,7 @@ export default async function HomePage() {
       <footer className="border-t bg-card">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:px-8">
           <div className="flex items-center gap-2.5">
-            <BrandMark className="size-8" />
+            <SchoolCrest className="w-28" />
             <div className="leading-tight">
               <p className="font-bold text-foreground">{tApp("name")}</p>
               <p className="text-xs">{tApp("tagline")}</p>

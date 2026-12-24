@@ -1,20 +1,39 @@
-import { GraduationCap } from "lucide-react";
+import Image from "next/image";
+import { EmblemSvg } from "@/components/emblem-svg";
 import { cn } from "@/lib/utils";
 
-/** EDUMANENGOUBA monogram — a gradient tile with a graduation-cap glyph. */
+/** The school's logo, simplified for small sizes, on a white tile. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-grad-brand text-white shadow-[0_8px_20px_-10px_rgb(124_92_220/70%)]",
+        "inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-[0_8px_20px_-10px_rgb(124_92_220/70%)] ring-1 ring-black/10",
         className
       )}
     >
-      <span
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(120%_120%_at_20%_0%,rgba(255,255,255,0.35),transparent_55%)]"
+      <EmblemSvg className="size-[92%]" />
+    </span>
+  );
+}
+
+/** The complete crest with its lettering; needs about 6rem to be readable. */
+export function SchoolCrest({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex w-32 shrink-0 rounded-2xl bg-white p-2.5 shadow-[0_8px_20px_-10px_rgb(124_92_220/70%)] ring-1 ring-black/10",
+        className
+      )}
+    >
+      <Image
+        src="/logo-lycee.png"
+        alt="Logo du Lycée du Manengouba"
+        width={1000}
+        height={790}
+        loading="eager"
+        unoptimized
+        className="h-auto w-full"
       />
-      <GraduationCap className="relative size-[52%]" strokeWidth={2.25} />
     </span>
   );
 }

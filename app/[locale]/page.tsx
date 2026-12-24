@@ -52,7 +52,11 @@ const SPACES = [
 
 const POINTS = ["p1", "p2", "p3", "p4"] as const;
 const QUESTIONS = ["account", "children", "phone", "language"] as const;
-const FACTS = ["spaces", "roles", "languages"] as const;
+const FACTS = [
+  { key: "spaces", icon: LayoutDashboard },
+  { key: "roles", icon: Users },
+  { key: "languages", icon: Languages },
+] as const;
 
 function SectionHeading({
   eyebrow,
@@ -389,9 +393,36 @@ export default async function HomePage({
           </div>
         </section>
 
-        <section aria-label={t("facts.label")} className="border-y bg-card">
+        <section aria-label={t("facts.label")} className="px-5 pt-6 md:hidden">
+          <dl className="grid grid-cols-2 gap-3">
+            {FACTS.map(({ key, icon: Icon }, i) => (
+              <div
+                key={key}
+                className={cn(
+                  "relative flex flex-col-reverse justify-end gap-1 rounded-3xl p-4 last:col-span-2",
+                  chipTone(i)
+                )}
+              >
+                <dt className="text-sm font-medium text-foreground">
+                  {t(`facts.${key}.label`)}
+                </dt>
+                <dd className="text-4xl font-bold tracking-tight text-foreground">
+                  {t(`facts.${key}.value`)}
+                  <Icon
+                    aria-hidden
+                    className="absolute right-4 top-4 size-6"
+                  />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section
+          aria-label={t("facts.label")}
+          className="border-y bg-card max-md:hidden"
+        >
           <dl className="mx-auto grid max-w-4xl grid-cols-3 gap-4 px-5 py-10 text-center sm:px-8">
-            {FACTS.map((key) => (
+            {FACTS.map(({ key }) => (
               <div key={key} className="flex flex-col-reverse gap-2">
                 <dt className="text-xs font-medium text-muted-foreground sm:text-sm">
                   {t(`facts.${key}.label`)}

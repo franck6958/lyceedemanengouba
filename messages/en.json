@@ -228,6 +228,8 @@
     "desc": "Get alerts (absences, results, fees) directly on this device.",
     "enable": "Enable",
     "disable": "Disable",
+    "statusOn": "On for this device",
+    "statusOff": "Off for this device",
     "enabled": "Notifications enabled.",
     "disabled": "Notifications disabled.",
     "notConfigured": "Push notifications are not configured by the school.",

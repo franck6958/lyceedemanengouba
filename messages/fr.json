@@ -110,6 +110,16 @@
   },
   "account": {
     "title": "Mon profil",
+    "photo": {
+      "add": "Ajouter une photo",
+      "edit": "Modifier la photo",
+      "change": "Changer la photo",
+      "remove": "Supprimer la photo",
+      "saved": "Photo enregistrée.",
+      "removed": "Photo supprimée.",
+      "unreadable": "Impossible de lire cette image. Essayez avec une photo JPG ou PNG.",
+      "error": "Impossible d'enregistrer la modification. Veuillez réessayer."
+    },
     "profileTitle": "Informations du compte",
     "profileSubtitle": "Vos informations de connexion et votre rôle.",
     "email": "Adresse e-mail",

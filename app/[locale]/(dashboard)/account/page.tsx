@@ -22,8 +22,10 @@ import { Link } from "@/i18n/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { chipTone } from "@/lib/chip-tone";
 import { getChildren, getPortalGuardian } from "@/lib/portal";
+import { getPhotoUrl } from "@/lib/profile-photo";
 import { cn } from "@/lib/utils";
 import { ChangePasswordForm } from "./change-password-form";
+import { PhotoEditor } from "./photo-editor";
 import { PushToggle } from "./push-toggle";
 
 const LANGUAGES: Record<string, string> = { fr: "Français", en: "English" };
@@ -41,9 +43,10 @@ export default async function AccountPage() {
   const t = await getTranslations();
 
   const isParent = profile.role === "parent";
-  const [guardian, children] = await Promise.all([
+  const [guardian, children, photoUrl] = await Promise.all([
     getPortalGuardian(profile),
     getChildren(profile),
+    getPhotoUrl(profile.id),
   ]);
   const name = guardian && `${guardian.firstName} ${guardian.lastName}`;
 
@@ -75,14 +78,14 @@ export default async function AccountPage() {
       <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
         <div className="h-24 bg-hero sm:h-32" />
         <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:items-end sm:gap-5 sm:px-6">
-          <span
-            aria-hidden
-            className="-mt-12 grid size-24 shrink-0 place-items-center rounded-3xl bg-grad-nav text-3xl font-bold text-white ring-4 ring-card dark:text-[#140f22]"
-          >
-            {guardian
-              ? `${guardian.firstName.charAt(0)}${guardian.lastName.charAt(0)}`.toUpperCase()
-              : initials(profile.email)}
-          </span>
+          <PhotoEditor
+            photoUrl={photoUrl}
+            initials={
+              guardian
+                ? `${guardian.firstName.charAt(0)}${guardian.lastName.charAt(0)}`.toUpperCase()
+                : initials(profile.email)
+            }
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pt-4">
             <h1 className="min-w-0 text-2xl font-bold tracking-tight break-words sm:text-3xl">
               {name || t("account.title")}

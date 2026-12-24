@@ -7,6 +7,7 @@ import { NAV_ITEMS } from "@/lib/nav";
 import { getUnreadNotifications } from "@/lib/notifications/inbox";
 import { getPortalGuardian } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
+import { getPhotoUrl } from "@/lib/profile-photo";
 
 function initialsFromEmail(email: string | null): string {
   const local = (email ?? "").split("@")[0] ?? "";
@@ -25,7 +26,10 @@ export default async function DashboardLayout({
 }) {
   const profile = await requireSession();
   const t = await getTranslations();
-  const guardian = await getPortalGuardian(profile);
+  const [guardian, photoUrl] = await Promise.all([
+    getPortalGuardian(profile),
+    getPhotoUrl(profile.id),
+  ]);
 
   const pendingRequests = ADMIN_ROLES.some((role) => role === profile.role)
     ? await prisma.accountRequest.count({
@@ -53,6 +57,7 @@ export default async function DashboardLayout({
           : (profile.email ?? "—"),
         email: profile.email ?? "—",
           roleKey: profile.role,
+          photoUrl,
           initials: guardian
           ? `${guardian.firstName.charAt(0)}${guardian.lastName.charAt(0)}`.toUpperCase()
           : initialsFromEmail(profile.email),

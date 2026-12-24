@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
+import { UserAvatar } from "@/components/user-avatar";
 import { cn } from "@/lib/utils";
 import { NAV_GROUP_ORDER, type NavGroup } from "@/lib/nav";
 import { navIcon } from "@/components/nav-icons";
@@ -27,7 +28,13 @@ export type ShellNavItem = {
 
 type ShellProps = {
   brand: { name: string; tagline: string };
-  user: { name: string; email: string; roleKey: string; initials: string };
+  user: {
+    name: string;
+    email: string;
+    roleKey: string;
+    initials: string;
+    photoUrl: string | null;
+  };
   items: ShellNavItem[];
   /** Extra control shown first on the right of the header. */
   headerAction?: React.ReactNode;
@@ -80,9 +87,11 @@ function AccountLink({
       title={user.email}
       className="flex items-center gap-3 rounded-2xl p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 xl:pr-3"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-grad-nav text-xs font-bold text-white dark:text-[#140f22]">
-        {user.initials}
-      </span>
+      <UserAvatar
+        photoUrl={user.photoUrl}
+        initials={user.initials}
+        className="size-10 rounded-full text-xs"
+      />
       <span className="hidden min-w-0 leading-tight xl:block">
         <span className="block max-w-44 truncate text-sm font-bold">
           {user.name}

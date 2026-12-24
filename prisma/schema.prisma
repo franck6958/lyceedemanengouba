@@ -328,6 +328,17 @@ model User {
   threadParticipations ThreadParticipant[]
   messagesAuthored     Message[]           @relation("MessageAuthor")
   pushSubscriptions    PushSubscription[]
+  photo                UserPhoto?
+}
+
+/// Profile photo, already cropped and shrunk by the browser. Kept out of User so
+/// that loading an account never loads the image.
+model UserPhoto {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// JPEG
+  data      Bytes
+  updatedAt DateTime @updatedAt
 }
 
 /// Public sign-up waiting for the school's approval. It is not an account: the

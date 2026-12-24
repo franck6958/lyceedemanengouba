@@ -205,6 +205,11 @@
     "rosterPdf": "Liste (PDF)",
     "rosterExcel": "Liste (Excel)"
   },
+  "classReportCards": {
+    "title": "Bulletins de la classe : {name}",
+    "description": "Tous les bulletins de la classe dans un seul PDF, un élève par page. La préparation peut prendre une vingtaine de secondes.",
+    "noGrades": "Aucune note saisie pour le moment."
+  },
   "import": {
     "title": "Import de données",
     "subtitle": "Importez en masse les élèves et le personnel depuis un fichier CSV (export Excel).",
@@ -404,7 +409,8 @@
     "newSubject": "Nouvelle matière",
     "name": "Nom",
     "level": "Niveau",
-    "capacity": "Effectif",
+    "capacity": "Capacité",
+    "enrolled": "Effectif",
     "coefficient": "Coefficient",
     "subjectsInClass": "Matières de la classe",
     "mainTeacher": "Professeur principal",
@@ -536,14 +542,6 @@
       "title": "Annonces",
       "none": "Aucune annonce pour le moment.",
       "all": "Général"
-    },
-    "mentions": {
-      "excellent": "Excellent",
-      "very_good": "Très Bien",
-      "good": "Bien",
-      "fairly_good": "Assez Bien",
-      "pass": "Passable",
-      "fail": "Insuffisant"
     }
   },
   "landing": {

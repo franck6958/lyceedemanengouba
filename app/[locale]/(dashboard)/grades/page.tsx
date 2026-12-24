@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
+import { ClassReportCards } from "@/components/class-report-cards";
 import { TermsManager } from "./terms-manager";
 import { GradeEntryPicker } from "./grade-entry-picker";
 
@@ -54,8 +55,20 @@ export default async function GradesPage() {
     );
   }
 
+  // Classes this teacher is the main teacher of.
+  const mainClasses =
+    profile.role === "enseignant" && profile.staffId && currentYear
+      ? await prisma.class.findMany({
+          where: { mainTeacherId: profile.staffId, schoolYearId: currentYear.id },
+          orderBy: { name: "asc" },
+        })
+      : [];
+
   return (
     <div className="flex flex-col gap-6">
+      {mainClasses.map((c) => (
+        <ClassReportCards key={c.id} klass={c} />
+      ))}
       {ADMIN_ROLES.includes(profile.role) && (
         <Card>
           <CardHeader>

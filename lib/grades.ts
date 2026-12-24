@@ -116,46 +116,30 @@ export async function computeStudentTermReport(
   };
 }
 
-/** Cameroonian /20 grade mention (bulletin mention / report-card grade). */
-export type MentionCode =
-  | "excellent"
-  | "very_good"
-  | "good"
-  | "fairly_good"
-  | "pass"
-  | "fail";
-
-export function mentionForAverage(average: number | null): MentionCode | null {
-  if (average === null) return null;
-  if (average >= 18) return "excellent";
-  if (average >= 16) return "very_good";
-  if (average >= 14) return "good";
-  if (average >= 12) return "fairly_good";
-  if (average >= 10) return "pass";
-  return "fail";
-}
+export type YearReport = {
+  average: number | null;
+  rank: number | null;
+  classSize: number;
+};
 
 /** Annual average = mean of a student's non-empty term averages for the
  * school year & section of the given class, plus the class rank on that basis. */
-export async function computeStudentYearReport(
-  studentId: string,
+export async function computeYearReports(
+  studentIds: string[],
   classId: string
-) {
+): Promise<Map<string, YearReport>> {
+  const none: YearReport = { average: null, rank: null, classSize: 0 };
   const cls = await prisma.class.findUnique({
     where: { id: classId },
     select: { schoolYearId: true, sectionId: true },
   });
-  if (!cls) {
-    return { average: null as number | null, rank: null as number | null, classSize: 0 };
-  }
-
-  const terms = await prisma.term.findMany({
-    where: { schoolYearId: cls.schoolYearId, sectionId: cls.sectionId },
-    orderBy: { order: "asc" },
-  });
-  if (terms.length === 0) {
-    return { average: null as number | null, rank: null as number | null, classSize: 0 };
-  }
+  const terms = cls
+    ? await prisma.term.findMany({
+        where: { schoolYearId: cls.schoolYearId, sectionId: cls.sectionId },
+        orderBy: { order: "asc" },
+      })
+    : [];
+  if (terms.length === 0) return new Map(studentIds.map((id) => [id, none]));
 
   const annualAverageFor = async (sid: string): Promise<number | null> => {
     const termAverages = await Promise.all(
@@ -185,16 +169,28 @@ export async function computeStudentYearReport(
     .sort((a, b) => b.average - a.average);
   const rankByStudent = new Map(ranked.map((r, i) => [r.studentId, i + 1]));
 
-  // Compute the target student's average directly so non-active students
-  // (e.g. transferred) still get a value even without a class rank.
-  const ownFromClass = results.find((r) => r.studentId === studentId);
-  const average = ownFromClass
-    ? ownFromClass.average
-    : await annualAverageFor(studentId);
+  return new Map(
+    await Promise.all(
+      studentIds.map(async (id): Promise<[string, YearReport]> => {
+        // Compute the average directly for non-active students (e.g.
+        // transferred), who still get a value even without a class rank.
+        const own = results.find((r) => r.studentId === id);
+        return [
+          id,
+          {
+            average: own ? own.average : await annualAverageFor(id),
+            rank: rankByStudent.get(id) ?? null,
+            classSize: enrollments.length,
+          },
+        ];
+      })
+    )
+  );
+}
 
-  return {
-    average,
-    rank: rankByStudent.get(studentId) ?? null,
-    classSize: enrollments.length,
-  };
+export async function computeStudentYearReport(
+  studentId: string,
+  classId: string
+): Promise<YearReport> {
+  return (await computeYearReports([studentId], classId)).get(studentId)!;
 }

@@ -15,6 +15,12 @@ import {
   type EnrollmentStatusValues,
 } from "@/lib/validation/students";
 
+/** Two students of the school cannot share a matricule. */
+const failure = (error: unknown) =>
+  (error as { code?: string }).code === "P2002"
+    ? ("duplicate" as const)
+    : ("failed" as const);
+
 export async function createStudent(values: StudentValues) {
   const profile = await requireActionProfile(...REGISTRAR_ROLES);
   const parsed = studentSchema.safeParse(values);
@@ -52,7 +58,7 @@ export async function createStudent(values: StudentValues) {
       return student.id;
     });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return { error: failure(error) };
   }
 
   await logAudit(profile, "create", "student", studentId);
@@ -91,14 +97,20 @@ export async function updateStudent(values: UpdateStudentValues) {
       });
 
       if (currentYear) {
-        await tx.enrollment.updateMany({
-          where: { studentId: parsed.data.id, schoolYearId: currentYear.id },
-          data: { classId: parsed.data.class_id },
+        const key = {
+          studentId: parsed.data.id,
+          schoolYearId: currentYear.id,
+        };
+        // Choosing a class enrolls a student who was not yet this year.
+        await tx.enrollment.upsert({
+          where: { studentId_schoolYearId: key },
+          update: { classId: parsed.data.class_id },
+          create: { ...key, classId: parsed.data.class_id },
         });
       }
     });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return { error: failure(error) };
   }
 
   await logAudit(profile, "update", "student", parsed.data.id);

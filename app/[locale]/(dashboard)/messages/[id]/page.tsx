@@ -3,8 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { getThread, markThreadRead } from "@/lib/messaging";
+import { getThread } from "@/lib/messaging";
 import { Conversation } from "./conversation";
+import { MarkRead } from "./mark-read";
 import { ReplyForm } from "./reply-form";
 
 export default async function ThreadPage({
@@ -19,8 +20,6 @@ export default async function ThreadPage({
   const thread = await getThread(profile, id);
   if (!thread) notFound();
 
-  await markThreadRead(profile, id);
-
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <Link
@@ -32,6 +31,9 @@ export default async function ThreadPage({
       </Link>
       <Conversation thread={thread} />
       <ReplyForm threadId={thread.id} />
+      {thread.unread && (
+        <MarkRead threadId={thread.id} messageId={thread.messages.at(-1)?.id} />
+      )}
     </div>
   );
 }

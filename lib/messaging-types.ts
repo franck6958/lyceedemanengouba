@@ -18,6 +18,7 @@ export type ThreadListItem = {
 export type ThreadDetail = {
   id: string;
   subject: string;
+  unread: boolean;
   participants: DirectoryEntry[];
   messages: {
     id: string;

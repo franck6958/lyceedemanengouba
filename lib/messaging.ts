@@ -67,6 +67,19 @@ export async function assertRecipientsAllowed(
   return count === recipientIds.length;
 }
 
+/** Someone else wrote the latest message since the reader last looked. */
+function isUnread(
+  profile: SessionProfile,
+  latest: { authorId: string; createdAt: Date } | null,
+  lastReadAt: Date | null
+): boolean {
+  return (
+    !!latest &&
+    latest.authorId !== profile.id &&
+    (!lastReadAt || lastReadAt < latest.createdAt)
+  );
+}
+
 export async function getUserThreads(
   profile: SessionProfile
 ): Promise<ThreadListItem[]> {
@@ -86,10 +99,7 @@ export async function getUserThreads(
     .map((p) => {
       const t = p.thread;
       const last = t.messages[0] ?? null;
-      const unread = last
-        ? last.authorId !== profile.id &&
-          (!p.lastReadAt || p.lastReadAt < last.createdAt)
-        : false;
+      const unread = isUnread(profile, last, p.lastReadAt);
       return {
         id: t.id,
         subject: t.subject,
@@ -129,6 +139,11 @@ export async function getThread(
   return {
     id: thread.id,
     subject: thread.subject,
+    unread: isUnread(
+      profile,
+      thread.messages.at(-1) ?? null,
+      participant.lastReadAt
+    ),
     participants: thread.participants
       .filter((p) => p.userId !== profile.id)
       .map((p) => toEntry(p.user)),

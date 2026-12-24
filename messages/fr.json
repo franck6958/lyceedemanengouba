@@ -462,6 +462,7 @@
     "sent": "Message envoyé.",
     "error": "Envoi impossible. Veuillez réessayer.",
     "noRecipients": "Aucun destinataire disponible.",
+    "noMatch": "Personne ne correspond à cette recherche.",
     "empty": "Aucune conversation pour le moment.",
     "back": "Retour à la messagerie",
     "replyPlaceholder": "Écrire une réponse...",

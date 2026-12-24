@@ -14,14 +14,13 @@ import { Link } from "@/i18n/navigation";
 import { navIcon } from "@/components/nav-icons";
 import { LinkPending } from "@/components/link-pending";
 import { StatTile } from "@/components/stat-tile";
-import { ChildLinks } from "@/components/child-links";
 import { chipTone } from "@/lib/chip-tone";
 import { cn } from "@/lib/utils";
 import { requireSession } from "@/lib/auth/session";
-import { getChildren, getPortalGuardian } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
 import { computeEstablishmentStats } from "@/lib/stats";
 import { NAV_ITEMS } from "@/lib/nav";
+import { ParentDashboard } from "./parent-dashboard";
 
 type Tile = { icon: LucideIcon; label: string; value: string };
 
@@ -37,17 +36,12 @@ function displayName(email: string | null): string {
 
 export default async function DashboardPage() {
   const profile = await requireSession();
+  if (profile.role === "parent") return <ParentDashboard profile={profile} />;
+
   const t = await getTranslations();
   const locale = await getLocale();
 
-  const isParent = profile.role === "parent";
-  const [guardian, children] = await Promise.all([
-    getPortalGuardian(profile),
-    getChildren(profile),
-  ]);
-  const name = guardian
-    ? `${guardian.firstName} ${guardian.lastName}`
-    : displayName(profile.email) || t("app.name");
+  const name = displayName(profile.email) || t("app.name");
   const today = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
@@ -115,14 +109,12 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-8">
       {/* Welcome */}
       <section className="flex flex-col gap-2">
-        <p className="eyebrow">
-          {isParent ? t("dashboard.parent.eyebrow") : t(`roles.${profile.role}`)}
-        </p>
+        <p className="eyebrow">{t(`roles.${profile.role}`)}</p>
         <h1 className="text-[1.7rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2rem]">
           {t("dashboard.welcome", { name })}
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          {t(isParent ? "dashboard.parent.subtitle" : "dashboard.subtitle")}
+          {t("dashboard.subtitle")}
         </p>
         <p className="text-sm text-muted-foreground first-letter:uppercase">
           {today}
@@ -138,8 +130,6 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      {isParent && <ChildLinks items={children} />}
-
       {/* Quick access */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -147,11 +137,7 @@ export default async function DashboardPage() {
             {t("dashboard.quickAccessTitle")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t(
-              isParent
-                ? "dashboard.parent.quickAccessSubtitle"
-                : "dashboard.quickAccessSubtitle"
-            )}
+            {t("dashboard.quickAccessSubtitle")}
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

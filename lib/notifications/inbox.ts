@@ -41,12 +41,12 @@ export async function getUnreadNotifications(
   };
 }
 
-export async function getInbox(profile: SessionProfile) {
+export async function getInbox(profile: SessionProfile, take = 100) {
   if (!hasInbox(profile)) return [];
   return prisma.notification.findMany({
     where: inboxFilter(profile),
     orderBy: { createdAt: "desc" },
-    take: 100,
+    take,
   });
 }
 

@@ -85,6 +85,7 @@ model Establishment {
   lessons         Lesson[]
   feeInstallments FeeInstallment[]
   momoTransactions MobileMoneyTransaction[]
+  accountRequests  AccountRequest[]
 }
 
 model SchoolYear {
@@ -308,6 +309,31 @@ model User {
   threadParticipations ThreadParticipant[]
   messagesAuthored     Message[]           @relation("MessageAuthor")
   pushSubscriptions    PushSubscription[]
+}
+
+/// Public sign-up waiting for the school's approval. It is not an account: the
+/// User row is only created when the request is accepted.
+model AccountRequest {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  role            UserRole
+  firstName       String
+  lastName        String
+  email           String        @unique
+  phone           String
+  passwordHash    String
+  subject         String?
+  relationship    String?
+  /// Parents only: [{ matricule, dob }] as typed, unverified.
+  children        Json          @default("[]")
+  locale          String        @default("fr")
+  /// Keyed hash of the sender's address, to limit repeated requests.
+  sourceHash      String?
+  createdAt       DateTime      @default(now())
+
+  @@index([establishmentId, createdAt])
+  @@index([sourceHash, createdAt])
 }
 
 model PushSubscription {

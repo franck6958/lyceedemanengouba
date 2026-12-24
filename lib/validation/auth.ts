@@ -13,16 +13,3 @@ export const loginSchema = z.object({
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;
-
-export const registerSchema = z
-  .object({
-    email: z.email(),
-    password: passwordSchema,
-    confirmPassword: z.string().min(8),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "mismatch",
-    path: ["confirmPassword"],
-  });
-
-export type RegisterValues = z.infer<typeof registerSchema>;

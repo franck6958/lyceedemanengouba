@@ -14,40 +14,76 @@
       "password": "Password",
       "submit": "Sign in",
       "error": "Incorrect credentials. Please try again.",
-      "contactAdmin": "No account? Your school administrator creates it for you."
+      "passwordError": "Enter your password (at least 6 characters).",
+      "pendingNote": "Just asked for an account? You can sign in as soon as the school accepts your request."
     },
     "logout": "Sign out",
     "brand": {
       "eyebrow": "School management platform",
-      "headline": "Your school's administration, simplified.",
-      "feature1": "Students, grades and report cards in one place",
-      "feature2": "Discipline and attendance in real time",
-      "feature3": "Tuition fees and payments tracked"
+      "headline": "All of school life, at your fingertips.",
+      "text": "The school's grades, report cards, attendance and fees, in one place."
     },
     "signup": {
       "title": "Create an account",
-      "subtitle": "Join the EDUMANENGOUBA workspace",
+      "subtitle": "Send your request: the school checks it, then opens your access.",
+      "whoAreYou": "Who are you?",
+      "profiles": {
+        "parent": "Parent",
+        "teacher": "Teacher",
+        "administration": "Administration"
+      },
+      "function": "Your position",
+      "lastName": "Last name",
+      "firstName": "First name",
+      "phone": "Phone",
       "email": "Email address",
+      "subject": "Subject taught",
+      "subjectPlaceholder": "E.g. Mathematics",
+      "relationship": "Your relationship to the child",
+      "relationships": {
+        "mother": "Mother",
+        "father": "Father",
+        "guardian": "Guardian"
+      },
+      "children": "Your children at the school",
+      "childrenHint": "The student number is printed on your child's report card.",
+      "matricule": "Student number, child {number}",
+      "dob": "Date of birth",
+      "addChild": "Add a child",
+      "removeChild": "Remove child {number}",
       "password": "Password",
+      "passwordHint": "At least 8 characters, with letters and digits.",
       "confirmPassword": "Confirm password",
-      "submit": "Create my account",
-      "roleNote": "Your account will be created with Parent / Guardian access. Extended roles are granted by the administration.",
-      "error": "Could not create the account. Please try again.",
-      "emailTaken": "An account already exists with this email address.",
-      "noEstablishment": "No school configured. Please contact the administration.",
-      "mismatch": "Passwords do not match."
+      "submit": "Send my request",
+      "approvalNote": "Your account only opens once the school has agreed.",
+      "pupilNote": "Student? Ask the school office for your sign-in details.",
+      "sentTitle": "Request sent!",
+      "sentText": "The school will check your details. Once it has accepted, sign in with this address and the password you have just chosen.",
+      "backToSignIn": "Back to sign in",
+      "errors": {
+        "required": "This field is required.",
+        "email": "This email address is not valid.",
+        "phone": "This phone number is not valid.",
+        "weak": "At least 8 characters, with letters and digits.",
+        "mismatch": "Passwords do not match.",
+        "invalid": "Please check the form.",
+        "too_many": "Too many requests sent. Please try again in an hour.",
+        "unavailable": "The request could not be sent. Please try again."
+      }
     },
-    "overlay": {
-      "newHereTitle": "New here?",
-      "newHereText": "Create your account to follow schooling and join the school.",
-      "newHereCta": "Create an account",
-      "welcomeBackTitle": "Welcome back!",
-      "welcomeBackText": "Sign in to get back to your EDUMANENGOUBA workspace.",
-      "welcomeBackCta": "Sign in"
-    },
-    "switch": {
-      "toSignup": "No account yet? Create one",
-      "toSignin": "Already have an account? Sign in"
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "preview": {
+      "reportCard": "Report card",
+      "term": "First term",
+      "maths": "Mathematics",
+      "french": "French",
+      "english": "English",
+      "biology": "Biology",
+      "present": "Present in class",
+      "rollCall": "This morning's roll call",
+      "paid": "Instalment paid",
+      "fees": "Fees up to date"
     }
   },
   "account": {
@@ -481,7 +517,32 @@
         "forbidden": "Only a super administrator can manage this type of account.",
         "not_found": "This account no longer exists.",
         "invalid": "Please check the form fields.",
-        "unknown": "The account could not be created."
+        "unknown": "The account could not be created.",
+        "request_gone": "This request has already been handled.",
+        "no_child": "No child in this request could be verified."
+      },
+      "requests": {
+        "title": "Pending account requests ({count})",
+        "hint": "Make sure of the person's identity, for example by calling them, before accepting.",
+        "subject": "Subject:",
+        "child": {
+          "verified": "Child verified",
+          "wrong_dob": "Different date of birth",
+          "unknown": "Unknown student number"
+        },
+        "recordChildren": "This record also gives access to its children already on file: {names}",
+        "superAdminOnly": "Only a super administrator can accept or refuse a management account.",
+        "noChild": "No child could be verified, so this request can't be accepted. Refuse it and ask the person to send it again with the right details.",
+        "suggested": "Match: {name}",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "accepted": "{name}'s account is open. Let them know on {phone}.",
+        "acceptedEmailed": "{name}'s account is open. An email has been sent.",
+        "refuseTitle": "Refuse {name}'s request?",
+        "refuseText": "The request will be deleted. The person can send a new one.",
+        "refused": "Request refused.",
+        "mailSubject": "Your EDUMANENGOUBA account is open",
+        "mailBody": "Hello {name},\n\nLycée du Manengouba has accepted your account request. You can now sign in with this email address and the password you chose.\n\nLycée du Manengouba"
       }
     }
   },
@@ -672,7 +733,7 @@
       "title": "Your questions, answered",
       "account": {
         "q": "How do I get an account?",
-        "a": "Accounts are created by the school administration. Contact them to receive your sign-in details."
+        "a": "On the sign-in page, choose “Create an account”, then Parent, Teacher or Administration. Your access opens as soon as the school accepts the request. Students get their sign-in details from the school office."
       },
       "children": {
         "q": "I have several children at the school. Do I need several accounts?",

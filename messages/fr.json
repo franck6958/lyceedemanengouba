@@ -14,40 +14,76 @@
       "password": "Mot de passe",
       "submit": "Se connecter",
       "error": "Identifiants incorrects. Veuillez réessayer.",
-      "contactAdmin": "Pas de compte ? L'administrateur de votre établissement le crée pour vous."
+      "passwordError": "Saisissez votre mot de passe (6 caractères au moins).",
+      "pendingNote": "Vous venez de demander un compte ? L'accès s'ouvre dès que le lycée a accepté votre demande."
     },
     "logout": "Déconnexion",
     "brand": {
       "eyebrow": "Plateforme de gestion scolaire",
-      "headline": "La gestion de votre établissement, simplifiée.",
-      "feature1": "Élèves, notes et bulletins centralisés",
-      "feature2": "Discipline et présences en temps réel",
-      "feature3": "Scolarité et paiements suivis"
+      "headline": "Toute la vie du lycée, à portée de main.",
+      "text": "Notes, bulletins, présences et scolarité du lycée, au même endroit."
     },
     "signup": {
       "title": "Créer un compte",
-      "subtitle": "Rejoignez l'espace EDUMANENGOUBA",
+      "subtitle": "Envoyez votre demande : le lycée la vérifie, puis ouvre votre accès.",
+      "whoAreYou": "Vous êtes ?",
+      "profiles": {
+        "parent": "Parent",
+        "teacher": "Enseignant",
+        "administration": "Administration"
+      },
+      "function": "Votre fonction",
+      "lastName": "Nom",
+      "firstName": "Prénom",
+      "phone": "Téléphone",
       "email": "Adresse e-mail",
+      "subject": "Matière enseignée",
+      "subjectPlaceholder": "Ex. : Mathématiques",
+      "relationship": "Votre lien avec l'enfant",
+      "relationships": {
+        "mother": "Mère",
+        "father": "Père",
+        "guardian": "Tuteur / Tutrice"
+      },
+      "children": "Vos enfants au lycée",
+      "childrenHint": "Le matricule figure sur le bulletin de votre enfant.",
+      "matricule": "Matricule de l'enfant {number}",
+      "dob": "Date de naissance",
+      "addChild": "Ajouter un enfant",
+      "removeChild": "Retirer l'enfant {number}",
       "password": "Mot de passe",
+      "passwordHint": "8 caractères au moins, avec lettres et chiffres.",
       "confirmPassword": "Confirmer le mot de passe",
-      "submit": "Créer mon compte",
-      "roleNote": "Votre compte sera créé avec un accès Parent / Tuteur. Les rôles étendus sont attribués par l'administration.",
-      "error": "Impossible de créer le compte. Veuillez réessayer.",
-      "emailTaken": "Un compte existe déjà avec cette adresse e-mail.",
-      "noEstablishment": "Aucun établissement configuré. Contactez l'administration.",
-      "mismatch": "Les mots de passe ne correspondent pas."
+      "submit": "Envoyer ma demande",
+      "approvalNote": "Votre compte ne s'ouvrira qu'après l'accord du lycée.",
+      "pupilNote": "Élève ? Demandez vos identifiants au secrétariat du lycée.",
+      "sentTitle": "Demande envoyée !",
+      "sentText": "Le lycée va vérifier vos informations. Dès qu'il aura accepté, connectez-vous avec cette adresse et le mot de passe que vous venez de choisir.",
+      "backToSignIn": "Retour à la connexion",
+      "errors": {
+        "required": "Ce champ est requis.",
+        "email": "Adresse e-mail incorrecte.",
+        "phone": "Numéro de téléphone incorrect.",
+        "weak": "8 caractères au moins, avec lettres et chiffres.",
+        "mismatch": "Les mots de passe ne correspondent pas.",
+        "invalid": "Vérifiez les champs du formulaire.",
+        "too_many": "Trop de demandes envoyées. Réessayez dans une heure.",
+        "unavailable": "La demande n'a pas pu être envoyée. Veuillez réessayer."
+      }
     },
-    "overlay": {
-      "newHereTitle": "Nouveau ici ?",
-      "newHereText": "Créez votre compte pour suivre la scolarité et rejoindre l'établissement.",
-      "newHereCta": "Créer un compte",
-      "welcomeBackTitle": "Content de vous revoir !",
-      "welcomeBackText": "Connectez-vous pour retrouver votre espace EDUMANENGOUBA.",
-      "welcomeBackCta": "Se connecter"
-    },
-    "switch": {
-      "toSignup": "Pas encore de compte ? Créer un compte",
-      "toSignin": "Déjà un compte ? Se connecter"
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "preview": {
+      "reportCard": "Bulletin de notes",
+      "term": "1er trimestre",
+      "maths": "Mathématiques",
+      "french": "Français",
+      "english": "Anglais",
+      "biology": "SVT",
+      "present": "Présent en classe",
+      "rollCall": "Appel de ce matin",
+      "paid": "Tranche payée",
+      "fees": "Scolarité à jour"
     }
   },
   "account": {
@@ -481,7 +517,32 @@
         "forbidden": "Seul un super administrateur peut gérer ce type de compte.",
         "not_found": "Ce compte n'existe plus.",
         "invalid": "Vérifiez les champs du formulaire.",
-        "unknown": "Le compte n'a pas pu être créé."
+        "unknown": "Le compte n'a pas pu être créé.",
+        "request_gone": "Cette demande a déjà été traitée.",
+        "no_child": "Aucun enfant de cette demande n'a pu être vérifié."
+      },
+      "requests": {
+        "title": "Demandes de compte en attente ({count})",
+        "hint": "Assurez-vous de l'identité de la personne, par exemple en l'appelant, avant d'accepter.",
+        "subject": "Matière :",
+        "child": {
+          "verified": "Enfant vérifié",
+          "wrong_dob": "Date de naissance différente",
+          "unknown": "Matricule inconnu"
+        },
+        "recordChildren": "Cette fiche donne aussi accès à ses enfants déjà enregistrés : {names}",
+        "superAdminOnly": "Seul un super administrateur peut accepter ou refuser un compte de direction.",
+        "noChild": "Aucun enfant n'a pu être vérifié : la demande ne peut pas être acceptée. Refusez-la et invitez la personne à la refaire avec les bonnes informations.",
+        "suggested": "Correspond : {name}",
+        "accept": "Accepter",
+        "refuse": "Refuser",
+        "accepted": "Compte de {name} ouvert. Prévenez la personne au {phone}.",
+        "acceptedEmailed": "Compte de {name} ouvert. Un e-mail a été envoyé.",
+        "refuseTitle": "Refuser la demande de {name} ?",
+        "refuseText": "La demande sera supprimée. La personne pourra en envoyer une nouvelle.",
+        "refused": "Demande refusée.",
+        "mailSubject": "Votre compte EDUMANENGOUBA est ouvert",
+        "mailBody": "Bonjour {name},\n\nLe Lycée du Manengouba a accepté votre demande de compte. Vous pouvez maintenant vous connecter avec cette adresse e-mail et le mot de passe que vous avez choisi.\n\nLycée du Manengouba"
       }
     }
   },
@@ -672,7 +733,7 @@
       "title": "Vos questions, nos réponses",
       "account": {
         "q": "Comment obtenir un compte ?",
-        "a": "Les comptes sont créés par l'administration du lycée. Adressez-vous à elle pour recevoir vos identifiants."
+        "a": "Sur la page de connexion, choisissez « Créer un compte », puis Parent, Enseignant ou Administration. Votre accès s'ouvre dès que le lycée a accepté la demande. Les élèves reçoivent leurs identifiants auprès du secrétariat."
       },
       "children": {
         "q": "J'ai plusieurs enfants au lycée, me faut-il plusieurs comptes ?",

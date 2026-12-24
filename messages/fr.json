@@ -957,6 +957,37 @@
       "repeating": "Redoublant"
     }
   },
+  "studentRecord": {
+    "tabs": {
+      "profile": "Profil",
+      "report": "Bulletin",
+      "life": "Vie scolaire",
+      "fees": "Paiements"
+    },
+    "details": "Informations",
+    "address": "Adresse",
+    "notProvided": "Non renseigné",
+    "guardians": "Parents et tuteurs",
+    "noGuardians": "Aucun parent enregistré pour cet élève.",
+    "addGuardian": "Ajouter un parent",
+    "guardianAdded": "Parent ajouté.",
+    "primaryContact": "Contact principal",
+    "noContact": "Aucun contact renseigné",
+    "relationshipPlaceholder": "Père, mère, tuteur...",
+    "invalidEmail": "Cette adresse e-mail n'est pas valide.",
+    "schooling": "Parcours",
+    "noSchooling": "Aucune inscription enregistrée.",
+    "statusSaved": "Statut mis à jour.",
+    "showAll": "Voir les {count} absences",
+    "newSanction": "Nouvelle sanction",
+    "sanctionPlaceholder": "Avertissement, blâme, exclusion...",
+    "sanctionAdded": "Sanction enregistrée.",
+    "addPayment": "Versement",
+    "newPayment": "Nouveau versement",
+    "invalidAmount": "Saisissez un montant entier, supérieur à 0.",
+    "paymentReference": "Référence (facultatif)",
+    "paymentAdded": "Versement enregistré (reçu {receipt})."
+  },
   "staff": {
     "title": "Personnel",
     "new": "Nouveau membre du personnel",

@@ -24,7 +24,9 @@ import {
   type CouncilField,
   type YearDecision,
 } from "@/lib/report-card-fields";
+import { cn } from "@/lib/utils";
 import { saveRemark } from "../../grades/actions";
+import { Panel, PanelEmpty } from "./panel";
 
 type TermOption = { id: string; name: string };
 
@@ -53,6 +55,8 @@ function toForm(record: TermRecord | undefined) {
   };
 }
 
+type Form = ReturnType<typeof toForm>;
+
 export function ReportCardSection({
   studentId,
   terms,
@@ -68,22 +72,22 @@ export function ReportCardSection({
 }) {
   const t = useTranslations("reportCard");
   const [termId, setTermId] = useState(terms[0]?.id ?? "");
-  const [form, setForm] = useState(() =>
-    toForm(recordsByTerm[terms[0]?.id ?? ""])
-  );
+  // What is typed for a term is kept while looking at another one.
+  const [drafts, setDrafts] = useState<Record<string, Form>>({});
+  const form = drafts[termId] ?? toForm(recordsByTerm[termId]);
+  const setForm = (change: (form: Form) => Form) =>
+    setDrafts((all) => ({
+      ...all,
+      [termId]: change(all[termId] ?? toForm(recordsByTerm[termId])),
+    }));
   const [isPending, startTransition] = useTransition();
 
   if (terms.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("noTerms")}</p>;
+    return <PanelEmpty>{t("noTerms")}</PanelEmpty>;
   }
 
   // Terms come in order: the year is decided with the last one.
   const isLastTerm = terms.length > 1 && termId === terms[terms.length - 1].id;
-
-  const handleTermChange = (value: string) => {
-    setTermId(value);
-    setForm(toForm(recordsByTerm[value]));
-  };
 
   const handleSave = () => {
     startTransition(async () => {
@@ -126,22 +130,29 @@ export function ReportCardSection({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-end gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label>{t("term")}</Label>
-          <Select value={termId} onValueChange={handleTermChange}>
-            <SelectTrigger className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {terms.map((term) => (
-                <SelectItem key={term.id} value={term.id}>
-                  {term.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="group"
+          aria-label={t("term")}
+          className="flex flex-wrap gap-2"
+        >
+          {terms.map((term) => (
+            <button
+              key={term.id}
+              type="button"
+              aria-pressed={term.id === termId}
+              onClick={() => setTermId(term.id)}
+              className={cn(
+                "min-h-10 rounded-full border px-4 text-sm font-semibold transition-colors",
+                term.id === termId
+                  ? "border-transparent bg-primary text-primary-foreground"
+                  : "bg-card text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {term.name}
+            </button>
+          ))}
         </div>
         <Button asChild variant="outline">
           <a
@@ -157,11 +168,8 @@ export function ReportCardSection({
 
       {canManageCouncil && (
         <>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-semibold">
-              {t("conductTitle")}
-            </legend>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Panel title={t("conductTitle")}>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {CONDUCT_FIELDS.map((field) => (
                 <div
                   key={field}
@@ -174,24 +182,25 @@ export function ReportCardSection({
                     min={0}
                     step="any"
                     value={form.conduct[field]}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const { value } = e.target;
                       setForm((f) => ({
                         ...f,
-                        conduct: { ...f.conduct, [field]: e.target.value },
-                      }))
-                    }
+                        conduct: { ...f.conduct, [field]: value },
+                      }));
+                    }}
                   />
                 </div>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">{t("conductHint")}</p>
-          </fieldset>
+            <p className="mt-3 text-xs text-muted-foreground">{t("conductHint")}</p>
+          </Panel>
 
-          <fieldset>
-            <legend className="mb-2 text-sm font-semibold">
-              {t("councilTitle")}
-            </legend>
-            <div className="mb-3 flex items-center gap-2">
+          <Panel title={t("councilTitle")}>
+            <Label
+              htmlFor="councilHeld"
+              className="flex min-h-11 w-fit items-center gap-3 font-semibold"
+            >
               <Checkbox
                 id="councilHeld"
                 checked={form.councilHeld}
@@ -199,14 +208,25 @@ export function ReportCardSection({
                   setForm((f) => ({ ...f, councilHeld: checked === true }))
                 }
               />
-              <Label htmlFor="councilHeld">{t("councilHeld")}</Label>
-            </div>
-            <p className="mb-3 text-xs text-muted-foreground">
+              {t("councilHeld")}
+            </Label>
+            <p className="mb-4 text-xs text-muted-foreground">
               {t("councilHint")}
             </p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {COUNCIL_FIELDS.map((field) => (
-                <div key={field} className="flex items-center gap-2">
+                <Label
+                  key={field}
+                  htmlFor={field}
+                  className={cn(
+                    "flex min-h-12 items-center gap-3 rounded-xl border px-4 transition-colors",
+                    !form.councilHeld
+                      ? "text-muted-foreground"
+                      : form.council[field]
+                        ? "border-primary/40 bg-brand-soft"
+                        : "hover:bg-brand-soft"
+                  )}
+                >
                   <Checkbox
                     id={field}
                     disabled={!form.councilHeld}
@@ -218,13 +238,12 @@ export function ReportCardSection({
                       }))
                     }
                   />
-                  <Label htmlFor={field}>{t(`fields.${field}`)}</Label>
-                </div>
+                  {t(`fields.${field}`)}
+                </Label>
               ))}
             </div>
-          </fieldset>
-
-          {isLastTerm && (
+            {isLastTerm && (
+              <div className="mt-6 border-t pt-5">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="year-decision">{t("yearDecision")}</Label>
               <Select
@@ -255,31 +274,33 @@ export function ReportCardSection({
                 {t("yearDecisionHint")}
               </p>
             </div>
-          )}
+              </div>
+            )}
+          </Panel>
         </>
       )}
 
       {canManageRemark && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="council-remark">{t("remark")}</Label>
+        <Panel title={t("remark")}>
           <Textarea
             id="council-remark"
+            aria-label={t("remark")}
             value={form.remark}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, remark: e.target.value }))
-            }
+            onChange={(e) => {
+              const remark = e.target.value;
+              setForm((f) => ({ ...f, remark }));
+            }}
             rows={3}
             maxLength={500}
           />
           <Button
-            size="sm"
-            className="self-start"
+            className="mt-4 max-sm:w-full"
             disabled={isPending || (!canManageCouncil && !form.remark.trim())}
             onClick={handleSave}
           >
             {t("save")}
           </Button>
-        </div>
+        </Panel>
       )}
     </div>
   );

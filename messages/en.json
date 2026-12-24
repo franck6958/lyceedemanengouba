@@ -957,6 +957,37 @@
       "repeating": "Repeating"
     }
   },
+  "studentRecord": {
+    "tabs": {
+      "profile": "Profile",
+      "report": "Report card",
+      "life": "Conduct",
+      "fees": "Payments"
+    },
+    "details": "Details",
+    "address": "Address",
+    "notProvided": "Not provided",
+    "guardians": "Parents and guardians",
+    "noGuardians": "No parent recorded for this student.",
+    "addGuardian": "Add a parent",
+    "guardianAdded": "Parent added.",
+    "primaryContact": "Main contact",
+    "noContact": "No contact details",
+    "relationshipPlaceholder": "Father, mother, guardian...",
+    "invalidEmail": "This email address is not valid.",
+    "schooling": "School history",
+    "noSchooling": "No enrollment recorded.",
+    "statusSaved": "Status updated.",
+    "showAll": "Show all {count} absences",
+    "newSanction": "New sanction",
+    "sanctionPlaceholder": "Warning, reprimand, suspension...",
+    "sanctionAdded": "Sanction recorded.",
+    "addPayment": "Payment",
+    "newPayment": "New payment",
+    "invalidAmount": "Enter a whole amount above 0.",
+    "paymentReference": "Reference (optional)",
+    "paymentAdded": "Payment recorded (receipt {receipt})."
+  },
   "staff": {
     "title": "Staff",
     "new": "New staff member",

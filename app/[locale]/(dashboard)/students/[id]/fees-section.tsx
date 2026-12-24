@@ -3,8 +3,10 @@
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Banknote, CircleCheck, Plus, Smartphone } from "lucide-react";
+import { RingGauge } from "@/components/ring-gauge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,43 +25,149 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import type { Payment } from "@/lib/generated/prisma/client";
-import { formatDate } from "@/lib/format";
 import { paymentSchema, type PaymentValues } from "@/lib/validation/fees";
 import { recordPayment } from "../../fees/actions";
+import { Panel, PanelEmpty } from "./panel";
 
-function money(amount: number) {
-  return `${amount.toLocaleString("fr-FR")} FCFA`;
-}
-
-export function FeesSection({
-  studentId,
-  schoolYearId,
+/** What the student has paid and still owes this year. */
+export function FeesSummary({
   totalDue,
   totalPaid,
-  balance,
-  payments,
-  canManage,
 }: {
-  studentId: string;
-  schoolYearId: string | null;
   totalDue: number;
   totalPaid: number;
-  balance: number;
-  payments: Payment[];
-  canManage: boolean;
 }) {
+  const t = useTranslations("portal.fees");
+  const format = useFormatter();
+  const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
+  const balance = totalDue - totalPaid;
+  // Rounded down: 100 % only once everything is paid.
+  const percent =
+    totalDue > 0 ? Math.min(100, Math.floor((totalPaid / totalDue) * 100)) : 0;
+
+  return (
+    <section className="flex flex-wrap items-center gap-x-8 gap-y-5 rounded-2xl bg-hero p-5 text-white shadow-sm sm:p-6">
+      <RingGauge percent={percent}>
+        <span className="text-3xl font-bold tracking-tight tabular-nums">
+          {percent}&nbsp;%
+        </span>
+        <span className="text-sm text-white/80">{t("paidLabel")}</span>
+      </RingGauge>
+      <div className="min-w-0 flex-1 basis-32">
+        <h2 className="text-sm font-medium text-white/80">
+          {t(balance < 0 ? "credit" : "balance")}
+        </h2>
+        <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
+          {money(Math.abs(balance))}
+        </p>
+        {totalDue > 0 && balance <= 0 && (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
+            <CircleCheck aria-hidden className="size-4 shrink-0" />
+            {t("settled")}
+          </p>
+        )}
+      </div>
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-3 max-sm:w-full max-sm:border-t max-sm:border-white/20 max-sm:pt-4">
+        {[
+          { label: t("totalPaid"), value: totalPaid },
+          { label: t("totalDue"), value: totalDue },
+        ].map(({ label, value }) => (
+          <div key={label}>
+            <dt className="text-sm text-white/80">{label}</dt>
+            <dd className="mt-0.5 font-bold tracking-tight tabular-nums sm:text-lg">
+              {money(value)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+export type PaymentItem = {
+  id: string;
+  amount: number;
+  method: string;
+  receiptNumber: string;
+  reference: string | null;
+  paidAt: Date;
+};
+
+export function PaymentsSection({
+  studentId,
+  schoolYearId,
+  payments,
+}: {
+  studentId: string;
+  schoolYearId: string;
+  payments: PaymentItem[];
+}) {
+  const t = useTranslations("portal.fees");
+  const format = useFormatter();
+
+  return (
+    <Panel
+      title={t("payments")}
+      action={<AddPayment studentId={studentId} schoolYearId={schoolYearId} />}
+    >
+      {payments.length === 0 ? (
+        <PanelEmpty>{t("noPayments")}</PanelEmpty>
+      ) : (
+        <ul className="flex flex-col divide-y">
+          {payments.map((p) => {
+            const mobile = p.method === "mobile_money";
+            const Icon = mobile ? Smartphone : Banknote;
+            return (
+              <li
+                key={p.id}
+                className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0 sm:gap-4"
+              >
+                <span
+                  aria-hidden
+                  className="chip-lavender grid size-10 shrink-0 place-items-center rounded-xl"
+                >
+                  <Icon className="size-5" />
+                </span>
+                <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">
+                      {format.dateTime(p.paidAt, {
+                        dateStyle: "long",
+                        timeZone: "Africa/Douala",
+                      })}
+                    </p>
+                    <p className="mt-0.5 text-xs wrap-break-word text-muted-foreground">
+                      {t(mobile ? "mobile_money" : "cash")} · {t("receipt")} {p.receiptNumber}
+                      {p.reference && ` · ${p.reference}`}
+                    </p>
+                  </div>
+                  <p className="shrink-0 font-bold tracking-tight tabular-nums">
+                    {format.number(p.amount)}&nbsp;FCFA
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+function AddPayment({
+  studentId,
+  schoolYearId,
+}: {
+  studentId: string;
+  schoolYearId: string;
+}) {
+  const t = useTranslations("studentRecord");
+  const tFees = useTranslations("fees");
+  const tPortal = useTranslations("portal.fees");
+  const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-
+  const defaults = { student_id: studentId, school_year_id: schoolYearId };
   const {
     register,
     handleSubmit,
@@ -68,134 +176,99 @@ export function FeesSection({
     formState: { errors },
   } = useForm<PaymentValues>({
     resolver: zodResolver(paymentSchema),
-    defaultValues: { student_id: studentId, school_year_id: schoolYearId ?? "" },
+    defaultValues: defaults,
   });
 
-  const onSubmit = (values: PaymentValues) => {
-    startTransition(async () => {
-      const result = await recordPayment(values);
-      if (result?.error) {
-        toast.error(result.error);
-      } else {
-        toast.success(`Versement enregistré (reçu ${result?.receiptNumber}).`);
-        reset({ student_id: studentId, school_year_id: schoolYearId ?? "" });
-        setOpen(false);
-      }
-    });
+  const changeOpen = (next: boolean) => {
+    // The method shown starts empty again: so must the one that is kept.
+    if (next) reset(defaults);
+    setOpen(next);
   };
 
-  if (!schoolYearId) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Aucune année scolaire courante.
-      </p>
-    );
-  }
+  const onSubmit = (values: PaymentValues) =>
+    startTransition(async () => {
+      const result = await recordPayment(values);
+      if (result.error) {
+        toast.error(tFees("error"));
+        return;
+      }
+      toast.success(
+        t("paymentAdded", { receipt: result.receiptNumber ?? "" })
+      );
+      setOpen(false);
+    });
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div className="flex gap-6 text-sm">
-          <span>Dû : {money(totalDue)}</span>
-          <span>Versé : {money(totalPaid)}</span>
-          <span className={balance > 0 ? "font-medium text-destructive" : ""}>
-            Solde : {money(balance)}
-          </span>
-        </div>
-        {canManage && (
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" variant="outline">
-                <Plus className="size-4" />
-                Versement
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Nouveau versement</DialogTitle>
-              </DialogHeader>
-              <form
-                onSubmit={handleSubmit(onSubmit)}
-                className="flex flex-col gap-4"
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm">
+          <Plus className="size-4" />
+          {t("addPayment")}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("newPayment")}</DialogTitle>
+        </DialogHeader>
+        <form
+          noValidate
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-4"
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="payment-amount">{tFees("amount")}</Label>
+            <Input
+              id="payment-amount"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              aria-invalid={!!errors.amount}
+              {...register("amount", { valueAsNumber: true })}
+            />
+            {errors.amount && (
+              <p className="text-sm text-destructive">{t("invalidAmount")}</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="payment-method">{tPortal("method")}</Label>
+            <Select
+              onValueChange={(v) =>
+                setValue("method", v as PaymentValues["method"], {
+                  shouldValidate: true,
+                })
+              }
+            >
+              <SelectTrigger
+                id="payment-method"
+                className="w-full"
+                aria-invalid={!!errors.method}
               >
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="amount">Montant (FCFA)</Label>
-                  <Input
-                    id="amount"
-                    type="number"
-                    min={1}
-                    {...register("amount", { valueAsNumber: true })}
-                  />
-                  {errors.amount && (
-                    <p className="text-sm text-destructive">
-                      Ce champ est requis.
-                    </p>
-                  )}
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label>Méthode</Label>
-                  <Select
-                    onValueChange={(v) =>
-                      setValue("method", v as PaymentValues["method"])
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="—" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="cash">Espèces</SelectItem>
-                      <SelectItem value="mobile_money">Mobile Money</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {errors.method && (
-                    <p className="text-sm text-destructive">
-                      Ce champ est requis.
-                    </p>
-                  )}
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="reference">Référence (optionnel)</Label>
-                  <Input id="reference" {...register("reference")} />
-                </div>
-                <DialogFooter>
-                  <Button type="submit" disabled={isPending}>
-                    Enregistrer
-                  </Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-        )}
-      </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Reçu</TableHead>
-            <TableHead>Montant</TableHead>
-            <TableHead>Méthode</TableHead>
-            <TableHead>Date</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {payments.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={4} className="text-center text-muted-foreground">
-                Aucun versement.
-              </TableCell>
-            </TableRow>
-          )}
-          {payments.map((p) => (
-            <TableRow key={p.id}>
-              <TableCell className="font-medium">{p.receiptNumber}</TableCell>
-              <TableCell>{money(p.amount)}</TableCell>
-              <TableCell>
-                {p.method === "cash" ? "Espèces" : "Mobile Money"}
-              </TableCell>
-              <TableCell>{formatDate(p.paidAt)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+                <SelectValue placeholder="—" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="cash">{tPortal("cash")}</SelectItem>
+                <SelectItem value="mobile_money">
+                  {tPortal("mobile_money")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.method && (
+              <p className="text-sm text-destructive">
+                {tCommon("requiredField")}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="payment-reference">{t("paymentReference")}</Label>
+            <Input id="payment-reference" {...register("reference")} />
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={isPending}>
+              {tCommon("save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

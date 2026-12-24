@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Smartphone } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
@@ -17,25 +17,17 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { initiateMobileMoneyPayment } from "../../fees/actions";
+import { Panel, PanelEmpty } from "./panel";
 
-type Tx = {
+export type MomoItem = {
   id: string;
   amount: number;
   phone: string;
   status: "pending" | "success" | "failed";
-  createdAt: string;
+  createdAt: Date;
 };
-
-const money = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 
 export function MomoSection({
   studentId,
@@ -46,9 +38,10 @@ export function MomoSection({
   studentId: string;
   schoolYearId: string;
   enabled: boolean;
-  transactions: Tx[];
+  transactions: MomoItem[];
 }) {
   const t = useTranslations("momo");
+  const format = useFormatter();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
@@ -86,9 +79,10 @@ export function MomoSection({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        {enabled ? (
+    <Panel
+      title={t("title")}
+      action={
+        enabled && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button size="sm">
@@ -135,41 +129,45 @@ export function MomoSection({
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        ) : (
-          <p className="text-sm text-muted-foreground">{t("notConfigured")}</p>
-        )}
-      </div>
-
-      {transactions.length > 0 && (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("date")}</TableHead>
-              <TableHead>{t("amount")}</TableHead>
-              <TableHead>{t("phone")}</TableHead>
-              <TableHead>{t("status")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {transactions.map((tx) => (
-              <TableRow key={tx.id}>
-                <TableCell>{tx.createdAt}</TableCell>
-                <TableCell>{money(tx.amount)}</TableCell>
-                <TableCell>{tx.phone}</TableCell>
-                <TableCell>
-                  {tx.status === "success" ? (
-                    <Badge variant="secondary">{t("success")}</Badge>
-                  ) : tx.status === "failed" ? (
-                    <Badge variant="destructive">{t("failed")}</Badge>
-                  ) : (
-                    <Badge variant="outline">{t("pending")}</Badge>
+        )
+      }
+    >
+      {transactions.length === 0 ? (
+        <PanelEmpty>{t("none")}</PanelEmpty>
+      ) : (
+        <ul className="flex flex-col divide-y">
+          {transactions.map((tx) => (
+            <li
+              key={tx.id}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{tx.phone}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {format.dateTime(tx.createdAt, {
+                    dateStyle: "long",
+                    timeZone: "Africa/Douala",
+                  })}
+                </p>
+              </div>
+              <div className="flex flex-1 items-center justify-between gap-4 sm:justify-end">
+                <Badge
+                  variant={tx.status === "failed" ? "destructive" : "secondary"}
+                  className={cn(
+                    "px-3 py-1",
+                    tx.status === "success" && "bg-success/10 text-success"
                   )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                >
+                  {t(tx.status)}
+                </Badge>
+                <p className="font-bold tracking-tight tabular-nums">
+                  {format.number(tx.amount)}&nbsp;FCFA
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </Panel>
   );
 }

@@ -159,7 +159,7 @@ export function StudentBalances({
             return (
               <li key={r.id}>
                 <Link
-                  href={`/students/${r.id}`}
+                  href={`/students/${r.id}?tab=fees`}
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-brand-soft sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_11rem_1rem]"
                 >
                   <span className="min-w-0">

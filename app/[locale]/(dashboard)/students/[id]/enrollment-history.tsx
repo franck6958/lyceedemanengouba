@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -10,78 +11,65 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import type {
-  Class as ClassRow,
-  SchoolYear as SchoolYearRow,
-  Enrollment,
-} from "@/lib/generated/prisma/client";
+import type { EnrollmentStatusValues } from "@/lib/validation/students";
 import { updateEnrollmentStatus } from "../actions";
-
-type EnrollmentRow = Enrollment & {
-  class: ClassRow;
-  schoolYear: SchoolYearRow;
-};
+import { Panel, PanelEmpty } from "./panel";
 
 const STATUSES = ["active", "transferred", "withdrawn", "repeating"] as const;
+
+export type EnrollmentItem = {
+  id: string;
+  className: string;
+  year: string;
+  status: EnrollmentStatusValues["status"];
+};
 
 export function EnrollmentHistory({
   enrollments,
   canManage,
 }: {
-  enrollments: EnrollmentRow[];
+  enrollments: EnrollmentItem[];
   canManage: boolean;
 }) {
   const t = useTranslations("students");
-  const tCommon = useTranslations("common");
+  const tRecord = useTranslations("studentRecord");
   const [isPending, startTransition] = useTransition();
 
-  const handleChange = (enrollmentId: string, status: string) => {
+  const change = (id: string, status: string) =>
     startTransition(async () => {
       const result = await updateEnrollmentStatus({
-        enrollment_id: enrollmentId,
-        status: status as (typeof STATUSES)[number],
+        enrollment_id: id,
+        status: status as EnrollmentItem["status"],
       });
-      if (result?.error) toast.error(result.error);
+      if (result?.error) toast.error(t("actionError"));
+      else toast.success(tRecord("statusSaved"));
     });
-  };
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("class")}</TableHead>
-          <TableHead>Année</TableHead>
-          <TableHead>{t("enrollmentStatus")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {enrollments.length === 0 && (
-          <TableRow>
-            <TableCell colSpan={3} className="text-center text-muted-foreground">
-              {tCommon("noResults")}
-            </TableCell>
-          </TableRow>
-        )}
-        {enrollments.map((e) => (
-          <TableRow key={e.id}>
-            <TableCell className="font-medium">{e.class.name}</TableCell>
-            <TableCell>{e.schoolYear.label}</TableCell>
-            <TableCell>
+    <Panel title={tRecord("schooling")}>
+      {enrollments.length === 0 ? (
+        <PanelEmpty>{tRecord("noSchooling")}</PanelEmpty>
+      ) : (
+        <ul className="flex flex-col divide-y">
+          {enrollments.map((e) => (
+            <li
+              key={e.id}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0"
+            >
+              <div className="min-w-0">
+                <p className="font-semibold wrap-break-word">{e.className}</p>
+                <p className="text-sm text-muted-foreground">{e.year}</p>
+              </div>
               {canManage ? (
                 <Select
-                  defaultValue={e.status}
+                  value={e.status}
                   disabled={isPending}
-                  onValueChange={(value) => handleChange(e.id, value)}
+                  onValueChange={(value) => change(e.id, value)}
                 >
-                  <SelectTrigger className="w-40">
+                  <SelectTrigger
+                    className="w-36"
+                    aria-label={`${t("enrollmentStatus")} : ${e.className}, ${e.year}`}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -93,12 +81,14 @@ export function EnrollmentHistory({
                   </SelectContent>
                 </Select>
               ) : (
-                t(`status.${e.status}`)
+                <Badge variant="secondary" className="px-3 py-1">
+                  {t(`status.${e.status}`)}
+                </Badge>
               )}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

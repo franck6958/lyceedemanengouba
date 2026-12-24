@@ -1,29 +1,50 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
-import { FileText } from "lucide-react";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { prisma } from "@/lib/prisma";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { ArrowLeft, FileText } from "lucide-react";
+import { PortalEmpty } from "@/components/portal-empty";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "@/i18n/navigation";
 import {
   requireRole,
   COUNCIL_ROLES,
   REGISTRAR_ROLES,
 } from "@/lib/auth/session";
-import { formatDate } from "@/lib/format";
-import { EnrollmentHistory } from "./enrollment-history";
-import { GuardiansManager } from "./guardians-manager";
-import { isYearDecision } from "@/lib/report-card-fields";
-import { ReportCardSection, type TermRecord } from "./report-card-section";
-import { DisciplineSection } from "./discipline-section";
-import { FeesSection } from "./fees-section";
-import { InstallmentsSection } from "./installments-section";
-import { MomoSection } from "./momo-section";
 import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
 import { momoEnabled } from "@/lib/payments/mobilemoney";
+import { prisma } from "@/lib/prisma";
+import { isYearDecision } from "@/lib/report-card-fields";
+import { cn } from "@/lib/utils";
+import { DisciplineSection } from "./discipline-section";
+import { EditStudentButton } from "./edit-student-button";
+import { EnrollmentHistory } from "./enrollment-history";
+import { FeesSummary, PaymentsSection } from "./fees-section";
+import { GuardiansManager } from "./guardians-manager";
+import { InstallmentsSection } from "./installments-section";
+import { MomoSection } from "./momo-section";
+import { Panel } from "./panel";
+import { RecordTabs, RecordTile } from "./record-tabs";
+import { ReportCardSection, type TermRecord } from "./report-card-section";
+
+/** What the student owes and has paid; only for those who handle payments. */
+async function getFees(studentId: string, schoolYearId: string) {
+  const [balance, installments, transactions] = await Promise.all([
+    computeStudentBalance(studentId, schoolYearId),
+    getStudentInstallments(studentId, schoolYearId),
+    prisma.mobileMoneyTransaction.findMany({
+      where: { studentId },
+      select: {
+        id: true,
+        amount: true,
+        phone: true,
+        status: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+  ]);
+  return { ...balance, installments, transactions };
+}
 
 export default async function StudentDetailPage({
   params,
@@ -38,61 +59,89 @@ export default async function StudentDetailPage({
     "secretariat",
     "enseignant"
   );
-  const t = await getTranslations("students");
-  const tx = await getTranslations("exports");
+  const { establishmentId } = profile;
+  const canManage = REGISTRAR_ROLES.includes(profile.role);
+  const canManageCouncil = COUNCIL_ROLES.includes(profile.role);
 
-  const student = await prisma.student.findFirst({
-    where: { id, establishmentId: profile.establishmentId },
-  });
-
+  const [student, currentYear] = await Promise.all([
+    prisma.student.findFirst({ where: { id, establishmentId } }),
+    prisma.schoolYear.findFirst({
+      where: { establishmentId, isCurrent: true },
+      select: { id: true },
+    }),
+  ]);
   if (!student) notFound();
 
-  const [enrollments, guardians] = await Promise.all([
+  const [
+    t,
+    tRecord,
+    tCommon,
+    tExports,
+    tFees,
+    tPortal,
+    tSections,
+    format,
+    enrollments,
+    guardians,
+    absences,
+    sanctions,
+    fees,
+    classes,
+  ] = await Promise.all([
+    getTranslations("students"),
+    getTranslations("studentRecord"),
+    getTranslations("common"),
+    getTranslations("exports"),
+    getTranslations("fees"),
+    getTranslations("portal"),
+    getTranslations("sections"),
+    getFormatter(),
     prisma.enrollment.findMany({
       where: { studentId: id },
-      include: { class: true, schoolYear: true },
+      include: {
+        class: { include: { section: { select: { code: true } } } },
+        schoolYear: { select: { label: true } },
+      },
       orderBy: { enrolledAt: "desc" },
     }),
     prisma.studentGuardian.findMany({
       where: { studentId: id },
       include: { guardian: true },
+      orderBy: { isPrimary: "desc" },
     }),
+    prisma.absence.findMany({
+      where: { studentId: id },
+      select: { id: true, date: true, justified: true, justification: true },
+      orderBy: { date: "desc" },
+    }),
+    prisma.sanction.findMany({
+      where: { studentId: id },
+      select: { id: true, type: true, reason: true, date: true },
+      orderBy: { date: "desc" },
+    }),
+    canManage && currentYear ? getFees(id, currentYear.id) : null,
+    canManage && currentYear
+      ? prisma.class.findMany({
+          where: { schoolYearId: currentYear.id },
+          select: { id: true, name: true, section: { select: { code: true } } },
+          orderBy: { name: "asc" },
+        })
+      : [],
   ]);
 
-  const canManage = REGISTRAR_ROLES.includes(profile.role);
-
-  const currentSchoolYear = await prisma.schoolYear.findFirst({
-    where: { establishmentId: profile.establishmentId, isCurrent: true },
-  });
-  const balance = canManage && currentSchoolYear
-    ? await computeStudentBalance(id, currentSchoolYear.id)
-    : null;
-  const installmentsData = canManage && currentSchoolYear
-    ? await getStudentInstallments(id, currentSchoolYear.id)
-    : null;
-  const momoTransactions = canManage && currentSchoolYear
-    ? await prisma.mobileMoneyTransaction.findMany({
-        where: { studentId: id },
-        orderBy: { createdAt: "desc" },
-        take: 5,
-      })
-    : [];
-  const tInst = await getTranslations("installments");
-  const tMomo = await getTranslations("momo");
-
-  const currentEnrollment = enrollments[0];
-  const terms = currentEnrollment
+  const latest = enrollments[0];
+  const terms = latest
     ? await prisma.term.findMany({
         where: {
-          schoolYearId: currentEnrollment.schoolYearId,
-          sectionId: currentEnrollment.class.sectionId,
+          schoolYearId: latest.schoolYearId,
+          sectionId: latest.class.sectionId,
         },
+        select: { id: true, name: true },
         orderBy: { order: "asc" },
       })
     : [];
-
   const remarks = await prisma.reportCardRemark.findMany({
-    where: { studentId: id, termId: { in: terms.map((t) => t.id) } },
+    where: { studentId: id, termId: { in: terms.map((term) => term.id) } },
   });
   const hours = (value: { toString(): string } | null) =>
     value === null ? null : Number(value);
@@ -119,163 +168,267 @@ export default async function StudentDetailPage({
       },
     ])
   );
-  const canManageCouncil = COUNCIL_ROLES.includes(profile.role);
 
-  const [absences, sanctions] = await Promise.all([
-    prisma.absence.findMany({
-      where: { studentId: id },
-      orderBy: { date: "desc" },
-    }),
-    prisma.sanction.findMany({
-      where: { studentId: id },
-      orderBy: { date: "desc" },
-    }),
-  ]);
+  const thisYear = enrollments.find((e) => e.schoolYearId === currentYear?.id);
+  const unjustified = absences.filter((a) => !a.justified).length;
+  const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
+  const details = [
+    {
+      label: t("dob"),
+      value:
+        student.dob &&
+        // Calendar dates are stored at midnight UTC.
+        format.dateTime(student.dob, { dateStyle: "long", timeZone: "UTC" }),
+    },
+    { label: t("pob"), value: student.pob },
+    {
+      label: t("gender"),
+      value:
+        student.gender === "F"
+          ? t("genderF")
+          : student.gender === "M"
+            ? t("genderM")
+            : null,
+    },
+    {
+      label: t("section"),
+      value: thisYear && tSections(thisYear.class.section.code),
+    },
+    ...(student.address
+      ? [{ label: tRecord("address"), value: student.address }]
+      : []),
+  ];
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>
+      <section className="rounded-2xl border bg-grad-soft p-5 sm:p-6">
+        <Link
+          href={thisYear ? `/students?class=${thisYear.classId}` : "/students"}
+          className="mb-3 inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft aria-hidden className="size-4" />
+          {tCommon("backToList")}
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
+          <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+            <span
+              aria-hidden
+              className="grid size-16 shrink-0 place-items-center rounded-2xl bg-grad-nav text-xl font-bold text-white sm:size-20 sm:text-2xl dark:text-[#140f22]"
+            >
+              {`${student.lastName.charAt(0)}${student.firstName.charAt(0)}`.toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold tracking-tight wrap-break-word sm:text-3xl">
                 {student.lastName} {student.firstName}
-              </CardTitle>
-              <CardDescription>
-                {t("matricule")}: {student.matricule}
-                {student.dob ? ` · ${t("dob")}: ${formatDate(student.dob)}` : ""}
-                {student.pob ? ` · ${t("pob")}: ${student.pob}` : ""}
-              </CardDescription>
+              </h1>
+              <p className="mt-0.5 text-sm break-words text-muted-foreground">
+                {t("matricule")} {student.matricule}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Badge variant="outline" className="bg-card px-3 py-1">
+                  {thisYear?.class.name ?? tFees("notEnrolled")}
+                </Badge>
+                {thisYear && thisYear.status !== "active" && (
+                  <Badge variant="secondary" className="px-3 py-1">
+                    {t(`status.${thisYear.status}`)}
+                  </Badge>
+                )}
+              </div>
             </div>
-            {canManage && (
+          </div>
+          {canManage && (
+            <div className="flex flex-wrap gap-2 max-sm:w-full">
               <a
                 href={`/students/${id}/certificate`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-primary/65 bg-card px-4 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft dark:bg-transparent"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary/65 bg-card px-4 text-sm font-semibold whitespace-nowrap text-brand-ink transition-colors hover:bg-brand-soft max-sm:flex-1"
               >
-                <FileText className="size-4" />
-                {tx("certificate")}
+                <FileText aria-hidden className="size-4" />
+                {tExports("certificate")}
               </a>
-            )}
-          </div>
-        </CardHeader>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">{t("class")}</CardTitle>
-        </CardHeader>
-        <div className="px-6 pb-6">
-          <EnrollmentHistory enrollments={enrollments} canManage={canManage} />
+              {currentYear && (
+                <EditStudentButton
+                  student={{
+                    id,
+                    matricule: student.matricule,
+                    firstName: student.firstName,
+                    lastName: student.lastName,
+                    dob: student.dob,
+                    pob: student.pob,
+                    gender: student.gender,
+                    address: student.address,
+                    classId: thisYear?.classId ?? null,
+                  }}
+                  classes={classes.map(({ section, ...c }) => ({
+                    ...c,
+                    section: section.code,
+                  }))}
+                />
+              )}
+            </div>
+          )}
         </div>
-      </Card>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <GuardiansManager
-            studentId={id}
-            guardians={guardians}
-            canManage={canManage}
-          />
-        </CardHeader>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Bulletin</CardTitle>
-        </CardHeader>
-        <div className="px-6 pb-6">
-          <ReportCardSection
-            studentId={id}
-            terms={terms}
-            recordsByTerm={recordsByTerm}
-            canManageRemark={canManageCouncil || profile.role === "enseignant"}
-            canManageCouncil={canManageCouncil}
-          />
-        </div>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Vie scolaire</CardTitle>
-        </CardHeader>
-        <div className="px-6 pb-6">
-          <DisciplineSection
-            studentId={id}
-            absences={absences}
-            sanctions={sanctions}
-            canManage={["super_admin", "direction", "censeur"].includes(
-              profile.role
-            )}
-          />
-        </div>
-      </Card>
-
-      {canManage && balance && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Scolarité & Paiements</CardTitle>
-          </CardHeader>
-          <div className="px-6 pb-6">
-            <FeesSection
+      <RecordTabs
+        panels={{
+          profile: (
+            <div className="flex flex-col gap-6">
+              <div
+                className={cn(
+                  "grid gap-4 sm:grid-cols-2",
+                  fees && "lg:grid-cols-3"
+                )}
+              >
+                <RecordTile
+                  tab="life"
+                  label={tPortal("children.absences")}
+                  value={tPortal("children.absenceDays", {
+                    count: absences.length,
+                  })}
+                  hint={
+                    unjustified > 0
+                      ? tPortal("children.unjustified", { count: unjustified })
+                      : undefined
+                  }
+                  alert
+                />
+                <RecordTile
+                  tab="life"
+                  label={tPortal("attendance.sanctions")}
+                  value={format.number(sanctions.length)}
+                />
+                {fees && (
+                  <RecordTile
+                    tab="fees"
+                    label={tFees(fees.balance < 0 ? "credit" : "balance")}
+                    value={money(Math.abs(fees.balance))}
+                    hint={
+                      fees.installments.overdueAmount > 0
+                        ? tFees("overdueAmount", {
+                            amount: money(fees.installments.overdueAmount),
+                          })
+                        : undefined
+                    }
+                    alert
+                  />
+                )}
+              </div>
+              <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+                <GuardiansManager
+                  studentId={id}
+                  guardians={guardians.map(
+                    ({ guardian: g, relationship, isPrimary }) => ({
+                      id: g.id,
+                      firstName: g.firstName,
+                      lastName: g.lastName,
+                      phone: g.phone,
+                      email: g.email,
+                      relationship,
+                      isPrimary,
+                    })
+                  )}
+                  canManage={canManage}
+                />
+                <div className="flex min-w-0 flex-col gap-6">
+                  <Panel title={tRecord("details")}>
+                    <dl className="flex flex-col divide-y text-sm">
+                      {details.map(({ label, value }) => (
+                        <div
+                          key={label}
+                          className="flex items-baseline justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                        >
+                          <dt className="text-muted-foreground">{label}</dt>
+                          <dd className="min-w-0 text-right font-semibold wrap-break-word">
+                            {value || (
+                              <span className="font-normal text-muted-foreground">
+                                {tRecord("notProvided")}
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </Panel>
+                  <EnrollmentHistory
+                    enrollments={enrollments.map((e) => ({
+                      id: e.id,
+                      className: e.class.name,
+                      year: e.schoolYear.label,
+                      status: e.status,
+                    }))}
+                    canManage={canManage}
+                  />
+                </div>
+              </div>
+            </div>
+          ),
+          report: (
+            <ReportCardSection
               studentId={id}
-              schoolYearId={currentSchoolYear?.id ?? null}
-              totalDue={balance.totalDue}
-              totalPaid={balance.totalPaid}
-              balance={balance.balance}
-              payments={balance.payments}
-              canManage={canManage}
+              terms={terms}
+              recordsByTerm={recordsByTerm}
+              canManageRemark={
+                canManageCouncil || profile.role === "enseignant"
+              }
+              canManageCouncil={canManageCouncil}
             />
-          </div>
-        </Card>
-      )}
-
-      {canManage && currentSchoolYear && installmentsData && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">{tInst("title")}</CardTitle>
-          </CardHeader>
-          <div className="px-6 pb-6">
-            <InstallmentsSection
+          ),
+          life: (
+            <DisciplineSection
               studentId={id}
-              schoolYearId={currentSchoolYear.id}
-              installments={installmentsData.rows.map((r) => ({
-                id: r.id,
-                label: r.label,
-                amount: r.amount,
-                dueDate: formatDate(r.dueDate),
-                covered: r.covered,
-                overdue: r.overdue,
-              }))}
-              overdueAmount={installmentsData.overdueAmount}
-              canManage={canManage}
+              absences={absences}
+              sanctions={sanctions}
+              canManage={["super_admin", "direction", "censeur"].includes(
+                profile.role
+              )}
             />
-          </div>
-        </Card>
-      )}
-
-      {canManage && currentSchoolYear && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">{tMomo("title")}</CardTitle>
-          </CardHeader>
-          <div className="px-6 pb-6">
-            <MomoSection
-              studentId={id}
-              schoolYearId={currentSchoolYear.id}
-              enabled={momoEnabled()}
-              transactions={momoTransactions.map((tx) => ({
-                id: tx.id,
-                amount: tx.amount,
-                phone: tx.phone,
-                status: tx.status,
-                createdAt: formatDate(tx.createdAt),
-              }))}
-            />
-          </div>
-        </Card>
-      )}
+          ),
+          fees:
+            fees && currentYear ? (
+              <div className="flex flex-col gap-6">
+                <FeesSummary
+                  totalDue={fees.totalDue}
+                  totalPaid={fees.totalPaid}
+                />
+                <div className="grid items-start gap-6 lg:grid-cols-2">
+                  <PaymentsSection
+                    studentId={id}
+                    schoolYearId={currentYear.id}
+                    payments={fees.payments.map((p) => ({
+                      id: p.id,
+                      amount: p.amount,
+                      method: p.method,
+                      receiptNumber: p.receiptNumber,
+                      reference: p.reference,
+                      paidAt: p.paidAt,
+                    }))}
+                  />
+                  <div className="flex min-w-0 flex-col gap-6">
+                    <InstallmentsSection
+                      studentId={id}
+                      schoolYearId={currentYear.id}
+                      installments={fees.installments.rows}
+                      overdueAmount={fees.installments.overdueAmount}
+                    />
+                    {/* Nothing to show until the school sets it up. */}
+                    {(momoEnabled() || fees.transactions.length > 0) && (
+                      <MomoSection
+                        studentId={id}
+                        schoolYearId={currentYear.id}
+                        enabled={momoEnabled()}
+                        transactions={fees.transactions}
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : canManage ? (
+              <PortalEmpty message={tFees("noYear")} />
+            ) : undefined,
+        }}
+      />
     </div>
   );
 }

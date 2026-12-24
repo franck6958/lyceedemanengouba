@@ -137,7 +137,7 @@ export default async function DisciplinePage({
             {sanctions.map((s) => (
               <li key={s.id}>
                 <Link
-                  href={`/students/${s.student.id}`}
+                  href={`/students/${s.student.id}?tab=life`}
                   className="flex flex-col gap-1.5 px-5 py-4 transition-colors hover:bg-table-row-hover sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                 >
                   <span className="min-w-0">

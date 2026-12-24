@@ -82,6 +82,37 @@ export async function computeStudentBalances(
   );
 }
 
+/**
+ * What each student is late on, with the same rule as getStudentInstallments:
+ * installments due before today, less everything paid. Students who are not
+ * late are left out.
+ */
+export async function computeOverdueAmounts(schoolYearId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const [due, payments] = await Promise.all([
+    prisma.feeInstallment.groupBy({
+      by: ["studentId"],
+      where: { schoolYearId, dueDate: { lt: today } },
+      _sum: { amount: true },
+    }),
+    prisma.payment.groupBy({
+      by: ["studentId"],
+      where: { schoolYearId },
+      _sum: { amount: true },
+    }),
+  ]);
+  const paid = new Map(payments.map((p) => [p.studentId, p._sum.amount ?? 0]));
+  return new Map(
+    due
+      .map((d): [string, number] => [
+        d.studentId,
+        (d._sum.amount ?? 0) - (paid.get(d.studentId) ?? 0),
+      ])
+      .filter(([, amount]) => amount > 0)
+  );
+}
+
 export type InstallmentRow = {
   id: string;
   label: string;

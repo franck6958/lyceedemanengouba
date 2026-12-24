@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Banknote, CircleCheck, Smartphone } from "lucide-react";
+import { Banknote, CalendarClock, CircleCheck, Smartphone } from "lucide-react";
+import { RingGauge } from "@/components/ring-gauge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type {
@@ -27,6 +28,12 @@ export async function FeesView({
   ]);
   const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
 
+  // Calendar dates are stored at midnight UTC.
+  const longDate = (date: Date) =>
+    format.dateTime(date, { dateStyle: "long", timeZone: "UTC" });
+
+  // The first installment still to pay, late or not.
+  const next = installments.rows.find((row) => !row.covered);
   const settled = totalDue > 0 && balance <= 0;
   // Rounded down: 100 % only once everything is paid.
   const percent =
@@ -34,28 +41,37 @@ export async function FeesView({
 
   return (
     <>
-      <section className="flex flex-col gap-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <div>
-            <h2 className="text-sm font-medium text-muted-foreground">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="flex items-center gap-5 rounded-2xl bg-hero p-5 text-white shadow-sm sm:gap-8 sm:p-6">
+          <RingGauge percent={percent}>
+            <span className="text-3xl font-bold tracking-tight tabular-nums">
+              {percent}&nbsp;%
+            </span>
+            <span className="text-sm text-white/80">{t("paidLabel")}</span>
+          </RingGauge>
+          <div className="min-w-0">
+            <h2 className="text-sm font-medium text-white/80">
               {t(balance < 0 ? "credit" : "balance")}
             </h2>
-            <p
-              className={cn(
-                "mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl",
-                balance > 0 && "text-warning",
-                settled && "text-success"
-              )}
-            >
+            <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
               {money(Math.abs(balance))}
             </p>
+            {settled && (
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
+                <CircleCheck aria-hidden className="size-4 shrink-0" />
+                {t("settled")}
+              </p>
+            )}
           </div>
-          <dl className="flex flex-wrap gap-x-8 gap-y-3">
+        </section>
+
+        <div className="flex flex-col gap-4">
+          <dl className="grid flex-1 grid-cols-2 content-center divide-x rounded-2xl border bg-card py-4 shadow-sm">
             {[
               { label: t("totalPaid"), value: totalPaid },
               { label: t("totalDue"), value: totalDue },
             ].map(({ label, value }) => (
-              <div key={label}>
+              <div key={label} className="min-w-0 px-5 sm:px-6">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
                 <dd className="mt-0.5 text-lg font-bold tracking-tight tabular-nums">
                   {money(value)}
@@ -63,24 +79,44 @@ export async function FeesView({
               </div>
             ))}
           </dl>
-        </div>
-        {totalDue > 0 && (
-          <div className="flex flex-col gap-2">
-            <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-success"
-                style={{ width: `${percent}%` }}
-              />
-            </div>
-            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              {settled && (
-                <CircleCheck aria-hidden className="size-4 text-success" />
+          {next && (
+            <section
+              className={cn(
+                "flex flex-1 items-center gap-4 rounded-2xl border bg-card p-5 shadow-sm sm:px-6",
+                next.overdue && "border-destructive/40"
               )}
-              {settled ? t("settled") : t("paidShare", { percent })}
-            </p>
-          </div>
-        )}
-      </section>
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-11 shrink-0 place-items-center rounded-2xl",
+                  next.overdue
+                    ? "bg-destructive/10 text-destructive"
+                    : "chip-lavender"
+                )}
+              >
+                <CalendarClock className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <h2
+                  className={cn(
+                    "text-sm font-medium",
+                    next.overdue ? "text-destructive" : "text-muted-foreground"
+                  )}
+                >
+                  {t(next.overdue ? "lateInstallment" : "nextInstallment")}
+                </h2>
+                <p className="text-lg font-bold tracking-tight tabular-nums">
+                  {money(next.remaining)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {next.label} · {t("dueOn", { date: longDate(next.dueDate) })}
+                </p>
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -109,11 +145,7 @@ export async function FeesView({
                         </p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           {t("dueOn", {
-                            // Calendar dates are stored at midnight UTC.
-                            date: format.dateTime(row.dueDate, {
-                              dateStyle: "long",
-                              timeZone: "UTC",
-                            }),
+                            date: longDate(row.dueDate),
                           })}
                         </p>
                       </div>

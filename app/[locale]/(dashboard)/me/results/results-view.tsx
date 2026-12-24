@@ -8,6 +8,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
+import { RingGauge } from "@/components/ring-gauge";
 import { Badge } from "@/components/ui/badge";
 import type { SubjectAverage } from "@/lib/grades";
 import { mentionForAverage } from "@/lib/mentions";
@@ -109,43 +110,6 @@ function Change({
   );
 }
 
-/** The average as a ring filled out of 20, on the dark panel. */
-function Ring({ value, text }: { value: number | null; text: string }) {
-  return (
-    <div className="relative size-32 shrink-0 sm:size-36">
-      <svg aria-hidden viewBox="0 0 100 100" className="size-full -rotate-90">
-        <circle
-          cx="50"
-          cy="50"
-          r="43"
-          fill="none"
-          strokeWidth="8"
-          className="stroke-white/20"
-        />
-        {value !== null && value > 0 && (
-          <circle
-            cx="50"
-            cy="50"
-            r="43"
-            fill="none"
-            strokeWidth="8"
-            strokeLinecap="round"
-            pathLength={100}
-            strokeDasharray={`${(value / MAX) * 100} 100`}
-            className="stroke-white"
-          />
-        )}
-      </svg>
-      <p className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold tracking-tight tabular-nums">
-          {text}
-        </span>
-        <span className="text-sm text-white/80">/ {MAX}</span>
-      </p>
-    </div>
-  );
-}
-
 /** Year to date: average, rank, mention and how each term went. */
 export async function AnnualSummary({
   year,
@@ -160,7 +124,12 @@ export async function AnnualSummary({
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <section className="flex items-center gap-5 rounded-2xl bg-hero p-5 text-white shadow-sm sm:gap-8 sm:p-6">
-        <Ring value={year.average} text={score(year.average)} />
+        <RingGauge percent={((year.average ?? 0) / MAX) * 100}>
+          <span className="text-3xl font-bold tracking-tight tabular-nums">
+            {score(year.average)}
+          </span>
+          <span className="text-sm text-white/80">/ {MAX}</span>
+        </RingGauge>
         <div className="flex min-w-0 flex-col items-start gap-3">
           <h2 className="text-lg leading-tight font-bold tracking-tight sm:text-xl">
             {t("annualAverage")}

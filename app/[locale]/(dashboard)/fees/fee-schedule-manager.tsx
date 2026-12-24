@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Plus, Wallet } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Plus, School, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,37 +25,171 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmpty,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import type { Class, FeeSchedule } from "@/lib/generated/prisma/client";
-import {
   feeScheduleSchema,
   type FeeScheduleValues,
 } from "@/lib/validation/fees";
+import { cn } from "@/lib/utils";
 import { createFeeSchedule } from "./actions";
 
+type Class = { id: string; name: string };
+type Schedule = {
+  id: string;
+  classId: string | null;
+  category: string;
+  amount: number;
+};
+
+const EVERY_CLASS = "all";
+
+/** The fees of the year: those everyone pays, then those of each class. */
 export function FeeScheduleManager({
   schedules,
   classes,
   schoolYearId,
 }: {
-  schedules: FeeSchedule[];
+  schedules: Schedule[];
   classes: Class[];
   schoolYearId: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const t = useTranslations("fees");
+  const format = useFormatter();
+  const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
 
+  const shared = schedules.filter((s) => s.classId === null);
+  const sharedTotal = shared.reduce((sum, s) => sum + s.amount, 0);
+  const byClass = classes.map((c) => {
+    const own = schedules.filter((s) => s.classId === c.id);
+    return {
+      ...c,
+      own,
+      total: sharedTotal + own.reduce((sum, s) => sum + s.amount, 0),
+    };
+  });
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-muted-foreground">
+          {t("scheduleCount", { count: schedules.length })}
+        </p>
+        <NewScheduleDialog classes={classes} schoolYearId={schoolYearId} />
+      </div>
+
+      {schedules.length === 0 ? (
+        <p className="rounded-2xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground shadow-sm">
+          {t("noSchedules")}
+        </p>
+      ) : (
+        <>
+          {shared.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-sm font-bold tracking-tight">
+                {t("sharedFees")}
+              </h2>
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {shared.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-sm"
+                  >
+                    <Tile icon={UsersRound} tone="chip-mint" />
+                    <span className="min-w-0 flex-1 font-semibold wrap-break-word">
+                      {s.category}
+                    </span>
+                    <span className="shrink-0 font-bold tabular-nums">
+                      {money(s.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="flex flex-col gap-3">
+            <div>
+              <h2 className="text-sm font-bold tracking-tight">
+                {t("classFees")}
+              </h2>
+              {shared.length > 0 && (
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {t("classFeesHint")}
+                </p>
+              )}
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {byClass.map((c) => (
+                <li
+                  key={c.id}
+                  className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm"
+                >
+                  <div className="flex items-center gap-3">
+                    <Tile icon={School} tone="chip-lavender" />
+                    <h3 className="min-w-0 flex-1 font-semibold wrap-break-word">
+                      {c.name}
+                    </h3>
+                    <p className="shrink-0 text-right">
+                      <span className="block text-xs text-muted-foreground">
+                        {t("total")}
+                      </span>
+                      <span className="font-bold tabular-nums">
+                        {money(c.total)}
+                      </span>
+                    </p>
+                  </div>
+                  {c.own.length === 0 ? (
+                    <p className="border-t pt-3 text-sm text-muted-foreground">
+                      {t("noClassFees")}
+                    </p>
+                  ) : (
+                    <dl className="flex flex-col gap-1.5 border-t pt-3 text-sm">
+                      {c.own.map((s) => (
+                        <div key={s.id} className="flex justify-between gap-4">
+                          <dt className="min-w-0 text-muted-foreground wrap-break-word">
+                            {s.category}
+                          </dt>
+                          <dd className="shrink-0 font-medium tabular-nums">
+                            {money(s.amount)}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Tile({ icon: Icon, tone }: { icon: typeof School; tone: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tone)}
+    >
+      <Icon className="size-5" />
+    </span>
+  );
+}
+
+function NewScheduleDialog({
+  classes,
+  schoolYearId,
+}: {
+  classes: Class[];
+  schoolYearId: string;
+}) {
+  const t = useTranslations("fees");
+  const tCommon = useTranslations("common");
+  const [open, setOpen] = useState(false);
+  const [classId, setClassId] = useState(EVERY_CLASS);
+  const [isPending, startTransition] = useTransition();
   const {
     register,
     handleSubmit,
-    setValue,
     reset,
     formState: { errors },
   } = useForm<FeeScheduleValues>({
@@ -63,120 +197,89 @@ export function FeeScheduleManager({
     defaultValues: { school_year_id: schoolYearId },
   });
 
-  const classNameById = (id: string | null) =>
-    id ? classes.find((c) => c.id === id)?.name ?? id : "Toutes les classes";
-
   const onSubmit = (values: FeeScheduleValues) => {
     startTransition(async () => {
-      const result = await createFeeSchedule(values);
+      const result = await createFeeSchedule({
+        ...values,
+        class_id: classId === EVERY_CLASS ? undefined : classId,
+      });
       if (result?.error) {
-        toast.error(result.error);
-      } else {
-        toast.success("Barème créé.");
-        reset({ school_year_id: schoolYearId });
-        setOpen(false);
+        toast.error(t("error"));
+        return;
       }
+      toast.success(t("created"));
+      reset({ school_year_id: schoolYearId });
+      setClassId(EVERY_CLASS);
+      setOpen(false);
     });
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Barèmes de frais</h3>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" variant="outline">
-              <Plus className="size-4" />
-              Ajouter
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button>
+          <Plus className="size-4" />
+          {t("addSchedule")}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("newSchedule")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="category">{t("category")}</Label>
+            <Input
+              id="category"
+              placeholder={t("categoryPlaceholder")}
+              aria-invalid={!!errors.category}
+              {...register("category")}
+            />
+            {errors.category && (
+              <p className="text-sm text-destructive">
+                {tCommon("requiredField")}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="amount">{t("amount")}</Label>
+            <Input
+              id="amount"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              aria-invalid={!!errors.amount}
+              {...register("amount", { valueAsNumber: true })}
+            />
+            {errors.amount && (
+              <p className="text-sm text-destructive">
+                {tCommon("requiredField")}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="fee-class">{t("class")}</Label>
+            <Select value={classId} onValueChange={setClassId}>
+              <SelectTrigger id="fee-class" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={EVERY_CLASS}>{t("allClasses")}</SelectItem>
+                {classes.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={isPending}>
+              {tCommon("save")}
             </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Nouveau barème</DialogTitle>
-            </DialogHeader>
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              className="flex flex-col gap-4"
-            >
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="category">Catégorie</Label>
-                <Input
-                  id="category"
-                  placeholder="Inscription, Scolarité, APEE..."
-                  {...register("category")}
-                />
-                {errors.category && (
-                  <p className="text-sm text-destructive">
-                    Ce champ est requis.
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="amount">Montant (FCFA)</Label>
-                <Input
-                  id="amount"
-                  type="number"
-                  min={1}
-                  {...register("amount", { valueAsNumber: true })}
-                />
-                {errors.amount && (
-                  <p className="text-sm text-destructive">
-                    Ce champ est requis.
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>Classe (optionnel)</Label>
-                <Select onValueChange={(v) => setValue("class_id", v)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Toutes les classes" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {classes.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <DialogFooter>
-                <Button type="submit" disabled={isPending}>
-                  Enregistrer
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {schedules.length} barème{schedules.length > 1 ? "s" : ""}
-      </p>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Catégorie</TableHead>
-            <TableHead>Classe</TableHead>
-            <TableHead>Montant</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {schedules.length === 0 && (
-            <TableEmpty colSpan={3} icon={<Wallet />}>
-              Aucun barème défini.
-            </TableEmpty>
-          )}
-          {schedules.map((s) => (
-            <TableRow key={s.id}>
-              <TableCell className="font-medium">{s.category}</TableCell>
-              <TableCell>
-                <Badge variant="outline">{classNameById(s.classId)}</Badge>
-              </TableCell>
-              <TableCell>{s.amount.toLocaleString("fr-FR")} FCFA</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

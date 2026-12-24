@@ -1,6 +1,5 @@
 "use server";
 
-import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { findClaimedChildren, findLinkOptions } from "@/lib/account-requests";
 import { canManageRole, mapCreateError, STAFF_POSITIONS } from "@/lib/accounts";
@@ -10,8 +9,8 @@ import {
   ADMIN_ROLES,
   type SessionProfile,
 } from "@/lib/auth/session";
+import { tellDecision } from "@/lib/auth/request-decision";
 import type { UserRole } from "@/lib/generated/prisma/client";
-import { sendEmail } from "@/lib/notifications/email";
 import { prisma } from "@/lib/prisma";
 import { NEW_STAFF as NEW_RECORD } from "@/lib/validation/users";
 
@@ -123,32 +122,34 @@ export async function acceptAccountRequest(requestId: string, linkId: string) {
     role: request.role,
     new_record: linkId === NEW_RECORD,
   });
-  const t = await getTranslations({
-    locale: request.locale === "en" ? "en" : "fr",
-    namespace: "settings.users.requests",
-  });
-  const mail = await sendEmail({
-    to: request.email,
-    subject: t("mailSubject"),
-    body: t("mailBody", { name: `${request.firstName} ${request.lastName}` }),
-  });
+  const notice = await tellDecision(request, "accepted");
   revalidatePath("/", "layout");
-  return { success: true as const, emailed: mail.ok };
+  return { success: true as const, notice };
 }
 
 export async function refuseAccountRequest(requestId: string) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
   const request = await prisma.accountRequest.findFirst({
     where: { id: requestId, establishmentId: profile.establishmentId },
-    select: { id: true, role: true },
   });
   if (!request) return { error: "request_gone" };
   if (!canAccept(profile, request.role)) return { error: "forbidden" };
 
-  await prisma.accountRequest.deleteMany({ where: { id: request.id } });
+  const children =
+    request.role === "parent" ? await findClaimedChildren(request) : [];
+  // Someone else may have just handled it: only one answer is sent.
+  const { count } = await prisma.accountRequest.deleteMany({
+    where: { id: request.id },
+  });
+  if (count === 0) return { error: "request_gone" };
   await logAudit(profile, "refuse", "account_request", request.id, {
     role: request.role,
   });
+  const notice = await tellDecision(
+    request,
+    "refused",
+    children.filter((c) => !c.studentId).map((c) => c.matricule)
+  );
   revalidatePath("/", "layout");
-  return { success: true as const };
+  return { success: true as const, notice };
 }

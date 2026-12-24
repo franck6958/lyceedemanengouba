@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { sendEmail, type SendResult } from "@/lib/notifications/email";
 
 /**
- * Mail about the account itself (reset codes). SMTP_URL has priority and is
+ * Mail about the account itself (reset codes, answer to an account request). SMTP_URL has priority and is
  * kept apart from the school's notifications, so that turning password resets
  * on doesn't also start mailing every parent.
  */

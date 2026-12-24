@@ -73,21 +73,10 @@ export default async function UsersSettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {requests.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {t("requests.title", { count: requests.length })}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <AccountRequests
-              requests={requests}
-              isSuperAdmin={profile.role === "super_admin"}
-            />
-          </CardContent>
-        </Card>
-      )}
+      <AccountRequests
+        requests={requests}
+        isSuperAdmin={profile.role === "super_admin"}
+      />
       <Card>
         <CardHeader>
           <CardTitle>{t("title")}</CardTitle>

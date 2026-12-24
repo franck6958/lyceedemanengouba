@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, Mail, Phone, X } from "lucide-react";
+import { Check, Mail, MailWarning, MessageCircle, Phone, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Label } from "@/components/ui/label";
 import {
@@ -16,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { PendingRequest } from "@/lib/account-requests";
+import type { DecisionNotice } from "@/lib/auth/request-decision";
 import { NEW_STAFF as NEW_RECORD } from "@/lib/validation/users";
 import { acceptAccountRequest, refuseAccountRequest } from "./request-actions";
 
@@ -29,12 +31,21 @@ const ERROR_CODES = [
   "invalid",
 ] as const;
 
+type Decision = DecisionNotice & {
+  id: string;
+  name: string;
+  phone: string;
+  accepted: boolean;
+};
+
 function RequestCard({
   request,
   isSuperAdmin,
+  onDecided,
 }: {
   request: PendingRequest;
   isSuperAdmin: boolean;
+  onDecided: (decision: Decision) => void;
 }) {
   const t = useTranslations("settings.users");
   const tRoles = useTranslations("roles");
@@ -58,15 +69,20 @@ function RequestCard({
     toast.error(t(`errors.${known}`));
   };
 
-  const accept = () =>
+  const decide = (accepted: boolean) =>
     startTransition(async () => {
-      const result = await acceptAccountRequest(request.id, linkId);
-      if ("error" in result && result.error) return showError(result.error);
-      toast.success(
-        "emailed" in result && result.emailed
-          ? t("requests.acceptedEmailed", { name })
-          : t("requests.accepted", { name, phone: request.phone })
-      );
+      const result = accepted
+        ? await acceptAccountRequest(request.id, linkId)
+        : await refuseAccountRequest(request.id);
+      if (!result.notice) return showError(result.error);
+      onDecided({
+        id: request.id,
+        name,
+        phone: request.phone,
+        accepted,
+        ...result.notice,
+      });
+      toast.success(t(accepted ? "requests.accepted" : "requests.refused", { name }));
     });
 
   const refuse = async () => {
@@ -75,12 +91,7 @@ function RequestCard({
       description: t("requests.refuseText"),
       confirmLabel: t("requests.refuse"),
     });
-    if (!confirmed) return;
-    startTransition(async () => {
-      const result = await refuseAccountRequest(request.id);
-      if ("error" in result && result.error) return showError(result.error);
-      toast.success(t("requests.refused"));
-    });
+    if (confirmed) decide(false);
   };
 
   return (
@@ -168,7 +179,7 @@ function RequestCard({
 
       {!forbidden && (
         <div className="flex flex-wrap gap-2">
-          <Button onClick={accept} disabled={isPending || noChild}>
+          <Button onClick={() => decide(true)} disabled={isPending || noChild}>
             <Check />
             {t("requests.accept")}
           </Button>
@@ -182,6 +193,40 @@ function RequestCard({
   );
 }
 
+/** What was just decided: was the person told, and WhatsApp to tell them too. */
+function DecisionRow({ decision }: { decision: Decision }) {
+  const t = useTranslations("settings.users.requests");
+  const { name, accepted, emailed, phone, whatsapp } = decision;
+  const MailIcon = emailed ? Mail : MailWarning;
+  return (
+    <li className="flex flex-col gap-3 rounded-2xl border bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="font-semibold">
+          {t(accepted ? "accepted" : "refused", { name })}
+        </p>
+        <p
+          className={
+            emailed
+              ? "mt-1 flex items-start gap-1.5 text-sm text-muted-foreground"
+              : "mt-1 flex items-start gap-1.5 text-sm text-destructive"
+          }
+        >
+          <MailIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          {emailed ? t("emailed") : t("notEmailed", { phone })}
+        </p>
+      </div>
+      {whatsapp && (
+        <Button asChild variant="outline" className="shrink-0">
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <MessageCircle />
+            {t("whatsapp")}
+          </a>
+        </Button>
+      )}
+    </li>
+  );
+}
+
 export function AccountRequests({
   requests,
   isSuperAdmin,
@@ -190,14 +235,39 @@ export function AccountRequests({
   isSuperAdmin: boolean;
 }) {
   const t = useTranslations("settings.users.requests");
+  // Handled requests leave the list at once; their answer stays until the page
+  // is left.
+  const [decisions, setDecisions] = useState<Decision[]>([]);
+  if (requests.length === 0 && decisions.length === 0) return null;
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{t("hint")}</p>
-      <ul className="grid items-start gap-4 xl:grid-cols-2">
-        {requests.map((r) => (
-          <RequestCard key={r.id} request={r} isSuperAdmin={isSuperAdmin} />
-        ))}
-      </ul>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("title", { count: requests.length })}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {decisions.length > 0 && (
+          <ul className="flex flex-col gap-3">
+            {decisions.map((d) => (
+              <DecisionRow key={d.id} decision={d} />
+            ))}
+          </ul>
+        )}
+        {requests.length > 0 && (
+          <>
+            <p className="text-sm text-muted-foreground">{t("hint")}</p>
+            <ul className="grid items-start gap-4 xl:grid-cols-2">
+              {requests.map((r) => (
+                <RequestCard
+                  key={r.id}
+                  request={r}
+                  isSuperAdmin={isSuperAdmin}
+                  onDecided={(d) => setDecisions((all) => [d, ...all])}
+                />
+              ))}
+            </ul>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }

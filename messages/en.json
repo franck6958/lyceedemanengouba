@@ -104,7 +104,7 @@
         },
         "checked": {
           "title": "The school checks it",
-          "text": "It verifies the details you gave."
+          "text": "It verifies the details you gave and answers you by e-mail."
         },
         "opened": {
           "title": "Your access opens",
@@ -1064,17 +1064,23 @@
         },
         "recordChildren": "This record also gives access to its children already on file: {names}",
         "superAdminOnly": "Only a super administrator can accept or refuse a management account.",
-        "noChild": "No child could be verified, so this request can't be accepted. Refuse it and ask the person to send it again with the right details.",
+        "noChild": "No child could be verified, so this request can't be accepted. Refuse it: the person will be told and can send it again with the right details.",
         "suggested": "Match: {name}",
         "accept": "Accept",
         "refuse": "Refuse",
-        "accepted": "{name}'s account is open. Let them know on {phone}.",
-        "acceptedEmailed": "{name}'s account is open. An email has been sent.",
+        "accepted": "{name}'s account is open.",
         "refuseTitle": "Refuse {name}'s request?",
-        "refuseText": "The request will be deleted. The person can send a new one.",
-        "refused": "Request refused.",
-        "mailSubject": "Your LYMANKONG account is open",
-        "mailBody": "Hello {name},\n\nLycée du Manengouba has accepted your account request. You can now sign in with this email address and the password you chose.\n\nLycée du Manengouba"
+        "refuseText": "The request will be deleted and the person will be told by email. They can send a new one.",
+        "refused": "{name}'s request was refused.",
+        "emailed": "The person was told by email.",
+        "notEmailed": "The email could not be sent. Let the person know on {phone}.",
+        "whatsapp": "Tell them on WhatsApp",
+        "mail": {
+          "acceptedSubject": "Your LYMANKONG account is open",
+          "acceptedBody": "Hello {name},\n\nLycée du Manengouba has accepted your account request.\n\nYou can now sign in {method, select, google {with the “Continue with Google” button and the address {email}} other {with the address {email} and the password you chose}}:\n{url}\n\nNeed help? Call the school on {phone}.\n\nLycée du Manengouba",
+          "refusedSubject": "Your LYMANKONG account request was not accepted",
+          "refusedBody": "Hello {name},\n\nLycée du Manengouba could not accept your account request.\n\n{reason, select, child {{count, plural, one {The details given about your child don’t match the school’s records (student number given: {matricules}).} other {The details given about your children don’t match the school’s records (student numbers given: {matricules}).}} Check the student number and the date of birth, for example on a report card, then send a new request:} other {The details given could not be confirmed. You can check them and send a new request:}}\n{url}\n\nNeed help? Call the school on {phone}.\n\nLycée du Manengouba"
+        }
       }
     }
   },

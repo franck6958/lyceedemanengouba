@@ -1,3 +1,6 @@
+/** The site's official address, for links in messages. */
+export const SITE_URL = "https://lyceedumanengouba.vercel.app";
+
 /** Administrative identity, exactly as printed on the official report card. */
 export const SCHOOL = {
   nameFr: "LYCEE DU MANENGOUBA",

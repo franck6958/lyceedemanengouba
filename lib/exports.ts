@@ -10,7 +10,7 @@ export async function buildXlsx(
   rows: Record<string, string | number | null>[]
 ): Promise<Uint8Array<ArrayBuffer>> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "EDUMANENGOUBA";
+  workbook.creator = "LYMAN";
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet(sheetName.slice(0, 31));
@@ -54,7 +54,7 @@ export async function buildWorkbook(
   sheets: XlsxSheet[]
 ): Promise<Uint8Array<ArrayBuffer>> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "EDUMANENGOUBA";
+  workbook.creator = "LYMAN";
   workbook.created = new Date();
 
   for (const s of sheets) {

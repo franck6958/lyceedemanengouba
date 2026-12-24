@@ -23,13 +23,13 @@ export function presenceTemplate(
     const by = p.teacherName ? ` by ${p.teacherName}` : "";
     return {
       subject: `Present — ${p.studentName}`,
-      body: `Dear parent,\n\n${p.studentName} (${p.className}) was marked present on ${date}${by}.${p.corrected ? " This corrects the absence reported earlier." : ""}\n\n— EDUMANENGOUBA`,
+      body: `Dear parent,\n\n${p.studentName} (${p.className}) was marked present on ${date}${by}.${p.corrected ? " This corrects the absence reported earlier." : ""}\n\n— LYMAN`,
     };
   }
   const by = p.teacherName ? ` par ${p.teacherName}` : "";
   return {
     subject: `Présence — ${p.studentName}`,
-    body: `Bonjour,\n\nPrésence confirmée pour ${p.studentName} (${p.className}) le ${date}, appel fait${by || " par le lycée"}.${p.corrected ? " Ce message corrige l'absence signalée précédemment." : ""}\n\n— EDUMANENGOUBA`,
+    body: `Bonjour,\n\nPrésence confirmée pour ${p.studentName} (${p.className}) le ${date}, appel fait${by || " par le lycée"}.${p.corrected ? " Ce message corrige l'absence signalée précédemment." : ""}\n\n— LYMAN`,
   };
 }
 
@@ -42,13 +42,13 @@ export function absenceTemplate(
     const by = p.teacherName ? ` by ${p.teacherName}` : "";
     return {
       subject: `Absence recorded — ${p.studentName}`,
-      body: `Dear parent,\n\nAn absence was recorded for ${p.studentName} (${p.className}) on ${date}${by} — ${p.justified ? "justified" : "unjustified"}.\n\n— EDUMANENGOUBA`,
+      body: `Dear parent,\n\nAn absence was recorded for ${p.studentName} (${p.className}) on ${date}${by} — ${p.justified ? "justified" : "unjustified"}.\n\n— LYMAN`,
     };
   }
   const by = p.teacherName ? ` par ${p.teacherName}` : "";
   return {
     subject: `Absence enregistrée — ${p.studentName}`,
-    body: `Bonjour,\n\nUne absence a été enregistrée pour ${p.studentName} (${p.className}) le ${date}${by} — ${p.justified ? "justifiée" : "non justifiée"}.\n\n— EDUMANENGOUBA`,
+    body: `Bonjour,\n\nUne absence a été enregistrée pour ${p.studentName} (${p.className}) le ${date}${by} — ${p.justified ? "justifiée" : "non justifiée"}.\n\n— LYMAN`,
   };
 }
 
@@ -77,7 +77,7 @@ export function absenceHoursTemplate(
         cleared
           ? `The absence hours reported earlier for ${p.studentName} — ${p.termName} have been withdrawn.`
           : `Absence hours for ${p.studentName} — ${p.termName}: ${figures.join(", ")}.${p.corrected ? " This replaces the hours reported earlier." : ""}`
-      }\n\n— EDUMANENGOUBA`,
+      }\n\n— LYMAN`,
     };
   }
   const figures = [
@@ -90,7 +90,7 @@ export function absenceHoursTemplate(
       cleared
         ? `Les heures d'absence signalées précédemment pour ${p.studentName} — ${p.termName} ont été annulées.`
         : `Heures d'absence de ${p.studentName} — ${p.termName} : ${figures.join(", ")}.${p.corrected ? " Ce message remplace les heures signalées précédemment." : ""}`
-    }\n\n— EDUMANENGOUBA`,
+    }\n\n— LYMAN`,
   };
 }
 
@@ -109,12 +109,12 @@ export function resultsTemplate(
   if (locale === "en") {
     return {
       subject: `Report card available — ${p.studentName} (${p.termName})`,
-      body: `Dear parent,\n\nThe report card for ${p.studentName} — ${p.termName} is now available.\nAverage: ${average}/20 — Rank: ${rank}.\n\n— EDUMANENGOUBA`,
+      body: `Dear parent,\n\nThe report card for ${p.studentName} — ${p.termName} is now available.\nAverage: ${average}/20 — Rank: ${rank}.\n\n— LYMAN`,
     };
   }
   return {
     subject: `Bulletin disponible — ${p.studentName} (${p.termName})`,
-    body: `Bonjour,\n\nLe bulletin de ${p.studentName} — ${p.termName} est disponible.\nMoyenne : ${average}/20 — Rang : ${rank}.\n\n— EDUMANENGOUBA`,
+    body: `Bonjour,\n\nLe bulletin de ${p.studentName} — ${p.termName} est disponible.\nMoyenne : ${average}/20 — Rang : ${rank}.\n\n— LYMAN`,
   };
 }
 
@@ -126,12 +126,12 @@ export function paymentTemplate(
   if (locale === "en") {
     return {
       subject: `Payment received — ${p.studentName}`,
-      body: `Dear parent,\n\nWe confirm receipt of ${amount} for ${p.studentName} (receipt ${p.receiptNumber}).\n\n— EDUMANENGOUBA`,
+      body: `Dear parent,\n\nWe confirm receipt of ${amount} for ${p.studentName} (receipt ${p.receiptNumber}).\n\n— LYMAN`,
     };
   }
   return {
     subject: `Paiement enregistré — ${p.studentName}`,
-    body: `Bonjour,\n\nNous confirmons la réception de ${amount} pour ${p.studentName} (reçu ${p.receiptNumber}).\n\n— EDUMANENGOUBA`,
+    body: `Bonjour,\n\nNous confirmons la réception de ${amount} pour ${p.studentName} (reçu ${p.receiptNumber}).\n\n— LYMAN`,
   };
 }
 
@@ -143,12 +143,12 @@ export function feeReminderTemplate(
   if (locale === "en") {
     return {
       subject: `Overdue fees — ${p.studentName}`,
-      body: `Dear parent,\n\nThe fees for ${p.studentName} show an overdue balance of ${amount}. Please contact the bursar's office to regularise the situation.\n\n— EDUMANENGOUBA`,
+      body: `Dear parent,\n\nThe fees for ${p.studentName} show an overdue balance of ${amount}. Please contact the bursar's office to regularise the situation.\n\n— LYMAN`,
     };
   }
   return {
     subject: `Frais en retard — ${p.studentName}`,
-    body: `Bonjour,\n\nLes frais de ${p.studentName} présentent un solde en retard de ${amount}. Merci de vous rapprocher de l'intendance pour régulariser la situation.\n\n— EDUMANENGOUBA`,
+    body: `Bonjour,\n\nLes frais de ${p.studentName} présentent un solde en retard de ${amount}. Merci de vous rapprocher de l'intendance pour régulariser la situation.\n\n— LYMAN`,
   };
 }
 

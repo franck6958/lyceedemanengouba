@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "EDUMANENGOUBA — Lycée du Manengouba",
-    short_name: "EDUMANENGOUBA",
+    name: "LYMAN — Lycée du Manengouba",
+    short_name: "LYMAN",
     description:
       "Gestion scolaire bilingue du Lycée du Manengouba : notes, bulletins, vie scolaire, scolarité et communication.",
     start_url: "/dashboard",

@@ -449,7 +449,6 @@
     "invalid": "Invalid",
     "unmatched": "Ignored columns (not recognised): {cols}",
     "status": "Status",
-    "previewLimited": "Preview limited to the first {limit} rows; all will be imported.",
     "importCount": "Import {count} row(s)",
     "importing": "Importing...",
     "done": "{count} record(s) imported.",
@@ -673,7 +672,9 @@
     "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {page} of {total}"
+    "pageOf": "Page {page} of {total}",
+    "range": "{from}–{to} of {total, number}",
+    "pages": "List pages"
   },
   "discipline": {
     "title": "Student life",
@@ -1008,6 +1009,9 @@
     "paymentAdded": "Payment recorded (receipt {receipt})."
   },
   "staff": {
+    "name": "Name",
+    "search": "Search for a name, a position…",
+    "count": "{count, plural, =0 {No members} one {# member} other {# members}}",
     "title": "Staff",
     "new": "New staff member",
     "position": "Position",
@@ -1017,6 +1021,9 @@
     "createAccount": "Create user account"
   },
   "classes": {
+    "class": "Class",
+    "subject": "Subject",
+    "allSections": "All sections",
     "title": "Classes & Subjects",
     "newClass": "New class",
     "newSubject": "New subject",
@@ -1135,8 +1142,6 @@
       "search": "Search for a name or email",
       "allRoles": "All roles",
       "linkedTo": "Linked to",
-      "range": "{from}–{to} of {total, number}",
-      "pages": "List pages",
       "role": "Role",
       "sectionScope": "Section scope",
       "bothSections": "Both sections",

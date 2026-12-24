@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
+import { Pager, usePaged } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -62,6 +63,7 @@ export function StaffAssignmentsManager({
   const tClasses = useTranslations("classes");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
+  const { rows, pager } = usePaged(assignments);
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -95,7 +97,7 @@ export function StaffAssignmentsManager({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">{t("assignments")}</h3>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -180,14 +182,16 @@ export function StaffAssignmentsManager({
               </TableCell>
             </TableRow>
           )}
-          {assignments.map((a) => (
+          {rows.map((a) => (
             <TableRow key={`${a.classId}-${a.subjectId}`}>
               <TableCell className="font-medium">{a.class.name}</TableCell>
-              <TableCell>{a.subject.nameFr}</TableCell>
+              <TableCell className="whitespace-normal">{a.subject.nameFr}</TableCell>
               <TableCell className="text-right">
                 <Button
-                  size="sm"
+                  size="icon"
                   variant="ghost"
+                  className="text-destructive hover:text-destructive"
+                  aria-label={`${tCommon("delete")} : ${a.class.name}, ${a.subject.nameFr}`}
                   disabled={isPending}
                   onClick={() => handleRemove(a.subjectId, a.classId)}
                 >
@@ -198,6 +202,7 @@ export function StaffAssignmentsManager({
           ))}
         </TableBody>
       </Table>
+      {assignments.length > 0 && <Pager {...pager} />}
     </div>
   );
 }

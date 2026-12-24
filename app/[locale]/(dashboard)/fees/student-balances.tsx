@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
+import { Pager, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -29,7 +29,6 @@ export type StudentBalanceRow = {
   overdue: number;
 };
 
-const PAGE_SIZE = 25;
 const ALL = "all";
 
 const FILTERS = {
@@ -54,7 +53,6 @@ export function StudentBalances({
   const [query, setQuery] = useState("");
   const [classId, setClassId] = useState(ALL);
   const [filter, setFilter] = useState<Filter>("all");
-  const [page, setPage] = useState(1);
 
   const found = useMemo(() => {
     const words = fold(query).split(/\s+/).filter(Boolean);
@@ -66,10 +64,7 @@ export function StudentBalances({
   }, [rows, query, classId]);
   const matches = found.filter(FILTERS[filter]);
 
-  const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * PAGE_SIZE;
-  const pageItems = matches.slice(start, start + PAGE_SIZE);
+  const { rows: pageItems, toFirstPage, pager } = usePaged(matches);
   const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
 
   return (
@@ -87,7 +82,7 @@ export function StudentBalances({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setPage(1);
+              toFirstPage();
             }}
             className="h-11 pl-10"
           />
@@ -96,7 +91,7 @@ export function StudentBalances({
           value={classId}
           onValueChange={(value) => {
             setClassId(value);
-            setPage(1);
+            toFirstPage();
           }}
         >
           <SelectTrigger
@@ -124,7 +119,7 @@ export function StudentBalances({
             aria-pressed={filter === id}
             onClick={() => {
               setFilter(id);
-              setPage(1);
+              toFirstPage();
             }}
             className={cn(
               "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
@@ -225,31 +220,7 @@ export function StudentBalances({
         </ul>
       )}
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-xs text-muted-foreground">
-            {tCommon("pageOf", { page: safePage, total: totalPages })}
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setPage(safePage - 1)}
-              disabled={safePage <= 1}
-            >
-              <ChevronLeft className="size-4" />
-              {tCommon("previous")}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setPage(safePage + 1)}
-              disabled={safePage >= totalPages}
-            >
-              {tCommon("next")}
-              <ChevronRight className="size-4" />
-            </Button>
-          </div>
-        </div>
-      )}
+      {matches.length > 0 && <Pager {...pager} />}
     </div>
   );
 }

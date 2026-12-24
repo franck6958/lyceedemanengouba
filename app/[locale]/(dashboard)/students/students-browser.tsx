@@ -6,7 +6,6 @@ import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  ChevronLeft,
   ChevronRight,
   Pencil,
   School,
@@ -14,6 +13,7 @@ import {
   Trash2,
   UserRoundX,
 } from "lucide-react";
+import { Pager, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -47,7 +47,6 @@ export type StudentRow = {
 };
 export type ClassOption = { id: string; name: string; section: "FR" | "EN" };
 
-const PAGE_SIZE = 25;
 const ALL = "all";
 /** In place of a class: the students who are not enrolled this year. */
 const NOT_ENROLLED = "none";
@@ -67,7 +66,6 @@ export function StudentsBrowser({
   const tSections = useTranslations("sections");
   const params = useSearchParams();
   const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
 
   // In the address, so that coming back from a student returns to the class.
   const asked = params.get("class");
@@ -75,7 +73,7 @@ export function StudentsBrowser({
     asked === NOT_ENROLLED || classes.some((c) => c.id === asked) ? asked : null;
   const selected = classes.find((c) => c.id === classId);
   const choose = (id: string | null) => {
-    setPage(1);
+    toFirstPage();
     window.history.pushState(
       null,
       "",
@@ -108,9 +106,7 @@ export function StudentsBrowser({
   });
   const browsing = !classId && words.length === 0;
 
-  const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * PAGE_SIZE;
+  const { rows: pageItems, toFirstPage, pager } = usePaged(matches);
 
   const genders = (id: string) => {
     const own = byClass.get(id) ?? [];
@@ -136,7 +132,7 @@ export function StudentsBrowser({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setPage(1);
+              toFirstPage();
             }}
             className="h-11 pl-10"
           />
@@ -268,7 +264,7 @@ export function StudentsBrowser({
             <Empty text={tCommon("noResults")} />
           ) : (
             <StudentList
-              students={matches.slice(start, start + PAGE_SIZE)}
+              students={pageItems}
               classes={classes}
               classOf={(s) =>
                 classId
@@ -279,31 +275,7 @@ export function StudentsBrowser({
               canManage={canManage}
             />
           )}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-xs text-muted-foreground">
-                {tCommon("pageOf", { page: safePage, total: totalPages })}
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setPage(safePage - 1)}
-                  disabled={safePage <= 1}
-                >
-                  <ChevronLeft className="size-4" />
-                  {tCommon("previous")}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setPage(safePage + 1)}
-                  disabled={safePage >= totalPages}
-                >
-                  {tCommon("next")}
-                  <ChevronRight className="size-4" />
-                </Button>
-              </div>
-            </div>
-          )}
+          {matches.length > 0 && <Pager {...pager} />}
         </div>
       )}
     </div>

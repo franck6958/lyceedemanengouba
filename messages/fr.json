@@ -449,7 +449,6 @@
     "invalid": "Invalides",
     "unmatched": "Colonnes ignorées (non reconnues) : {cols}",
     "status": "Statut",
-    "previewLimited": "Aperçu limité aux {limit} premières lignes ; toutes seront importées.",
     "importCount": "Importer {count} ligne(s)",
     "importing": "Import en cours...",
     "done": "{count} enregistrement(s) importé(s).",
@@ -673,7 +672,9 @@
     "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
     "previous": "Précédent",
     "next": "Suivant",
-    "pageOf": "Page {page} sur {total}"
+    "pageOf": "Page {page} sur {total}",
+    "range": "{from}–{to} sur {total, number}",
+    "pages": "Pages de la liste"
   },
   "discipline": {
     "title": "Vie scolaire",
@@ -1008,6 +1009,9 @@
     "paymentAdded": "Versement enregistré (reçu {receipt})."
   },
   "staff": {
+    "name": "Nom",
+    "search": "Rechercher un nom, une fonction…",
+    "count": "{count, plural, =0 {Aucun membre} one {# membre} other {# membres}}",
     "title": "Personnel",
     "new": "Nouveau membre du personnel",
     "position": "Fonction",
@@ -1017,6 +1021,9 @@
     "createAccount": "Créer un compte utilisateur"
   },
   "classes": {
+    "class": "Classe",
+    "subject": "Matière",
+    "allSections": "Toutes les sections",
     "title": "Classes & Matières",
     "newClass": "Nouvelle classe",
     "newSubject": "Nouvelle matière",
@@ -1135,8 +1142,6 @@
       "search": "Rechercher un nom ou un e-mail",
       "allRoles": "Tous les rôles",
       "linkedTo": "Lié à",
-      "range": "{from}–{to} sur {total, number}",
-      "pages": "Pages de la liste",
       "role": "Rôle",
       "sectionScope": "Section rattachée",
       "bothSections": "Les deux sections",

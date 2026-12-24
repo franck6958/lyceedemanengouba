@@ -5,7 +5,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus, Users } from "lucide-react";
+import { ChevronRight, Plus, Users } from "lucide-react";
+import { LinkPending } from "@/components/link-pending";
+import { Pager, SearchField, usePaged } from "@/components/pager";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,20 +30,38 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
-import type { Staff } from "@/lib/generated/prisma/client";
+import { fold } from "@/lib/fold";
 import { staffSchema, type StaffValues } from "@/lib/validation/staff";
 import { createStaff } from "./actions";
+
+export type StaffRow = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  position: string | null;
+  phone: string | null;
+  email: string | null;
+};
 
 export function StaffManager({
   staff,
   canManage,
 }: {
-  staff: Staff[];
+  staff: StaffRow[];
   canManage: boolean;
 }) {
   const t = useTranslations("staff");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const matches = staff.filter((s) => {
+    const text = fold(
+      [s.lastName, s.firstName, s.position, s.phone, s.email].join(" ")
+    );
+    return words.every((w) => text.includes(w));
+  });
+  const { rows, toFirstPage, pager } = usePaged(matches);
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -64,13 +85,20 @@ export function StaffManager({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">{t("title")}</h3>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <SearchField
+          label={t("search")}
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            toFirstPage();
+          }}
+        />
         {canManage && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" variant="outline">
+              <Button className="h-11 md:ml-auto">
                 <Plus className="size-4" />
                 {t("new")}
               </Button>
@@ -131,38 +159,78 @@ export function StaffManager({
           </Dialog>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">
-        {tCommon("results", { count: staff.length })}
-      </p>
-      <Table>
+      <Table className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead>{t("title")}</TableHead>
-            <TableHead>{t("position")}</TableHead>
-            <TableHead>{t("phone")}</TableHead>
-            <TableHead>{t("email")}</TableHead>
+            <TableHead className="max-md:rounded-r-[0.875rem] md:w-[34%]">
+              {t("name")}
+            </TableHead>
+            <TableHead className="max-md:hidden">{t("position")}</TableHead>
+            <TableHead className="max-lg:rounded-r-[0.875rem] max-md:hidden">
+              {t("phone")}
+            </TableHead>
+            <TableHead className="max-lg:hidden md:w-[28%]">
+              {t("email")}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {staff.length === 0 && (
+          {rows.length === 0 && (
             <TableEmpty colSpan={4} icon={<Users />}>
               {tCommon("noResults")}
             </TableEmpty>
           )}
-          {staff.map((member) => (
+          {rows.map((member) => (
             <TableRow key={member.id}>
-              <TableCell className="font-medium">
-                <Link href={`/staff/${member.id}`} className="hover:underline">
-                  {member.lastName} {member.firstName}
+              <TableCell className="p-0 whitespace-normal">
+                <Link
+                  href={`/staff/${member.id}`}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 outline-none hover:text-brand-ink focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <span
+                    aria-hidden
+                    className="chip-aqua grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold"
+                  >
+                    {`${member.lastName.charAt(0)}${member.firstName.charAt(0)}`.toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold wrap-break-word">
+                      {member.lastName} {member.firstName}
+                    </span>
+                    {/* On a phone, the other columns fold under the name. */}
+                    <span className="block text-xs wrap-anywhere text-muted-foreground md:hidden">
+                      {[member.position, member.phone, member.email]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </span>
+                  <span className="text-muted-foreground">
+                    <LinkPending>
+                      <ChevronRight aria-hidden className="size-4" />
+                    </LinkPending>
+                  </span>
                 </Link>
               </TableCell>
-              <TableCell>{member.position}</TableCell>
-              <TableCell>{member.phone}</TableCell>
-              <TableCell>{member.email}</TableCell>
+              <TableCell className="whitespace-normal max-md:hidden">
+                {member.position ? (
+                  <Badge className="shrink whitespace-normal">
+                    {member.position}
+                  </Badge>
+                ) : (
+                  "—"
+                )}
+              </TableCell>
+              <TableCell className="tabular-nums max-md:hidden">
+                {member.phone || "—"}
+              </TableCell>
+              <TableCell className="whitespace-normal wrap-anywhere max-lg:hidden">
+                {member.email || "—"}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+      {matches.length > 0 && <Pager {...pager} />}
     </div>
   );
 }

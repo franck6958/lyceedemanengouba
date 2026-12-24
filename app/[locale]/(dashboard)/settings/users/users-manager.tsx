@@ -6,17 +6,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
-  ChevronLeft,
-  ChevronRight,
   KeyRound,
   Link2,
   LockOpen,
   MoreHorizontal,
   Plus,
-  Search,
   Trash2,
   UserCog,
 } from "lucide-react";
+import { Pager, SearchField, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,7 +89,6 @@ export type GuardianOption = {
 /** Roles whose account must be linked to a person to be usable. */
 const PORTAL_ROLES: UserRole[] = ["parent", "eleve"];
 
-const PAGE_SIZE = 10;
 const ALL = "all";
 
 const ROLE_TONES: Record<UserRole, string> = {
@@ -154,7 +151,6 @@ export function UsersManager({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>(ALL);
-  const [page, setPage] = useState(1);
   const [isPending, startTransition] = useTransition();
 
   const matches = useMemo(() => {
@@ -165,10 +161,7 @@ export function UsersManager({
       return words.every((w) => text.includes(w));
     });
   }, [users, query, roleFilter]);
-  // Deleting the last row of the last page must not leave an empty page.
-  const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * PAGE_SIZE;
+  const { rows, toFirstPage, pager } = usePaged(matches);
 
   const errorMessage = (code: string) => {
     switch (code) {
@@ -227,28 +220,19 @@ export function UsersManager({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <div className="relative flex-1 md:max-w-sm">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            type="search"
-            placeholder={t("search")}
-            aria-label={t("search")}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            className="h-11 pl-10"
-          />
-        </div>
+        <SearchField
+          label={t("search")}
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            toFirstPage();
+          }}
+        />
         <Select
           value={roleFilter}
           onValueChange={(value) => {
             setRoleFilter(value);
-            setPage(1);
+            toFirstPage();
           }}
         >
           <SelectTrigger
@@ -503,7 +487,7 @@ export function UsersManager({
               {tCommon("noResults")}
             </TableEmpty>
           )}
-          {matches.slice(start, start + PAGE_SIZE).map((u) => {
+          {rows.map((u) => {
             const badges = (
               <>
                 <Badge className={cn(ROLE_TONES[u.role], "text-foreground!")}>
@@ -589,103 +573,8 @@ export function UsersManager({
         </TableBody>
       </Table>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <p role="status" className="text-sm text-muted-foreground tabular-nums">
-          {matches.length > 0
-            ? t("range", {
-                from: start + 1,
-                to: Math.min(start + PAGE_SIZE, matches.length),
-                total: matches.length,
-              })
-            : tCommon("results", { count: 0 })}
-        </p>
-        {totalPages > 1 && (
-          <Pagination
-            page={safePage}
-            totalPages={totalPages}
-            onChange={setPage}
-          />
-        )}
-      </div>
+      <Pager {...pager} />
     </div>
-  );
-}
-
-/** First, last and nearby pages; null marks a gap. Always 7 slots at most. */
-function pageSlots(page: number, total: number): (number | null)[] {
-  const range = (from: number, to: number) =>
-    Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  if (total <= 7) return range(1, total);
-  if (page <= 4) return [...range(1, 5), null, total];
-  if (page >= total - 3) return [1, null, ...range(total - 4, total)];
-  return [1, null, page - 1, page, page + 1, null, total];
-}
-
-function Pagination({
-  page,
-  totalPages,
-  onChange,
-}: {
-  page: number;
-  totalPages: number;
-  onChange: (page: number) => void;
-}) {
-  const t = useTranslations("settings.users");
-  const tCommon = useTranslations("common");
-
-  return (
-    <nav
-      aria-label={t("pages")}
-      className="flex items-center gap-2 max-sm:w-full max-sm:justify-between"
-    >
-      <Button
-        variant="outline"
-        disabled={page <= 1}
-        onClick={() => onChange(page - 1)}
-      >
-        <ChevronLeft className="size-4" />
-        {tCommon("previous")}
-      </Button>
-      <span className="text-sm text-muted-foreground tabular-nums lg:hidden">
-        {page} / {totalPages}
-      </span>
-      <ul className="flex items-center gap-1 max-lg:hidden">
-        {pageSlots(page, totalPages).map((slot, i) => (
-          <li key={i} className="grid min-w-9 place-items-center">
-            {slot === null ? (
-              <span aria-hidden className="text-muted-foreground">
-                …
-              </span>
-            ) : (
-              <Button
-                variant="ghost"
-                aria-label={tCommon("pageOf", {
-                  page: slot,
-                  total: totalPages,
-                })}
-                aria-current={slot === page ? "page" : undefined}
-                onClick={() => onChange(slot)}
-                className={cn(
-                  "h-9 min-w-9 px-2 font-medium tabular-nums",
-                  slot === page &&
-                    "bg-brand-soft font-bold text-brand-ink hover:bg-brand-soft hover:text-brand-ink"
-                )}
-              >
-                {slot}
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
-      <Button
-        variant="outline"
-        disabled={page >= totalPages}
-        onClick={() => onChange(page + 1)}
-      >
-        {tCommon("next")}
-        <ChevronRight className="size-4" />
-      </Button>
-    </nav>
   );
 }
 

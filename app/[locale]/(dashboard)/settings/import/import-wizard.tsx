@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import Papa from "papaparse";
 import { Download, Upload, Check, TriangleAlert } from "lucide-react";
+import { Pager, usePaged } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -42,8 +43,6 @@ type ParsedRow = {
   error?: string;
 };
 
-const PREVIEW_LIMIT = 50;
-
 export function ImportWizard() {
   const t = useTranslations("import");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -51,6 +50,7 @@ export function ImportWizard() {
   const [fields, setFields] = useState<string[]>([]);
   const [unmatched, setUnmatched] = useState<string[]>([]);
   const [rows, setRows] = useState<ParsedRow[]>([]);
+  const preview = usePaged(rows);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -115,6 +115,7 @@ export function ImportWizard() {
       };
     });
     setRows(parsedRows);
+    preview.toFirstPage();
   };
 
   const downloadTemplate = () => {
@@ -208,45 +209,39 @@ export function ImportWizard() {
             </p>
           )}
 
-          <div className="overflow-x-auto rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-10">#</TableHead>
-                  {fields.map((f) => (
-                    <TableHead key={f}>{fieldLabel(f)}</TableHead>
-                  ))}
-                  <TableHead>{t("status")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.slice(0, PREVIEW_LIMIT).map((r) => (
-                  <TableRow key={r.line} className={r.valid ? "" : "bg-destructive/5"}>
-                    <TableCell className="text-muted-foreground">{r.line}</TableCell>
-                    {fields.map((f) => (
-                      <TableCell key={f}>{r.data[f] || "—"}</TableCell>
-                    ))}
-                    <TableCell>
-                      {r.valid ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                          <Check className="size-3.5" />
-                        </span>
-                      ) : (
-                        <span className="text-xs text-destructive">
-                          {translateError(r.error ?? "invalid")}
-                        </span>
-                      )}
-                    </TableCell>
-                  </TableRow>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-10">#</TableHead>
+                {fields.map((f) => (
+                  <TableHead key={f}>{fieldLabel(f)}</TableHead>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
-          {rows.length > PREVIEW_LIMIT && (
-            <p className="text-xs text-muted-foreground">
-              {t("previewLimited", { limit: PREVIEW_LIMIT })}
-            </p>
-          )}
+                <TableHead>{t("status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {preview.rows.map((r) => (
+                <TableRow key={r.line} className={r.valid ? "" : "bg-destructive/5"}>
+                  <TableCell className="text-muted-foreground">{r.line}</TableCell>
+                  {fields.map((f) => (
+                    <TableCell key={f}>{r.data[f] || "—"}</TableCell>
+                  ))}
+                  <TableCell>
+                    {r.valid ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <Check className="size-3.5" />
+                      </span>
+                    ) : (
+                      <span className="text-xs text-destructive">
+                        {translateError(r.error ?? "invalid")}
+                      </span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Pager {...preview.pager} />
 
           <div>
             <Button

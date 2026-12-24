@@ -1,11 +1,8 @@
 import { notFound } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ArrowLeft } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { GradeEntryGrid } from "./grade-entry-grid";
@@ -18,7 +15,9 @@ export default async function GradeEntryPage({
   const { classId, subjectId, sequenceId } = await params;
   const profile = await requireRole("super_admin", "direction", "enseignant");
 
-  const [klass, subject, sequence] = await Promise.all([
+  const [t, locale, klass, subject, sequence] = await Promise.all([
+    getTranslations("gradeEntry"),
+    getLocale(),
     prisma.class.findFirst({
       where: { id: classId, establishmentId: profile.establishmentId },
     }),
@@ -44,7 +43,10 @@ export default async function GradeEntryPage({
     prisma.enrollment.findMany({
       where: { classId, status: "active" },
       include: { student: true },
-      orderBy: { student: { lastName: "asc" } },
+      orderBy: [
+        { student: { lastName: "asc" } },
+        { student: { firstName: "asc" } },
+      ],
     }),
     prisma.grade.findMany({ where: { classId, subjectId, sequenceId } }),
   ]);
@@ -53,28 +55,40 @@ export default async function GradeEntryPage({
     grades.map((g) => [g.studentId, Number(g.score)])
   );
 
+  const scope = { class: classId, sequence: sequenceId };
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {klass.name} · {subject.nameFr}
-        </CardTitle>
-        <CardDescription>
-          {sequence.term.name} · {sequence.name}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <GradeEntryGrid
-          classId={classId}
-          subjectId={subjectId}
-          sequenceId={sequenceId}
-          students={enrollments.map((e) => ({
-            id: e.student.id,
-            name: `${e.student.lastName} ${e.student.firstName}`,
-            score: scoreByStudent.get(e.student.id) ?? null,
-          }))}
-        />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-6">
+      <section className="rounded-2xl border bg-grad-soft p-5 sm:p-6">
+        <Link
+          href={`/grades?${new URLSearchParams(scope)}`}
+          className="mb-3 inline-flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft aria-hidden className="size-4" />
+          {t("back")}
+        </Link>
+        <h1 className="text-2xl font-bold tracking-tight wrap-break-word sm:text-3xl">
+          {locale === "en" ? subject.nameEn : subject.nameFr}
+        </h1>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {[klass.name, sequence.term.name, sequence.name].map((text) => (
+            <Badge key={text} variant="outline" className="bg-card px-3 py-1">
+              {text}
+            </Badge>
+          ))}
+        </div>
+      </section>
+      <GradeEntryGrid
+        classId={classId}
+        subjectId={subjectId}
+        sequenceId={sequenceId}
+        students={enrollments.map((e) => ({
+          id: e.student.id,
+          name: `${e.student.lastName} ${e.student.firstName}`,
+          matricule: e.student.matricule,
+          score: scoreByStudent.get(e.student.id) ?? null,
+        }))}
+      />
+    </div>
   );
 }

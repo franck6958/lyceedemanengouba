@@ -1,20 +1,30 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { type KeyboardEvent, useEffect, useState, useTransition } from "react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { LoaderCircle, Save } from "lucide-react";
+import { RingGauge } from "@/components/ring-gauge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { saveGrades } from "../../../actions";
 
-type StudentRow = { id: string; name: string; score: number | null };
+type StudentRow = {
+  id: string;
+  name: string;
+  matricule: string;
+  score: number | null;
+};
+
+/** What was typed, with a comma or a point; undefined if it is not a grade. */
+function parseScore(text: string): number | null | undefined {
+  const raw = text.trim().replace(",", ".");
+  if (raw === "") return null;
+  if (!/^\d{1,2}(\.\d{0,2})?$/.test(raw)) return undefined;
+  const score = Number(raw);
+  return score <= 20 ? score : undefined;
+}
 
 export function GradeEntryGrid({
   classId,
@@ -27,73 +37,250 @@ export function GradeEntryGrid({
   sequenceId: string;
   students: StudentRow[];
 }) {
-  const [scores, setScores] = useState<Record<string, string>>(
-    Object.fromEntries(students.map((s) => [s.id, s.score?.toString() ?? ""]))
-  );
+  const t = useTranslations("gradeEntry");
+  const locale = useLocale();
+  const format = useFormatter();
   const [isPending, startTransition] = useTransition();
+  const [saved, setSaved] = useState<Record<string, number | null>>(() =>
+    Object.fromEntries(students.map((s) => [s.id, s.score]))
+  );
+  const [typed, setTyped] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      students.map((s) => [
+        s.id,
+        s.score === null
+          ? ""
+          : String(s.score).replace(".", locale === "fr" ? "," : "."),
+      ])
+    )
+  );
 
-  const handleSave = () => {
+  const rows = students.map((s) => {
+    const score = parseScore(typed[s.id]);
+    return { ...s, score, changed: score !== saved[s.id] };
+  });
+  const invalid = rows.filter((r) => r.score === undefined).length;
+  const changed = rows.filter((r) => r.changed);
+  const unsaved = changed.length > 0;
+  const scores = rows.flatMap((r) =>
+    typeof r.score === "number" ? [r.score] : []
+  );
+  const number = (n: number) =>
+    format.number(n, { maximumFractionDigits: 2 });
+
+  // Leaving with grades that were typed but not saved would lose them.
+  useEffect(() => {
+    if (!unsaved) return;
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.("a[href]");
+      if (!link || link.getAttribute("target") === "_blank") return;
+      if (!window.confirm(t("leave"))) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [unsaved, t]);
+
+  const save = () =>
     startTransition(async () => {
-      const grades = students.map((s) => {
-        const raw = scores[s.id];
-        const score = raw === "" || raw === undefined ? null : Number(raw);
-        return {
-          student_id: s.id,
-          score: score === null || Number.isNaN(score) ? null : score,
-        };
-      });
+      const sent = changed.map((r) => ({
+        student_id: r.id,
+        score: r.score ?? null,
+      }));
       const result = await saveGrades({
         class_id: classId,
         subject_id: subjectId,
         sequence_id: sequenceId,
-        grades,
+        grades: sent,
       });
-      if (result?.error) toast.error(result.error);
-      else toast.success("Notes enregistrées.");
+      if (result.error) {
+        toast.error(t("error"));
+        return;
+      }
+      setSaved((all) => ({
+        ...all,
+        ...Object.fromEntries(sent.map((g) => [g.student_id, g.score])),
+      }));
+      toast.success(t("saved"));
     });
+
+  // Enter and the arrows go from student to student, as in a spreadsheet.
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>, index: number) => {
+    const step =
+      e.key === "Enter" || e.key === "ArrowDown"
+        ? 1
+        : e.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (step === 0) return;
+    e.preventDefault();
+    const next = document.getElementById(
+      `score-${students[index + step]?.id}`
+    ) as HTMLInputElement | null;
+    next?.focus();
+    next?.select();
   };
 
+  if (students.length === 0) {
+    return (
+      <p className="rounded-2xl border bg-card px-6 py-10 text-center text-sm text-muted-foreground shadow-sm">
+        {t("noStudent")}
+      </p>
+    );
+  }
+
+  const figures = [
+    {
+      label: t("average"),
+      value: scores.length
+        ? number(scores.reduce((sum, n) => sum + n, 0) / scores.length)
+        : "–",
+    },
+    {
+      label: t("passed"),
+      value: scores.length
+        ? `${scores.filter((n) => n >= 10).length} / ${scores.length}`
+        : "–",
+    },
+    {
+      label: t("highest"),
+      value: scores.length ? number(Math.max(...scores)) : "–",
+    },
+    {
+      label: t("lowest"),
+      value: scores.length ? number(Math.min(...scores)) : "–",
+    },
+  ];
+
   return (
-    <div className="flex flex-col gap-4">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Élève</TableHead>
-            <TableHead className="w-32">Note /20</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {students.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={2} className="text-center text-muted-foreground">
-                Aucun élève inscrit dans cette classe.
-              </TableCell>
-            </TableRow>
-          )}
-          {students.map((s) => (
-            <TableRow key={s.id}>
-              <TableCell className="font-medium">{s.name}</TableCell>
-              <TableCell>
-                <Input
-                  type="number"
-                  min={0}
-                  max={20}
-                  step="0.25"
-                  value={scores[s.id] ?? ""}
-                  onChange={(e) =>
-                    setScores((prev) => ({ ...prev, [s.id]: e.target.value }))
-                  }
-                  className="w-24"
-                />
-              </TableCell>
-            </TableRow>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <section className="flex items-center gap-5 rounded-2xl bg-hero p-5 text-white shadow-sm lg:sticky lg:top-24 lg:order-last lg:flex-col lg:items-stretch lg:p-6">
+        <div className="lg:self-center">
+          <RingGauge percent={(scores.length / students.length) * 100}>
+            <span className="text-3xl font-bold tracking-tight tabular-nums">
+              {scores.length}
+            </span>
+            <span className="text-sm text-white/80">
+              {t("outOf", { total: students.length })}
+            </span>
+          </RingGauge>
+        </div>
+        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-3 sm:max-lg:grid-cols-4">
+          {figures.map(({ label, value }) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-xs text-white/80">{label}</dt>
+              <dd className="mt-0.5 text-lg font-bold tracking-tight tabular-nums">
+                {value}
+              </dd>
+            </div>
           ))}
-        </TableBody>
-      </Table>
-      <div>
-        <Button onClick={handleSave} disabled={isPending || students.length === 0}>
-          Enregistrer
-        </Button>
+        </dl>
+      </section>
+
+      <div className="flex min-w-0 flex-col gap-4">
+        <ol className="divide-y rounded-2xl border bg-card shadow-sm">
+          {rows.map((r, i) => (
+            <li
+              key={r.id}
+              className="flex items-center gap-3 px-4 py-2.5 transition-colors focus-within:bg-brand-soft sm:px-5"
+            >
+              <span
+                aria-hidden
+                className="w-6 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
+              >
+                {i + 1}
+              </span>
+              <label htmlFor={`score-${r.id}`} className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold wrap-break-word">
+                  {r.name}
+                </span>
+                <span
+                  id={`note-${r.id}`}
+                  className={cn(
+                    "block text-xs",
+                    r.score === undefined
+                      ? "font-medium text-destructive"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {r.score === undefined ? t("invalid") : r.matricule}
+                </span>
+              </label>
+              {r.changed && r.score !== undefined && (
+                <span
+                  aria-hidden
+                  title={t("unsaved", { count: 1 })}
+                  className="size-2 shrink-0 rounded-full bg-warning"
+                />
+              )}
+              <span className="flex shrink-0 items-center gap-2">
+                <Input
+                  id={`score-${r.id}`}
+                  // Not a number field: scrolling over it would change grades.
+                  inputMode="decimal"
+                  autoComplete="off"
+                  maxLength={5}
+                  value={typed[r.id]}
+                  aria-invalid={r.score === undefined}
+                  aria-describedby={`note-${r.id}`}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    setTyped((all) => ({ ...all, [r.id]: value }));
+                  }}
+                  onKeyDown={(e) => onKeyDown(e, i)}
+                  className={cn(
+                    "h-11 w-20 bg-card text-center text-base font-bold tabular-nums",
+                    typeof r.score === "number" &&
+                      r.score < 10 &&
+                      "text-destructive"
+                  )}
+                />
+                <span aria-hidden className="text-sm text-muted-foreground">
+                  / 20
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 pl-4 shadow-lg lg:bottom-4">
+          <div className="min-w-0 text-sm">
+            <p className="font-bold">
+              {t("progress", { done: scores.length, total: students.length })}
+            </p>
+            <p
+              role="status"
+              className={cn(
+                "text-xs",
+                invalid > 0
+                  ? "text-destructive"
+                  : unsaved
+                    ? "text-warning"
+                    : "text-muted-foreground"
+              )}
+            >
+              {invalid > 0
+                ? t("invalidCount", { count: invalid })
+                : unsaved
+                  ? t("unsaved", { count: changed.length })
+                  : t("upToDate")}
+            </p>
+          </div>
+          <Button
+            onClick={save}
+            disabled={isPending || !unsaved || invalid > 0}
+          >
+            {isPending ? <LoaderCircle className="animate-spin" /> : <Save />}
+            {t("save")}
+          </Button>
+        </div>
       </div>
     </div>
   );

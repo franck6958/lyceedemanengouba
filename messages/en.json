@@ -1059,6 +1059,31 @@
     "error": "Something went wrong. Please try again.",
     "noYear": "Set the current school year in Administration > School before creating terms."
   },
+  "gradeEntry": {
+    "title": "Grade entry",
+    "subtitle": "Choose the class and the sequence, then open a subject.",
+    "class": "Class",
+    "noClass": "No class or subject to grade yet.",
+    "noSequence": "No sequence has been set for this section yet.",
+    "noSubject": "No subject in this class.",
+    "progress": "{done} of {total} grades entered",
+    "allEntered": "All grades entered",
+    "back": "Back to grade entry",
+    "outOf": "of {total} grades",
+    "average": "Average",
+    "passed": "10 and above",
+    "highest": "Highest",
+    "lowest": "Lowest",
+    "invalid": "From 0 to 20, up to 2 decimals",
+    "invalidCount": "{count, plural, one {# grade to correct} other {# grades to correct}}",
+    "unsaved": "{count, plural, one {# grade to save} other {# grades to save}}",
+    "upToDate": "Everything is saved",
+    "save": "Save",
+    "saved": "Grades saved.",
+    "error": "The grades could not be saved. Please try again.",
+    "leave": "Some grades are not saved. Leave anyway?",
+    "noStudent": "No student enrolled in this class."
+  },
   "settings": {
     "establishment": {
       "title": "School",

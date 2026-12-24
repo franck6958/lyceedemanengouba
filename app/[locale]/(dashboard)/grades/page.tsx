@@ -5,17 +5,22 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { ClassReportCards } from "@/components/class-report-cards";
 import { TermsManager } from "./terms-manager";
-import { GradeEntryPicker } from "./grade-entry-picker";
+import { type EntryClass, GradeEntryPicker } from "./grade-entry-picker";
 
 export default async function GradesPage() {
   const profile = await requireRole("super_admin", "direction", "enseignant");
 
-  const t = await getTranslations("terms");
+  const [t, tEntry, locale] = await Promise.all([
+    getTranslations("terms"),
+    getTranslations("gradeEntry"),
+    getLocale(),
+  ]);
 
   const currentYear = await prisma.schoolYear.findFirst({
     where: { establishmentId: profile.establishmentId, isCurrent: true },
@@ -38,26 +43,53 @@ export default async function GradesPage() {
       : Promise.resolve([]),
   ]);
 
-  let pairs: { class: { id: string; name: string; sectionId: string }; subject: { id: string; nameFr: string } }[] = [];
-
-  if (profile.role === "enseignant") {
-    const assignments = await prisma.staffAssignment.findMany({
-      where: { staffId: profile.staffId ?? "" },
-      include: { class: true, subject: true },
+  // A teacher enters grades for their own subjects, the direction for all.
+  const isTeacher = profile.role === "enseignant";
+  const thisYear = { schoolYearId: currentYear?.id ?? "" };
+  const classFields = {
+    id: true,
+    name: true,
+    section: { select: { code: true } },
+    _count: { select: { enrollments: { where: { status: "active" } } } },
+  } satisfies Prisma.ClassSelect;
+  const pairs = isTeacher
+    ? await prisma.staffAssignment.findMany({
+        where: { staffId: profile.staffId ?? "", class: thisYear },
+        select: { class: { select: classFields }, subject: true },
+      })
+    : await prisma.classSubject.findMany({
+        where: { class: thisYear },
+        select: { class: { select: classFields }, subject: true },
+      });
+  const entryClasses = new Map<string, EntryClass>();
+  for (const { class: c, subject } of pairs) {
+    const entry = entryClasses.get(c.id) ?? {
+      id: c.id,
+      name: c.name,
+      section: c.section.code,
+      students: c._count.enrollments,
+      subjects: [],
+    };
+    entry.subjects.push({
+      id: subject.id,
+      name: locale === "en" ? subject.nameEn : subject.nameFr,
     });
-    pairs = assignments.map((a) => ({ class: a.class, subject: a.subject }));
-  } else if (currentYear) {
-    const classes = await prisma.class.findMany({
-      where: { schoolYearId: currentYear.id },
-      include: { classSubjects: { include: { subject: true } } },
-    });
-    pairs = classes.flatMap((c) =>
-      c.classSubjects.map((cs) => ({
-        class: { id: c.id, name: c.name, sectionId: c.sectionId },
-        subject: cs.subject,
-      }))
-    );
+    entryClasses.set(c.id, entry);
   }
+  const byName = (a: { name: string }, b: { name: string }) =>
+    a.name.localeCompare(b.name, locale);
+  const classes = [...entryClasses.values()].sort(byName);
+  classes.forEach((c) => c.subjects.sort(byName));
+
+  const gradeCounts = await prisma.grade.groupBy({
+    by: ["classId", "subjectId", "sequenceId"],
+    where: {
+      classId: { in: classes.map((c) => c.id) },
+      // The students of the grid: not those who have left.
+      student: { enrollments: { some: { ...thisYear, status: "active" } } },
+    },
+    _count: true,
+  });
 
   // Classes this teacher is the main teacher of.
   const mainClasses =
@@ -112,10 +144,25 @@ export default async function GradesPage() {
       )}
       <Card>
         <CardHeader>
-          <CardTitle>Saisie des notes</CardTitle>
+          <CardTitle>{tEntry("title")}</CardTitle>
+          <CardDescription>{tEntry("subtitle")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <GradeEntryPicker pairs={pairs} terms={terms} />
+          <GradeEntryPicker
+            classes={classes}
+            terms={terms.map((term) => ({
+              id: term.id,
+              name: term.name,
+              section: term.section.code,
+              sequences: term.sequences.map(({ id, name }) => ({ id, name })),
+            }))}
+            entered={Object.fromEntries(
+              gradeCounts.map((g) => [
+                `${g.classId}:${g.subjectId}:${g.sequenceId}`,
+                g._count,
+              ])
+            )}
+          />
         </CardContent>
       </Card>
     </div>

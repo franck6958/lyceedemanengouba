@@ -1059,6 +1059,31 @@
     "error": "Action impossible. Veuillez réessayer.",
     "noYear": "Définissez l'année scolaire en cours dans Administration > Établissement avant de créer des trimestres."
   },
+  "gradeEntry": {
+    "title": "Saisie des notes",
+    "subtitle": "Choisissez la classe et la séquence, puis ouvrez une matière.",
+    "class": "Classe",
+    "noClass": "Aucune classe ni matière à noter pour le moment.",
+    "noSequence": "Aucune séquence n'est encore définie pour cette section.",
+    "noSubject": "Aucune matière dans cette classe.",
+    "progress": "{done} {done, plural, one {note saisie} other {notes saisies}} sur {total}",
+    "allEntered": "Toutes les notes sont saisies",
+    "back": "Retour à la saisie des notes",
+    "outOf": "notes sur {total}",
+    "average": "Moyenne",
+    "passed": "10 et plus",
+    "highest": "Plus haute",
+    "lowest": "Plus basse",
+    "invalid": "Entre 0 et 20, 2 décimales au plus",
+    "invalidCount": "{count, plural, one {# note à corriger} other {# notes à corriger}}",
+    "unsaved": "{count, plural, one {# note à enregistrer} other {# notes à enregistrer}}",
+    "upToDate": "Tout est enregistré",
+    "save": "Enregistrer",
+    "saved": "Notes enregistrées.",
+    "error": "Les notes n'ont pas pu être enregistrées. Veuillez réessayer.",
+    "leave": "Des notes ne sont pas enregistrées. Quitter quand même ?",
+    "noStudent": "Aucun élève inscrit dans cette classe."
+  },
   "settings": {
     "establishment": {
       "title": "Établissement",

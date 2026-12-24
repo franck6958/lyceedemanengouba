@@ -108,8 +108,20 @@ export async function saveGrades(values: GradesBatchValues) {
   }
 
   try {
-    await prisma.$transaction(
-      parsed.data.grades
+    // A grade sent empty was cleared: it no longer counts in the averages.
+    const cleared = parsed.data.grades
+      .filter((g) => g.score === null)
+      .map((g) => g.student_id);
+    await prisma.$transaction([
+      prisma.grade.deleteMany({
+        where: {
+          studentId: { in: cleared },
+          classId: parsed.data.class_id,
+          subjectId: parsed.data.subject_id,
+          sequenceId: parsed.data.sequence_id,
+        },
+      }),
+      ...parsed.data.grades
         .filter((g) => g.score !== null)
         .map((g) =>
           prisma.grade.upsert({
@@ -133,8 +145,8 @@ export async function saveGrades(values: GradesBatchValues) {
               enteredById: profile.staffId,
             },
           })
-        )
-    );
+        ),
+    ]);
   } catch (error) {
     return { error: error instanceof Error ? error.message : "unknown" };
   }

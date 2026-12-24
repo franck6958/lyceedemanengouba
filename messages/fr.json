@@ -866,6 +866,8 @@
       "totalPaid": "Total versé",
       "balance": "Solde restant",
       "credit": "Avance versée",
+      "dueOn": "À payer au plus tard le {date}",
+      "remaining": "Reste {amount}",
       "paidShare": "{percent} % des frais réglés",
       "settled": "Tous les frais sont réglés.",
       "category": "Catégorie",

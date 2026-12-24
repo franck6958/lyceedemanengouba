@@ -86,6 +86,8 @@ export type InstallmentRow = {
   id: string;
   label: string;
   amount: number;
+  /** What is left once earlier installments are covered. */
+  remaining: number;
   dueDate: Date;
   covered: boolean;
   overdue: boolean;
@@ -120,16 +122,16 @@ export async function getStudentInstallments(
     cumulative += inst.amount;
     const covered = totalPaid >= cumulative;
     const overdue = !covered && new Date(inst.dueDate) < today;
-    if (overdue) {
-      overdueAmount += Math.max(
-        0,
-        Math.min(inst.amount, cumulative - totalPaid)
-      );
-    }
+    const remaining = Math.max(
+      0,
+      Math.min(inst.amount, cumulative - totalPaid)
+    );
+    if (overdue) overdueAmount += remaining;
     return {
       id: inst.id,
       label: inst.label,
       amount: inst.amount,
+      remaining,
       dueDate: inst.dueDate,
       covered,
       overdue,

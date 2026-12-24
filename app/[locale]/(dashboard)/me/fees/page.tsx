@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { resolvePortalContext } from "@/lib/portal";
-import { computeStudentBalance } from "@/lib/fees";
+import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
 import { FeesView } from "./fees-view";
@@ -36,12 +36,15 @@ export default async function MyFeesPage({
     );
   }
 
-  const balance = await computeStudentBalance(active.id, currentYear.id);
+  const [balance, installments] = await Promise.all([
+    computeStudentBalance(active.id, currentYear.id),
+    getStudentInstallments(active.id, currentYear.id),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
       {header}
-      <FeesView {...balance} />
+      <FeesView {...balance} installments={installments} />
     </div>
   );
 }

@@ -866,6 +866,8 @@
       "totalPaid": "Total paid",
       "balance": "Outstanding balance",
       "credit": "Paid in advance",
+      "dueOn": "Due by {date}",
+      "remaining": "{amount} left",
       "paidShare": "{percent}% of fees paid",
       "settled": "All fees are paid.",
       "category": "Category",

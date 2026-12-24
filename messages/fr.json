@@ -405,6 +405,7 @@
     "error": "Action impossible. Veuillez réessayer.",
     "confirmDelete": "Supprimer ce cours ?",
     "today": "Aujourd'hui",
+    "now": "En cours",
     "break": "Pause",
     "noLessonDay": "Aucun cours ce jour-là.",
     "delete": "Supprimer",

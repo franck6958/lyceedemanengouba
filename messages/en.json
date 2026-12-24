@@ -405,6 +405,7 @@
     "error": "Action failed. Please try again.",
     "confirmDelete": "Delete this lesson?",
     "today": "Today",
+    "now": "Now",
     "break": "Break",
     "noLessonDay": "No lessons on this day.",
     "delete": "Delete",

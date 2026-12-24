@@ -1,8 +1,8 @@
 "use client";
 
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { DoorOpen, Trash2, UserRound, Users } from "lucide-react";
+import { BookOpen, DoorOpen, Trash2, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type GridLesson = {
@@ -20,7 +20,7 @@ const PX_PER_MINUTE = 1.5;
 /** Hour labels closer than this would overlap. */
 const MIN_LABEL_GAP = 18;
 
-/** One hue per subject; mixed into the card colour so both themes work. */
+/** One hue per subject (or class); mixed into the card colour so both themes work. */
 const HUES = [
   "#a978fa",
   "#14b8a6",
@@ -46,14 +46,20 @@ const tint = (hue: string): CSSProperties => ({
   borderColor: `color-mix(in srgb, ${hue} 38%, var(--card))`,
 });
 
-/** 1 = Monday … 7 = Sunday, at the school. */
-function schoolDay() {
-  const name = new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    timeZone: "Africa/Douala",
-  }).format(new Date());
-  return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(name) + 1;
-}
+/** The time at the school (UTC+1 all year round), as "day|HH:MM". */
+const readClock = () => {
+  const local = new Date(Date.now() + 60 * 60 * 1000);
+  return `${local.getUTCDay()}|${local.toISOString().slice(11, 16)}`;
+};
+const watchClock = (onChange: () => void) => {
+  const timer = setInterval(onChange, 20_000);
+  return () => clearInterval(timer);
+};
+/** Unknown while the server renders: the page may be shown much later. */
+const noClock = () => "";
+
+const capitalize = (text: string) =>
+  text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 /** Overlapping lessons share the column width instead of hiding each other. */
 function placeInLanes(items: GridLesson[]) {
@@ -109,8 +115,8 @@ export function TimetableGrid({
   showClass?: boolean;
 }) {
   const t = useTranslations("timetable");
-  const [today] = useState(schoolDay);
-  const [picked, setPicked] = useState(today);
+  const clock = useSyncExternalStore(watchClock, readClock, noClock);
+  const [picked, setPicked] = useState<number | null>(null);
 
   if (lessons.length === 0) {
     return (
@@ -119,6 +125,11 @@ export function TimetableGrid({
       </p>
     );
   }
+
+  const [weekday, time = ""] = clock.split("|");
+  const today = clock ? Number(weekday) : null;
+  const isNow = (l: GridLesson) =>
+    l.dayOfWeek === today && l.startTime <= time && time < l.endTime;
 
   // Saturday only takes up room when the class actually has lessons then.
   const days = dayLabels
@@ -130,16 +141,20 @@ export function TimetableGrid({
         .sort((a, b) => a.startTime.localeCompare(b.startTime)),
     }))
     .filter(({ day, items }) => day < 6 || items.length > 0);
-  const selected = days.find((d) => d.day === picked) ?? days[0];
+  const selected = days.find((d) => d.day === (picked ?? today)) ?? days[0];
 
-  const subjects = [...new Set(lessons.map((l) => l.subject))].sort();
-  const hueOf = (l: GridLesson) =>
-    HUES[subjects.indexOf(l.subject) % HUES.length];
+  // A class reads its week by subject, a teacher reads it by class.
+  const byClass = (l: GridLesson) => showClass && !!l.className;
+  const nameOf = (l: GridLesson) =>
+    byClass(l) ? l.className! : capitalize(l.subject);
+  const names = [...new Set(lessons.map(nameOf))].sort();
+  const hueOf = (l: GridLesson) => HUES[names.indexOf(nameOf(l)) % HUES.length];
 
   const dayStart = Math.min(...lessons.map((l) => toMinutes(l.startTime)));
   const dayEnd = Math.max(...lessons.map((l) => toMinutes(l.endTime)));
   const offset = (minutes: number) => (minutes - dayStart) * PX_PER_MINUTE;
   const breaks = findBreaks(lessons);
+  const now = time ? toMinutes(time) : -1;
 
   const marks: string[] = [];
   for (const time of [
@@ -226,14 +241,17 @@ export function TimetableGrid({
                   <p className="text-muted-foreground">{l.endTime}</p>
                 </div>
                 <div
-                  className="flex min-w-0 flex-1 items-start justify-between gap-2 rounded-xl border p-3"
+                  className={cn(
+                    "flex min-w-0 flex-1 items-start justify-between gap-2 rounded-xl border p-3",
+                    isNow(l) && "ring-2 ring-brand-ink"
+                  )}
                   style={tint(hueOf(l))}
                 >
                   <div className="min-w-0">
-                    <p className="font-semibold first-letter:uppercase">{l.subject}</p>
+                    <p className="font-semibold">{nameOf(l)}</p>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
-                      {showClass && l.className && (
-                        <Detail icon={Users} text={l.className} />
+                      {byClass(l) && (
+                        <Detail icon={BookOpen} text={capitalize(l.subject)} />
                       )}
                       {l.room && <Detail icon={DoorOpen} text={l.room} />}
                       {l.teacher && (
@@ -241,6 +259,11 @@ export function TimetableGrid({
                       )}
                     </div>
                   </div>
+                  {isNow(l) && (
+                    <span className="shrink-0 rounded-full bg-brand-ink px-2.5 py-0.5 text-xs font-medium text-card">
+                      {t("now")}
+                    </span>
+                  )}
                   {deleteButton(l)}
                 </div>
               </li>
@@ -259,7 +282,7 @@ export function TimetableGrid({
               aria-current={day === today ? "date" : undefined}
               className={cn(
                 "rounded-lg py-2 text-center text-sm font-semibold",
-                day === today && "bg-brand-soft text-brand-ink"
+                day === today && "bg-brand-ink text-card"
               )}
             >
               {label}
@@ -303,19 +326,22 @@ export function TimetableGrid({
                 const height =
                   (toMinutes(l.endTime) - start) * PX_PER_MINUTE - 4;
                 const tall = height >= 110;
-                const who = showClass ? l.className : l.teacher;
+                const who = byClass(l) ? capitalize(l.subject) : l.teacher;
                 return (
                   <li
                     key={l.id}
                     title={[
                       `${l.startTime}–${l.endTime}`,
-                      l.subject,
+                      nameOf(l),
                       who,
                       l.room,
                     ]
                       .filter(Boolean)
                       .join("\n")}
-                    className="absolute flex flex-col overflow-hidden wrap-break-word hyphens-auto rounded-lg border px-2.5 py-1.5 text-xs leading-4"
+                    className={cn(
+                      "absolute flex flex-col overflow-hidden wrap-break-word hyphens-auto rounded-lg border px-2.5 py-1.5 text-xs leading-4",
+                      isNow(l) && "ring-2 ring-brand-ink"
+                    )}
                     style={{
                       ...tint(hueOf(l)),
                       top: offset(start) + 2,
@@ -332,7 +358,7 @@ export function TimetableGrid({
                     </div>
                     <p
                       className={cn(
-                        "shrink-0 font-semibold text-foreground first-letter:uppercase",
+                        "shrink-0 font-semibold text-foreground",
                         tall
                           ? "mt-0.5 line-clamp-3 text-sm leading-[1.15rem]"
                           : height >= 72
@@ -340,7 +366,7 @@ export function TimetableGrid({
                             : "truncate"
                       )}
                     >
-                      {l.subject}
+                      {nameOf(l)}
                     </p>
                     {tall ? (
                       <div className="mt-auto text-muted-foreground">
@@ -355,6 +381,13 @@ export function TimetableGrid({
                   </li>
                 );
               })}
+              {day === today && now >= dayStart && now <= dayEnd && (
+                <li
+                  aria-hidden
+                  className="pointer-events-none absolute -left-1.5 size-3 -translate-y-1/2 rounded-full border-2 border-card bg-destructive"
+                  style={{ top: offset(now) }}
+                />
+              )}
             </ol>
           ))}
         </div>
@@ -363,7 +396,7 @@ export function TimetableGrid({
   );
 }
 
-function Detail({ icon: Icon, text }: { icon: typeof Users; text: string }) {
+function Detail({ icon: Icon, text }: { icon: typeof BookOpen; text: string }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <Icon aria-hidden className="size-3.5 shrink-0" />

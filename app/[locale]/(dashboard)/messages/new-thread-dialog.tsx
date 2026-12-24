@@ -167,6 +167,7 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
             <Label htmlFor="body">{t("message")}</Label>
             <Textarea
               id="body"
+              className="max-h-48"
               rows={4}
               maxLength={5000}
               value={body}

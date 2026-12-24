@@ -19,15 +19,21 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CONDUCT_FIELDS,
   COUNCIL_FIELDS,
+  YEAR_DECISIONS,
   type ConductField,
   type CouncilField,
+  type YearDecision,
 } from "@/lib/report-card-fields";
 import { saveRemark } from "../../grades/actions";
 
 type TermOption = { id: string; name: string };
 
+/** The select needs a value for "no decision yet". */
+const NO_DECISION = "none";
+
 export type TermRecord = {
   remark: string;
+  decision: YearDecision | null;
   council: Record<CouncilField, boolean | null>;
   conduct: Record<ConductField, number | null>;
 };
@@ -35,6 +41,7 @@ export type TermRecord = {
 function toForm(record: TermRecord | undefined) {
   return {
     remark: record?.remark ?? "",
+    decision: record?.decision ?? null,
     // Until the council has met, its boxes stay blank on the report card.
     councilHeld: COUNCIL_FIELDS.some((f) => (record?.council[f] ?? null) !== null),
     council: Object.fromEntries(
@@ -70,6 +77,9 @@ export function ReportCardSection({
     return <p className="text-sm text-muted-foreground">{t("noTerms")}</p>;
   }
 
+  // Terms come in order: the year is decided with the last one.
+  const isLastTerm = terms.length > 1 && termId === terms[terms.length - 1].id;
+
   const handleTermChange = (value: string) => {
     setTermId(value);
     setForm(toForm(recordsByTerm[value]));
@@ -97,6 +107,7 @@ export function ReportCardSection({
                     : Number(form.conduct[f]),
                 ])
               ) as Record<ConductField, number | null>),
+              ...(isLastTerm ? { decision: form.decision } : {}),
             }
           : undefined,
       });
@@ -212,6 +223,39 @@ export function ReportCardSection({
               ))}
             </div>
           </fieldset>
+
+          {isLastTerm && (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="year-decision">{t("yearDecision")}</Label>
+              <Select
+                value={form.decision ?? NO_DECISION}
+                onValueChange={(value) =>
+                  setForm((f) => ({
+                    ...f,
+                    decision:
+                      YEAR_DECISIONS.find((d) => d === value) ?? null,
+                  }))
+                }
+              >
+                <SelectTrigger id="year-decision" className="w-full sm:w-80">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_DECISION}>
+                    {t("decisions.none")}
+                  </SelectItem>
+                  {YEAR_DECISIONS.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      {t(`decisions.${d}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                {t("yearDecisionHint")}
+              </p>
+            </div>
+          )}
         </>
       )}
 

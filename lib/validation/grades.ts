@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { YEAR_DECISIONS } from "@/lib/report-card-fields";
 
 export const termSchema = z.object({
   school_year_id: z.string().min(1),
@@ -48,6 +49,8 @@ export const remarkSchema = z.object({
       honourRoll: z.boolean().nullable(),
       encouragements: z.boolean().nullable(),
       congratulations: z.boolean().nullable(),
+      /** Only sent for the last term of the year; left as it is otherwise. */
+      decision: z.enum(YEAR_DECISIONS).nullable().optional(),
     })
     .optional(),
 });

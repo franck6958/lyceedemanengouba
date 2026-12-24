@@ -912,6 +912,14 @@
       "generic": "Could not save. Check the values entered."
     },
     "councilHeld": "The class council has met",
-    "councilHint": "Tick the decisions taken: the others are printed NO. Before the council, the boxes stay blank on the report card."
+    "councilHint": "Tick the decisions taken: the others are printed NO. Before the council, the boxes stay blank on the report card.",
+    "yearDecision": "End-of-year decision",
+    "yearDecisionHint": "Printed on the last term's report card. Without a decision, nothing is printed.",
+    "decisions": {
+      "none": "Not decided yet",
+      "promoted": "Promoted to the next class",
+      "repeats": "To repeat the class",
+      "excluded": "Dismissed"
+    }
   }
 }

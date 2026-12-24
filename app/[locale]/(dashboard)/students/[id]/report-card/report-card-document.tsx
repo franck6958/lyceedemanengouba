@@ -650,7 +650,7 @@ function ReportCardPage(props: ReportCardDocumentProps) {
                   {props.remark ?? ""}
                 </Text>
                 {props.decision ? (
-                  <Text style={[s.center, { marginTop: 5 }]}>
+                  <Text style={[s.center, s.bold, { marginTop: 5, fontSize: 8 }]}>
                     {t.decision} : {props.decision}
                   </Text>
                 ) : null}

@@ -190,7 +190,7 @@ export async function saveRemark(values: RemarkValues) {
         id: termId,
         schoolYear: { establishmentId: profile.establishmentId },
       },
-      select: { name: true, schoolYearId: true },
+      select: { name: true, schoolYearId: true, sectionId: true, order: true },
     }),
     prisma.reportCardRemark.findUnique({
       where: { studentId_termId: { studentId, termId } },
@@ -198,6 +198,18 @@ export async function saveRemark(values: RemarkValues) {
     }),
   ]);
   if (!student || !term) return { error: "not_found" as const };
+
+  // The year is only decided on the report card of its last term.
+  if (details?.decision) {
+    const later = await prisma.term.count({
+      where: {
+        schoolYearId: term.schoolYearId,
+        sectionId: term.sectionId,
+        order: { gt: term.order },
+      },
+    });
+    if (later > 0) return { error: "not_last_term" as const };
+  }
 
   // Parents hear about hours that were added or changed. A first entry of 0 h
   // is not news, and saving the form again unchanged sends nothing.

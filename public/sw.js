@@ -1,7 +1,7 @@
 // EDUMANENGOUBA service worker — offline shell + static asset caching.
 // Deliberately does NOT cache authenticated pages/data (they must stay fresh);
 // it only provides an offline fallback for navigations and caches static assets.
-const CACHE = "edumanengouba-v4";
+const CACHE = "edumanengouba-v5";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/192.png?v=2", "/icons/512.png?v=2", "/logo-lycee.png"];
 
@@ -68,10 +68,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // `next dev` reuses the same asset URLs after each change, so caching them
+  // would keep serving outdated styles and scripts while developing.
+  if (
+    url.pathname.startsWith("/_next/") &&
+    ["localhost", "127.0.0.1"].includes(url.hostname)
+  ) {
+    return;
+  }
+
   // Static assets: cache-first, then network (and cache the result).
   if (
     url.pathname.startsWith("/_next/static") ||
-    url.pathname.startsWith("/icons/")
+    url.pathname.startsWith("/icons/") ||
+    url.pathname === "/logo-lycee.png"
   ) {
     event.respondWith(
       caches.match(request).then(

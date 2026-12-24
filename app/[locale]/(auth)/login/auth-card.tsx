@@ -142,7 +142,7 @@ function BrandPanel() {
       </div>
 
       <div className="relative flex items-center gap-3">
-        <SchoolCrest className="w-36" />
+        <SchoolCrest width={176} />
         <div className="leading-tight">
           <p className="text-2xl font-bold tracking-tight">{t("app.name")}</p>
           <p className="text-sm text-white/75">{t("app.tagline")}</p>
@@ -189,8 +189,8 @@ export function AuthCard() {
       <section className="flex min-h-svh flex-col px-5 py-6 sm:px-8">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2.5 lg:hidden">
-            <BrandMark className="size-9" />
-            <span className="text-lg font-bold tracking-[-0.03em]">
+            <BrandMark />
+            <span className="text-base font-bold tracking-[-0.03em] sm:text-lg">
               {t("name")}
             </span>
           </div>

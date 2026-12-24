@@ -46,11 +46,11 @@ function BrandBlock({
     <Link
       href="/dashboard"
       onClick={onNavigate}
-      className="flex items-center gap-3 rounded-xl px-1 py-1 transition-opacity hover:opacity-90"
+      className="flex items-center gap-2.5 rounded-xl py-1 transition-opacity hover:opacity-90"
     >
-      <BrandMark className="size-10" />
+      <BrandMark className="h-12" />
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-base font-bold leading-tight tracking-[-0.03em]">{brand.name}</p>
+        <p className="truncate text-[0.95rem] font-bold leading-tight tracking-[-0.03em]">{brand.name}</p>
         <p className="truncate text-xs text-muted-foreground">
           {brand.tagline}
         </p>

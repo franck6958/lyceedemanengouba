@@ -104,7 +104,7 @@ async function AppPreview() {
         <div className="flex">
           <div className="hidden w-40 shrink-0 border-r p-3 sm:block">
             <div className="mb-4 flex items-center gap-2">
-              <BrandMark className="size-6 rounded-lg" />
+              <BrandMark className="h-6 rounded-md p-0.5" />
               <span className="min-w-0 truncate text-[10px] font-bold tracking-tight">{tApp("name")}</span>
             </div>
             {menu.map(({ key, icon: Icon }, i) => (
@@ -295,10 +295,10 @@ export default async function HomePage() {
       <div aria-hidden className="fixed inset-x-0 top-0 z-60 h-1 bg-grad-tri" />
 
       <header className="glass sticky top-0 z-50">
-        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-4 px-5 pt-1 sm:px-8">
+        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-2 px-4 pt-1 sm:gap-4 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <BrandMark className="size-9" />
-            <span className="text-xl font-bold tracking-[-0.03em]">
+            <BrandMark className="h-10 sm:h-13" />
+            <span className="text-base font-bold tracking-[-0.03em] sm:text-xl">
               {tApp("name")}
             </span>
           </Link>
@@ -546,7 +546,7 @@ export default async function HomePage() {
       <footer className="border-t bg-card">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:px-8">
           <div className="flex items-center gap-2.5">
-            <SchoolCrest className="w-28" />
+            <SchoolCrest width={144} />
             <div className="leading-tight">
               <p className="font-bold text-foreground">{tApp("name")}</p>
               <p className="text-xs">{tApp("tagline")}</p>

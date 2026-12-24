@@ -18,6 +18,12 @@
       "pendingNote": "Vous venez de demander un compte ? L'accès s'ouvre dès que le lycée a accepté votre demande."
     },
     "logout": "Déconnexion",
+    "logoutConfirm": {
+      "title": "Se déconnecter ?",
+      "description": "Vous devrez saisir à nouveau votre e-mail et votre mot de passe pour revenir dans votre espace.",
+      "confirm": "Se déconnecter",
+      "cancel": "Rester connecté"
+    },
     "brand": {
       "eyebrow": "Plateforme de gestion scolaire",
       "headline": "Toute la vie du lycée, à portée de main.",
@@ -182,7 +188,7 @@
     "error": "Paiement impossible.",
     "uncertain": "Réponse incertaine de l'opérateur. Le client a peut-être été débité : vérifiez avant de relancer."
   },
-    "notifications": {
+  "notifications": {
     "title": "Notifications",
     "subtitle": "Vous êtes prévenu à chaque appel, que votre enfant soit présent ou absent.",
     "empty": "Aucune notification pour le moment.",

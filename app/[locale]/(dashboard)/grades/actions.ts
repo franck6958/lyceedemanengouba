@@ -28,6 +28,12 @@ import {
   type RemarkValues,
 } from "@/lib/validation/grades";
 
+/** The place of a term in its year, or of a sequence in its term, is taken once. */
+const failure = (error: unknown) =>
+  (error as { code?: string }).code === "P2002"
+    ? ("duplicate" as const)
+    : ("failed" as const);
+
 export async function createTerm(values: TermValues) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = termSchema.safeParse(values);
@@ -45,7 +51,7 @@ export async function createTerm(values: TermValues) {
     });
     termId = term.id;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return { error: failure(error) };
   }
 
   await logAudit(profile, "create", "term", termId);
@@ -69,7 +75,7 @@ export async function createSequence(values: SequenceValues) {
     });
     sequenceId = sequence.id;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return { error: failure(error) };
   }
 
   await logAudit(profile, "create", "sequence", sequenceId);

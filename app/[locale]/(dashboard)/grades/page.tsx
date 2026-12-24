@@ -1,9 +1,11 @@
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { ClassReportCards } from "@/components/class-report-cards";
@@ -12,6 +14,8 @@ import { GradeEntryPicker } from "./grade-entry-picker";
 
 export default async function GradesPage() {
   const profile = await requireRole("super_admin", "direction", "enseignant");
+
+  const t = await getTranslations("terms");
 
   const currentYear = await prisma.schoolYear.findFirst({
     where: { establishmentId: profile.establishmentId, isCurrent: true },
@@ -72,14 +76,37 @@ export default async function GradesPage() {
       {ADMIN_ROLES.includes(profile.role) && (
         <Card>
           <CardHeader>
-            <CardTitle>Périodes</CardTitle>
+            <CardTitle>{t("title")}</CardTitle>
+            <CardDescription>{t("subtitle")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <TermsManager
-              terms={terms}
-              sections={sections}
-              schoolYearId={currentYear?.id ?? null}
-            />
+            {currentYear ? (
+              <TermsManager
+                sections={(["FR", "EN"] as const).flatMap((code) =>
+                  sections
+                    .filter((s) => s.code === code)
+                    .map((s) => ({
+                      id: s.id,
+                      code: s.code,
+                      terms: terms
+                        .filter((term) => term.sectionId === s.id)
+                        .map(({ id, name, order, sequences }) => ({
+                          id,
+                          name,
+                          order,
+                          sequences: sequences.map((seq) => ({
+                            id: seq.id,
+                            name: seq.name,
+                            order: seq.order,
+                          })),
+                        })),
+                    }))
+                )}
+                schoolYearId={currentYear.id}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("noYear")}</p>
+            )}
           </CardContent>
         </Card>
       )}

@@ -140,20 +140,49 @@ export async function getChildren(profile: SessionProfile) {
 
 export type Child = Awaited<ReturnType<typeof getChildren>>[number];
 
+/**
+ * Absence hours entered on this year's report cards, one row per term. They are
+ * separate from the roll call, which counts days. Empty terms are left out.
+ */
+export async function getAbsenceHours(studentId: string) {
+  const rows = await prisma.reportCardRemark.findMany({
+    where: {
+      studentId,
+      term: { schoolYear: { isCurrent: true } },
+      OR: [{ absenceHours: { not: null } }, { unjustifiedHours: { not: null } }],
+    },
+    select: {
+      absenceHours: true,
+      unjustifiedHours: true,
+      term: { select: { id: true, name: true } },
+    },
+    orderBy: { term: { order: "asc" } },
+  });
+  return rows.map((r) => ({
+    termId: r.term.id,
+    term: r.term.name,
+    total: r.absenceHours === null ? null : Number(r.absenceHours),
+    unjustified:
+      r.unjustifiedHours === null ? null : Number(r.unjustifiedHours),
+  }));
+}
+
 /** This year's figures for one child; null when not enrolled. */
 export async function getChildSummary(child: Child) {
   if (!child.class || !child.schoolYearId) return null;
   const inClass = { studentId: child.id, classId: child.class.id };
-  const [average, absences, unjustified, fees] = await Promise.all([
+  const [average, absences, unjustified, hours, fees] = await Promise.all([
     computeStudentYearAverage(child.id, child.class.id),
     prisma.absence.count({ where: inClass }),
     prisma.absence.count({ where: { ...inClass, justified: false } }),
+    getAbsenceHours(child.id),
     computeStudentBalance(child.id, child.schoolYearId),
   ]);
   return {
     average,
     absences,
     unjustified,
+    absenceHours: hours.reduce((sum, h) => sum + (h.total ?? 0), 0),
     totalDue: fees.totalDue,
     balance: fees.balance,
   };

@@ -633,8 +633,12 @@
       "noGrades": "No grades entered for this term."
     },
     "attendance": {
+      "hours": "Absence hours by term",
+      "term": "Term",
+      "hoursTotal": "Total",
+      "hoursUnjustified": "Unjustified",
       "title": "Attendance",
-      "absences": "Absences",
+      "absences": "Days absent (roll call)",
       "sanctions": "Sanctions",
       "date": "Date",
       "status": "Status",
@@ -642,7 +646,7 @@
       "unjustified": "Unjustified",
       "reason": "Reason",
       "type": "Type",
-      "noAbsences": "No absence recorded.",
+      "noAbsences": "No day of absence recorded at roll call.",
       "noSanctions": "No sanction recorded."
     },
     "fees": {
@@ -668,6 +672,8 @@
       "all": "General"
     },
     "children": {
+      "absenceDays": "{count, plural, one {# day} other {# days}}",
+      "absenceHours": "{hours, number} h on report cards",
       "title": "My children",
       "subtitle": "{count, plural, =0 {No child linked} one {# child linked to your account} other {# children linked to your account}}",
       "seeAll": "See their records",

@@ -633,8 +633,12 @@
       "noGrades": "Aucune note saisie pour cette période."
     },
     "attendance": {
+      "hours": "Heures d'absence par période",
+      "term": "Période",
+      "hoursTotal": "Total",
+      "hoursUnjustified": "Non justifiées",
       "title": "Assiduité",
-      "absences": "Absences",
+      "absences": "Jours d'absence (appel)",
       "sanctions": "Sanctions",
       "date": "Date",
       "status": "Statut",
@@ -642,7 +646,7 @@
       "unjustified": "Non justifiée",
       "reason": "Motif",
       "type": "Type",
-      "noAbsences": "Aucune absence enregistrée.",
+      "noAbsences": "Aucun jour d'absence relevé à l'appel.",
       "noSanctions": "Aucune sanction enregistrée."
     },
     "fees": {
@@ -668,6 +672,8 @@
       "all": "Général"
     },
     "children": {
+      "absenceDays": "{count, plural, =0 {0 jour} one {# jour} other {# jours}}",
+      "absenceHours": "{hours, number} h au bulletin",
       "title": "Mes enfants",
       "subtitle": "{count, plural, =0 {Aucun enfant rattaché} one {# enfant rattaché à votre compte} other {# enfants rattachés à votre compte}}",
       "seeAll": "Voir les fiches",

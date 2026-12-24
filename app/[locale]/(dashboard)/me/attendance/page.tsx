@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import {
   Card,
   CardContent,
@@ -16,7 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
-import { resolvePortalContext } from "@/lib/portal";
+import { getAbsenceHours, resolvePortalContext } from "@/lib/portal";
 import { formatDate } from "@/lib/format";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -28,12 +28,15 @@ export default async function MyAttendancePage({
 }) {
   const profile = await requireRole("eleve", "parent");
   const { child } = await searchParams;
-  const t = await getTranslations("portal");
+  const [t, format] = await Promise.all([
+    getTranslations("portal"),
+    getFormatter(),
+  ]);
   const { students, active } = await resolvePortalContext(profile, child);
 
   if (!active) return <PortalEmpty message={t("noChildren")} />;
 
-  const [absences, sanctions] = await Promise.all([
+  const [absences, sanctions, hours] = await Promise.all([
     prisma.absence.findMany({
       where: { studentId: active.id },
       orderBy: { date: "desc" },
@@ -42,7 +45,10 @@ export default async function MyAttendancePage({
       where: { studentId: active.id },
       orderBy: { date: "desc" },
     }),
+    getAbsenceHours(active.id),
   ]);
+  const formatHours = (value: number | null) =>
+    value === null ? "—" : `${format.number(value)} h`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,6 +57,36 @@ export default async function MyAttendancePage({
         students={students}
         active={active}
       />
+
+      {hours.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">{t("attendance.hours")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("attendance.term")}</TableHead>
+                  <TableHead>{t("attendance.hoursTotal")}</TableHead>
+                  <TableHead>{t("attendance.hoursUnjustified")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {hours.map((h) => (
+                  <TableRow key={h.termId}>
+                    <TableCell>{h.term}</TableCell>
+                    <TableCell className="font-semibold">
+                      {formatHours(h.total)}
+                    </TableCell>
+                    <TableCell>{formatHours(h.unjustified)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

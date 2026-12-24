@@ -113,10 +113,15 @@ export default async function MyChildrenPage() {
                       {t("absences")}
                     </dt>
                     <dd className="mt-1 font-bold">
-                      {summary.absences}
+                      {t("absenceDays", { count: summary.absences })}
                       {summary.unjustified > 0 && (
                         <span className="block text-xs font-medium text-destructive">
                           {t("unjustified", { count: summary.unjustified })}
+                        </span>
+                      )}
+                      {summary.absenceHours > 0 && (
+                        <span className="block text-xs font-medium text-muted-foreground">
+                          {t("absenceHours", { hours: summary.absenceHours })}
                         </span>
                       )}
                     </dd>

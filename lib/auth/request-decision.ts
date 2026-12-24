@@ -36,19 +36,20 @@ export async function tellDecision(
     const name = `${request.firstName} ${request.lastName}`;
     const phone = contact.phones[0];
     const login = `${SITE_URL}/${locale}/login`;
+    const url = decision === "accepted" ? login : `${login}/signup`;
     const body =
       decision === "accepted"
         ? t("acceptedBody", {
             name,
             phone,
-            url: login,
+            url,
             email: request.email,
             method: request.googleId ? "google" : "password",
           })
         : t("refusedBody", {
             name,
             phone,
-            url: `${login}/signup`,
+            url,
             reason: unmatched.length > 0 ? "child" : "other",
             count: unmatched.length,
             matricules: unmatched.join(", "),
@@ -56,6 +57,8 @@ export async function tellDecision(
     const sent = await sendAccountMail({
       to: request.email,
       subject: t(`${decision}Subject`),
+      title: t(`${decision}Title`),
+      action: { label: t(`${decision}Action`), url },
       body,
     });
     if (!sent.ok) console.error("Account decision not e-mailed:", sent.error);

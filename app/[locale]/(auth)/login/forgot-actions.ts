@@ -42,6 +42,8 @@ export async function requestResetCode(email: string, captcha: string) {
       const sent = await sendAccountMail({
         to: mail.to,
         subject: t("codeSubject", { code: mail.code }),
+        title: t("codeTitle"),
+        code: mail.code,
         body: t("codeBody", { code: mail.code, minutes: CODE_MINUTES }),
       });
       if (!sent.ok) console.error("Reset code not sent:", sent.error);

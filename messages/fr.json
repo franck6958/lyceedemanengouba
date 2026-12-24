@@ -180,7 +180,8 @@
         "codeSubject": "{code} est votre code LYMANKONG",
         "codeBody": "Bonjour,\n\nVoici votre code pour choisir un nouveau mot de passe : {code}\n\nIl est valable {minutes} minutes et ne sert qu'une fois. Ne le communiquez à personne : le lycée ne vous le demandera jamais.\n\nSi vous n'avez rien demandé, ignorez ce message. Votre mot de passe reste inchangé.\n\nLycée du Manengouba",
         "doneSubject": "Votre mot de passe a été modifié",
-        "doneBody": "Bonjour,\n\nLe mot de passe de votre compte LYMANKONG vient d'être modifié.\n\nSi ce n'est pas vous, contactez le lycée sans attendre.\n\nLycée du Manengouba"
+        "doneBody": "Bonjour,\n\nLe mot de passe de votre compte LYMANKONG vient d'être modifié.\n\nSi ce n'est pas vous, contactez le lycée sans attendre.\n\nLycée du Manengouba",
+        "codeTitle": "Choisissez un nouveau mot de passe"
       }
     }
   },
@@ -1079,7 +1080,11 @@
           "acceptedSubject": "Votre compte LYMANKONG est ouvert",
           "acceptedBody": "Bonjour {name},\n\nLe Lycée du Manengouba a accepté votre demande de compte.\n\nVous pouvez maintenant vous connecter {method, select, google {avec le bouton « Continuer avec Google » et l'adresse {email}} other {avec l'adresse {email} et le mot de passe que vous avez choisi}} :\n{url}\n\nBesoin d'aide ? Appelez le lycée au {phone}.\n\nLycée du Manengouba",
           "refusedSubject": "Votre demande de compte LYMANKONG n'a pas été acceptée",
-          "refusedBody": "Bonjour {name},\n\nLe Lycée du Manengouba n'a pas pu accepter votre demande de compte.\n\n{reason, select, child {{count, plural, one {Les informations données sur votre enfant ne correspondent pas à celles du lycée (matricule indiqué : {matricules}).} other {Les informations données sur vos enfants ne correspondent pas à celles du lycée (matricules indiqués : {matricules}).}} Vérifiez le matricule et la date de naissance, par exemple sur un bulletin, puis envoyez une nouvelle demande :} other {Les informations données n'ont pas pu être confirmées. Vous pouvez les vérifier et envoyer une nouvelle demande :}}\n{url}\n\nBesoin d'aide ? Appelez le lycée au {phone}.\n\nLycée du Manengouba"
+          "refusedBody": "Bonjour {name},\n\nLe Lycée du Manengouba n'a pas pu accepter votre demande de compte.\n\n{reason, select, child {{count, plural, one {Les informations données sur votre enfant ne correspondent pas à celles du lycée (matricule indiqué : {matricules}).} other {Les informations données sur vos enfants ne correspondent pas à celles du lycée (matricules indiqués : {matricules}).}} Vérifiez le matricule et la date de naissance, par exemple sur un bulletin, puis envoyez une nouvelle demande :} other {Les informations données n'ont pas pu être confirmées. Vous pouvez les vérifier et envoyer une nouvelle demande :}}\n{url}\n\nBesoin d'aide ? Appelez le lycée au {phone}.\n\nLycée du Manengouba",
+          "acceptedTitle": "Votre compte est ouvert",
+          "acceptedAction": "Se connecter",
+          "refusedTitle": "Votre demande n'a pas été acceptée",
+          "refusedAction": "Refaire ma demande"
         }
       }
     }

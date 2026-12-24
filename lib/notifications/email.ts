@@ -1,5 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
+import { renderMail, type MailContent } from "@/lib/mail/layout";
 
 export type SendResult = { ok: true } | { ok: false; error: string };
 
@@ -14,13 +15,8 @@ function getClient(): Resend | null {
 
 export async function sendEmail({
   to,
-  subject,
-  body,
-}: {
-  to: string;
-  subject: string;
-  body: string;
-}): Promise<SendResult> {
+  ...mail
+}: MailContent & { to: string }): Promise<SendResult> {
   const resend = getClient();
   const from = process.env.NOTIFICATIONS_EMAIL_FROM;
   if (!resend || !from) {
@@ -28,7 +24,20 @@ export async function sendEmail({
   }
 
   try {
-    const result = await resend.emails.send({ from, to, subject, text: body });
+    const { logo, ...content } = await renderMail(mail);
+    const result = await resend.emails.send({
+      from,
+      to,
+      ...content,
+      attachments: [
+        {
+          filename: logo.filename,
+          content: logo.content,
+          contentType: logo.contentType,
+          contentId: logo.cid,
+        },
+      ],
+    });
     if (result.error) {
       return { ok: false, error: result.error.message };
     }

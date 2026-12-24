@@ -180,7 +180,8 @@
         "codeSubject": "{code} is your LYMANKONG code",
         "codeBody": "Hello,\n\nHere is your code to choose a new password: {code}\n\nIt is valid for {minutes} minutes and works only once. Do not share it with anyone: the school will never ask you for it.\n\nIf you did not request this, ignore this message. Your password stays the same.\n\nLycée du Manengouba",
         "doneSubject": "Your password has been changed",
-        "doneBody": "Hello,\n\nThe password of your LYMANKONG account has just been changed.\n\nIf this was not you, contact the school straight away.\n\nLycée du Manengouba"
+        "doneBody": "Hello,\n\nThe password of your LYMANKONG account has just been changed.\n\nIf this was not you, contact the school straight away.\n\nLycée du Manengouba",
+        "codeTitle": "Choose a new password"
       }
     }
   },
@@ -1079,7 +1080,11 @@
           "acceptedSubject": "Your LYMANKONG account is open",
           "acceptedBody": "Hello {name},\n\nLycée du Manengouba has accepted your account request.\n\nYou can now sign in {method, select, google {with the “Continue with Google” button and the address {email}} other {with the address {email} and the password you chose}}:\n{url}\n\nNeed help? Call the school on {phone}.\n\nLycée du Manengouba",
           "refusedSubject": "Your LYMANKONG account request was not accepted",
-          "refusedBody": "Hello {name},\n\nLycée du Manengouba could not accept your account request.\n\n{reason, select, child {{count, plural, one {The details given about your child don’t match the school’s records (student number given: {matricules}).} other {The details given about your children don’t match the school’s records (student numbers given: {matricules}).}} Check the student number and the date of birth, for example on a report card, then send a new request:} other {The details given could not be confirmed. You can check them and send a new request:}}\n{url}\n\nNeed help? Call the school on {phone}.\n\nLycée du Manengouba"
+          "refusedBody": "Hello {name},\n\nLycée du Manengouba could not accept your account request.\n\n{reason, select, child {{count, plural, one {The details given about your child don’t match the school’s records (student number given: {matricules}).} other {The details given about your children don’t match the school’s records (student numbers given: {matricules}).}} Check the student number and the date of birth, for example on a report card, then send a new request:} other {The details given could not be confirmed. You can check them and send a new request:}}\n{url}\n\nNeed help? Call the school on {phone}.\n\nLycée du Manengouba",
+          "acceptedTitle": "Your account is open",
+          "acceptedAction": "Sign in",
+          "refusedTitle": "Your request was not accepted",
+          "refusedAction": "Send a new request"
         }
       }
     }

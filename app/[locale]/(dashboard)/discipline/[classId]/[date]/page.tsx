@@ -1,18 +1,16 @@
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
-import { CalendarOff } from "lucide-react";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { ArrowLeft, Bell, CalendarOff } from "lucide-react";
+import { z } from "zod";
+import { Link } from "@/i18n/navigation";
+import { LinkPending } from "@/components/link-pending";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
-import { findRollCallClass } from "@/lib/attendance";
+import { findRollCallClass, schoolToday } from "@/lib/attendance";
 import { holidayName } from "@/lib/holidays";
+import { cn } from "@/lib/utils";
 import { AttendanceGrid } from "./attendance-grid";
 
 export default async function AttendancePage({
@@ -33,11 +31,21 @@ export default async function AttendancePage({
   const klass = await findRollCallClass(profile, classId);
   if (!klass) notFound();
 
+  if (!z.iso.date().safeParse(date).success) notFound();
   const dateObj = new Date(date);
-  if (Number.isNaN(dateObj.getTime())) notFound();
 
-  const [t, holiday, enrollments, absences, recordCount] = await Promise.all([
+  const [
+    t,
+    tHolidays,
+    format,
+    holiday,
+    enrollments,
+    absences,
+    records,
+  ] = await Promise.all([
+    getTranslations("discipline"),
     getTranslations("holidays"),
+    getFormatter(),
     prisma.holiday.findFirst({
       where: {
         establishmentId: profile.establishmentId,
@@ -61,52 +69,94 @@ export default async function AttendancePage({
       orderBy: { student: { lastName: "asc" } },
     }),
     prisma.absence.findMany({ where: { classId, date: dateObj } }),
-    prisma.attendanceRecord.count({ where: { classId, date: dateObj } }),
+    prisma.attendanceRecord.findMany({
+      where: { classId, date: dateObj },
+      select: { studentId: true },
+    }),
   ]);
 
+  const recordedIds = new Set(records.map((r) => r.studentId));
   const absenceByStudent = new Map(absences.map((a) => [a.studentId, a]));
 
+  // Days before roll calls were recorded only have their absences.
+  const done = records.length > 0 || absences.length > 0;
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{klass.name}</CardTitle>
-        <CardDescription>
-          {date} · {recordCount > 0 ? "Appel déjà fait" : "Appel non fait"}. À
-          l&apos;enregistrement, les parents sont prévenus de la présence ou de
-          l&apos;absence de leur enfant.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {holiday && (
-          <Alert>
-            <CalendarOff className="text-warning" />
-            <AlertDescription className="text-foreground">
-              {t("rollCallWarning", {
-                name: holidayName(holiday, locale),
-              })}
-            </AlertDescription>
-          </Alert>
-        )}
-        <AttendanceGrid
-          classId={classId}
-          date={date}
-          initialStudents={enrollments.map((e) => {
-            const absence = absenceByStudent.get(e.student.id);
-            return {
-              id: e.student.id,
-              name: `${e.student.lastName} ${e.student.firstName}`,
-              absent: !!absence,
-              justified: absence?.justified ?? false,
-              justification: absence?.justification ?? "",
-              parents: e.student.guardians.map(({ guardian }) => ({
-                id: guardian.id,
-                name: `${guardian.lastName} ${guardian.firstName}`,
-                hasAccount: !!guardian.userLink,
-              })),
-            };
-          })}
-        />
-      </CardContent>
-    </Card>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <Link
+        href={
+          date === schoolToday() ? "/discipline" : `/discipline?date=${date}`
+        }
+        className="inline-flex items-center gap-1.5 self-start py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <LinkPending>
+          <ArrowLeft aria-hidden className="size-4" />
+        </LinkPending>
+        {t("back")}
+      </Link>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-grad-soft p-5 sm:p-6">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-brand-ink">
+            {t("rollCall")}
+          </p>
+          <h1 className="text-xl font-bold tracking-tight wrap-break-word sm:text-2xl">
+            {klass.name}
+          </h1>
+          <p className="text-sm text-muted-foreground first-letter:uppercase">
+            {format.dateTime(dateObj, {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            })}
+          </p>
+        </div>
+        <Badge
+          className={cn(
+            "px-3 py-1",
+            done ? "bg-success/10 text-success" : "bg-warning/10 text-warning"
+          )}
+        >
+          {t(done ? "done" : "notDone")}
+        </Badge>
+      </section>
+      {holiday && (
+        <Alert>
+          <CalendarOff className="text-warning" />
+          <AlertDescription className="text-foreground">
+            {tHolidays("rollCallWarning", {
+              name: holidayName(holiday, locale),
+            })}
+          </AlertDescription>
+        </Alert>
+      )}
+      <p className="flex items-start gap-2 text-sm text-muted-foreground">
+        <Bell aria-hidden className="mt-0.5 size-4 shrink-0" />
+        {t("parentsNotified")}
+      </p>
+      <AttendanceGrid
+        key={`${classId}-${date}`}
+        classId={classId}
+        date={date}
+        done={done}
+        recorded={enrollments.every((e) => recordedIds.has(e.student.id))}
+        initialStudents={enrollments.map((e) => {
+          const absence = absenceByStudent.get(e.student.id);
+          return {
+            id: e.student.id,
+            name: `${e.student.lastName} ${e.student.firstName}`,
+            absent: !!absence,
+            justified: absence?.justified ?? false,
+            justification: absence?.justification ?? "",
+            parents: e.student.guardians.map(({ guardian }) => ({
+              id: guardian.id,
+              name: `${guardian.lastName} ${guardian.firstName}`,
+              hasAccount: !!guardian.userLink,
+            })),
+          };
+        })}
+      />
+    </div>
   );
 }

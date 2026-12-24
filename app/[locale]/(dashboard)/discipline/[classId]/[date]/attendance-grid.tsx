@@ -1,18 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Check, LoaderCircle, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { saveAbsences } from "../../actions";
 
 type StudentRow = {
@@ -24,16 +19,29 @@ type StudentRow = {
   parents: { id: string; name: string; hasAccount: boolean }[];
 };
 
+const sameEntry = (a: StudentRow, b: StudentRow) =>
+  a.absent === b.absent &&
+  (!a.absent ||
+    (a.justified === b.justified && a.justification === b.justification));
+
 export function AttendanceGrid({
   classId,
   date,
+  done,
+  recorded,
   initialStudents,
 }: {
   classId: string;
   date: string;
+  /** A roll call exists for that day, even if some students are missing. */
+  done: boolean;
+  /** Every student already has a saved status for that day. */
+  recorded: boolean;
   initialStudents: StudentRow[];
 }) {
+  const t = useTranslations("discipline");
   const [students, setStudents] = useState(initialStudents);
+  const [saved, setSaved] = useState(recorded ? initialStudents : null);
   const [isPending, startTransition] = useTransition();
 
   const update = (id: string, patch: Partial<StudentRow>) => {
@@ -41,6 +49,9 @@ export function AttendanceGrid({
       prev.map((s) => (s.id === id ? { ...s, ...patch } : s))
     );
   };
+
+  const absent = students.filter((s) => s.absent).length;
+  const unsaved = !saved || students.some((s, i) => !sameEntry(s, saved[i]));
 
   const handleSave = () => {
     startTransition(async () => {
@@ -55,94 +66,147 @@ export function AttendanceGrid({
         })),
       });
       if ("error" in result) {
-        toast.error(result.error);
+        toast.error(t(`errors.${result.error}`));
         return;
       }
-      const n = result.notifiedParents;
-      toast.success(
-        n === 0
-          ? "Appel enregistré. Aucun nouveau parent à prévenir."
-          : `Appel enregistré. ${n} ${n > 1 ? "parents prévenus" : "parent prévenu"}.`
-      );
+      setSaved(students);
+      toast.success(t("saved", { count: result.notifiedParents }));
     });
   };
 
+  if (students.length === 0) {
+    return (
+      <p className="rounded-2xl border bg-card px-6 py-10 text-center text-sm text-muted-foreground shadow-sm">
+        {t("noStudent")}
+      </p>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-4">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Élève</TableHead>
-            <TableHead>Parents</TableHead>
-            <TableHead className="w-24">Absent</TableHead>
-            <TableHead className="w-24">Justifié</TableHead>
-            <TableHead>Justification</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {students.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={5} className="text-center text-muted-foreground">
-                Aucun élève inscrit dans cette classe.
-              </TableCell>
-            </TableRow>
-          )}
-          {students.map((s) => (
-            <TableRow key={s.id}>
-              <TableCell className="font-medium">{s.name}</TableCell>
-              <TableCell className="text-xs">
-                {s.parents.length === 0 ? (
-                  <span className="text-destructive">Aucun parent lié</span>
-                ) : (
-                  s.parents.map((p) => (
-                    <p key={p.id}>
-                      {p.name}
-                      {!p.hasAccount && (
-                        <span className="text-muted-foreground">
-                          {" "}
-                          (sans compte)
-                        </span>
-                      )}
+    <>
+      <ol className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
+        {students.map((s, i) => (
+          <li
+            key={s.id}
+            className={cn(
+              "flex flex-col gap-3 px-4 py-3 transition-colors sm:px-5",
+              s.absent && "bg-destructive/5"
+            )}
+          >
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div className="flex min-w-0 gap-3">
+                <span
+                  aria-hidden
+                  className="w-6 shrink-0 pt-0.5 text-right text-xs text-muted-foreground tabular-nums"
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <p id={`name-${s.id}`} className="font-semibold wrap-break-word">
+                    {s.name}
+                  </p>
+                  {s.parents.length === 0 ? (
+                    <p className="text-xs font-medium text-destructive">
+                      {t("noParent")}
                     </p>
-                  ))
-                )}
-              </TableCell>
-              <TableCell>
-                <Checkbox
-                  checked={s.absent}
-                  onCheckedChange={(checked) =>
-                    update(s.id, { absent: checked === true })
-                  }
-                />
-              </TableCell>
-              <TableCell>
-                <Checkbox
-                  checked={s.justified}
-                  disabled={!s.absent}
-                  onCheckedChange={(checked) =>
-                    update(s.id, { justified: checked === true })
-                  }
-                />
-              </TableCell>
-              <TableCell>
+                  ) : (
+                    <p className="text-xs wrap-break-word text-muted-foreground">
+                      {s.parents
+                        .map((p) =>
+                          p.hasAccount
+                            ? p.name
+                            : t("withoutAccount", { name: p.name })
+                        )
+                        .join(" · ")}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div
+                role="radiogroup"
+                aria-labelledby={`name-${s.id}`}
+                className="grid shrink-0 grid-cols-2 gap-1 rounded-xl border bg-card p-1 max-sm:ml-9"
+              >
+                {[false, true].map((value) => {
+                  const Icon = value ? X : Check;
+                  return (
+                    <label
+                      key={String(value)}
+                      className={cn(
+                        "flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
+                        s.absent === value &&
+                          (value
+                            ? "bg-destructive/10 text-destructive hover:text-destructive"
+                            : "bg-success/10 text-success hover:text-success")
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name={`status-${s.id}`}
+                        checked={s.absent === value}
+                        onChange={() => update(s.id, { absent: value })}
+                        className="sr-only"
+                      />
+                      <Icon aria-hidden className="size-4" />
+                      {t(value ? "isAbsent" : "isPresent")}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+            {s.absent && (
+              <div className="ml-9 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+                <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2.5 text-sm font-medium">
+                  <Checkbox
+                    checked={s.justified}
+                    onCheckedChange={(checked) =>
+                      update(s.id, { justified: checked === true })
+                    }
+                  />
+                  {t("justified")}
+                </label>
                 <Input
                   value={s.justification}
-                  disabled={!s.absent}
                   onChange={(e) =>
                     update(s.id, { justification: e.target.value })
                   }
-                  placeholder="Motif de l'absence"
+                  aria-label={t("reasonOf", { name: s.name })}
+                  placeholder={t("reason")}
                 />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <div>
-        <Button onClick={handleSave} disabled={isPending || students.length === 0}>
-          Enregistrer
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 pl-4 shadow-lg lg:bottom-4">
+        <div className="min-w-0 text-sm">
+          <p className="font-bold">
+            {t("summary", { present: students.length - absent, absent })}
+          </p>
+          <p
+            role="status"
+            className={cn(
+              "text-xs",
+              unsaved ? "text-warning" : "text-muted-foreground"
+            )}
+          >
+            {t(
+              !saved
+                ? done
+                  ? "incomplete"
+                  : "notSaved"
+                : unsaved
+                  ? "unsaved"
+                  : "upToDate"
+            )}
+          </p>
+        </div>
+        <Button onClick={handleSave} disabled={isPending || !unsaved}>
+          {isPending ? <LoaderCircle className="animate-spin" /> : <Save />}
+          {t("save")}
         </Button>
       </div>
-    </div>
+    </>
   );
 }

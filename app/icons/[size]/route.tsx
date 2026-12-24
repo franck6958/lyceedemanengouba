@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { EmblemSvg } from "@/components/emblem-svg";
 
 // Icon paths carry a ".png" suffix (e.g. /icons/192.png) so the i18n proxy —
 // which skips any path containing a dot — serves them without an auth redirect.
@@ -19,13 +20,14 @@ export async function GET(
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #a978fa, #22d3ee)",
-          color: "white",
-          fontSize: Math.round(n * 0.56),
-          fontWeight: 700,
+          background: "#ffffff",
         }}
       >
-        E
+        {/* Installed icons get cropped to a circle: keep a wider margin. */}
+        <EmblemSvg
+          size={n}
+          viewBox={n >= 180 ? "72 -58 900 900" : undefined}
+        />
       </div>
     ),
     {

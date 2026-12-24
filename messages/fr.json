@@ -228,6 +228,8 @@
     "desc": "Recevez les alertes (absences, résultats, frais) directement sur cet appareil.",
     "enable": "Activer",
     "disable": "Désactiver",
+    "statusOn": "Activées sur cet appareil",
+    "statusOff": "Désactivées sur cet appareil",
     "enabled": "Notifications activées.",
     "disabled": "Notifications désactivées.",
     "notConfigured": "Les notifications push ne sont pas configurées par l'établissement.",

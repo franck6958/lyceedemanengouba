@@ -113,7 +113,7 @@ export function SchoolEmblem({ width }: { width: number }) {
         textAnchor="middle"
         style={{ fontFamily: "Helvetica-Bold", fontSize: 46 }}
       >
-        B.P. 47 / TEL : 33.49.15.22
+        B.P. 47 / TEL : 233.49.15.22
       </Text>
       <Text
         x={500}

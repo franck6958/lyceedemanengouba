@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { cookies, headers } from "next/headers";
+import { decode } from "next-auth/jwt";
 import { getLocale } from "next-intl/server";
 import type { SectionCode, UserRole } from "@/lib/generated/prisma/client";
 import { auth } from "@/auth";
@@ -21,10 +23,40 @@ export type SessionProfile = {
 
 export class ForbiddenError extends Error {}
 
+/**
+ * The session an action has just renewed. The page is drawn again in the same
+ * request, where auth() still reads the cookie the browser sent: after a
+ * password change, that one is no longer valid.
+ */
+async function renewedSession(): Promise<SessionProfile | null> {
+  const sent = (await headers()).get("cookie") ?? "";
+  const cookie = (await cookies())
+    .getAll()
+    .find((c) => /^(__Secure-)?authjs\.session-token$/.test(c.name));
+  if (!cookie?.value || sent.includes(cookie.value)) return null;
+  const token = await decode({
+    token: cookie.value,
+    secret: process.env.AUTH_SECRET!,
+    salt: cookie.name,
+  }).catch(() => null);
+  if (!token?.sub) return null;
+  return {
+    id: token.sub,
+    email: token.email ?? null,
+    establishmentId: token.establishmentId,
+    role: token.role,
+    sectionScope: token.sectionScope,
+    staffId: token.staffId,
+    studentId: token.studentId,
+    guardianId: token.guardianId,
+    preferredLocale: token.preferredLocale,
+  };
+}
+
 /** Cached for the request: the layout and the page both need it. */
 export const getSessionProfile = cache(async (): Promise<SessionProfile | null> => {
   const session = await auth();
-  if (!session?.user) return null;
+  if (!session?.user) return renewedSession();
 
   return {
     id: session.user.id,

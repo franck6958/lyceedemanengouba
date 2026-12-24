@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -21,18 +21,24 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { AuthFeatures } from "@/lib/auth/features";
 import {
   ADMINISTRATION_ROLES,
   MAX_CHILDREN,
   RELATIONSHIPS,
   accountRequestSchema,
+  googleRequestSchema,
   type AccountRequestValues,
 } from "@/lib/validation/account-request";
 import { cn } from "@/lib/utils";
 import { PHONE_BUTTON } from "@/lib/phone-button";
 import { PhoneTopBar } from "./phone-top-bar";
 import { ErrorBox, Field, PasswordField } from "./fields";
+import { GoogleButton } from "./google-button";
 import { requestAccount } from "./signup-actions";
+import { Turnstile, type TurnstileHandle } from "./turnstile";
+
+export type GoogleIdentity = { email: string; firstName: string; lastName: string };
 
 const PROFILES = [
   { key: "parent", space: "parent", icon: Users, chip: "chip-lavender" },
@@ -87,7 +93,15 @@ function Choice<T extends string>({
   );
 }
 
-function RequestSent({ email, onDone }: { email: string; onDone: () => void }) {
+function RequestSent({
+  email,
+  google,
+  onDone,
+}: {
+  email: string;
+  google: boolean;
+  onDone: () => void;
+}) {
   const t = useTranslations("auth.signup");
   return (
     <div className="flex flex-col items-center gap-4 text-center max-md:flex-1 max-md:items-stretch max-md:pt-24 max-md:text-left">
@@ -97,7 +111,7 @@ function RequestSent({ email, onDone }: { email: string; onDone: () => void }) {
       <h2 role="status" className="text-[1.75rem] font-bold tracking-[-0.03em]">
         {t("sentTitle")}
       </h2>
-      <p className="text-balance text-sm text-muted-foreground max-md:hidden">{t("sentText")}</p>
+      <p className="text-balance text-sm text-muted-foreground max-md:hidden">{t(google ? "sentTextGoogle" : "sentText")}</p>
       <ol className="mt-2 flex flex-col gap-6 md:hidden">
         {(["received", "checked", "opened"] as const).map((key, i) => (
           <li key={key} className="flex gap-4">
@@ -114,7 +128,7 @@ function RequestSent({ email, onDone }: { email: string; onDone: () => void }) {
             </span>
             <div>
               <p className="font-semibold">{t(`sentSteps.${key}.title`)}</p>
-              <p className="text-sm text-muted-foreground">{t(`sentSteps.${key}.text`)}</p>
+              <p className="text-sm text-muted-foreground">{t(google && key === "opened" ? "openedGoogle" : `sentSteps.${key}.text`)}</p>
             </div>
           </li>
         ))}
@@ -129,7 +143,17 @@ function RequestSent({ email, onDone }: { email: string; onDone: () => void }) {
   );
 }
 
-export function SignUpPanel({ onDone }: { onDone: () => void }) {
+export function SignUpPanel({
+  onDone,
+  features,
+  google,
+}: {
+  onDone: () => void;
+  features: AuthFeatures;
+  google?: GoogleIdentity;
+}) {
+  const tAuth = useTranslations("auth");
+  const captcha = useRef<TurnstileHandle>(null);
   const t = useTranslations("auth.signup");
   const tSpaces = useTranslations("landing.spaces");
   const tRoles = useTranslations("roles");
@@ -151,11 +175,11 @@ export function SignUpPanel({ onDone }: { onDone: () => void }) {
     trigger,
     formState: { errors },
   } = useForm<AccountRequestValues>({
-    resolver: zodResolver(accountRequestSchema),
+    resolver: zodResolver(google ? googleRequestSchema : accountRequestSchema),
     defaultValues: {
-      last_name: "",
-      first_name: "",
-      email: "",
+      last_name: google?.lastName ?? "",
+      first_name: google?.firstName ?? "",
+      email: google?.email ?? "",
       phone: "",
       password: "",
       subject: "",
@@ -226,8 +250,16 @@ export function SignUpPanel({ onDone }: { onDone: () => void }) {
     setError(null);
     startTransition(async () => {
       try {
-        const result = await requestAccount(values);
-        if ("error" in result && result.error) setError(t(`errors.${result.error}`));
+        const check = await captcha.current?.take();
+        if (typeof check !== "string") return setError(tAuth("captcha"));
+        const result = await requestAccount(values, check, !!google);
+        if ("error" in result && result.error) {
+          setError(
+            result.error === "captcha"
+              ? tAuth("captcha")
+              : t(`errors.${result.error}`)
+          );
+        }
         else setSentTo(values.email);
       } catch {
         setError(t("errors.unavailable"));
@@ -237,7 +269,7 @@ export function SignUpPanel({ onDone }: { onDone: () => void }) {
 
   const inStep = (n: 1 | 2) => (step === n ? undefined : "max-md:hidden");
 
-  if (sentTo) return <RequestSent email={sentTo} onDone={onDone} />;
+  if (sentTo) return <RequestSent email={sentTo} google={!!google} onDone={onDone} />;
 
   return (
     <div className="flex w-full flex-col gap-6 max-md:flex-1">
@@ -265,6 +297,17 @@ export function SignUpPanel({ onDone }: { onDone: () => void }) {
       </div>
 
       <form noValidate onSubmit={submit} className="flex flex-col gap-5 max-md:flex-1">
+        {google ? (
+          <p className={cn("flex items-center gap-3 rounded-2xl bg-brand-soft px-4 py-3 text-sm text-brand-ink", inStep(1))}>
+            <Check aria-hidden className="size-5 shrink-0" />
+            <span className="min-w-0">
+              {tAuth("google.recognised")}
+              <span className="block truncate font-semibold">{google.email}</span>
+            </span>
+          </p>
+        ) : (
+          features.google && <GoogleButton className={inStep(1)} />
+        )}
         <fieldset className={inStep(1)}>
           <legend className="mb-2.5 text-sm font-semibold max-md:sr-only">{t("whoAreYou")}</legend>
           <div className="grid grid-cols-3 gap-2 max-md:grid-cols-1 max-md:gap-3 md:gap-3">
@@ -318,7 +361,7 @@ export function SignUpPanel({ onDone }: { onDone: () => void }) {
               <Field id="signup-last-name" icon={User} label={t("lastName")} autoComplete="family-name" error={message(errors.last_name)} {...register("last_name")} />
               <Field id="signup-first-name" icon={User} label={t("firstName")} autoComplete="given-name" error={message(errors.first_name)} {...register("first_name")} />
               <Field id="signup-phone" icon={Phone} label={t("phone")} type="tel" autoComplete="tel" placeholder="6XX XX XX XX" error={message(errors.phone)} {...register("phone")} />
-              <Field id="signup-email" icon={Mail} label={t("email")} type="email" autoComplete="email" error={message(errors.email)} {...register("email")} />
+              <Field id="signup-email" icon={Mail} label={t("email")} type="email" autoComplete="email" readOnly={!!google} error={message(errors.email)} {...register("email")} />
             </div>
 
             {profile === "teacher" && (
@@ -370,14 +413,17 @@ export function SignUpPanel({ onDone }: { onDone: () => void }) {
               </>
             )}
 
-            <div className={inStep(2)}>
-              <PasswordField id="signup-password" label={t("password")} hint={t("passwordHint")} autoComplete="new-password" error={message(errors.password)} {...register("password")} />
-            </div>
+            {!google && (
+              <div className={inStep(2)}>
+                <PasswordField id="signup-password" label={t("password")} hint={t("passwordHint")} autoComplete="new-password" error={message(errors.password)} {...register("password")} />
+              </div>
+            )}
 
             <div aria-hidden className="absolute -left-[9999px]">
               <input tabIndex={-1} autoComplete="off" {...register("website")} />
             </div>
 
+            <Turnstile ref={captcha} siteKey={features.turnstileKey} action="signup" className={inStep(2)} />
             {error && <ErrorBox>{error}</ErrorBox>}
             <Button type="submit" size="lg" className={cn("mt-auto md:hidden", inStep(1), PHONE_BUTTON)}>
               {t("next")}

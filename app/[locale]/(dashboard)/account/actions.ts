@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { signIn } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getSessionProfile } from "@/lib/auth/session";
+import { serverPass } from "@/lib/auth/turnstile";
 import { logAudit } from "@/lib/audit";
 import {
   changePasswordSchema,
@@ -45,6 +46,7 @@ export async function changePassword(values: ChangePasswordValues) {
   await signIn("credentials", {
     email: user.email,
     password: parsed.data.newPassword,
+    captcha: serverPass(),
     redirect: false,
   });
 

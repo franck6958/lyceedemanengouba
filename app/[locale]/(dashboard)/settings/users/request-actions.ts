@@ -104,6 +104,7 @@ export async function acceptAccountRequest(requestId: string, linkId: string) {
           establishmentId: profile.establishmentId,
           email: request.email,
           passwordHash: request.passwordHash,
+          googleId: request.googleId,
           role: request.role,
           preferredLocale: request.locale,
           staffId: isParent ? null : recordId,

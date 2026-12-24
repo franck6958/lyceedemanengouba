@@ -311,6 +311,8 @@ model User {
   establishment       Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
   email               String        @unique
   passwordHash        String
+  /// Google's stable identifier, once the person has signed in with Google.
+  googleId            String?       @unique
   role                UserRole
   sectionScope        SectionCode?
   staffId             String?       @unique
@@ -330,6 +332,30 @@ model User {
   messagesAuthored     Message[]           @relation("MessageAuthor")
   pushSubscriptions    PushSubscription[]
   photo                UserPhoto?
+  passwordResets       PasswordReset[]
+}
+
+/// One "forgotten password" request: a 6-digit code sent by e-mail, then a
+/// one-time token to choose the new password. Unknown addresses get a row too
+/// (without user), so that the answers never tell whether an account exists.
+model PasswordReset {
+  id         String    @id @default(cuid())
+  /// Keyed hash of the address, to limit repeated requests.
+  emailHash  String
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Keyed hash: the code itself is only in the e-mail.
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  verifiedAt DateTime?
+  tokenHash  String?
+  sourceHash String?
+  createdAt  DateTime  @default(now())
+
+  @@index([emailHash, createdAt])
+  @@index([sourceHash, createdAt])
+  @@index([createdAt])
 }
 
 /// Profile photo, already cropped and shrunk by the browser. Kept out of User so
@@ -354,6 +380,8 @@ model AccountRequest {
   email           String        @unique
   phone           String
   passwordHash    String
+  /// Set when the request was made with Google, which vouches for the address.
+  googleId        String?
   subject         String?
   relationship    String?
   /// Parents only: [{ matricule, dob }] as typed, unverified.

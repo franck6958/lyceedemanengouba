@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { authFeatures } from "@/lib/auth/features";
 import { getPublicContact } from "@/lib/public-contact";
 import { AuthCard } from "../auth-card";
 
@@ -13,5 +14,5 @@ export default async function SignUpPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const contact = await getPublicContact();
-  return <AuthCard key="signup" initialMode="signup" phone={contact.phones[0]} />;
+  return <AuthCard key="signup" initialMode="signup" phone={contact.phones[0]} features={authFeatures()} />;
 }

@@ -1,6 +1,6 @@
 import createMiddleware from "next-intl/middleware";
 import NextAuth from "next-auth";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { authConfig } from "./auth.config";
 import { routing } from "./i18n/routing";
 
@@ -17,7 +17,7 @@ function localeAndPath(pathname: string) {
   return { locale: match[1], path: match[2] ?? "/" };
 }
 
-export const proxy = auth((req) => {
+const guard = auth((req) => {
   const response = handleI18nRouting(req);
 
   const { locale, path } = localeAndPath(req.nextUrl.pathname);
@@ -42,6 +42,26 @@ export const proxy = auth((req) => {
 
   return response;
 });
+
+type Guard = (req: NextRequest, event: NextFetchEvent) => Promise<Response>;
+
+/**
+ * Every answer renews the session cookie. Only page loads keep it: the menu
+ * preloads pages in the background, and one that comes back late would undo the
+ * new session that follows a password change.
+ */
+export async function proxy(req: NextRequest, event: NextFetchEvent) {
+  const response = await (guard as unknown as Guard)(req, event);
+  const destination = req.headers.get("sec-fetch-dest");
+  if (destination && destination !== "document") {
+    const kept = response.headers
+      .getSetCookie()
+      .filter((cookie) => !/^(__Secure-)?authjs\.session-token/.test(cookie));
+    response.headers.delete("set-cookie");
+    for (const cookie of kept) response.headers.append("set-cookie", cookie);
+  }
+  return response;
+}
 
 export const config = {
   matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],

@@ -91,7 +91,8 @@
         "weak": "8 caractères au moins, avec lettres et chiffres.",
         "invalid": "Vérifiez les champs du formulaire.",
         "too_many": "Trop de demandes envoyées. Réessayez dans une heure.",
-        "unavailable": "La demande n'a pas pu être envoyée. Veuillez réessayer."
+        "unavailable": "La demande n'a pas pu être envoyée. Veuillez réessayer.",
+        "google_expired": "Votre passage par Google a expiré. Touchez de nouveau « Continuer avec Google »."
       },
       "next": "Continuer",
       "step": "Étape {step} sur 2",
@@ -109,7 +110,9 @@
           "title": "Votre accès s'ouvre",
           "text": "Connectez-vous avec votre e-mail et votre mot de passe."
         }
-      }
+      },
+      "sentTextGoogle": "Le lycée va vérifier vos informations. Dès qu'il aura accepté, connectez-vous avec « Continuer avec Google ».",
+      "openedGoogle": "Connectez-vous avec « Continuer avec Google »."
     },
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
@@ -125,7 +128,61 @@
       "paid": "Tranche payée",
       "fees": "Scolarité à jour"
     },
-    "back": "Retour"
+    "back": "Retour",
+    "captcha": "Confirmez que vous n'êtes pas un robot, puis réessayez.",
+    "google": {
+      "continue": "Continuer avec Google",
+      "or": "ou avec votre e-mail",
+      "recognised": "Adresse confirmée par Google",
+      "pending": "Votre demande de compte est bien reçue. Vous pourrez vous connecter dès que le lycée l'aura acceptée.",
+      "failed": "La connexion avec Google n'a pas abouti. Réessayez, ou utilisez votre e-mail et votre mot de passe."
+    },
+    "forgot": {
+      "title": "Mot de passe oublié",
+      "step": "Étape {step} sur 3",
+      "email": {
+        "title": "Retrouver votre accès",
+        "text": "Saisissez l'adresse e-mail de votre compte. Nous vous enverrons un code à 6 chiffres.",
+        "submit": "Recevoir le code"
+      },
+      "code": {
+        "title": "Saisissez le code",
+        "text": "Si un compte existe avec cette adresse, un code vient d'y être envoyé. Il est valable {minutes} minutes.",
+        "label": "Code à 6 chiffres",
+        "submit": "Vérifier le code",
+        "nothing": "Rien reçu ? Regardez aussi dans les courriers indésirables.",
+        "resend": "Renvoyer un code",
+        "wait": "Renvoyer un code dans {seconds} s"
+      },
+      "password": {
+        "title": "Nouveau mot de passe",
+        "text": "Code vérifié. Choisissez votre nouveau mot de passe.",
+        "new": "Nouveau mot de passe",
+        "confirm": "Confirmez le mot de passe",
+        "submit": "Enregistrer"
+      },
+      "resent": "Un nouveau code a été envoyé. L'ancien ne fonctionne plus.",
+      "doneTitle": "Mot de passe modifié !",
+      "doneText": "Vos autres appareils ont été déconnectés. Connectez-vous avec votre nouveau mot de passe.",
+      "errors": {
+        "invalid": "Adresse e-mail incorrecte.",
+        "wait": "Un code vient déjà d'être demandé. Patientez {seconds} secondes.",
+        "too_many": "Trop de codes demandés. Réessayez dans une heure.",
+        "unavailable": "Le service ne répond pas. Réessayez dans un instant.",
+        "incomplete": "Saisissez les 6 chiffres du code.",
+        "wrong": "Code incorrect. {left, plural, one {Il vous reste # essai.} other {Il vous reste # essais.}}",
+        "blocked": "Trop d'essais. Demandez un nouveau code.",
+        "expired": "Ce code n'est plus valable. Demandez-en un nouveau.",
+        "sessionExpired": "Le délai est dépassé. Demandez un nouveau code.",
+        "mismatch": "Les deux mots de passe sont différents."
+      },
+      "mail": {
+        "codeSubject": "{code} est votre code LYMANKONG",
+        "codeBody": "Bonjour,\n\nVoici votre code pour choisir un nouveau mot de passe : {code}\n\nIl est valable {minutes} minutes et ne sert qu'une fois. Ne le communiquez à personne : le lycée ne vous le demandera jamais.\n\nSi vous n'avez rien demandé, ignorez ce message. Votre mot de passe reste inchangé.\n\nLycée du Manengouba",
+        "doneSubject": "Votre mot de passe a été modifié",
+        "doneBody": "Bonjour,\n\nLe mot de passe de votre compte LYMANKONG vient d'être modifié.\n\nSi ce n'est pas vous, contactez le lycée sans attendre.\n\nLycée du Manengouba"
+      }
+    }
   },
   "account": {
     "title": "Mon profil",

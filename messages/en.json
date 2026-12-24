@@ -91,7 +91,8 @@
         "weak": "At least 8 characters, with letters and digits.",
         "invalid": "Please check the form.",
         "too_many": "Too many requests sent. Please try again in an hour.",
-        "unavailable": "The request could not be sent. Please try again."
+        "unavailable": "The request could not be sent. Please try again.",
+        "google_expired": "Your Google sign-in has expired. Tap \"Continue with Google\" again."
       },
       "next": "Continue",
       "step": "Step {step} of 2",
@@ -109,7 +110,9 @@
           "title": "Your access opens",
           "text": "Sign in with your e-mail and your password."
         }
-      }
+      },
+      "sentTextGoogle": "The school will check your details. Once it has accepted, sign in with \"Continue with Google\".",
+      "openedGoogle": "Sign in with \"Continue with Google\"."
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -125,7 +128,61 @@
       "paid": "Instalment paid",
       "fees": "Fees up to date"
     },
-    "back": "Back"
+    "back": "Back",
+    "captcha": "Please confirm that you are not a robot, then try again.",
+    "google": {
+      "continue": "Continue with Google",
+      "or": "or with your email",
+      "recognised": "Address confirmed by Google",
+      "pending": "We have received your account request. You can sign in as soon as the school accepts it.",
+      "failed": "Signing in with Google did not work. Try again, or use your email and password."
+    },
+    "forgot": {
+      "title": "Forgotten password",
+      "step": "Step {step} of 3",
+      "email": {
+        "title": "Get back into your account",
+        "text": "Enter the email address of your account. We will send you a 6-digit code.",
+        "submit": "Send me the code"
+      },
+      "code": {
+        "title": "Enter the code",
+        "text": "If an account exists for this address, a code has just been sent to it. It is valid for {minutes} minutes.",
+        "label": "6-digit code",
+        "submit": "Check the code",
+        "nothing": "Nothing received? Look in your spam folder too.",
+        "resend": "Send a new code",
+        "wait": "Send a new code in {seconds} s"
+      },
+      "password": {
+        "title": "New password",
+        "text": "Code checked. Choose your new password.",
+        "new": "New password",
+        "confirm": "Confirm the password",
+        "submit": "Save"
+      },
+      "resent": "A new code has been sent. The previous one no longer works.",
+      "doneTitle": "Password changed!",
+      "doneText": "Your other devices have been signed out. Sign in with your new password.",
+      "errors": {
+        "invalid": "This email address is not valid.",
+        "wait": "A code has just been requested. Please wait {seconds} seconds.",
+        "too_many": "Too many codes requested. Please try again in an hour.",
+        "unavailable": "The service is not responding. Please try again in a moment.",
+        "incomplete": "Enter all 6 digits of the code.",
+        "wrong": "Wrong code. {left, plural, one {You have # attempt left.} other {You have # attempts left.}}",
+        "blocked": "Too many attempts. Please request a new code.",
+        "expired": "This code is no longer valid. Please request a new one.",
+        "sessionExpired": "Time has run out. Please request a new code.",
+        "mismatch": "The two passwords are different."
+      },
+      "mail": {
+        "codeSubject": "{code} is your LYMANKONG code",
+        "codeBody": "Hello,\n\nHere is your code to choose a new password: {code}\n\nIt is valid for {minutes} minutes and works only once. Do not share it with anyone: the school will never ask you for it.\n\nIf you did not request this, ignore this message. Your password stays the same.\n\nLycée du Manengouba",
+        "doneSubject": "Your password has been changed",
+        "doneBody": "Hello,\n\nThe password of your LYMANKONG account has just been changed.\n\nIf this was not you, contact the school straight away.\n\nLycée du Manengouba"
+      }
+    }
   },
   "account": {
     "title": "My profile",

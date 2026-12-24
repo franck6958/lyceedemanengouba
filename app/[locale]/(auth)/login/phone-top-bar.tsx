@@ -9,12 +9,14 @@ import { Link } from "@/i18n/navigation";
 const BACK =
   "-ml-3 grid size-12 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
-/** Leads back home, or one step back when `onBack` is given. */
+/** Leads back to `backTo`, or one step back when `onBack` is given. */
 export function PhoneTopBar({
   title,
+  backTo = "/",
   onBack,
 }: {
   title?: string;
+  backTo?: "/" | "/login";
   onBack?: () => void;
 }) {
   const t = useTranslations("auth");
@@ -25,7 +27,7 @@ export function PhoneTopBar({
           <ArrowLeft aria-hidden className="size-6" />
         </button>
       ) : (
-        <Link href="/" aria-label={t("back")} className={BACK}>
+        <Link href={backTo} aria-label={t("back")} className={BACK}>
           <ArrowLeft aria-hidden className="size-6" />
         </Link>
       )}

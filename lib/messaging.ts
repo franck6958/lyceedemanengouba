@@ -22,6 +22,15 @@ export function userDisplayName(u: NamedUser): string {
   return u.email.split("@")[0] || u.email;
 }
 
+/** Just what userDisplayName needs. */
+const personName = { select: { firstName: true, lastName: true } } as const;
+export const nameSelect = {
+  email: true,
+  staff: personName,
+  student: personName,
+  guardian: personName,
+} as const;
+
 const nameInclude = { staff: true, student: true, guardian: true } as const;
 
 const toEntry = (u: NamedUser & { id: string; role: UserRole }): DirectoryEntry => ({
@@ -68,7 +77,7 @@ export async function assertRecipientsAllowed(
 }
 
 /** Someone else wrote the latest message since the reader last looked. */
-function isUnread(
+export function isUnread(
   profile: SessionProfile,
   latest: { authorId: string; createdAt: Date } | null,
   lastReadAt: Date | null

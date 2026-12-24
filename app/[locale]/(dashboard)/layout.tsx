@@ -4,8 +4,8 @@ import { NotificationBell } from "@/components/notification-bell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { ADMIN_ROLES, INTERNAL_ROLES, requireSession } from "@/lib/auth/session";
 import { NAV_ITEMS } from "@/lib/nav";
-import { getUnreadNotifications } from "@/lib/notifications/inbox";
 import { getPortalGuardian } from "@/lib/portal";
+import { prisma } from "@/lib/prisma";
 import { getPhotoUrl } from "@/lib/profile-photo";
 
 function initialsFromEmail(email: string | null): string {
@@ -24,14 +24,16 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const profile = await requireSession();
-  const isAdmin = ADMIN_ROLES.includes(profile.role);
-  const hasBell = isAdmin || profile.role === "parent";
   // All at once: every page waits for this.
-  const [t, guardian, photoUrl, unread] = await Promise.all([
+  const [t, guardian, photoUrl, pendingRequests] = await Promise.all([
     getTranslations(),
     getPortalGuardian(profile),
     getPhotoUrl(profile.id),
-    hasBell ? getUnreadNotifications(profile) : null,
+    ADMIN_ROLES.includes(profile.role)
+      ? prisma.accountRequest.count({
+          where: { establishmentId: profile.establishmentId },
+        })
+      : 0,
   ]);
 
   const items: ShellNavItem[] = NAV_ITEMS.filter((item) =>
@@ -41,7 +43,7 @@ export default async function DashboardLayout({
     labelKey,
     icon,
     group,
-    badge: href === "/settings/users" ? (unread?.count ?? 0) : 0,
+    badge: href === "/settings/users" ? pendingRequests : 0,
   }));
 
   return (
@@ -62,7 +64,7 @@ export default async function DashboardLayout({
         items={items}
         searchRecords={INTERNAL_ROLES.includes(profile.role)}
         headerAction={
-          unread && <NotificationBell initial={unread} requests={isAdmin} />
+          <NotificationBell showAll={profile.role === "parent"} />
         }
       >
         {children}

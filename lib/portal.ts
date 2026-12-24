@@ -208,24 +208,30 @@ export async function getPortalStudent(profile: SessionProfile) {
   };
 }
 
-/**
- * What a pupil, parent or teacher may read: announcements for everyone, for the pupil's
- * section or class, and for the reader's own role.
- */
+/** Announcements for everyone, for the given classes or their sections, and for
+ *  the reader's own role. */
+export function announcementAudience(
+  profile: SessionProfile,
+  classes: { id: string; sectionId: string }[]
+) {
+  return {
+    establishmentId: profile.establishmentId,
+    OR: [
+      { sectionId: null, classId: null, role: null },
+      { role: profile.role },
+      ...classes.flatMap((c) => [{ sectionId: c.sectionId }, { classId: c.id }]),
+    ],
+  };
+}
+
+/** What a pupil, parent or teacher may read. */
 export function getAnnouncements(
   profile: SessionProfile,
   klass: { id: string; sectionId: string } | null,
   take: number
 ) {
   return prisma.announcement.findMany({
-    where: {
-      establishmentId: profile.establishmentId,
-      OR: [
-        { sectionId: null, classId: null, role: null },
-        { role: profile.role },
-        ...(klass ? [{ sectionId: klass.sectionId }, { classId: klass.id }] : []),
-      ],
-    },
+    where: announcementAudience(profile, klass ? [klass] : []),
     include: { author: true, section: true, class: true },
     orderBy: { createdAt: "desc" },
     take,

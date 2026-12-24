@@ -34,12 +34,20 @@ self.addEventListener("push", (event) => {
     data = {};
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "LYMANKONG", {
-      body: data.body || "",
-      icon: "/icons/192.png?v=2",
-      badge: "/icons/192.png?v=2",
-      data: { url: data.url },
-    })
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clients) => {
+        // Open pages refresh their bell at once. One on screen plays its own
+        // sound, so the device's alert stays quiet.
+        for (const client of clients) client.postMessage({ type: "notification" });
+        return self.registration.showNotification(data.title || "LYMANKONG", {
+          body: data.body || "",
+          icon: "/icons/192.png?v=2",
+          badge: "/icons/192.png?v=2",
+          data: { url: data.url },
+          silent: clients.some((c) => c.visibilityState === "visible"),
+        });
+      })
   );
 });
 

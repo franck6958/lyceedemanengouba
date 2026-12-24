@@ -333,8 +333,23 @@
     "new": "Nouveau",
     "unread": "{count, plural, one {# notification non lue} other {# notifications non lues}}",
     "openReportCard": "Voir le bulletin",
-    "requests": "{count, plural, one {# demande de compte en attente} other {# demandes de compte en attente}}",
-    "newRequest": "Nouvelle demande de compte : {name}"
+    "open": "Ouvrir",
+    "showAll": "Voir toutes les notifications",
+    "loading": "Chargement…",
+    "offline": "Connexion impossible. Nouvel essai dans un instant.",
+    "soundOn": "Couper le son des notifications",
+    "soundOff": "Activer le son des notifications",
+    "wantsAccount": "Demande un compte : {role}",
+    "kinds": {
+      "message": "Message",
+      "announcement_published": "Annonce",
+      "account_request": "Demande de compte",
+      "absence_recorded": "Absence",
+      "presence_recorded": "Présence",
+      "results_published": "Bulletin",
+      "fee_payment_recorded": "Paiement",
+      "fee_due_reminder": "Rappel de paiement"
+    }
   },
   "push": {
     "title": "Notifications push",

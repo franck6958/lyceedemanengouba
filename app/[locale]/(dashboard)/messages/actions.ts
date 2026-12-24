@@ -1,9 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, type UserRole } from "@/lib/auth/session";
-import { assertRecipientsAllowed, markThreadRead } from "@/lib/messaging";
+import {
+  assertRecipientsAllowed,
+  markThreadRead,
+  nameSelect,
+  userDisplayName,
+} from "@/lib/messaging";
+import { pushToUsers } from "@/lib/notifications";
 import {
   createThreadSchema,
   postMessageSchema,
@@ -20,6 +27,25 @@ const ALL_ROLES: UserRole[] = [
   "eleve",
   "parent",
 ];
+
+/** Alerts the other people of a conversation on their devices. */
+function pushMessage(authorId: string, threadId: string, body: string) {
+  after(async () => {
+    const author = await prisma.user.findUnique({
+      where: { id: authorId },
+      select: nameSelect,
+    });
+    if (!author) return;
+    await pushToUsers(
+      { id: { not: authorId }, threadParticipations: { some: { threadId } } },
+      {
+        title: userDisplayName(author),
+        body: body.slice(0, 300),
+        url: `/messages/${threadId}`,
+      }
+    );
+  });
+}
 
 export async function createThread(values: CreateThreadValues) {
   const profile = await requireActionProfile(...ALL_ROLES);
@@ -55,6 +81,7 @@ export async function createThread(values: CreateThreadValues) {
     return { error: error instanceof Error ? error.message : "unknown" };
   }
 
+  pushMessage(profile.id, threadId, parsed.data.body);
   revalidatePath("/messages");
   return { success: true as const, threadId };
 }
@@ -99,6 +126,7 @@ export async function postMessage(values: PostMessageValues) {
     return { error: error instanceof Error ? error.message : "unknown" };
   }
 
+  pushMessage(profile.id, parsed.data.thread_id, parsed.data.body);
   revalidatePath(`/messages/${parsed.data.thread_id}`);
   revalidatePath("/messages");
   return { success: true as const };

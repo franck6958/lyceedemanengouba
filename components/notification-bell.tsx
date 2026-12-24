@@ -1,98 +1,337 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Bell } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Bell,
+  CircleCheck,
+  CircleX,
+  Clock,
+  FileText,
+  type LucideIcon,
+  Megaphone,
+  MessageCircle,
+  UserPlus,
+  Volume2,
+  VolumeX,
+  Wallet,
+} from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Link, useRouter } from "@/i18n/navigation";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { markNotificationsSeen } from "@/lib/notifications/actions";
+import {
+  isMuted,
+  playChime,
+  ringFor,
+  setMuted,
+  unlockChimeOnGesture,
+} from "@/lib/notifications/chime";
+import type { Feed, FeedItem } from "@/lib/notifications/feed-types";
+import { cn } from "@/lib/utils";
 
 export const NOTIFICATIONS_READ_EVENT = "notifications:read";
 
-const POLL_MS = 30_000;
+const POLL_MS = 20_000;
+/** Slower when the app is behind other windows, but it still rings. */
+const HIDDEN_POLL_MS = 60_000;
+/** An older entry that comes back into the list is not an arrival. */
+const LATE_MS = 2 * 60_000;
 
-type Unread = {
-  count: number;
-  latest: { id: string; subject: string } | null;
+const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
+  message: { icon: MessageCircle, tone: "chip-aqua" },
+  announcement_published: { icon: Megaphone, tone: "chip-periwinkle" },
+  account_request: { icon: UserPlus, tone: "chip-lavender" },
+  absence_recorded: {
+    icon: CircleX,
+    tone: "bg-destructive/10 text-destructive",
+  },
+  presence_recorded: { icon: CircleCheck, tone: "chip-mint" },
+  results_published: { icon: FileText, tone: "chip-lavender" },
+  fee_payment_recorded: { icon: Wallet, tone: "chip-mint" },
+  fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
 };
 
-/** Unread messages of a parent, or account requests waiting for the direction.
- *  Refreshed while the app is on screen. */
-export function NotificationBell({
-  initial,
-  requests = false,
-}: {
-  initial: Unread;
-  requests?: boolean;
-}) {
+/** Everyone's bell: what is new for them, with a sound at each arrival. */
+export function NotificationBell({ showAll }: { showAll: boolean }) {
   const t = useTranslations("notifications");
-  const [count, setCount] = useState(initial.count);
-  const latestId = useRef(initial.latest?.id ?? null);
-  const shown = useRef(initial.count);
+  const tRoles = useTranslations("roles");
+  const format = useFormatter();
   const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<{ feed: Feed; now: number } | null>(null);
+  const [failed, setFailed] = useState(false);
+  /** New when the panel opened: stays marked until it closes. */
+  const [fresh, setFresh] = useState<string[]>([]);
+  const [muted, setMutedState] = useState(false);
+  const [rings, setRings] = useState(0);
+  const known = useRef<{ keys: Set<string>; newest: number } | null>(null);
+
+  const textOf = useCallback(
+    (item: FeedItem) =>
+      item.role
+        ? t("wantsAccount", { role: tRoles(item.role) })
+        : item.text,
+    [t, tRoles]
+  );
+
+  // Called from timers and events, which must see the current page.
+  const announce = useRef<(items: FeedItem[], sound: boolean) => void>(() => {});
+  useEffect(() => {
+    announce.current = (arrivals, sound) => {
+      if (sound) ringFor(arrivals[0].key);
+      setRings((n) => n + 1);
+      // An open conversation shows the new message by itself; a request also
+      // updates the menu and the list of requests.
+      if (
+        pathname.startsWith("/messages") ||
+        arrivals.some((item) => item.kind === "account_request")
+      ) {
+        router.refresh();
+      }
+      const [first] = arrivals;
+      if (first.href === pathname) return;
+      toast(first.title, {
+        id: first.key,
+        description: <span className="line-clamp-2">{textOf(first)}</span>,
+        action: { label: t("open"), onClick: () => router.push(first.href) },
+      });
+    };
+  });
+
+  const refresh = useCallback(async (sound = true) => {
+    try {
+      const response = await fetch("/api/notifications/unread");
+      if (!response.ok) throw new Error(String(response.status));
+      const feed: Feed = await response.json();
+      const before = known.current;
+      const arrivals = before
+        ? feed.items.filter(
+            (item) =>
+              item.unread &&
+              !before.keys.has(item.key) &&
+              Date.parse(item.at) > before.newest - LATE_MS
+          )
+        : [];
+      known.current = {
+        keys: new Set([
+          ...(before?.keys ?? []),
+          ...feed.items.map((item) => item.key),
+        ]),
+        newest: Math.max(
+          before?.newest ?? 0,
+          ...feed.items.map((item) => Date.parse(item.at))
+        ),
+      };
+      setData({ feed, now: Date.now() });
+      setFailed(false);
+      if (arrivals.length > 0) announce.current(arrivals, sound);
+      return feed;
+    } catch {
+      // Offline: try again at the next tick.
+      setFailed(true);
+      return null;
+    }
+  }, []);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
     let active = true;
-    const refresh = async () => {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const response = await fetch("/api/notifications/unread");
-        if (!response.ok || !active) return;
-        const next: Unread = await response.json();
-        if (!active) return;
-        // An answered request leaves an older one on top: that one isn't new.
-        const isNew = !requests || next.count > shown.current;
-        setCount(next.count);
-        // Brings the menu and the list of requests up to date as well.
-        if (requests && next.count !== shown.current) router.refresh();
-        shown.current = next.count;
-        if (next.latest && next.latest.id !== latestId.current) {
-          latestId.current = next.latest.id;
-          if (isNew) {
-            toast.info(
-              requests
-                ? t("newRequest", { name: next.latest.subject })
-                : next.latest.subject
-            );
-          }
-        }
-      } catch {
-        // Offline: try again at the next tick.
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!active) return;
+      timer = setTimeout(
+        tick,
+        document.visibilityState === "visible" ? POLL_MS : HIDDEN_POLL_MS
+      );
+    };
+    const tick = () => void refresh().finally(schedule);
+    const onVisibility = () =>
+      document.visibilityState === "visible" ? tick() : schedule();
+    const onRead = () => void refresh();
+    // A push alert wakes the open tabs at once. In a hidden one, the device
+    // already plays its own sound.
+    const onPush = (e: MessageEvent) => {
+      if (e.data?.type === "notification") {
+        void refresh(document.visibilityState === "visible");
       }
     };
-    const timer = setInterval(refresh, POLL_MS);
-    document.addEventListener("visibilitychange", refresh);
-    window.addEventListener(NOTIFICATIONS_READ_EVENT, refresh);
+    tick();
+    const relock = unlockChimeOnGesture();
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener(NOTIFICATIONS_READ_EVENT, onRead);
+    navigator.serviceWorker?.addEventListener("message", onPush);
     return () => {
       active = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-      window.removeEventListener(NOTIFICATIONS_READ_EVENT, refresh);
+      clearTimeout(timer);
+      relock();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener(NOTIFICATIONS_READ_EVENT, onRead);
+      navigator.serviceWorker?.removeEventListener("message", onPush);
     };
-  }, [requests, router, t]);
+  }, [refresh]);
 
-  const label =
-    count > 0 ? t(requests ? "requests" : "unread", { count }) : t("title");
+  const changeOpen = async (next: boolean) => {
+    setOpen(next);
+    if (!next) return setFresh([]);
+    setMutedState(isMuted());
+    const feed = (await refresh(false)) ?? data?.feed;
+    if (!feed) return;
+    const unread = feed.items.filter((item) => item.unread);
+    setFresh(unread.map((item) => item.key));
+    // Messages stay unread until their conversation is opened.
+    if (feed.unread > unread.filter((i) => i.kind === "message").length) {
+      await markNotificationsSeen(feed.items[0].at).catch(() => {});
+      await refresh(false);
+    }
+  };
+
+  const toggleSound = () => {
+    setMuted(!muted);
+    setMutedState(!muted);
+    if (muted) playChime();
+  };
+
+  const count = data?.feed.unread ?? 0;
+  const label = count > 0 ? t("unread", { count }) : t("title");
+  const soundLabel = t(muted ? "soundOff" : "soundOn");
+  const items = data?.feed.items ?? [];
+
   return (
-    <Button
-      asChild
-      variant="ghost"
-      size="icon"
-      className="border bg-card text-brand-ink hover:bg-brand-soft"
-    >
-      <Link
-        href={requests ? "/settings/users" : "/me/notifications"}
-        aria-label={label} title={label}>
-        <Bell className="size-[1.15rem]" />
-        {count > 0 && (
-          <span
-            aria-hidden
-            className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#d6264a] px-1 text-[0.65rem] font-bold text-white"
+    <Popover open={open} onOpenChange={changeOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={label}
+          title={label}
+          className="border bg-card text-brand-ink hover:bg-brand-soft hover:text-brand-ink data-[state=open]:bg-brand-soft"
+        >
+          <Bell
+            key={`bell-${rings}`}
+            className={cn("size-[1.15rem]", rings > 0 && "bell-ring")}
+          />
+          {count > 0 && (
+            <span
+              key={`count-${count}`}
+              aria-hidden
+              className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#d6264a] px-1 text-[0.65rem] font-bold text-white ring-2 ring-background animate-in zoom-in-50"
+            >
+              {count > 99 ? "99+" : count}
+            </span>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        collisionPadding={12}
+        aria-label={t("title")}
+        className="flex max-h-[min(32rem,var(--radix-popover-content-available-height))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden"
+      >
+        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+          <h2 className="font-bold tracking-tight">{t("title")}</h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={soundLabel}
+            title={soundLabel}
+            onClick={toggleSound}
+            className={muted ? "text-muted-foreground" : "text-brand-ink"}
           >
-            {count > 99 ? "99+" : count}
-          </span>
+            {muted ? <VolumeX /> : <Volume2 />}
+          </Button>
+        </div>
+
+        {items.length === 0 ? (
+          <div
+            role="status"
+            className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-muted-foreground"
+          >
+            <span
+              aria-hidden
+              className="grid size-12 place-items-center rounded-2xl chip-lavender"
+            >
+              <Bell className="size-6" />
+            </span>
+            {data ? t("empty") : failed ? t("offline") : t("loading")}
+          </div>
+        ) : (
+          <ul className="flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5">
+            {items.map((item) => {
+              const { icon: Icon, tone } = LOOKS[item.kind];
+              const isNew = item.unread || fresh.includes(item.key);
+              const text = textOf(item);
+              return (
+                <li key={item.key}>
+                  <Link
+                    href={item.href}
+                    onClick={() => changeOpen(false)}
+                    className={cn(
+                      "flex gap-3 rounded-xl px-2.5 py-2.5 outline-none transition-colors hover:bg-accent focus-visible:bg-accent",
+                      isNew && "bg-brand-soft/60"
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid size-9 shrink-0 place-items-center rounded-xl",
+                        tone
+                      )}
+                    >
+                      <Icon className="size-4.5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+                        <span className="truncate">{t(`kinds.${item.kind}`)}</span>
+                        <time dateTime={item.at} className="shrink-0">
+                          {format.relativeTime(
+                            new Date(item.at),
+                            Math.max(data!.now, Date.parse(item.at))
+                          )}
+                        </time>
+                      </span>
+                      <span
+                        className={cn(
+                          "line-clamp-2 text-sm wrap-anywhere",
+                          isNew ? "font-bold" : "font-medium"
+                        )}
+                      >
+                        {item.title}
+                      </span>
+                      {text && (
+                        <span className="line-clamp-2 text-xs text-muted-foreground wrap-anywhere">
+                          {text}
+                        </span>
+                      )}
+                    </span>
+                    {isNew && (
+                      <span className="mt-1 size-2 shrink-0 self-center rounded-full bg-primary">
+                        <span className="sr-only">{t("new")}</span>
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         )}
-      </Link>
-    </Button>
+
+        {showAll && (
+          <div className="border-t p-2">
+            <Button asChild variant="ghost" size="sm" className="w-full text-brand-ink">
+              <Link href="/me/notifications" onClick={() => changeOpen(false)}>
+                {t("showAll")}
+              </Link>
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }

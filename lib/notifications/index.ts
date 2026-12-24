@@ -1,4 +1,8 @@
-export { notifyStudentGuardians, notifyGuardiansOfStudents } from "./service";
+export {
+  notifyStudentGuardians,
+  notifyGuardiansOfStudents,
+  pushToUsers,
+} from "./service";
 export {
   absenceTemplate,
   absenceHoursTemplate,

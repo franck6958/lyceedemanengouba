@@ -2,9 +2,9 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "./email";
 import { sendSms } from "./sms";
-import { sendPush } from "./push";
+import { pushEnabled, sendPush } from "./push";
 import type { NotificationLocale, NotificationContent } from "./templates";
-import type { NotificationEvent } from "@/lib/generated/prisma/client";
+import type { NotificationEvent, Prisma } from "@/lib/generated/prisma/client";
 
 /**
  * A phone alert first shows a line or two, so it skips the greeting and the
@@ -17,35 +17,16 @@ function pushText(body: string): string {
     : body;
 }
 
-/** Best-effort web-push to every device a guardian's user account has registered. */
-async function pushToGuardian(
-  guardianId: string,
-  content: NotificationContent
-): Promise<void> {
-  try {
-    const user = await prisma.user.findFirst({
-      where: { guardianId },
-      select: { id: true },
-    });
-    if (!user) return;
-    await pushToUsers([user.id], {
-      title: content.subject,
-      body: pushText(content.body),
-    });
-  } catch (error) {
-    console.error("push_notification_failed", error);
-  }
-}
-
-/** Best-effort web-push to every device of these accounts. `url` is the page
- *  opened by a tap. */
+/** Best-effort web-push to every device registered by the matching accounts.
+ *  `url` is the page opened by a tap. */
 export async function pushToUsers(
-  userIds: string[],
+  where: Prisma.UserWhereInput,
   payload: { title: string; body: string; url?: string }
 ): Promise<void> {
+  if (!pushEnabled()) return;
   try {
     const subs = await prisma.pushSubscription.findMany({
-      where: { userId: { in: userIds } },
+      where: { user: where },
     });
     await Promise.all(
       subs.map(async (s) => {
@@ -63,6 +44,16 @@ export async function pushToUsers(
   } catch (error) {
     console.error("push_notification_failed", error);
   }
+}
+
+async function pushToGuardian(
+  guardianId: string,
+  content: NotificationContent
+): Promise<void> {
+  await pushToUsers(
+    { guardianId },
+    { title: content.subject, body: pushText(content.body) }
+  );
 }
 
 async function resolveGuardianLocale(
@@ -148,6 +139,28 @@ export async function notifyGuardiansOfStudents(
       const locale = await resolveGuardianLocale(guardianId);
       const content = build(locale);
       const tasks: Promise<void>[] = [pushToGuardian(guardianId, content)];
+      // Push-only callers write the bell's entry themselves, and announcements
+      // reach the bell on their own.
+      if (!options.pushOnly && event !== "announcement_published") {
+        tasks.push(
+          prisma.notification
+            .create({
+              data: {
+                establishmentId,
+                event,
+                channel: "app",
+                studentId: studentId ?? null,
+                guardianId,
+                subject: content.subject,
+                body: content.body,
+                status: "sent",
+                sentAt: new Date(),
+              },
+            })
+            .then(() => {})
+            .catch((error) => console.error("notification_dispatch_failed", error))
+        );
+      }
       if (guardian.email && !options.pushOnly) {
         tasks.push(
           dispatchOne({

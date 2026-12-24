@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, INTERNAL_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import {
   notifyGuardiansOfStudents,
   announcementTemplate,
+  pushToUsers,
 } from "@/lib/notifications";
 import {
   announcementSchema,
@@ -81,6 +83,26 @@ export async function createAnnouncement(values: AnnouncementValues) {
         })
     );
   }
+
+  // Guardians were alerted above; this is for pupils and staff.
+  const { title, body, role, class_id, section_id } = parsed.data;
+  after(() =>
+    pushToUsers(
+      {
+        establishmentId: profile.establishmentId,
+        id: { not: profile.id },
+        AND: [
+          { role: { not: "parent" } },
+          class_id || section_id
+            ? { studentId: { in: studentIds } }
+            : role
+              ? { role }
+              : {},
+        ],
+      },
+      { title, body }
+    )
+  );
 
   revalidatePath("/", "layout");
   return { success: true as const };

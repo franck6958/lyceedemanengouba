@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { getInbox } from "@/lib/notifications/inbox";
+import { mainText } from "@/lib/notifications/text";
 import { cn } from "@/lib/utils";
 import { MarkRead } from "./mark-read";
 
@@ -36,14 +37,6 @@ const LOOKS: Record<Item["event"], { icon: LucideIcon; tone: string }> = {
   fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
   announcement_published: { icon: Megaphone, tone: "chip-periwinkle" },
 };
-
-/** Greeting and signature suit an e-mail; the list only shows the message. */
-function mainText({ event, body }: Item): string {
-  // Announcements are sent as written, with nothing around them.
-  if (event === "announcement_published") return body;
-  const paragraphs = body.split("\n\n");
-  return paragraphs.length > 2 ? paragraphs.slice(1, -1).join("\n\n") : body;
-}
 
 /**
  * Subjects read "Bulletin disponible — Child (Trimestre 1)" or "Annonce : Title".

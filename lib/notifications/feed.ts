@@ -1,0 +1,258 @@
+import "server-only";
+import { prisma } from "@/lib/prisma";
+import { ADMIN_ROLES, type SessionProfile } from "@/lib/auth/session";
+import { isUnread, nameSelect, userDisplayName } from "@/lib/messaging";
+import type { NotificationEvent } from "@/lib/generated/prisma/client";
+import { announcementAudience } from "@/lib/portal";
+import type { Feed, FeedItem } from "./feed-types";
+import { getInbox, getUnreadCount } from "./inbox";
+import { mainText } from "./text";
+
+const MAX_ITEMS = 12;
+const MAX_THREADS = 30;
+const EXCERPT = 160;
+
+const NONE: Feed = { unread: 0, items: [] };
+
+/** Everything the bell shows to one person, whatever their role. */
+export async function getFeed(profile: SessionProfile): Promise<Feed> {
+  const user = await prisma.user.findUnique({
+    where: { id: profile.id },
+    select: { notificationsSeenAt: true },
+  });
+  if (!user) return NONE;
+  const seenAt = user.notificationsSeenAt;
+
+  const parts = await Promise.all([
+    messageFeed(profile),
+    announcementFeed(profile, seenAt),
+    ADMIN_ROLES.includes(profile.role) ? requestFeed(profile, seenAt) : NONE,
+    profile.role === "parent" ? familyFeed(profile) : NONE,
+    profile.role === "eleve" ? resultFeed(profile, seenAt) : NONE,
+  ]);
+  return {
+    unread: parts.reduce((sum, part) => sum + part.unread, 0),
+    items: parts
+      .flatMap((part) => part.items)
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, MAX_ITEMS),
+  };
+}
+
+async function messageFeed(profile: SessionProfile): Promise<Feed> {
+  const threads = await prisma.threadParticipant.findMany({
+    where: { userId: profile.id },
+    orderBy: { thread: { lastMessageAt: "desc" } },
+    take: MAX_THREADS,
+    select: {
+      threadId: true,
+      lastReadAt: true,
+      thread: {
+        select: {
+          messages: {
+            orderBy: { createdAt: "desc" },
+            take: 1,
+            select: {
+              id: true,
+              body: true,
+              createdAt: true,
+              authorId: true,
+              author: { select: nameSelect },
+            },
+          },
+        },
+      },
+    },
+  });
+  const items = threads.flatMap(({ threadId, lastReadAt, thread }): FeedItem[] => {
+    const last = thread.messages[0];
+    if (!last || last.authorId === profile.id) return [];
+    return [
+      {
+        key: `message:${last.id}`,
+        kind: "message",
+        title: userDisplayName(last.author),
+        text: last.body.slice(0, EXCERPT),
+        at: last.createdAt.toISOString(),
+        href: `/messages/${threadId}`,
+        unread: isUnread(profile, last, lastReadAt),
+      },
+    ];
+  });
+  return { unread: items.filter((i) => i.unread).length, items };
+}
+
+/** Classes whose announcements concern this account. */
+async function audienceClasses({ role, studentId, guardianId }: SessionProfile) {
+  const student =
+    role === "eleve" && studentId
+      ? { id: studentId }
+      : role === "parent" && guardianId
+        ? { guardians: { some: { guardianId } } }
+        : null;
+  if (!student) return [];
+  const enrollments = await prisma.enrollment.findMany({
+    where: { student, schoolYear: { isCurrent: true } },
+    select: { class: { select: { id: true, sectionId: true } } },
+  });
+  return enrollments.map((e) => e.class);
+}
+
+async function announcementFeed(
+  profile: SessionProfile,
+  seenAt: Date
+): Promise<Feed> {
+  const audience = announcementAudience(profile, await audienceClasses(profile));
+  // Accounts without a staff record sign nothing: the audit log tells which
+  // announcements are their own.
+  const own =
+    profile.staffId || profile.role === "eleve" || profile.role === "parent"
+      ? []
+      : await prisma.auditLog.findMany({
+          where: {
+            actorUserId: profile.id,
+            action: "create",
+            entityType: "announcement",
+          },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+          select: { entityId: true },
+        });
+  const where = {
+    AND: [
+      audience,
+      { id: { notIn: own.flatMap((log) => log.entityId ?? []) } },
+      // A plain "not" would also drop the unsigned ones.
+      profile.staffId
+        ? { OR: [{ authorId: null }, { authorId: { not: profile.staffId } }] }
+        : {},
+    ],
+  };
+  const [unread, rows] = await Promise.all([
+    prisma.announcement.count({ where: { ...where, createdAt: { gt: seenAt } } }),
+    prisma.announcement.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: MAX_ITEMS,
+      select: { id: true, title: true, body: true, createdAt: true },
+    }),
+  ]);
+  const isPortal = profile.role === "eleve" || profile.role === "parent";
+  return {
+    unread,
+    items: rows.map((a) => ({
+      key: `announcement:${a.id}`,
+      kind: "announcement_published",
+      title: a.title,
+      text: a.body.slice(0, EXCERPT),
+      at: a.createdAt.toISOString(),
+      href: isPortal ? "/me/announcements" : "/announcements",
+      unread: a.createdAt > seenAt,
+    })),
+  };
+}
+
+async function requestFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> {
+  const where = { establishmentId: profile.establishmentId };
+  const [unread, rows] = await Promise.all([
+    prisma.accountRequest.count({ where: { ...where, createdAt: { gt: seenAt } } }),
+    prisma.accountRequest.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: MAX_ITEMS,
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+  return {
+    unread,
+    items: rows.map((r) => ({
+      key: `request:${r.id}`,
+      kind: "account_request",
+      title: `${r.lastName} ${r.firstName}`,
+      text: "",
+      role: r.role,
+      at: r.createdAt.toISOString(),
+      href: "/settings/users",
+      unread: r.createdAt > seenAt,
+    })),
+  };
+}
+
+const FAMILY_PAGES: Partial<Record<NotificationEvent, string>> = {
+  results_published: "/me/results",
+  absence_recorded: "/me/attendance",
+  presence_recorded: "/me/attendance",
+  fee_payment_recorded: "/me/fees",
+  fee_due_reminder: "/me/fees",
+};
+
+/** Roll calls, report cards and fees, sent to the parent by name. */
+async function familyFeed(profile: SessionProfile): Promise<Feed> {
+  const [unread, rows] = await Promise.all([
+    getUnreadCount(profile),
+    getInbox(profile, MAX_ITEMS),
+  ]);
+  return {
+    unread,
+    items: rows.map((n) => {
+      const page = FAMILY_PAGES[n.event];
+      return {
+        key: `notification:${n.id}`,
+        kind: n.event,
+        title: n.subject ?? "",
+        text: mainText(n).slice(0, EXCERPT),
+        at: n.createdAt.toISOString(),
+        href:
+          page && n.studentId
+            ? `${page}?child=${n.studentId}`
+            : "/me/notifications",
+        unread: !n.readAt,
+      };
+    }),
+  };
+}
+
+/** Pupils hear about their own report cards. The rows are written once per
+ *  guardian, hence the "distinct". */
+async function resultFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> {
+  if (!profile.studentId) return NONE;
+  const rows = await prisma.notification.findMany({
+    where: {
+      establishmentId: profile.establishmentId,
+      studentId: profile.studentId,
+      event: "results_published",
+      channel: "app",
+    },
+    distinct: ["subject"],
+    orderBy: { createdAt: "desc" },
+    take: MAX_ITEMS,
+    select: { id: true, subject: true, createdAt: true },
+  });
+  const items = rows.map(
+    (n): FeedItem => ({
+      key: `result:${n.id}`,
+      kind: "results_published",
+      title: n.subject ?? "",
+      text: "",
+      at: n.createdAt.toISOString(),
+      href: "/me/results",
+      unread: n.createdAt > seenAt,
+    })
+  );
+  return { unread: items.filter((i) => i.unread).length, items };
+}
+
+/** The panel was opened: all it listed is seen, except messages, which stay
+ *  unread until their conversation is opened. */
+export async function markFeedSeen(profile: SessionProfile, upTo: Date) {
+  await prisma.user.updateMany({
+    where: { id: profile.id, notificationsSeenAt: { lt: upTo } },
+    data: { notificationsSeenAt: upTo },
+  });
+}

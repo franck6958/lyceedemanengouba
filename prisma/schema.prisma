@@ -326,6 +326,8 @@ model User {
   preferredLocale     String        @default("fr")
   failedLoginAttempts Int           @default(0)
   lockedUntil         DateTime?
+  /// Announcements and requests received later are new for the bell.
+  notificationsSeenAt DateTime      @default(now())
   createdAt           DateTime      @default(now())
 
   auditLogs            AuditLog[]

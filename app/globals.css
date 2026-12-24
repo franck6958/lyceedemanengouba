@@ -596,6 +596,30 @@
   }
 }
 
+@keyframes bell-ring {
+  15% {
+    transform: rotate(16deg);
+  }
+  35% {
+    transform: rotate(-13deg);
+  }
+  55% {
+    transform: rotate(9deg);
+  }
+  75% {
+    transform: rotate(-5deg);
+  }
+}
+.bell-ring {
+  transform-origin: 50% 10%;
+  animation: bell-ring 0.8s ease-in-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bell-ring {
+    animation: none;
+  }
+}
+
 @keyframes page-progress {
   from {
     transform: scaleX(0.04);

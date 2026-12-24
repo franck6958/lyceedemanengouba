@@ -66,7 +66,7 @@ export async function alertNewRequest(request: {
               url,
             }),
           }),
-          pushToUsers([user.id], { title: t("title"), body: summary, url: path }),
+          pushToUsers({ id: user.id }, { title: t("title"), body: summary, url: path }),
         ]);
         if (!sent.ok) console.error("Request alert not e-mailed:", sent.error);
       })

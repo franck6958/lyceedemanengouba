@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { ADMIN_ROLES, type SessionProfile } from "@/lib/auth/session";
+import type { SessionProfile } from "@/lib/auth/session";
 
 /** In-app notifications belong to the guardian record behind the account. */
 function inboxFilter(profile: SessionProfile & { guardianId: string }) {
@@ -17,51 +17,11 @@ function hasInbox(
   return profile.role === "parent" && !!profile.guardianId;
 }
 
-export type UnreadNotifications = {
-  count: number;
-  latest: { id: string; subject: string } | null;
-};
-
-/** Parents: messages not yet read. Direction: account requests waiting. */
-export async function getUnreadNotifications(
-  profile: SessionProfile
-): Promise<UnreadNotifications> {
-  if (ADMIN_ROLES.includes(profile.role)) return getWaitingRequests(profile);
-  if (!hasInbox(profile)) return { count: 0, latest: null };
-  const where = { ...inboxFilter(profile), readAt: null };
-  const [count, latest] = await Promise.all([
-    prisma.notification.count({ where }),
-    prisma.notification.findFirst({
-      where,
-      orderBy: { createdAt: "desc" },
-      select: { id: true, subject: true },
-    }),
-  ]);
-  return {
-    count,
-    latest: latest && { id: latest.id, subject: latest.subject ?? "" },
-  };
-}
-
-async function getWaitingRequests(
-  profile: SessionProfile
-): Promise<UnreadNotifications> {
-  const where = { establishmentId: profile.establishmentId };
-  const [count, latest] = await Promise.all([
-    prisma.accountRequest.count({ where }),
-    prisma.accountRequest.findFirst({
-      where,
-      orderBy: { createdAt: "desc" },
-      select: { id: true, firstName: true, lastName: true },
-    }),
-  ]);
-  return {
-    count,
-    latest: latest && {
-      id: latest.id,
-      subject: `${latest.firstName} ${latest.lastName}`,
-    },
-  };
+export async function getUnreadCount(profile: SessionProfile): Promise<number> {
+  if (!hasInbox(profile)) return 0;
+  return prisma.notification.count({
+    where: { ...inboxFilter(profile), readAt: null },
+  });
 }
 
 export async function getInbox(profile: SessionProfile, take = 100) {

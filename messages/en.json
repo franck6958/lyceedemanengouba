@@ -333,8 +333,23 @@
     "new": "New",
     "unread": "{count, plural, one {# unread notification} other {# unread notifications}}",
     "openReportCard": "View report card",
-    "requests": "{count, plural, one {# account request waiting} other {# account requests waiting}}",
-    "newRequest": "New account request: {name}"
+    "open": "Open",
+    "showAll": "See all notifications",
+    "loading": "Loading…",
+    "offline": "No connection. Trying again shortly.",
+    "soundOn": "Mute notification sound",
+    "soundOff": "Turn on notification sound",
+    "wantsAccount": "Requests an account: {role}",
+    "kinds": {
+      "message": "Message",
+      "announcement_published": "Announcement",
+      "account_request": "Account request",
+      "absence_recorded": "Absence",
+      "presence_recorded": "Attendance",
+      "results_published": "Report card",
+      "fee_payment_recorded": "Payment",
+      "fee_due_reminder": "Payment reminder"
+    }
   },
   "push": {
     "title": "Push notifications",

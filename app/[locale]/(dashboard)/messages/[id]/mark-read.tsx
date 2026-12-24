@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { NOTIFICATIONS_READ_EVENT } from "@/components/notification-bell";
 import { markRead } from "../actions";
 
 /**
@@ -15,7 +16,9 @@ export function MarkRead({
   messageId?: string;
 }) {
   useEffect(() => {
-    markRead(threadId).catch(() => {});
+    markRead(threadId)
+      .then(() => window.dispatchEvent(new Event(NOTIFICATIONS_READ_EVENT)))
+      .catch(() => {});
   }, [threadId, messageId]);
   return null;
 }

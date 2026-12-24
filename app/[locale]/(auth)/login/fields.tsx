@@ -27,7 +27,10 @@ type FieldProps = React.ComponentProps<"input"> & {
   action?: React.ReactNode;
 };
 
-/** Labelled input with a leading icon; the wrapper carries the focus ring. */
+/**
+ * Labelled input with a leading icon; the wrapper carries the focus ring. On
+ * phones the label sits on the outline and the icon goes, as in Material 3.
+ */
 export function Field({
   label,
   icon: Icon,
@@ -39,13 +42,18 @@ export function Field({
 }: FieldProps) {
   const note = error ?? hint;
   return (
-    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
-      <Label htmlFor={props.id}>{label}</Label>
-      <div className="group/field flex h-12 items-center gap-2.5 rounded-2xl border-[1.5px] border-input bg-card px-3.5 transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/20 has-aria-invalid:border-destructive">
+    <div className={cn("relative flex min-w-0 flex-col gap-2 max-md:gap-1", className)}>
+      <Label
+        htmlFor={props.id}
+        className="max-md:absolute max-md:-top-2 max-md:left-3 max-md:z-10 max-md:max-w-[calc(100%-1.5rem)] max-md:bg-background max-md:px-1 max-md:text-[0.8rem] max-md:font-normal max-md:leading-4 max-md:text-muted-foreground"
+      >
+        {label}
+      </Label>
+      <div className="group/field flex h-12 items-center gap-2.5 rounded-2xl border-[1.5px] border-input bg-card px-3.5 transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/20 has-aria-invalid:border-destructive max-md:h-14 max-md:rounded-lg max-md:border max-md:border-muted-foreground max-md:bg-transparent">
         {Icon && (
           <Icon
             aria-hidden
-            className="size-[1.15rem] shrink-0 text-muted-foreground transition-colors group-focus-within/field:text-primary"
+            className="size-[1.15rem] shrink-0 text-muted-foreground transition-colors group-focus-within/field:text-primary max-md:hidden"
           />
         )}
         <input
@@ -60,7 +68,7 @@ export function Field({
         <p
           id={`${props.id}-note`}
           className={cn(
-            "text-xs",
+            "text-xs max-md:px-3.5 max-md:text-[0.8rem]",
             error ? "text-destructive" : "text-muted-foreground"
           )}
         >
@@ -85,7 +93,7 @@ export function PasswordField(props: Omit<FieldProps, "icon" | "action" | "type"
           type="button"
           aria-label={t(visible ? "hidePassword" : "showPassword")}
           onClick={() => setVisible((v) => !v)}
-          className="-mr-1.5 grid size-9 shrink-0 place-items-center rounded-xl text-muted-foreground outline-none transition-colors hover:bg-brand-soft hover:text-brand-ink focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="-mr-1.5 grid size-9 shrink-0 max-md:-mr-2.5 max-md:size-12 place-items-center rounded-xl text-muted-foreground outline-none transition-colors hover:bg-brand-soft hover:text-brand-ink focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <Icon className="size-[1.1rem]" />
         </button>

@@ -27,16 +27,11 @@ export const accountRequestSchema = z
       .trim()
       .regex(/^\+?[\d\s().-]{8,25}$/, "phone"),
     password: passwordSchema.max(72, "weak"),
-    confirm_password: z.string(),
     subject: z.string().trim().max(100).optional(),
     relationship: z.enum(RELATIONSHIPS).optional(),
     children: z.array(childSchema).max(MAX_CHILDREN),
     /** Hidden from people; only robots fill it in. */
     website: z.string().optional(),
-  })
-  .refine((d) => d.password === d.confirm_password, {
-    message: "mismatch",
-    path: ["confirm_password"],
   })
   .refine((d) => d.role !== "enseignant" || !!d.subject, {
     message: "required",

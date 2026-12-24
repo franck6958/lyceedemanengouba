@@ -1,5 +1,9 @@
 import { setRequestLocale } from "next-intl/server";
+import { getPublicContact } from "@/lib/public-contact";
 import { AuthCard } from "./auth-card";
+
+// Picks up a change of the school's phone number.
+export const revalidate = 300;
 
 export default async function LoginPage({
   params,
@@ -8,5 +12,6 @@ export default async function LoginPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <AuthCard />;
+  const contact = await getPublicContact();
+  return <AuthCard key="signin" initialMode="signin" phone={contact?.phones[0]} />;
 }

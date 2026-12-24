@@ -88,7 +88,7 @@ export function SectionTitle({
 
 export type Tone = "good" | "warning" | "bad" | "neutral";
 
-const NOTE_TONES: Record<Tone, string> = {
+export const NOTE_TONES: Record<Tone, string> = {
   good: "text-success",
   warning: "text-warning",
   bad: "text-destructive",
@@ -121,7 +121,8 @@ export function StudentFigures({
   );
 }
 
-async function Figures({ student, query, own }: FiguresProps) {
+/** The figures of a pupil, in words; `own` when the reader is the pupil. */
+export async function getFigures(student: StudentInClass, own = false) {
   const [t, format, locale, summary] = await Promise.all([
     getTranslations("dashboard.home"),
     getFormatter(),
@@ -204,20 +205,24 @@ async function Figures({ student, query, own }: FiguresProps) {
     },
   ];
 
-  return figures.map(({ key, icon, value, note, tone }) => (
+  return figures.map(({ icon, ...figure }) => ({
+    ...figure,
+    icon: navIcon(icon),
+    label: t(figure.key),
+    extra:
+      figure.key === "attendance" && days > 0 && hours > 0
+        ? t("hoursOnReportCard", { hours })
+        : undefined,
+  }));
+}
+
+async function Figures({ student, query, own }: FiguresProps) {
+  const figures = await getFigures(student, own);
+  return figures.map(({ key, ...figure }) => (
     <HomeTile
       key={key}
       href={`/me/${key}${query}`}
-      icon={navIcon(icon)}
-      label={t(key)}
-      value={value}
-      note={note}
-      tone={tone}
-      extra={
-        key === "attendance" && days > 0 && hours > 0
-          ? t("hoursOnReportCard", { hours })
-          : undefined
-      }
+      {...figure}
       standalone={own}
     />
   ));

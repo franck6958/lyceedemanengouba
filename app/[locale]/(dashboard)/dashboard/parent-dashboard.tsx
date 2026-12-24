@@ -12,6 +12,8 @@ import type { SessionProfile } from "@/lib/auth/session";
 import { getInbox } from "@/lib/notifications/inbox";
 import { getChildren, getPortalGuardian } from "@/lib/portal";
 import { cn } from "@/lib/utils";
+import { ChildPhonePanel } from "./child-phone-panel";
+import { ChildTabs } from "./child-tabs";
 import { HomeHeader, SectionTitle, StudentFigures } from "./home-parts";
 
 /**
@@ -45,29 +47,44 @@ export async function ParentDashboard({ profile }: { profile: SessionProfile }) 
         {children.length === 0 ? (
           <PortalEmpty message={t("home.noChildren")} />
         ) : (
-          children.map((child, i) => (
-            <article
-              key={child.id}
-              className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5 xl:flex-row xl:items-center xl:gap-6"
-            >
-              <div className="flex items-center gap-3 xl:w-52 xl:shrink-0">
-                <ChildAvatar child={child} tone={i} />
-                <div className="min-w-0">
-                  <h3 className="font-bold tracking-tight">
-                    {child.lastName} {child.firstName}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {child.class?.name ?? t("home.notEnrolled")}
-                  </p>
+          <>
+            <ChildTabs
+              label={t("home.chooseChild")}
+              items={children.map((child) => ({
+                id: child.id,
+                name: child.firstName,
+                panel: (
+                  <ChildPhonePanel
+                    child={child}
+                    establishmentId={profile.establishmentId}
+                  />
+                ),
+              }))}
+            />
+            {children.map((child, i) => (
+              <article
+                key={child.id}
+                className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-sm max-md:hidden sm:p-5 xl:flex-row xl:items-center xl:gap-6"
+              >
+                <div className="flex items-center gap-3 xl:w-52 xl:shrink-0">
+                  <ChildAvatar child={child} tone={i} />
+                  <div className="min-w-0">
+                    <h3 className="font-bold tracking-tight">
+                      {child.lastName} {child.firstName}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {child.class?.name ?? t("home.notEnrolled")}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <StudentFigures
-                student={child}
-                query={`?child=${child.id}`}
-                className="flex-1"
-              />
-            </article>
-          ))
+                <StudentFigures
+                  student={child}
+                  query={`?child=${child.id}`}
+                  className="flex-1"
+                />
+              </article>
+            ))}
+          </>
         )}
       </section>
 

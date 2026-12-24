@@ -31,7 +31,10 @@
       "submit": "Se connecter",
       "error": "Identifiants incorrects. Veuillez réessayer.",
       "passwordError": "Saisissez votre mot de passe (6 caractères au moins).",
-      "pendingNote": "Vous venez de demander un compte ? L'accès s'ouvre dès que le lycée a accepté votre demande."
+      "pendingNote": "Vous venez de demander un compte ? L'accès s'ouvre dès que le lycée a accepté votre demande.",
+      "forgot": "Mot de passe oublié ?",
+      "call": "Appelez le {phone}",
+      "noAccount": "Pas encore de compte ? Créer un compte"
     },
     "logout": "Déconnexion",
     "logoutConfirm": {
@@ -75,7 +78,6 @@
       "removeChild": "Retirer l'enfant {number}",
       "password": "Mot de passe",
       "passwordHint": "8 caractères au moins, avec lettres et chiffres.",
-      "confirmPassword": "Confirmer le mot de passe",
       "submit": "Envoyer ma demande",
       "approvalNote": "Votre compte ne s'ouvrira qu'après l'accord du lycée.",
       "pupilNote": "Élève ? Demandez vos identifiants au secrétariat du lycée.",
@@ -87,10 +89,26 @@
         "email": "Adresse e-mail incorrecte.",
         "phone": "Numéro de téléphone incorrect.",
         "weak": "8 caractères au moins, avec lettres et chiffres.",
-        "mismatch": "Les mots de passe ne correspondent pas.",
         "invalid": "Vérifiez les champs du formulaire.",
         "too_many": "Trop de demandes envoyées. Réessayez dans une heure.",
         "unavailable": "La demande n'a pas pu être envoyée. Veuillez réessayer."
+      },
+      "next": "Continuer",
+      "step": "Étape {step} sur 2",
+      "detailsTitle": "Vos coordonnées",
+      "sentSteps": {
+        "received": {
+          "title": "Votre demande est reçue",
+          "text": "Vos informations sont transmises au lycée."
+        },
+        "checked": {
+          "title": "Le lycée la vérifie",
+          "text": "Il contrôle les informations que vous avez données."
+        },
+        "opened": {
+          "title": "Votre accès s'ouvre",
+          "text": "Connectez-vous avec votre e-mail et votre mot de passe."
+        }
       }
     },
     "showPassword": "Afficher le mot de passe",
@@ -106,7 +124,8 @@
       "rollCall": "Appel de ce matin",
       "paid": "Tranche payée",
       "fees": "Scolarité à jour"
-    }
+    },
+    "back": "Retour"
   },
   "account": {
     "title": "Mon profil",
@@ -538,7 +557,7 @@
       "inClasses": "{count, plural, =0 {Aucune classe} one {Dans # classe} other {Dans # classes}}",
       "rollCall": "Appel du jour",
       "doneOf": "{done} sur {total}",
-      "onHoliday": "Cong\u00e9s",
+      "onHoliday": "Congés",
       "noLessons": "Pas de cours",
       "nothingToday": "Aucun appel à faire",
       "notStarted": "Aucun appel fait",
@@ -690,7 +709,10 @@
       "new": "nouveau",
       "schoolTitle": "Le lycée",
       "alerts": "Alertes sur mon téléphone",
-      "alertsText": "Être prévenu tout de suite des absences"
+      "alertsText": "Être prévenu tout de suite des absences",
+      "nextLesson": "Prochain cours",
+      "currentLesson": "Cours en ce moment",
+      "chooseChild": "Choisir un enfant"
     }
   },
   "students": {
@@ -1090,6 +1112,13 @@
     },
     "footer": {
       "bilingual": "Français · English"
+    },
+    "phone": {
+      "navLabel": "Navigation",
+      "home": "Accueil",
+      "help": "Aide",
+      "contact": "Contact",
+      "text": "Notes, bulletins, emplois du temps, absences et frais de scolarité."
     }
   },
   "reportCard": {

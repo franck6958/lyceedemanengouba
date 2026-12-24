@@ -226,8 +226,11 @@ export type StudentInClass = {
   class: { id: string } | null;
 };
 
-/** This year's figures for one child; null when not enrolled. */
-export async function getChildSummary(child: StudentInClass) {
+/**
+ * This year's figures for one child; null when not enrolled. Cached for the
+ * request: the phone and the wide layout both show them.
+ */
+export const getChildSummary = cache(async (child: StudentInClass) => {
   if (!child.class || !child.schoolYearId) return null;
   const inClass = { studentId: child.id, classId: child.class.id };
   const [average, absences, unjustified, hours, fees] = await Promise.all([
@@ -245,4 +248,4 @@ export async function getChildSummary(child: StudentInClass) {
     totalDue: fees.totalDue,
     balance: fees.balance,
   };
-}
+});

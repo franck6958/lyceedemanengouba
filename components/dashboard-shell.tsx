@@ -8,6 +8,7 @@ import { chipTone } from "@/lib/chip-tone";
 import { UserAvatar } from "@/components/user-avatar";
 import { cn } from "@/lib/utils";
 import { NAV_GROUP_ORDER, type NavGroup } from "@/lib/nav";
+import { PHONE_NAV, PhoneNavItem, phoneNavLink } from "@/components/phone-nav-item";
 import { navIcon } from "@/components/nav-icons";
 import { BrandMark } from "@/components/brand-mark";
 import { GlobalSearch } from "@/components/global-search";
@@ -115,9 +116,9 @@ function BottomNav({
   return (
     <nav
       aria-label={t("nav.menu")}
-      className="fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),10px)] z-40 grid auto-cols-fr grid-flow-col rounded-[1.4rem] border bg-card/95 px-1.5 py-2 shadow-lg backdrop-blur lg:hidden"
+      className={cn(PHONE_NAV, "lg:hidden")}
     >
-      {items.slice(0, 5).map((item, i) => {
+      {items.slice(0, 5).map((item) => {
         const Icon = navIcon(item.icon);
         const active = isActive(pathname, item.href);
         return (
@@ -125,28 +126,20 @@ function BottomNav({
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 text-[0.65rem]",
-              active
-                ? "font-bold text-brand-ink"
-                : "font-medium text-muted-foreground"
-            )}
+            className={phoneNavLink(active)}
           >
-            <span
-              className={cn(
-                "grid size-9 place-items-center rounded-xl",
-                active
-                  ? "bg-grad-nav text-white dark:text-[#140f22]"
-                  : chipTone(i)
-              )}
+            <PhoneNavItem
+              active={active}
+              label={
+                t.has(`nav.short.${item.labelKey}`)
+                  ? t(`nav.short.${item.labelKey}`)
+                  : t(`nav.${item.labelKey}`)
+              }
             >
-              <LinkPending><Icon className="size-[1.1rem]" /></LinkPending>
-            </span>
-            <span className="max-w-full truncate">
-              {t.has(`nav.short.${item.labelKey}`)
-                ? t(`nav.short.${item.labelKey}`)
-                : t(`nav.${item.labelKey}`)}
-            </span>
+              <LinkPending>
+                <Icon aria-hidden />
+              </LinkPending>
+            </PhoneNavItem>
           </Link>
         );
       })}

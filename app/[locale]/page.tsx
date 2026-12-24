@@ -29,6 +29,8 @@ import { Link } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
 import { getPublicContact, type PublicContact } from "@/lib/public-contact";
 import { cn } from "@/lib/utils";
+import { PhoneHero } from "./phone-hero";
+import { PhoneNav } from "./phone-nav";
 
 const SECTIONS = ["features", "spaces", "faq", "contact"] as const;
 
@@ -294,16 +296,16 @@ export default async function HomePage({
   const contact = await getPublicContact();
 
   return (
-    <div className="min-h-svh bg-background">
+    <div className="min-h-svh bg-background max-md:pb-20">
       <a
         href="#content"
         className="sr-only z-70 rounded-lg bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         {t("skip")}
       </a>
-      <div aria-hidden className="fixed inset-x-0 top-0 z-60 h-1 bg-grad-tri" />
+      <div aria-hidden className="fixed inset-x-0 top-0 z-60 h-1 bg-grad-tri max-md:hidden" />
 
-      <header className="glass sticky top-0 z-50">
+      <header className="glass sticky top-0 z-50 max-md:hidden">
         <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-2 px-4 pt-1 sm:gap-4 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
             <BrandMark className="h-10 sm:h-13" />
@@ -339,7 +341,8 @@ export default async function HomePage({
       </header>
 
       <main id="content">
-        <section className="bg-landing relative overflow-hidden">
+        <PhoneHero />
+        <section className="bg-landing relative overflow-hidden max-md:hidden">
           <div aria-hidden className="bg-landing-grid absolute inset-0" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
             <div className="animate-in-up">
@@ -570,6 +573,7 @@ export default async function HomePage({
           </p>
         </div>
       </footer>
+      <PhoneNav hasContact={!!contact} />
     </div>
   );
 }

@@ -19,6 +19,7 @@
   --primary-foreground: #ffffff;
   --brand-ink: #6d3fd1; /* lavender dark enough for text */
   --brand-soft: #f2eafe;
+  --phone-nav: #f1ecfa;
   --mint: #2dd4bf;
   --mint-soft: #d9faf3;
   --aqua: #22d3ee;
@@ -81,6 +82,7 @@
   --primary-foreground: #1c142b;
   --brand-ink: #cdb4ff;
   --brand-soft: #2d2440;
+  --phone-nav: #1f1d2e;
   --mint: #42dfc9;
   --mint-soft: #173b39;
   --aqua: #45d9ef;
@@ -139,6 +141,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
+  --color-phone-nav: var(--phone-nav);
   --color-table-head: var(--table-head);
   --color-table-head-foreground: var(--table-head-foreground);
   --color-table-row-hover: var(--table-row-hover);

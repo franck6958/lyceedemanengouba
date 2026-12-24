@@ -37,7 +37,7 @@ export async function saveAbsences(values: AbsencesBatchValues) {
   const date = new Date(dateText);
 
   const klass = await findRollCallClass(profile, classId);
-  if (!klass) return { error: "Vous n'êtes pas affecté à cette classe." };
+  if (!klass) return { error: "notAssigned" as const };
 
   const [enrollments, teacher] = await Promise.all([
     prisma.enrollment.findMany({
@@ -72,7 +72,7 @@ export async function saveAbsences(values: AbsencesBatchValues) {
     entries.some((e) => !students.has(e.student_id)) ||
     new Set(entries.map((e) => e.student_id)).size !== entries.length
   ) {
-    return { error: "La liste des élèves a changé. Rechargez la page." };
+    return { error: "studentsChanged" as const };
   }
 
   const isToday = dateText === schoolToday();
@@ -198,7 +198,8 @@ export async function saveAbsences(values: AbsencesBatchValues) {
       { timeout: 15_000 }
     );
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    console.error("save_absences_failed", error);
+    return { error: "unknown" as const };
   }
 
   await logAudit(profile, "update", "absences", classId, { date: dateText });

@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { BrandMark, SchoolCrest } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { SchoolLandscape } from "@/components/school-scene";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -172,19 +173,19 @@ async function AppPreview() {
             <div className="mt-3 rounded-2xl border bg-card p-3">
               <p className="text-[0.65rem] font-bold">{t("progress")}</p>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                <span className="block h-full w-[72%] rounded-full bg-grad-brand" />
+                <span className="preview-bar block h-full w-[72%] rounded-full bg-grad-brand [animation-delay:1.2s]" />
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div className="absolute -top-7 right-6 hidden items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
+      <div className="preview-pop absolute -top-7 right-6 hidden [animation-delay:2.6s] items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
         <span className="chip-lavender grid size-9 place-items-center rounded-xl">
           <ClipboardList className="size-4" />
         </span>
         <span className="text-[0.7rem] font-bold">{t("toastGrade")}</span>
       </div>
-      <div className="absolute -bottom-7 left-8 hidden items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
+      <div className="preview-pop absolute -bottom-7 left-8 hidden [animation-delay:2s] items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
         <span className="chip-mint grid size-9 place-items-center rounded-xl">
           <Check className="size-4" />
         </span>
@@ -348,7 +349,7 @@ export default async function HomePage({
         <PhoneHero />
         <section className="bg-landing relative overflow-hidden max-md:hidden">
           <div aria-hidden className="bg-landing-grid absolute inset-0" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
+          <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-10 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-3">
             <div className="animate-in-up">
               <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3.5 py-1.5 text-xs font-semibold text-brand-ink">
                 <span aria-hidden className="size-2 rounded-full bg-(--mint)" />
@@ -391,6 +392,7 @@ export default async function HomePage({
             </div>
             <AppPreview />
           </div>
+          <SchoolLandscape />
         </section>
 
         <section aria-label={t("facts.label")} className="px-5 pt-6 md:hidden">

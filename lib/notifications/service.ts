@@ -6,6 +6,17 @@ import { sendPush } from "./push";
 import type { NotificationLocale, NotificationContent } from "./templates";
 import type { NotificationEvent } from "@/lib/generated/prisma/client";
 
+/**
+ * A phone alert first shows a line or two, so it skips the greeting and the
+ * signature that suit an e-mail. Texts without a signature are kept whole.
+ */
+function pushText(body: string): string {
+  const paragraphs = body.split("\n\n");
+  return paragraphs.length > 2 && paragraphs.at(-1)!.startsWith("— ")
+    ? paragraphs.slice(1, -1).join("\n\n")
+    : body;
+}
+
 /** Best-effort web-push to every device a guardian's user account has registered. */
 async function pushToGuardian(
   guardianId: string,
@@ -24,7 +35,7 @@ async function pushToGuardian(
       subs.map(async (s) => {
         const res = await sendPush(
           { endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth },
-          { title: content.subject, body: content.body }
+          { title: content.subject, body: pushText(content.body) }
         );
         if (!res.ok && res.gone) {
           await prisma.pushSubscription

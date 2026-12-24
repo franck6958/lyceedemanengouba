@@ -31,7 +31,10 @@
       "submit": "Sign in",
       "error": "Incorrect credentials. Please try again.",
       "passwordError": "Enter your password (at least 6 characters).",
-      "pendingNote": "Just asked for an account? You can sign in as soon as the school accepts your request."
+      "pendingNote": "Just asked for an account? You can sign in as soon as the school accepts your request.",
+      "forgot": "Forgot your password?",
+      "call": "Call {phone}",
+      "noAccount": "No account yet? Create an account"
     },
     "logout": "Sign out",
     "logoutConfirm": {
@@ -75,7 +78,6 @@
       "removeChild": "Remove child {number}",
       "password": "Password",
       "passwordHint": "At least 8 characters, with letters and digits.",
-      "confirmPassword": "Confirm password",
       "submit": "Send my request",
       "approvalNote": "Your account only opens once the school has agreed.",
       "pupilNote": "Student? Ask the school office for your sign-in details.",
@@ -87,10 +89,26 @@
         "email": "This email address is not valid.",
         "phone": "This phone number is not valid.",
         "weak": "At least 8 characters, with letters and digits.",
-        "mismatch": "Passwords do not match.",
         "invalid": "Please check the form.",
         "too_many": "Too many requests sent. Please try again in an hour.",
         "unavailable": "The request could not be sent. Please try again."
+      },
+      "next": "Continue",
+      "step": "Step {step} of 2",
+      "detailsTitle": "Your details",
+      "sentSteps": {
+        "received": {
+          "title": "Your request is in",
+          "text": "Your details have been sent to the school."
+        },
+        "checked": {
+          "title": "The school checks it",
+          "text": "It verifies the details you gave."
+        },
+        "opened": {
+          "title": "Your access opens",
+          "text": "Sign in with your e-mail and your password."
+        }
       }
     },
     "showPassword": "Show password",
@@ -106,7 +124,8 @@
       "rollCall": "This morning's roll call",
       "paid": "Instalment paid",
       "fees": "Fees up to date"
-    }
+    },
+    "back": "Back"
   },
   "account": {
     "title": "My profile",
@@ -699,7 +718,10 @@
       "new": "new",
       "schoolTitle": "The school",
       "alerts": "Alerts on my phone",
-      "alertsText": "Hear about absences right away"
+      "alertsText": "Hear about absences right away",
+      "nextLesson": "Next lesson",
+      "currentLesson": "Lesson under way",
+      "chooseChild": "Choose a child"
     }
   },
   "students": {
@@ -1099,6 +1121,13 @@
     },
     "footer": {
       "bilingual": "Français · English"
+    },
+    "phone": {
+      "navLabel": "Navigation",
+      "home": "Home",
+      "help": "Help",
+      "contact": "Contact",
+      "text": "Grades, report cards, timetables, absences and school fees."
     }
   },
   "reportCard": {

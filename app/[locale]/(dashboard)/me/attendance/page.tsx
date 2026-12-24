@@ -1,23 +1,17 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  CalendarX,
+  CircleAlert,
+  CircleCheck,
+  Gavel,
+  type LucideIcon,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { getAbsenceHours, resolvePortalContext } from "@/lib/portal";
-import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
 
@@ -47,8 +41,13 @@ export default async function MyAttendancePage({
     }),
     getAbsenceHours(active.id),
   ]);
+  const unjustified = absences.filter((a) => !a.justified).length;
+
   const formatHours = (value: number | null) =>
     value === null ? "—" : `${format.number(value)} h`;
+  // Calendar dates are stored at midnight UTC.
+  const longDate = (date: Date) =>
+    format.dateTime(date, { dateStyle: "full", timeZone: "UTC" });
 
   return (
     <div className="flex flex-col gap-6">
@@ -58,105 +57,202 @@ export default async function MyAttendancePage({
         active={active}
       />
 
-      {hours.length > 0 && (
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <Figure
+          icon={CalendarX}
+          label={t("attendance.absences")}
+          value={absences.length}
+          className="col-span-2 sm:col-span-1"
+        />
+        <Figure
+          icon={CircleAlert}
+          label={t(
+            unjustified === 1
+              ? "attendance.unjustified"
+              : "attendance.hoursUnjustified"
+          )}
+          value={unjustified}
+          alert={unjustified > 0}
+        />
+        <Figure
+          icon={Gavel}
+          label={t("attendance.sanctions")}
+          value={sanctions.length}
+          alert={sanctions.length > 0}
+        />
+      </dl>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">{t("attendance.hours")}</CardTitle>
+            <CardTitle>{t("attendance.absences")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("attendance.term")}</TableHead>
-                  <TableHead>{t("attendance.hoursTotal")}</TableHead>
-                  <TableHead>{t("attendance.hoursUnjustified")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {hours.map((h) => (
-                  <TableRow key={h.termId}>
-                    <TableCell>{h.term}</TableCell>
-                    <TableCell className="font-semibold">
-                      {formatHours(h.total)}
-                    </TableCell>
-                    <TableCell>{formatHours(h.unjustified)}</TableCell>
-                  </TableRow>
+            {absences.length === 0 ? (
+              <AllClear text={t("attendance.noAbsences")} />
+            ) : (
+              <ul className="flex flex-col divide-y">
+                {absences.map((a) => (
+                  <li
+                    key={a.id}
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold first-letter:uppercase">
+                        {longDate(a.date)}
+                      </p>
+                      {a.justification && (
+                        <p className="mt-0.5 text-sm break-words text-muted-foreground">
+                          {a.justification}
+                        </p>
+                      )}
+                    </div>
+                    <Badge
+                      variant={a.justified ? "default" : "destructive"}
+                      className={cn(
+                        "px-3 py-1",
+                        a.justified && "bg-success/10 text-success"
+                      )}
+                    >
+                      {t(
+                        a.justified
+                          ? "attendance.justified"
+                          : "attendance.unjustified"
+                      )}
+                    </Badge>
+                  </li>
                 ))}
-              </TableBody>
-            </Table>
+              </ul>
+            )}
           </CardContent>
         </Card>
-      )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">{t("attendance.absences")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {absences.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {t("attendance.noAbsences")}
-            </p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("attendance.date")}</TableHead>
-                  <TableHead>{t("attendance.status")}</TableHead>
-                  <TableHead>{t("attendance.reason")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {absences.map((a) => (
-                  <TableRow key={a.id}>
-                    <TableCell>{formatDate(a.date)}</TableCell>
-                    <TableCell>
-                      <Badge variant={a.justified ? "secondary" : "destructive"}>
-                        {a.justified
-                          ? t("attendance.justified")
-                          : t("attendance.unjustified")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{a.justification ?? "—"}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+        <div className="flex min-w-0 flex-col gap-6">
+          {hours.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("attendance.hours")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="flex flex-col divide-y">
+                  {hours.map((h) => (
+                    <li
+                      key={h.termId}
+                      className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">{h.term}</p>
+                        {h.unjustified !== null && (
+                          <p
+                            className={cn(
+                              "mt-0.5 text-xs font-medium",
+                              h.unjustified > 0
+                                ? "text-destructive"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            {t("attendance.hoursUnjustified")} ·{" "}
+                            {formatHours(h.unjustified)}
+                          </p>
+                        )}
+                      </div>
+                      <p className="shrink-0 text-right">
+                        <span className="block text-xs text-muted-foreground">
+                          {t("attendance.hoursTotal")}
+                        </span>
+                        <span className="text-lg font-bold tracking-tight tabular-nums">
+                          {formatHours(h.total)}
+                        </span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
           )}
-        </CardContent>
-      </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">{t("attendance.sanctions")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {sanctions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {t("attendance.noSanctions")}
-            </p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("attendance.date")}</TableHead>
-                  <TableHead>{t("attendance.type")}</TableHead>
-                  <TableHead>{t("attendance.reason")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sanctions.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell>{formatDate(s.date)}</TableCell>
-                    <TableCell>{s.type}</TableCell>
-                    <TableCell>{s.reason}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("attendance.sanctions")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {sanctions.length === 0 ? (
+                <AllClear text={t("attendance.noSanctions")} />
+              ) : (
+                <ul className="flex flex-col divide-y">
+                  {sanctions.map((s) => (
+                    <li key={s.id} className="py-3.5 first:pt-0 last:pb-0">
+                      <p className="text-sm font-semibold break-words">
+                        {s.type}
+                      </p>
+                      <p className="mt-0.5 text-sm break-words text-muted-foreground">
+                        {s.reason}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground first-letter:uppercase">
+                        {longDate(s.date)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
+  );
+}
+
+/** A count; `alert` marks one that needs the parent's attention. */
+function Figure({
+  icon: Icon,
+  label,
+  value,
+  alert = false,
+  className,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  alert?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:gap-4 sm:p-5",
+        className
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "grid size-11 shrink-0 place-items-center rounded-2xl",
+          alert ? "bg-destructive/10 text-destructive" : "chip-lavender"
+        )}
+      >
+        <Icon className="size-5" />
+      </span>
+      <div className="flex min-w-0 flex-col-reverse">
+        <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
+        <dd
+          className={cn(
+            "text-2xl font-bold tracking-tight",
+            alert && "text-destructive"
+          )}
+        >
+          {value}
+        </dd>
+      </div>
+    </div>
+  );
+}
+
+function AllClear({ text }: { text: string }) {
+  return (
+    <p className="flex items-center gap-3 rounded-xl bg-success/10 px-4 py-3 text-sm font-medium">
+      <CircleCheck aria-hidden className="size-5 shrink-0 text-success" />
+      {text}
+    </p>
   );
 }

@@ -13,5 +13,5 @@ export default async function LoginPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const contact = await getPublicContact();
-  return <AuthCard key="signin" initialMode="signin" phone={contact?.phones[0]} />;
+  return <AuthCard key="signin" initialMode="signin" phone={contact.phones[0]} />;
 }

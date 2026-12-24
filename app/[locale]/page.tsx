@@ -28,7 +28,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
+import { PHONE_BUTTON } from "@/lib/phone-button";
 import { getPublicContact, type PublicContact } from "@/lib/public-contact";
+import { SCHOOL } from "@/lib/school";
 import { cn } from "@/lib/utils";
 import { PhoneHero } from "./phone-hero";
 import { PhoneNav } from "./phone-nav";
@@ -59,6 +61,12 @@ const FACTS = [
   { key: "languages", icon: Languages },
 ] as const;
 
+/** On phones a list of cards becomes one card, split by thin lines. */
+const PHONE_LIST =
+  "max-md:gap-0 max-md:overflow-hidden max-md:rounded-3xl max-md:bg-card";
+const PHONE_ROW =
+  "max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:shadow-none max-md:first:border-t-0";
+
 function SectionHeading({
   eyebrow,
   title,
@@ -69,13 +77,15 @@ function SectionHeading({
   text?: string;
 }) {
   return (
-    <div className="mx-auto max-w-2xl text-center">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 className="mt-3 text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-balance sm:text-[2.5rem]">
+    <div className="mx-auto max-w-2xl text-center max-md:text-left">
+      <p className="eyebrow max-md:hidden">{eyebrow}</p>
+      <h2 className="mt-3 text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-balance max-md:mt-0 max-md:text-2xl md:text-[2.5rem]">
         {title}
       </h2>
       {text && (
-        <p className="mt-4 leading-relaxed text-muted-foreground">{text}</p>
+        <p className="mt-4 leading-relaxed text-muted-foreground max-md:mt-2">
+          {text}
+        </p>
       )}
     </div>
   );
@@ -197,8 +207,9 @@ async function AppPreview() {
 
 async function ContactSection({ contact }: { contact: PublicContact }) {
   const t = await getTranslations("landing");
+  const tApp = await getTranslations("app");
   const linkClass =
-    "w-fit break-words underline-offset-4 hover:text-brand-ink hover:underline";
+    "w-fit break-words underline-offset-4 hover:text-brand-ink hover:underline max-md:py-1";
   const cards = [
     contact.phones.length > 0 && {
       key: "phone",
@@ -225,14 +236,14 @@ async function ContactSection({ contact }: { contact: PublicContact }) {
         </a>
       ),
     },
-    contact.address && {
+    {
       key: "address",
       icon: MapPin,
       content: (
         <>
           <span className="whitespace-pre-line">{contact.address}</span>
           <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`}
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${tApp("tagline")}, ${SCHOOL.city}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className={cn(linkClass, "text-sm text-brand-ink")}
@@ -247,7 +258,7 @@ async function ContactSection({ contact }: { contact: PublicContact }) {
   return (
     <section
       id="contact"
-      className="scroll-mt-16 border-y bg-card/60 py-20 lg:py-28"
+      className="scroll-mt-16 border-y bg-card/60 py-20 max-md:scroll-mt-0 max-md:border-0 max-md:bg-transparent max-md:pb-0 max-md:pt-12 lg:py-28"
     >
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <SectionHeading
@@ -255,16 +266,24 @@ async function ContactSection({ contact }: { contact: PublicContact }) {
           title={t("contact.title")}
           text={t("contact.text")}
         />
-        <ul className="mt-14 flex flex-wrap justify-center gap-4">
+        <ul
+          className={cn(
+            "mt-14 flex flex-wrap justify-center gap-4 max-md:mt-5",
+            PHONE_LIST
+          )}
+        >
           {cards.map(({ key, icon: Icon, content }, i) => (
             <li
               key={key}
-              className="flex w-full gap-4 rounded-2xl border bg-card p-5 shadow-sm md:w-auto md:min-w-72 md:max-w-sm md:flex-1"
+              className={cn(
+                "flex w-full gap-4 rounded-2xl border bg-card p-5 shadow-sm max-md:p-4 md:w-auto md:min-w-72 md:max-w-sm md:flex-1",
+                PHONE_ROW
+              )}
             >
               <span
                 aria-hidden
                 className={cn(
-                  "grid size-11 shrink-0 place-items-center rounded-2xl",
+                  "grid size-11 shrink-0 place-items-center rounded-2xl max-md:text-foreground!",
                   chipTone(i)
                 )}
               >
@@ -322,7 +341,7 @@ export default async function HomePage({
             aria-label={t("navLabel")}
             className="ml-6 hidden items-center gap-1 lg:flex"
           >
-            {SECTIONS.filter((id) => id !== "contact" || contact).map((id) => (
+            {SECTIONS.map((id) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -439,23 +458,31 @@ export default async function HomePage({
 
         <section
           id="features"
-          className="mx-auto max-w-7xl scroll-mt-16 px-5 py-20 sm:px-8 lg:py-28"
+          className="mx-auto max-w-7xl scroll-mt-16 px-5 py-20 max-md:scroll-mt-0 max-md:pb-0 max-md:pt-12 sm:px-8 lg:py-28"
         >
           <SectionHeading
             eyebrow={t("nav.features")}
             title={t("features.title")}
             text={t("features.text")}
           />
-          <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul
+            className={cn(
+              "mt-14 grid gap-4 max-md:mt-5 md:grid-cols-2 lg:grid-cols-3",
+              PHONE_LIST
+            )}
+          >
             {FEATURES.map(({ key, icon: Icon }, i) => (
               <li
                 key={key}
-                className="flex gap-4 rounded-2xl border bg-card p-5 shadow-sm"
+                className={cn(
+                  "flex gap-4 rounded-2xl border bg-card p-5 shadow-sm max-md:p-4",
+                  PHONE_ROW
+                )}
               >
                 <span
                   aria-hidden
                   className={cn(
-                    "grid size-11 shrink-0 place-items-center rounded-2xl",
+                    "grid size-11 shrink-0 place-items-center rounded-2xl max-md:text-foreground!",
                     chipTone(i)
                   )}
                 >
@@ -463,7 +490,7 @@ export default async function HomePage({
                 </span>
                 <div>
                   <h3 className="font-bold">{t(`features.${key}.title`)}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground max-md:mt-0.5 max-md:leading-snug">
                     {t(`features.${key}.text`)}
                   </p>
                 </div>
@@ -474,7 +501,7 @@ export default async function HomePage({
 
         <section
           id="spaces"
-          className="scroll-mt-16 border-y bg-card/60 py-20 lg:py-28"
+          className="scroll-mt-16 border-y bg-card/60 py-20 max-md:scroll-mt-0 max-md:border-0 max-md:bg-transparent max-md:pb-0 max-md:pt-12 lg:py-28"
         >
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <SectionHeading
@@ -482,14 +509,18 @@ export default async function HomePage({
               title={t("spaces.title")}
               text={t("spaces.text")}
             />
-            <div className="mt-14 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {/* Phones: cards to swipe through, the next one peeking in. */}
+            <div className="mt-14 grid gap-5 max-md:-mx-5 max-md:mt-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] sm:max-md:-mx-8 sm:max-md:scroll-px-8 sm:max-md:px-8 md:grid-cols-2 xl:grid-cols-4">
               {SPACES.map(({ key, icon: Icon }, i) => (
                 <article
                   key={key}
-                  className="overflow-hidden rounded-2xl border bg-card shadow-sm"
+                  className="overflow-hidden rounded-2xl border bg-card shadow-sm max-md:w-[78%] max-md:max-w-72 max-md:shrink-0 max-md:snap-start max-md:rounded-3xl max-md:border-0 max-md:shadow-none"
                 >
                   <header
-                    className={cn("flex items-center gap-3 p-5", chipTone(i))}
+                    className={cn(
+                      "flex items-center gap-3 p-5 max-md:p-4 max-md:text-foreground!",
+                      chipTone(i)
+                    )}
                   >
                     <span
                       aria-hidden
@@ -506,13 +537,13 @@ export default async function HomePage({
                       </p>
                     </div>
                   </header>
-                  <ul className="flex flex-col gap-3 p-5">
+                  <ul className="flex flex-col gap-3 p-5 max-md:p-4">
                     {POINTS.map((point) => (
                       <li key={point} className="flex items-start gap-2.5 text-sm">
                         <span
                           aria-hidden
                           className={cn(
-                            "grid size-5 shrink-0 place-items-center rounded-full",
+                            "grid size-5 shrink-0 place-items-center rounded-full max-md:text-foreground!",
                             chipTone(i)
                           )}
                         >
@@ -530,23 +561,28 @@ export default async function HomePage({
 
         <section
           id="faq"
-          className="mx-auto max-w-3xl scroll-mt-16 px-5 py-20 sm:px-8 lg:py-28"
+          className="mx-auto max-w-3xl scroll-mt-16 px-5 py-20 max-md:scroll-mt-0 max-md:pb-0 max-md:pt-12 sm:px-8 lg:py-28"
         >
           <SectionHeading eyebrow={t("nav.faq")} title={t("faq.title")} />
-          <div className="mt-12 flex flex-col gap-3">
+          <div
+            className={cn("mt-12 flex flex-col gap-3 max-md:mt-5", PHONE_LIST)}
+          >
             {QUESTIONS.map((key) => (
               <details
                 key={key}
-                className="group rounded-2xl border bg-card shadow-sm"
+                className={cn(
+                  "group rounded-2xl border bg-card shadow-sm",
+                  PHONE_ROW
+                )}
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:p-4 max-md:focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
                   {t(`faq.${key}.q`)}
                   <ChevronDown
                     aria-hidden
                     className="size-5 shrink-0 text-primary transition-transform group-open:rotate-180"
                   />
                 </summary>
-                <p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground">
+                <p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground max-md:px-4 max-md:pb-4">
                   {t(`faq.${key}.a`)}
                 </p>
               </details>
@@ -554,13 +590,10 @@ export default async function HomePage({
           </div>
         </section>
 
-        {contact && <ContactSection contact={contact} />}
+        <ContactSection contact={contact} />
 
         <section
-          className={cn(
-            "mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-28",
-            contact && "pt-20 lg:pt-28"
-          )}
+          className="mx-auto max-w-7xl px-5 pb-20 pt-20 max-md:hidden sm:px-8 lg:pb-28 lg:pt-28"
         >
           <div className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-14 text-center text-white sm:px-12 sm:py-20">
             <div aria-hidden className="absolute inset-0">
@@ -586,18 +619,31 @@ export default async function HomePage({
             </div>
           </div>
         </section>
+        <section className="px-5 pb-10 pt-12 md:hidden">
+          <div className="rounded-3xl bg-brand-soft p-5">
+            <h2 className="text-balance text-xl font-bold leading-tight tracking-[-0.02em]">
+              {t("cta.title")}
+            </h2>
+            <p className="mt-2 text-sm">{t("cta.text")}</p>
+            <Button asChild className={cn(PHONE_BUTTON, "mt-5 w-full")}>
+              <Link href="/login">{tAuth("login.submit")}</Link>
+            </Button>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t bg-card">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:px-8">
-          <div className="flex items-center gap-2.5">
+      <footer className="border-t bg-card max-md:border-0 max-md:bg-transparent">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-5 py-8 text-sm text-muted-foreground max-md:gap-2 max-md:pt-0 md:flex-row md:px-8">
+          <div className="flex items-center gap-2.5 max-md:flex-col max-md:text-center">
             <SchoolCrest width={144} />
             <div className="leading-tight">
               <p className="font-bold text-foreground">{tApp("name")}</p>
-              <p className="text-xs">{tApp("tagline")}</p>
+              <p className="text-xs max-md:mt-1 max-md:text-sm">
+                {tApp("tagline")}, {SCHOOL.city}
+              </p>
             </div>
           </div>
-          <p className="flex items-center gap-2 sm:ml-auto">
+          <p className="flex items-center gap-2 md:ml-auto">
             <Languages aria-hidden className="size-4" />
             {t("footer.bilingual")}
           </p>
@@ -606,7 +652,7 @@ export default async function HomePage({
           </p>
         </div>
       </footer>
-      <PhoneNav hasContact={!!contact} />
+      <PhoneNav />
     </div>
   );
 }

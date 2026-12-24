@@ -4,6 +4,7 @@ export const SCHOOL = {
   nameEn: "GHS-MANENGOUBA",
   contactFr: "BP: 47 Nkongsamba Tel: (237) 233 49 15 22",
   contactEn: "PO Box: 47 Nkongsamba Tel: (237) 233 49 15 22",
+  phone: "+237 233 49 15 22",
   city: "Nkongsamba",
   region: "LITTORAL",
   department: "MOUNGO",

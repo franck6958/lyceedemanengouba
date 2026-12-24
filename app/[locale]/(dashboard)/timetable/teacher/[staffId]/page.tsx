@@ -1,14 +1,15 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeft } from "lucide-react";
-import { Link } from "@/i18n/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { UserRound } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES } from "@/lib/auth/session";
 import { getUpcomingHolidays } from "@/lib/holidays";
 import { getTeacherLessons } from "@/lib/timetable";
 import { HolidayNotice, UpcomingHolidays } from "@/components/holidays";
 import { TimetableGrid } from "@/components/timetable-grid";
+import { TimetableHeader } from "@/components/timetable-header";
+import { TimetableOverview } from "@/components/timetable-overview";
 
 export default async function TeacherTimetablePage({
   params,
@@ -22,11 +23,14 @@ export default async function TeacherTimetablePage({
 
   const staff = await prisma.staff.findFirst({
     where: { id: staffId, establishmentId: profile.establishmentId },
-    select: { firstName: true, lastName: true },
+    select: { firstName: true, lastName: true, position: true },
   });
   if (!staff) notFound();
 
-  const lessons = await getTeacherLessons(staffId, locale);
+  const [lessons, holidays] = await Promise.all([
+    getTeacherLessons(staffId, locale, { currentYearOnly: true }),
+    getUpcomingHolidays(profile.establishmentId),
+  ]);
   const dayLabels = [
     t("days.mon"),
     t("days.tue"),
@@ -37,27 +41,21 @@ export default async function TeacherTimetablePage({
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href="/timetable"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {t("back")}
-      </Link>
+    <div className="flex flex-col gap-6">
+      <TimetableHeader
+        icon={UserRound}
+        title={`${staff.lastName} ${staff.firstName}`}
+        subtitle={staff.position}
+      />
       <HolidayNotice establishmentId={profile.establishmentId} />
+      <TimetableOverview lessons={lessons} holidays={holidays} showClass />
       <Card>
-        <CardHeader>
-          <CardTitle>
-            {staff.lastName} {staff.firstName}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="px-4 sm:px-6">
           <TimetableGrid
             lessons={lessons}
             dayLabels={dayLabels}
             emptyLabel={t("empty")}
-            holidays={await getUpcomingHolidays(profile.establishmentId)}
+            holidays={holidays}
             showClass
           />
         </CardContent>

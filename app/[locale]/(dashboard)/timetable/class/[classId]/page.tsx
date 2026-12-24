@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeft } from "lucide-react";
-import { Link } from "@/i18n/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { School } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { getUpcomingHolidays } from "@/lib/holidays";
 import { getClassLessons } from "@/lib/timetable";
+import { HolidayNotice, UpcomingHolidays } from "@/components/holidays";
+import { TimetableHeader } from "@/components/timetable-header";
+import { TimetableOverview } from "@/components/timetable-overview";
 import { ClassTimetableManager } from "./class-timetable-manager";
 
 export default async function ClassTimetablePage({
@@ -17,18 +19,22 @@ export default async function ClassTimetablePage({
   const { classId } = await params;
   const profile = await requireRole(...INTERNAL_ROLES);
   const locale = await getLocale();
-  const t = await getTranslations("timetable");
+  const tSections = await getTranslations("sections");
 
   const cls = await prisma.class.findFirst({
     where: { id: classId, establishmentId: profile.establishmentId },
     include: {
+      section: { select: { code: true } },
       classSubjects: { include: { subject: true } },
       staffAssignments: { include: { staff: true } },
     },
   });
   if (!cls) notFound();
 
-  const lessons = await getClassLessons(classId, locale);
+  const [lessons, holidays] = await Promise.all([
+    getClassLessons(classId, locale),
+    getUpcomingHolidays(profile.establishmentId),
+  ]);
 
   const subjects = cls.classSubjects.map((cs) => ({
     id: cs.subjectId,
@@ -42,29 +48,27 @@ export default async function ClassTimetablePage({
   const teachers = Array.from(teacherMap, ([id, name]) => ({ id, name }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href="/timetable"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {t("back")}
-      </Link>
+    <div className="flex flex-col gap-6">
+      <TimetableHeader
+        icon={School}
+        title={cls.name}
+        subtitle={tSections(cls.section.code)}
+      />
+      <HolidayNotice establishmentId={profile.establishmentId} />
+      <TimetableOverview lessons={lessons} holidays={holidays} />
       <Card>
-        <CardHeader>
-          <CardTitle>{cls.name}</CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="px-4 sm:px-6">
           <ClassTimetableManager
             classId={classId}
             lessons={lessons}
             subjects={subjects}
             teachers={teachers}
-            holidays={await getUpcomingHolidays(profile.establishmentId)}
+            holidays={holidays}
             canManage={REGISTRAR_ROLES.includes(profile.role)}
           />
         </CardContent>
       </Card>
+      <UpcomingHolidays establishmentId={profile.establishmentId} />
     </div>
   );
 }

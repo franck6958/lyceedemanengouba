@@ -110,6 +110,16 @@
   },
   "account": {
     "title": "My profile",
+    "photo": {
+      "add": "Add a photo",
+      "edit": "Edit photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "saved": "Photo saved.",
+      "removed": "Photo removed.",
+      "unreadable": "This image could not be read. Try a JPG or PNG photo.",
+      "error": "The change could not be saved. Please try again."
+    },
     "profileTitle": "Account information",
     "profileSubtitle": "Your sign-in details and role.",
     "email": "Email address",

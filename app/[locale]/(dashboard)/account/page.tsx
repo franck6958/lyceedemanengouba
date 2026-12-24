@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth/session";
+import { getPortalGuardian, getPortalStudents } from "@/lib/portal";
 import { ChangePasswordForm } from "./change-password-form";
 import { PushToggle } from "./push-toggle";
 
@@ -24,18 +25,37 @@ export default async function AccountPage() {
   const profile = await requireSession();
   const t = await getTranslations();
 
+  const isParent = profile.role === "parent";
+  const [guardian, children] = await Promise.all([
+    getPortalGuardian(profile),
+    isParent ? getPortalStudents(profile) : [],
+  ]);
+  const name = guardian && `${guardian.firstName} ${guardian.lastName}`;
+
   const rows: { label: string; value: React.ReactNode }[] = [
+    ...(guardian
+      ? [
+          { label: t("account.name"), value: name },
+          { label: t("account.phone"), value: guardian.phone || "—" },
+        ]
+      : []),
     { label: t("account.email"), value: profile.email ?? "—" },
     {
       label: t("account.role"),
       value: <Badge variant="secondary">{t(`roles.${profile.role}`)}</Badge>,
     },
-    {
-      label: t("account.section"),
-      value: profile.sectionScope
-        ? t(`sections.${profile.sectionScope}`)
-        : "—",
-    },
+    isParent
+      ? {
+          label: t("account.children"),
+          value:
+            children.map((c) => `${c.lastName} ${c.firstName}`).join(", ") || "—",
+        }
+      : {
+          label: t("account.section"),
+          value: profile.sectionScope
+            ? t(`sections.${profile.sectionScope}`)
+            : "—",
+        },
     {
       label: t("account.language"),
       value: profile.preferredLocale?.toUpperCase() ?? "—",
@@ -46,11 +66,13 @@ export default async function AccountPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex items-center gap-4">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-grad-nav text-lg font-bold text-white dark:text-[#140f22]">
-          {initials(profile.email)}
+          {guardian
+            ? `${guardian.firstName.charAt(0)}${guardian.lastName.charAt(0)}`.toUpperCase()
+            : initials(profile.email)}
         </span>
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">
-            {t("account.title")}
+            {name || t("account.title")}
           </h1>
           <p className="truncate text-sm text-muted-foreground">
             {profile.email}
@@ -60,8 +82,10 @@ export default async function AccountPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("account.profileTitle")}</CardTitle>
-          <CardDescription>{t("account.profileSubtitle")}</CardDescription>
+          <CardTitle>{t(isParent ? "account.parentTitle" : "account.profileTitle")}</CardTitle>
+          <CardDescription>{t(
+              isParent ? "account.parentSubtitle" : "account.profileSubtitle"
+            )}</CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">

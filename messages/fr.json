@@ -115,7 +115,12 @@
       "same": "Le nouveau mot de passe doit être différent de l'ancien.",
       "mismatch": "Les mots de passe ne correspondent pas.",
       "generic": "Impossible de mettre à jour le mot de passe. Veuillez réessayer."
-    }
+    },
+    "parentTitle": "Vos informations de parent",
+    "parentSubtitle": "Pour corriger votre nom ou votre téléphone, adressez-vous au secrétariat.",
+    "name": "Nom complet",
+    "phone": "Téléphone",
+    "children": "Vos enfants"
   },
   "nav": {
     "dashboard": "Tableau de bord",
@@ -141,12 +146,21 @@
     "myFees": "Ma scolarité",
     "myAnnouncements": "Annonces",
     "menu": "Menu",
+    "children": "Mes enfants",
+    "childrenResults": "Notes de mes enfants",
+    "childrenTimetable": "Leurs emplois du temps",
+    "childrenAttendance": "Leurs absences",
+    "childrenFees": "Frais de scolarité",
+    "schoolAnnouncements": "Annonces du lycée",
+    "schoolMessages": "Écrire au lycée",
     "groups": {
       "overview": "Vue d'ensemble",
       "portal": "Mon espace",
       "academic": "Pédagogie",
       "management": "Gestion",
-      "admin": "Administration"
+      "admin": "Administration",
+      "family": "Suivi de mes enfants",
+      "school": "Le lycée et moi"
     },
     "desc": {
       "students": "Dossiers, inscriptions et tuteurs",
@@ -168,7 +182,20 @@
       "myAttendance": "Vos absences et sanctions",
       "myNotifications": "Présences et absences de vos enfants",
       "myFees": "Vos frais et versements",
-      "myAnnouncements": "Les annonces de l'établissement"
+      "myAnnouncements": "Les annonces de l'établissement",
+      "children": "La fiche et la situation de chaque enfant",
+      "childrenResults": "Les notes, moyennes et bulletins de vos enfants",
+      "childrenTimetable": "Les cours de vos enfants, jour par jour",
+      "childrenAttendance": "Les absences et sanctions de vos enfants",
+      "childrenFees": "Ce qui est payé et ce qui reste à payer",
+      "schoolAnnouncements": "Les informations de l'établissement",
+      "schoolMessages": "Vos échanges avec l'équipe du lycée"
+    },
+    "short": {
+      "children": "Enfants",
+      "childrenResults": "Notes",
+      "childrenTimetable": "Cours",
+      "childrenAttendance": "Absences"
     }
   },
   "momo": {
@@ -430,6 +457,11 @@
       "justifiedAbsences": "Absences justifiées",
       "myClasses": "Mes classes",
       "mySubjects": "Mes matières"
+    },
+    "parent": {
+      "eyebrow": "Espace parents",
+      "subtitle": "Suivez ici la scolarité de vos enfants : notes, présences, frais et messages du lycée.",
+      "quickAccessSubtitle": "Tout pour suivre vos enfants"
     }
   },
   "students": {
@@ -634,6 +666,31 @@
       "title": "Annonces",
       "none": "Aucune annonce pour le moment.",
       "all": "Général"
+    },
+    "children": {
+      "title": "Mes enfants",
+      "subtitle": "{count, plural, =0 {Aucun enfant rattaché} one {# enfant rattaché à votre compte} other {# enfants rattachés à votre compte}}",
+      "seeAll": "Voir les fiches",
+      "none": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous au secrétariat du lycée.",
+      "notEnrolled": "Pas encore inscrit cette année",
+      "class": "Classe",
+      "section": "Section",
+      "matricule": "Matricule",
+      "dob": "Né(e) le",
+      "mainTeacher": "Professeur principal",
+      "relationship": "Votre lien",
+      "mother": "Mère",
+      "father": "Père",
+      "guardian": "Tuteur / Tutrice",
+      "average": "Moyenne annuelle",
+      "absences": "Absences",
+      "unjustified": "{count, plural, one {dont # non justifiée} other {dont # non justifiées}}",
+      "balance": "Reste à payer",
+      "paid": "Tout est payé",
+      "results": "Notes",
+      "timetable": "Emploi du temps",
+      "attendance": "Absences",
+      "fees": "Frais"
     }
   },
   "landing": {

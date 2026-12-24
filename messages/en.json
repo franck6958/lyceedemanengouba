@@ -115,7 +115,12 @@
       "same": "The new password must be different from the old one.",
       "mismatch": "Passwords do not match.",
       "generic": "Could not update the password. Please try again."
-    }
+    },
+    "parentTitle": "Your details as a parent",
+    "parentSubtitle": "To correct your name or phone number, contact the registrar's office.",
+    "name": "Full name",
+    "phone": "Phone",
+    "children": "Your children"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -141,12 +146,21 @@
     "myFees": "My fees",
     "myAnnouncements": "Announcements",
     "menu": "Menu",
+    "children": "My children",
+    "childrenResults": "My children's grades",
+    "childrenTimetable": "Their timetables",
+    "childrenAttendance": "Their absences",
+    "childrenFees": "School fees",
+    "schoolAnnouncements": "School announcements",
+    "schoolMessages": "Write to the school",
     "groups": {
       "overview": "Overview",
       "portal": "My space",
       "academic": "Academics",
       "management": "Management",
-      "admin": "Administration"
+      "admin": "Administration",
+      "family": "Following my children",
+      "school": "The school and me"
     },
     "desc": {
       "students": "Records, enrolments and guardians",
@@ -168,7 +182,20 @@
       "myAttendance": "Your absences and sanctions",
       "myNotifications": "Your children's attendance",
       "myFees": "Your fees and payments",
-      "myAnnouncements": "The school's announcements"
+      "myAnnouncements": "The school's announcements",
+      "children": "Each child's record and situation",
+      "childrenResults": "Your children's grades, averages and report cards",
+      "childrenTimetable": "Your children's lessons, day by day",
+      "childrenAttendance": "Your children's absences and sanctions",
+      "childrenFees": "What is paid and what is still owed",
+      "schoolAnnouncements": "News from the school",
+      "schoolMessages": "Your conversations with the school staff"
+    },
+    "short": {
+      "children": "Children",
+      "childrenResults": "Grades",
+      "childrenTimetable": "Lessons",
+      "childrenAttendance": "Absences"
     }
   },
   "momo": {
@@ -430,6 +457,11 @@
       "justifiedAbsences": "Justified absences",
       "myClasses": "My classes",
       "mySubjects": "My subjects"
+    },
+    "parent": {
+      "eyebrow": "Parents' area",
+      "subtitle": "Follow your children's schooling here: grades, attendance, fees and messages from the school.",
+      "quickAccessSubtitle": "Everything to follow your children"
     }
   },
   "students": {
@@ -634,6 +666,31 @@
       "title": "Announcements",
       "none": "No announcement for now.",
       "all": "General"
+    },
+    "children": {
+      "title": "My children",
+      "subtitle": "{count, plural, =0 {No child linked} one {# child linked to your account} other {# children linked to your account}}",
+      "seeAll": "See their records",
+      "none": "No child is linked to your account yet. Please contact the school's registrar office.",
+      "notEnrolled": "Not enrolled yet this year",
+      "class": "Class",
+      "section": "Section",
+      "matricule": "Student ID",
+      "dob": "Date of birth",
+      "mainTeacher": "Class teacher",
+      "relationship": "Your relationship",
+      "mother": "Mother",
+      "father": "Father",
+      "guardian": "Guardian",
+      "average": "Annual average",
+      "absences": "Absences",
+      "unjustified": "{count} unjustified",
+      "balance": "Still to pay",
+      "paid": "Fully paid",
+      "results": "Grades",
+      "timetable": "Timetable",
+      "attendance": "Absences",
+      "fees": "Fees"
     }
   },
   "landing": {

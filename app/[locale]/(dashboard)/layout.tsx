@@ -5,6 +5,7 @@ import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { ADMIN_ROLES, requireSession } from "@/lib/auth/session";
 import { NAV_ITEMS } from "@/lib/nav";
 import { getUnreadNotifications } from "@/lib/notifications/inbox";
+import { getPortalGuardian } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
 
 function initialsFromEmail(email: string | null): string {
@@ -24,6 +25,7 @@ export default async function DashboardLayout({
 }) {
   const profile = await requireSession();
   const t = await getTranslations();
+  const guardian = await getPortalGuardian(profile);
 
   const pendingRequests = ADMIN_ROLES.some((role) => role === profile.role)
     ? await prisma.accountRequest.count({
@@ -46,9 +48,14 @@ export default async function DashboardLayout({
       <DashboardShell
         brand={{ name: t("app.name"), tagline: t("app.tagline") }}
         user={{
-          email: profile.email ?? "—",
+          name: guardian
+          ? `${guardian.firstName} ${guardian.lastName}`
+          : (profile.email ?? "—"),
+        email: profile.email ?? "—",
           roleKey: profile.role,
-          initials: initialsFromEmail(profile.email),
+          initials: guardian
+          ? `${guardian.firstName.charAt(0)}${guardian.lastName.charAt(0)}`.toUpperCase()
+          : initialsFromEmail(profile.email),
         }}
         items={items}
         headerAction={

@@ -45,7 +45,10 @@ self.addEventListener("push", (event) => {
           icon: "/icons/192.png?v=2",
           badge: "/icons/192.png?v=2",
           data: { url: data.url },
-          silent: clients.some((c) => c.visibilityState === "visible"),
+          // A silent alert may not vibrate: browsers refuse both together.
+          ...(clients.some((c) => c.visibilityState === "visible")
+            ? { silent: true }
+            : { silent: false, vibrate: [200, 100, 200, 100, 200] }),
         });
       })
   );

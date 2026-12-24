@@ -66,22 +66,75 @@ export async function computeTermSubjectAverages(
   return { subjects, average };
 }
 
-/** Ranks every actively enrolled student in a class by their term average. */
-export async function computeTermRanking(classId: string, termId: string) {
-  const enrollments = await prisma.enrollment.findMany({
-    where: { classId, status: "active" },
-  });
+/** Weighted average of every student of a class for each given term, as in
+ * computeTermSubjectAverages. The class is loaded once: asking student by
+ * student takes hundreds of queries. Students without grades are left out. */
+async function computeClassAverages(
+  classId: string,
+  termIds: string[]
+): Promise<Map<string, Map<string, number>>> {
+  const [classSubjects, grades] = await Promise.all([
+    prisma.classSubject.findMany({
+      where: { classId },
+      select: { subjectId: true, coefficient: true },
+      orderBy: { subject: { nameFr: "asc" } },
+    }),
+    prisma.grade.findMany({
+      where: { classId, sequence: { termId: { in: termIds } } },
+      select: {
+        studentId: true,
+        subjectId: true,
+        score: true,
+        sequence: { select: { termId: true } },
+      },
+    }),
+  ]);
 
-  const results = await Promise.all(
-    enrollments.map(async (e) => {
-      const { average } = await computeTermSubjectAverages(
-        e.studentId,
-        classId,
-        termId
-      );
-      return { studentId: e.studentId, average };
+  const key = (termId: string, studentId: string, subjectId: string) =>
+    `${termId}|${studentId}|${subjectId}`;
+  const scores = new Map<string, number[]>();
+  for (const g of grades) {
+    const k = key(g.sequence.termId, g.studentId, g.subjectId);
+    const list = scores.get(k);
+    if (list) list.push(Number(g.score));
+    else scores.set(k, [Number(g.score)]);
+  }
+
+  const studentIds = [...new Set(grades.map((g) => g.studentId))];
+  return new Map(
+    termIds.map((termId) => {
+      const averages = new Map<string, number>();
+      for (const studentId of studentIds) {
+        let weightedSum = 0;
+        let coefficientSum = 0;
+        for (const cs of classSubjects) {
+          const own = scores.get(key(termId, studentId, cs.subjectId));
+          if (!own) continue;
+          const coefficient = Number(cs.coefficient);
+          weightedSum +=
+            (own.reduce((x, y) => x + y, 0) / own.length) * coefficient;
+          coefficientSum += coefficient;
+        }
+        if (coefficientSum > 0) {
+          averages.set(studentId, weightedSum / coefficientSum);
+        }
+      }
+      return [termId, averages];
     })
   );
+}
+
+/** Ranks every actively enrolled student in a class by their term average. */
+export async function computeTermRanking(classId: string, termId: string) {
+  const [enrollments, averages] = await Promise.all([
+    prisma.enrollment.findMany({ where: { classId, status: "active" } }),
+    computeClassAverages(classId, [termId]),
+  ]);
+
+  const results = enrollments.map((e) => ({
+    studentId: e.studentId,
+    average: averages.get(termId)?.get(e.studentId) ?? null,
+  }));
 
   const ranked = results
     .filter((r): r is { studentId: string; average: number } => r.average !== null)
@@ -141,28 +194,27 @@ export async function computeYearReports(
     : [];
   if (terms.length === 0) return new Map(studentIds.map((id) => [id, none]));
 
-  const annualAverageFor = async (sid: string): Promise<number | null> => {
-    const termAverages = await Promise.all(
-      terms.map((t) =>
-        computeTermSubjectAverages(sid, classId, t.id).then((r) => r.average)
-      )
-    );
-    const values = termAverages.filter((v): v is number => v !== null);
+  const [enrollments, averages] = await Promise.all([
+    prisma.enrollment.findMany({ where: { classId, status: "active" } }),
+    computeClassAverages(
+      classId,
+      terms.map((t) => t.id)
+    ),
+  ]);
+
+  const annualAverageFor = (sid: string): number | null => {
+    const values = terms
+      .map((t) => averages.get(t.id)?.get(sid))
+      .filter((v): v is number => v !== undefined);
     return values.length > 0
       ? values.reduce((a, b) => a + b, 0) / values.length
       : null;
   };
 
-  const enrollments = await prisma.enrollment.findMany({
-    where: { classId, status: "active" },
-  });
-
-  const results = await Promise.all(
-    enrollments.map(async (e) => ({
-      studentId: e.studentId,
-      average: await annualAverageFor(e.studentId),
-    }))
-  );
+  const results = enrollments.map((e) => ({
+    studentId: e.studentId,
+    average: annualAverageFor(e.studentId),
+  }));
 
   const ranked = results
     .filter((r): r is { studentId: string; average: number } => r.average !== null)
@@ -170,21 +222,16 @@ export async function computeYearReports(
   const rankByStudent = new Map(ranked.map((r, i) => [r.studentId, i + 1]));
 
   return new Map(
-    await Promise.all(
-      studentIds.map(async (id): Promise<[string, YearReport]> => {
-        // Compute the average directly for non-active students (e.g.
-        // transferred), who still get a value even without a class rank.
-        const own = results.find((r) => r.studentId === id);
-        return [
-          id,
-          {
-            average: own ? own.average : await annualAverageFor(id),
-            rank: rankByStudent.get(id) ?? null,
-            classSize: enrollments.length,
-          },
-        ];
-      })
-    )
+    studentIds.map((id): [string, YearReport] => [
+      id,
+      {
+        // Students who left the class (e.g. transferred) still get an
+        // average, even without a class rank.
+        average: annualAverageFor(id),
+        rank: rankByStudent.get(id) ?? null,
+        classSize: enrollments.length,
+      },
+    ])
   );
 }
 

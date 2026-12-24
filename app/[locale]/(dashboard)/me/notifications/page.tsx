@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Bell, CircleCheck, CircleX } from "lucide-react";
+import { Bell, CircleCheck, CircleX, FileText } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { getInbox } from "@/lib/notifications/inbox";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,8 @@ export default async function NotificationsPage() {
         <ul className="flex flex-col gap-3">
           {items.map((n) => {
             const absent = n.event === "absence_recorded";
-            const Icon = absent ? CircleX : CircleCheck;
+            const results = n.event === "results_published";
+            const Icon = absent ? CircleX : results ? FileText : CircleCheck;
             return (
               <li
                 key={n.id}
@@ -73,6 +75,15 @@ export default async function NotificationsPage() {
                   <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">
                     {mainText(n.body)}
                   </p>
+                  {results && n.studentId && (
+                    <Link
+                      href={`/me/results?child=${n.studentId}`}
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-primary/65 px-4 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-soft"
+                    >
+                      <FileText className="size-3.5" />
+                      {t("openReportCard")}
+                    </Link>
+                  )}
                   <p className="mt-1.5 text-xs text-muted-foreground">
                     {format.format(n.createdAt)}
                   </p>

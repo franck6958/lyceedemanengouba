@@ -6,6 +6,9 @@ import {
   type SessionProfile,
 } from "@/lib/auth/session";
 
+/** Audit entry that records a class's report cards being sent to parents. */
+export const REPORT_CARDS_SENT = "class_report_cards";
+
 /** The administration prints any class; a teacher only the class they are the
  *  main teacher of. */
 export function canPrintClassReportCards(
@@ -35,4 +38,19 @@ export function getPrintableTerms(klass: {
     select: { id: true, name: true },
     orderBy: { order: "asc" },
   });
+}
+
+/** When the report cards of each term were last sent to parents. */
+export async function getReportCardSendDates(classId: string) {
+  const sent = await prisma.auditLog.findMany({
+    where: { entityType: REPORT_CARDS_SENT, entityId: classId, action: "send" },
+    select: { metadata: true, createdAt: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return new Map(
+    sent.map((s) => [
+      (s.metadata as { term_id?: string } | null)?.term_id ?? "",
+      s.createdAt,
+    ])
+  );
 }

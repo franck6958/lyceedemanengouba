@@ -16,6 +16,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { EnrollmentHistory } from "./enrollment-history";
 import { GuardiansManager } from "./guardians-manager";
+import { isYearDecision } from "@/lib/report-card-fields";
 import { ReportCardSection, type TermRecord } from "./report-card-section";
 import { DisciplineSection } from "./discipline-section";
 import { FeesSection } from "./fees-section";
@@ -100,6 +101,7 @@ export default async function StudentDetailPage({
       r.termId,
       {
         remark: r.remark,
+        decision: isYearDecision(r.decision) ? r.decision : null,
         council: {
           workBlame: r.workBlame,
           conductWarning: r.conductWarning,

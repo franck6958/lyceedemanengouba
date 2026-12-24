@@ -8,7 +8,11 @@ import {
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { computeReportCards } from "@/lib/report-card";
-import { CONDUCT_FIELDS, COUNCIL_FIELDS } from "@/lib/report-card-fields";
+import {
+  CONDUCT_FIELDS,
+  COUNCIL_FIELDS,
+  yearDecisionText,
+} from "@/lib/report-card-fields";
 
 export const reportCardEnrollment = {
   student: true,
@@ -80,8 +84,9 @@ export async function renderReportCards(
       const value = remark?.[field] ?? null;
       return value === null ? null : Number(value);
     });
+    const lang = cls.section.code === "EN" ? "en" : "fr";
     return {
-      lang: cls.section.code === "EN" ? "en" : "fr",
+      lang,
       studentName: `${student.lastName} ${student.firstName}`,
       matricule: student.matricule,
       gender: student.gender,
@@ -103,7 +108,11 @@ export async function renderReportCards(
       detentions: countSanctions(/consigne|retenue|detention/i),
       exclusions: countSanctions(/exclu|renvoi|suspen/i),
       remark: remark?.remark ?? null,
-      decision: remark?.decision ?? null,
+      decision: yearDecisionText(
+        remark?.decision ?? null,
+        lang,
+        student.gender
+      ),
       issuedAt,
       bulletinHeader: establishment.bulletinHeader,
       bulletinFooter: establishment.bulletinFooter,

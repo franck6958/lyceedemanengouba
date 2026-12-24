@@ -976,6 +976,14 @@
       "generic": "Enregistrement impossible. Vérifiez les valeurs saisies."
     },
     "councilHeld": "Le conseil de classe a délibéré",
-    "councilHint": "Cochez les décisions prises : les autres sont imprimées NON. Avant le conseil, les cases restent vides sur le bulletin."
+    "councilHint": "Cochez les décisions prises : les autres sont imprimées NON. Avant le conseil, les cases restent vides sur le bulletin.",
+    "yearDecision": "Décision de fin d'année",
+    "yearDecisionHint": "Imprimée sur le bulletin de la dernière période. Sans décision, rien n'est imprimé.",
+    "decisions": {
+      "none": "Pas encore décidé",
+      "promoted": "Admis(e) en classe supérieure",
+      "repeats": "Redouble la classe",
+      "excluded": "Exclu(e)"
+    }
   }
 }

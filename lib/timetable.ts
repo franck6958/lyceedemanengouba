@@ -40,6 +40,40 @@ export async function getClassLessons(
   }));
 }
 
+export type LessonState = "past" | "now" | "next";
+
+/**
+ * The day whose lessons matter now: today until its last lesson ends, then the
+ * next day with lessons. Null when the timetable is empty.
+ */
+export function nextLessonDay(lessons: LessonView[], now: Date) {
+  // The school is in UTC+1 all year round; shifted this way, the UTC fields
+  // read as local time.
+  const local = new Date(now.getTime() + 60 * 60 * 1000);
+  const time = local.toISOString().slice(11, 16);
+
+  for (let inDays = 0; inDays <= 7; inDays++) {
+    const date = new Date(local);
+    date.setUTCDate(date.getUTCDate() + inDays);
+    const ofDay = lessons.filter((l) => l.dayOfWeek === date.getUTCDay());
+    const over = inDays === 0 && ofDay.every((l) => l.endTime <= time);
+    if (ofDay.length === 0 || over) continue;
+    return {
+      date,
+      inDays,
+      lessons: ofDay.map((l) => ({
+        ...l,
+        state: (inDays > 0 || time < l.startTime
+          ? "next"
+          : time < l.endTime
+            ? "now"
+            : "past") as LessonState,
+      })),
+    };
+  }
+  return null;
+}
+
 /** All lessons taught by a teacher, showing the class instead of the teacher. */
 export async function getTeacherLessons(
   staffId: string,

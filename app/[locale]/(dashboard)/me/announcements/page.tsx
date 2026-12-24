@@ -8,7 +8,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
-import { resolvePortalContext } from "@/lib/portal";
+import { getAnnouncements, resolvePortalContext } from "@/lib/portal";
 import { formatDate } from "@/lib/format";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -33,26 +33,11 @@ export default async function MyAnnouncementsPage({
     include: { class: { select: { id: true, sectionId: true } } },
   });
 
-  // A student/parent sees: establishment-wide announcements, ones targeting
-  // their section or class, and ones targeting their own role.
-  const announcements = await prisma.announcement.findMany({
-    where: {
-      establishmentId: profile.establishmentId,
-      OR: [
-        { sectionId: null, classId: null, role: null },
-        { role: profile.role },
-        ...(enrollment
-          ? [
-              { sectionId: enrollment.class.sectionId },
-              { classId: enrollment.classId },
-            ]
-          : []),
-      ],
-    },
-    include: { author: true, section: true, class: true },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  });
+  const announcements = await getAnnouncements(
+    profile,
+    enrollment?.class ?? null,
+    50
+  );
 
   const audience = (a: (typeof announcements)[number]): string => {
     if (a.class) return a.class.name;

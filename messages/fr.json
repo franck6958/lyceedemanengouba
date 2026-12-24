@@ -208,6 +208,10 @@
       "schoolMessages": "Vos échanges avec l'équipe du lycée"
     },
     "short": {
+      "myResults": "Notes",
+      "myTimetable": "Cours",
+      "myAttendance": "Absences",
+      "myFees": "Frais",
       "children": "Enfants",
       "childrenResults": "Notes",
       "childrenTimetable": "Cours",
@@ -476,7 +480,20 @@
       "myClasses": "Mes classes",
       "mySubjects": "Mes matières"
     },
-    "parent": {
+    "home": {
+      "myWeek": "Ma semaine",
+      "myTitle": "Où en suis-je ?",
+      "noStudent": "Votre compte n'est pas encore relié à une fiche d'élève. Adressez-vous au secrétariat du lycée.",
+      "lessonsTitle": "Mes cours",
+      "lessonsToday": "Mes cours aujourd'hui",
+      "lessonsTomorrow": "Mes cours demain",
+      "lessonsOn": "Mes prochains cours : {day}",
+      "lessonsLink": "Toute la semaine",
+      "lessonsEmpty": "Votre emploi du temps n'est pas encore disponible.",
+      "lessonNow": "En ce moment",
+      "lessonPast": "Terminé",
+      "newsTitle": "Dernières annonces",
+      "newsEmpty": "Aucune annonce pour le moment.",
       "write": "Écrire au lycée",
       "childrenTitle": "Où en sont mes enfants ?",
       "childrenLink": "Voir leurs fiches complètes",

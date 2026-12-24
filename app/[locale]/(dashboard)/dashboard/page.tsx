@@ -21,6 +21,7 @@ import { prisma } from "@/lib/prisma";
 import { computeEstablishmentStats } from "@/lib/stats";
 import { NAV_ITEMS } from "@/lib/nav";
 import { ParentDashboard } from "./parent-dashboard";
+import { StudentDashboard } from "./student-dashboard";
 
 type Tile = { icon: LucideIcon; label: string; value: string };
 
@@ -37,6 +38,7 @@ function displayName(email: string | null): string {
 export default async function DashboardPage() {
   const profile = await requireSession();
   if (profile.role === "parent") return <ParentDashboard profile={profile} />;
+  if (profile.role === "eleve") return <StudentDashboard profile={profile} />;
 
   const t = await getTranslations();
   const locale = await getLocale();

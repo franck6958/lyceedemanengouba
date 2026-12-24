@@ -208,6 +208,10 @@
       "schoolMessages": "Your conversations with the school staff"
     },
     "short": {
+      "myResults": "Grades",
+      "myTimetable": "Lessons",
+      "myAttendance": "Absences",
+      "myFees": "Fees",
       "children": "Children",
       "childrenResults": "Grades",
       "childrenTimetable": "Lessons",
@@ -476,7 +480,20 @@
       "myClasses": "My classes",
       "mySubjects": "My subjects"
     },
-    "parent": {
+    "home": {
+      "myWeek": "My week",
+      "myTitle": "How am I doing?",
+      "noStudent": "Your account is not linked to a student record yet. Please contact the school office.",
+      "lessonsTitle": "My lessons",
+      "lessonsToday": "My lessons today",
+      "lessonsTomorrow": "My lessons tomorrow",
+      "lessonsOn": "My next lessons: {day}",
+      "lessonsLink": "Full week",
+      "lessonsEmpty": "Your timetable is not available yet.",
+      "lessonNow": "Now",
+      "lessonPast": "Finished",
+      "newsTitle": "Latest announcements",
+      "newsEmpty": "No announcements yet.",
       "write": "Write to the school",
       "childrenTitle": "How are my children doing?",
       "childrenLink": "See their full records",

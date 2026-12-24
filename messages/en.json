@@ -332,11 +332,13 @@
     "empty": "No notifications yet.",
     "new": "New",
     "unread": "{count, plural, one {# unread notification} other {# unread notifications}}",
-    "openReportCard": "View report card"
+    "openReportCard": "View report card",
+    "requests": "{count, plural, one {# account request waiting} other {# account requests waiting}}",
+    "newRequest": "New account request: {name}"
   },
   "push": {
     "title": "Push notifications",
-    "desc": "Get alerts (absences, results, fees) directly on this device.",
+    "desc": "Get alerts (absences, results, fees, account requests) directly on this device.",
     "enable": "Enable",
     "disable": "Disable",
     "statusOn": "On for this device",
@@ -1152,6 +1154,13 @@
           "acceptedAction": "Sign in",
           "refusedTitle": "Your request was not accepted",
           "refusedAction": "Send a new request"
+        },
+        "alert": {
+          "title": "New account request",
+          "subject": "New account request: {name}",
+          "summary": "{name} is asking for an account ({role}).",
+          "action": "View the request",
+          "body": "Hello,\n\n{summary}\n\nEmail: {email}\nPhone: {phone}\n\nCheck the details, then accept or refuse the request:\n{url}\n\nLycée du Manengouba"
         }
       }
     }

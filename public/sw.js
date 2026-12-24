@@ -38,17 +38,21 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       icon: "/icons/192.png?v=2",
       badge: "/icons/192.png?v=2",
+      data: { url: data.url },
     })
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  const url = event.notification.data?.url;
   event.waitUntil(
     self.clients.matchAll({ type: "window" }).then((clients) => {
       const existing = clients.find((c) => "focus" in c);
-      if (existing) return existing.focus();
-      return self.clients.openWindow("/");
+      if (!existing) return self.clients.openWindow(url || "/");
+      return existing
+        .focus()
+        .then((client) => (url ? client.navigate(url) : client));
     })
   );
 });

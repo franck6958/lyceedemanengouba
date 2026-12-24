@@ -2,8 +2,10 @@
 
 import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
+import { after } from "next/server";
 import { getLocale } from "next-intl/server";
 import { readGoogleProfile } from "@/lib/auth/google-signup";
+import { alertNewRequest } from "@/lib/auth/request-alert";
 import { requestSource } from "@/lib/auth/keyed-hash";
 import { passesTurnstile } from "@/lib/auth/turnstile";
 import { prisma } from "@/lib/prisma";
@@ -65,7 +67,7 @@ export async function requestAccount(
   if (!existing) {
     // skipDuplicates: a second request for the same address must not replace
     // the password of the first one.
-    await prisma.accountRequest.createMany({
+    const { count } = await prisma.accountRequest.createMany({
       data: [
         {
           establishmentId: establishment.id,
@@ -85,6 +87,18 @@ export async function requestAccount(
       ],
       skipDuplicates: true,
     });
+    if (count > 0) {
+      after(() =>
+        alertNewRequest({
+          establishmentId: establishment.id,
+          role: data.role,
+          firstName: data.first_name,
+          lastName: data.last_name,
+          email,
+          phone: data.phone,
+        })
+      );
+    }
   }
   // The Google cookie is left to expire: deleting it here would refresh the
   // page and lose the confirmation. A second request is skipped anyway.

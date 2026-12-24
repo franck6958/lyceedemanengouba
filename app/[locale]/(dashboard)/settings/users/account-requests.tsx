@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Mail, MailWarning, MessageCircle, Phone, X } from "lucide-react";
+import { NOTIFICATIONS_READ_EVENT } from "@/components/notification-bell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -82,6 +83,7 @@ function RequestCard({
         accepted,
         ...result.notice,
       });
+      window.dispatchEvent(new Event(NOTIFICATIONS_READ_EVENT));
       toast.success(t(accepted ? "requests.accepted" : "requests.refused", { name }));
     });
 

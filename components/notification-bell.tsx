@@ -5,7 +5,7 @@ import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 
 export const NOTIFICATIONS_READ_EVENT = "notifications:read";
 
@@ -16,11 +16,20 @@ type Unread = {
   latest: { id: string; subject: string } | null;
 };
 
-/** Parents' bell: unread count, refreshed while the app is on screen. */
-export function NotificationBell({ initial }: { initial: Unread }) {
+/** Unread messages of a parent, or account requests waiting for the direction.
+ *  Refreshed while the app is on screen. */
+export function NotificationBell({
+  initial,
+  requests = false,
+}: {
+  initial: Unread;
+  requests?: boolean;
+}) {
   const t = useTranslations("notifications");
   const [count, setCount] = useState(initial.count);
   const latestId = useRef(initial.latest?.id ?? null);
+  const shown = useRef(initial.count);
+  const router = useRouter();
 
   useEffect(() => {
     let active = true;
@@ -31,10 +40,21 @@ export function NotificationBell({ initial }: { initial: Unread }) {
         if (!response.ok || !active) return;
         const next: Unread = await response.json();
         if (!active) return;
+        // An answered request leaves an older one on top: that one isn't new.
+        const isNew = !requests || next.count > shown.current;
         setCount(next.count);
+        // Brings the menu and the list of requests up to date as well.
+        if (requests && next.count !== shown.current) router.refresh();
+        shown.current = next.count;
         if (next.latest && next.latest.id !== latestId.current) {
           latestId.current = next.latest.id;
-          toast.info(next.latest.subject);
+          if (isNew) {
+            toast.info(
+              requests
+                ? t("newRequest", { name: next.latest.subject })
+                : next.latest.subject
+            );
+          }
         }
       } catch {
         // Offline: try again at the next tick.
@@ -49,9 +69,10 @@ export function NotificationBell({ initial }: { initial: Unread }) {
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener(NOTIFICATIONS_READ_EVENT, refresh);
     };
-  }, []);
+  }, [requests, router, t]);
 
-  const label = count > 0 ? t("unread", { count }) : t("title");
+  const label =
+    count > 0 ? t(requests ? "requests" : "unread", { count }) : t("title");
   return (
     <Button
       asChild
@@ -59,7 +80,9 @@ export function NotificationBell({ initial }: { initial: Unread }) {
       size="icon"
       className="border bg-card text-brand-ink hover:bg-brand-soft"
     >
-      <Link href="/me/notifications" aria-label={label} title={label}>
+      <Link
+        href={requests ? "/settings/users" : "/me/notifications"}
+        aria-label={label} title={label}>
         <Bell className="size-[1.15rem]" />
         {count > 0 && (
           <span

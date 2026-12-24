@@ -332,11 +332,13 @@
     "empty": "Aucune notification pour le moment.",
     "new": "Nouveau",
     "unread": "{count, plural, one {# notification non lue} other {# notifications non lues}}",
-    "openReportCard": "Voir le bulletin"
+    "openReportCard": "Voir le bulletin",
+    "requests": "{count, plural, one {# demande de compte en attente} other {# demandes de compte en attente}}",
+    "newRequest": "Nouvelle demande de compte : {name}"
   },
   "push": {
     "title": "Notifications push",
-    "desc": "Recevez les alertes (absences, résultats, frais) directement sur cet appareil.",
+    "desc": "Recevez les alertes (absences, résultats, frais, demandes de compte) directement sur cet appareil.",
     "enable": "Activer",
     "disable": "Désactiver",
     "statusOn": "Activées sur cet appareil",
@@ -1152,6 +1154,13 @@
           "acceptedAction": "Se connecter",
           "refusedTitle": "Votre demande n'a pas été acceptée",
           "refusedAction": "Refaire ma demande"
+        },
+        "alert": {
+          "title": "Nouvelle demande de compte",
+          "subject": "Nouvelle demande de compte : {name}",
+          "summary": "{name} demande un compte ({role}).",
+          "action": "Voir la demande",
+          "body": "Bonjour,\n\n{summary}\n\nE-mail : {email}\nTéléphone : {phone}\n\nVérifiez les informations, puis acceptez ou refusez la demande :\n{url}\n\nLycée du Manengouba"
         }
       }
     }

@@ -29,7 +29,7 @@ export type PushTarget = { endpoint: string; p256dh: string; auth: string };
 
 export async function sendPush(
   target: PushTarget,
-  payload: { title: string; body: string }
+  payload: { title: string; body: string; url?: string }
 ): Promise<SendResult & { gone?: boolean }> {
   if (!configure()) return { ok: false, error: "push_not_configured" };
   try {

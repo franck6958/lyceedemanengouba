@@ -28,14 +28,30 @@ async function pushToGuardian(
       select: { id: true },
     });
     if (!user) return;
+    await pushToUsers([user.id], {
+      title: content.subject,
+      body: pushText(content.body),
+    });
+  } catch (error) {
+    console.error("push_notification_failed", error);
+  }
+}
+
+/** Best-effort web-push to every device of these accounts. `url` is the page
+ *  opened by a tap. */
+export async function pushToUsers(
+  userIds: string[],
+  payload: { title: string; body: string; url?: string }
+): Promise<void> {
+  try {
     const subs = await prisma.pushSubscription.findMany({
-      where: { userId: user.id },
+      where: { userId: { in: userIds } },
     });
     await Promise.all(
       subs.map(async (s) => {
         const res = await sendPush(
           { endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth },
-          { title: content.subject, body: pushText(content.body) }
+          payload
         );
         if (!res.ok && res.gone) {
           await prisma.pushSubscription

@@ -447,6 +447,12 @@
     "back": "Retour à la messagerie",
     "replyPlaceholder": "Écrire une réponse...",
     "unread": "Non lu",
+    "emptyHint": "Écrivez un premier message avec le bouton « Nouveau message ».",
+    "unreadCount": "{count, plural, =0 {Aucun message non lu} one {# conversation non lue} other {# conversations non lues}}",
+    "today": "Aujourd'hui",
+    "searchRecipients": "Rechercher un nom ou une fonction...",
+    "moreRecipients": "{count, plural, one {Encore # personne : précisez la recherche.} other {Encore # personnes : précisez la recherche.}}",
+    "removeRecipient": "Retirer {name}",
     "you": "Vous"
   },
   "roles": {

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Send } from "lucide-react";
+import { LoaderCircle, Send } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,8 +14,10 @@ export function ReplyForm({ threadId }: { threadId: string }) {
   const router = useRouter();
   const [body, setBody] = useState("");
   const [isPending, startTransition] = useTransition();
+  const canSend = !isPending && body.trim() !== "";
 
   const submit = () => {
+    if (!canSend) return;
     startTransition(async () => {
       const res = await postMessage({ thread_id: threadId, body });
       if (res?.error) {
@@ -28,21 +30,39 @@ export function ReplyForm({ threadId }: { threadId: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    // On phones, it stays above the navigation bar.
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+      className="sticky bottom-28 z-20 flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-lg lg:bottom-4"
+    >
       <Textarea
-        rows={3}
+        rows={1}
+        maxLength={5000}
         value={body}
         onChange={(e) => setBody(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            submit();
+          }
+        }}
+        aria-label={t("replyPlaceholder")}
         placeholder={t("replyPlaceholder")}
+        className="max-h-40 min-h-10 resize-none border-transparent bg-transparent shadow-none dark:bg-transparent"
       />
       <Button
-        className="self-end"
-        disabled={isPending || !body.trim()}
-        onClick={submit}
+        type="submit"
+        disabled={!canSend}
+        title="Ctrl + Enter"
+        aria-label={t("send")}
+        className="max-sm:size-10 max-sm:p-0"
       >
-        <Send className="size-4" />
-        {t("send")}
+        {isPending ? <LoaderCircle className="animate-spin" /> : <Send />}
+        <span className="max-sm:hidden">{t("send")}</span>
       </Button>
-    </div>
+    </form>
   );
 }

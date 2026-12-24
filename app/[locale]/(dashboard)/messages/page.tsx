@@ -1,10 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { Card } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth/session";
 import { getUserThreads, getMessagingDirectory } from "@/lib/messaging";
-import { formatDate } from "@/lib/format";
 import { NewThreadDialog } from "./new-thread-dialog";
+import { ThreadList } from "./thread-list";
 
 export default async function MessagesPage() {
   const profile = await requireSession();
@@ -14,49 +12,22 @@ export default async function MessagesPage() {
     getMessagingDirectory(profile),
   ]);
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
-        <NewThreadDialog directory={directory} />
-      </div>
+  const unread = threads.filter((thread) => thread.unread).length;
 
-      {threads.length === 0 ? (
-        <Card className="py-10 text-center text-sm text-muted-foreground">
-          {t("empty")}
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {threads.map((th) => (
-            <Link key={th.id} href={`/messages/${th.id}`}>
-              <Card className="flex flex-row items-center gap-3 p-4 transition-colors hover:border-primary/30">
-                {th.unread && (
-                  <span
-                    aria-label={t("unread")}
-                    className="size-2 shrink-0 rounded-full bg-primary"
-                  />
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p
-                      className={`truncate ${th.unread ? "font-semibold" : "font-medium"}`}
-                    >
-                      {th.subject}
-                    </p>
-                  </div>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {th.participants.join(", ")}
-                    {th.preview ? ` — ${th.preview}` : ""}
-                  </p>
-                </div>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatDate(th.lastMessageAt)}
-                </span>
-              </Card>
-            </Link>
-          ))}
+  return (
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-grad-soft p-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {t("title")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("unreadCount", { count: unread })}
+          </p>
         </div>
-      )}
+        <NewThreadDialog directory={directory} />
+      </section>
+      <ThreadList threads={threads} />
     </div>
   );
 }

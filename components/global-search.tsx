@@ -7,6 +7,7 @@ import { navIcon } from "@/components/nav-icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useRouter } from "@/i18n/navigation";
+import { fold } from "@/lib/fold";
 import {
   SEARCH_MAX_LENGTH,
   SEARCH_MIN_LENGTH,
@@ -24,11 +25,6 @@ const KINDS = [
 
 type Page = { href: string; label: string; icon: string };
 type Option = { key: string; href: string; icon: string; title: string; detail?: string };
-
-/** Lower case, without accents. */
-function fold(text: string) {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-}
 
 /** Header search: the user's own pages, plus school records for the staff. */
 export function GlobalSearch({

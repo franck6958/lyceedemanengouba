@@ -447,6 +447,12 @@
     "back": "Back to messages",
     "replyPlaceholder": "Write a reply...",
     "unread": "Unread",
+    "emptyHint": "Write a first message with the “New message” button.",
+    "unreadCount": "{count, plural, =0 {No unread message} one {# unread conversation} other {# unread conversations}}",
+    "today": "Today",
+    "searchRecipients": "Search for a name or role...",
+    "moreRecipients": "{count, plural, one {# more person: refine your search.} other {# more people: refine your search.}}",
+    "removeRecipient": "Remove {name}",
     "you": "You"
   },
   "roles": {

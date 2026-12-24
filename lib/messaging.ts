@@ -1,6 +1,11 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { INTERNAL_ROLES, type SessionProfile } from "@/lib/auth/session";
+import type {
+  DirectoryEntry,
+  ThreadDetail,
+  ThreadListItem,
+} from "@/lib/messaging-types";
 import type { UserRole } from "@/lib/generated/prisma/client";
 
 type NamedUser = {
@@ -19,7 +24,11 @@ export function userDisplayName(u: NamedUser): string {
 
 const nameInclude = { staff: true, student: true, guardian: true } as const;
 
-export type DirectoryEntry = { id: string; name: string; role: UserRole };
+const toEntry = (u: NamedUser & { id: string; role: UserRole }): DirectoryEntry => ({
+  id: u.id,
+  name: userDisplayName(u),
+  role: u.role,
+});
 
 /**
  * Users the current account may start a conversation with. Portal users
@@ -39,7 +48,7 @@ export async function getMessagingDirectory(
     include: nameInclude,
     orderBy: { email: "asc" },
   });
-  return users.map((u) => ({ id: u.id, name: userDisplayName(u), role: u.role }));
+  return users.map(toEntry);
 }
 
 /** Whether a portal user is allowed to open a conversation with each recipient. */
@@ -57,15 +66,6 @@ export async function assertRecipientsAllowed(
   });
   return count === recipientIds.length;
 }
-
-export type ThreadListItem = {
-  id: string;
-  subject: string;
-  lastMessageAt: Date;
-  preview: string;
-  participants: string[];
-  unread: boolean;
-};
 
 export async function getUserThreads(
   profile: SessionProfile
@@ -95,27 +95,15 @@ export async function getUserThreads(
         subject: t.subject,
         lastMessageAt: t.lastMessageAt,
         preview: last ? last.body.slice(0, 120) : "",
+        lastIsMine: last?.authorId === profile.id,
         participants: t.participants
           .filter((pp) => pp.userId !== profile.id)
-          .map((pp) => userDisplayName(pp.user)),
+          .map((pp) => toEntry(pp.user)),
         unread,
       };
     })
     .sort((a, b) => b.lastMessageAt.getTime() - a.lastMessageAt.getTime());
 }
-
-export type ThreadDetail = {
-  id: string;
-  subject: string;
-  participants: string[];
-  messages: {
-    id: string;
-    body: string;
-    createdAt: Date;
-    authorName: string;
-    isMine: boolean;
-  }[];
-};
 
 export async function getThread(
   profile: SessionProfile,
@@ -143,11 +131,12 @@ export async function getThread(
     subject: thread.subject,
     participants: thread.participants
       .filter((p) => p.userId !== profile.id)
-      .map((p) => userDisplayName(p.user)),
+      .map((p) => toEntry(p.user)),
     messages: thread.messages.map((m) => ({
       id: m.id,
       body: m.body,
       createdAt: m.createdAt,
+      authorId: m.authorId,
       authorName: userDisplayName(m.author),
       isMine: m.authorId === profile.id,
     })),

@@ -475,6 +475,35 @@
     "removeRecipient": "Retirer {name}",
     "you": "Vous"
   },
+  "announcements": {
+    "title": "Annonces",
+    "count": "{count, plural, =0 {Aucune annonce} one {# annonce} other {# annonces}}",
+    "latest": "les {count} plus récentes sont affichées",
+    "new": "Nouvelle annonce",
+    "empty": "Aucune annonce pour le moment.",
+    "emptyHint": "Publiez la première avec le bouton « Nouvelle annonce ».",
+    "search": "Rechercher dans les annonces...",
+    "noMatch": "Aucune annonce ne correspond à cette recherche.",
+    "audience": "Pour qui ?",
+    "audiences": {
+      "everyone": "Tout le lycée",
+      "section": "Une section",
+      "class": "Une classe",
+      "role": "Un profil"
+    },
+    "choose": {
+      "section": "Choisir la section",
+      "class": "Choisir la classe",
+      "role": "Choisir le profil"
+    },
+    "titleField": "Titre",
+    "message": "Message",
+    "parentsNotified": "Les parents concernés seront aussi prévenus par e-mail, SMS ou alerte sur leur téléphone.",
+    "parentsNotNotified": "Les parents ne recevront pas de notification.",
+    "publish": "Publier",
+    "published": "Annonce publiée.",
+    "error": "L'annonce n'a pas pu être publiée. Veuillez réessayer."
+  },
   "roles": {
     "super_admin": "Super Administrateur",
     "direction": "Direction",

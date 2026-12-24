@@ -475,6 +475,35 @@
     "removeRecipient": "Remove {name}",
     "you": "You"
   },
+  "announcements": {
+    "title": "Announcements",
+    "count": "{count, plural, =0 {No announcements} one {# announcement} other {# announcements}}",
+    "latest": "showing the latest {count}",
+    "new": "New announcement",
+    "empty": "No announcements yet.",
+    "emptyHint": "Publish the first one with the “New announcement” button.",
+    "search": "Search announcements...",
+    "noMatch": "No announcement matches this search.",
+    "audience": "Who is it for?",
+    "audiences": {
+      "everyone": "Whole school",
+      "section": "A section",
+      "class": "A class",
+      "role": "A profile"
+    },
+    "choose": {
+      "section": "Choose the section",
+      "class": "Choose the class",
+      "role": "Choose the profile"
+    },
+    "titleField": "Title",
+    "message": "Message",
+    "parentsNotified": "The parents concerned will also be told by e-mail, text message or phone alert.",
+    "parentsNotNotified": "Parents will not be notified.",
+    "publish": "Publish",
+    "published": "Announcement published.",
+    "error": "The announcement could not be published. Please try again."
+  },
   "roles": {
     "super_admin": "Super Administrator",
     "direction": "Principal",

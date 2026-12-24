@@ -4,51 +4,27 @@ import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import {
-  ArrowRight,
-  Lock,
-  type LucideIcon,
-  Mail,
-  ShieldCheck,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { BrandMark, SchoolCrest } from "@/components/brand-mark";
+import { ArrowRight, Mail } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
+import { cn } from "@/lib/utils";
 import { login } from "./actions";
+import { BrandPanel } from "./brand-panel";
+import { ErrorBox, Field, PasswordField } from "./fields";
+import { SignUpPanel } from "./sign-up-panel";
 
-function ErrorBox({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-      {children}
-    </p>
-  );
-}
-
-/** Large input with a leading icon; the wrapper carries the focus ring. */
-function IconField({
-  icon: Icon,
-  ...props
-}: React.ComponentProps<"input"> & { icon: LucideIcon }) {
-  return (
-    <div className="group/field flex h-13 items-center gap-2.5 rounded-2xl border-[1.5px] border-input bg-card px-3.5 transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/20 has-aria-invalid:border-destructive">
-      <Icon className="size-[1.15rem] shrink-0 text-muted-foreground transition-colors group-focus-within/field:text-primary" />
-      <input
-        {...props}
-        className="h-full min-w-0 flex-1 bg-transparent text-base outline-none sm:text-[0.95rem]"
-      />
-    </div>
-  );
-}
+const MODES = ["signin", "signup"] as const;
+type Mode = (typeof MODES)[number];
 
 function SignInPanel() {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const {
-    register: field,
+    register,
     handleSubmit,
     formState: { errors },
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
@@ -64,48 +40,29 @@ function SignInPanel() {
   return (
     <div className="flex w-full flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <p className="eyebrow">{t("auth.login.title")}</p>
         <h2 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.1rem]">
-          {t("auth.overlay.welcomeBackTitle")}
+          {t("auth.login.title")}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          {t("auth.login.subtitle")}
-        </p>
+        <p className="text-sm text-muted-foreground">{t("auth.login.subtitle")}</p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="signin-email">{t("auth.login.email")}</Label>
-          <IconField
-            icon={Mail}
-            id="signin-email"
-            aria-invalid={errors.email ? true : undefined}
-            type="email"
-            autoComplete="email"
-            {...field("email")}
-          />
-          {errors.email && (
-            <p className="text-sm text-destructive">
-              {t("common.requiredField")}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="signin-password">{t("auth.login.password")}</Label>
-          <IconField
-            icon={Lock}
-            id="signin-password"
-            aria-invalid={errors.password ? true : undefined}
-            type="password"
-            autoComplete="current-password"
-            {...field("password")}
-          />
-          {errors.password && (
-            <p className="text-sm text-destructive">
-              {t("common.requiredField")}
-            </p>
-          )}
-        </div>
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+        <Field
+          id="signin-email"
+          icon={Mail}
+          label={t("auth.login.email")}
+          type="email"
+          autoComplete="email"
+          error={errors.email && t("auth.signup.errors.email")}
+          {...register("email")}
+        />
+        <PasswordField
+          id="signin-password"
+          label={t("auth.login.password")}
+          autoComplete="current-password"
+          error={errors.password && t("auth.login.passwordError")}
+          {...register("password")}
+        />
         {error && <ErrorBox>{error}</ErrorBox>}
         <Button
           type="submit"
@@ -118,80 +75,30 @@ function SignInPanel() {
         </Button>
       </form>
 
-      <p className="text-center text-xs text-muted-foreground">
-        {t("auth.login.contactAdmin")}
+      <p className="text-balance text-center text-xs text-muted-foreground">
+        {t("auth.login.pendingNote")}
       </p>
     </div>
   );
 }
 
-const FEATURES = [
-  { key: "feature1", dot: "bg-[#a978fa] ring-[#a978fa]/25" },
-  { key: "feature2", dot: "bg-[#2dd4bf] ring-[#2dd4bf]/25" },
-  { key: "feature3", dot: "bg-[#22d3ee] ring-[#22d3ee]/25" },
-];
-
-function BrandPanel() {
-  const t = useTranslations();
-  return (
-    <section className="relative hidden overflow-hidden bg-hero p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
-      <div aria-hidden className="absolute inset-0">
-        <span className="blob -right-20 -top-24 size-80 bg-white/10" />
-        <span className="blob -left-20 bottom-16 size-64 bg-[#2dd4bf]/25 [animation-duration:12s]" />
-        <span className="blob bottom-1/3 right-16 size-40 bg-[#a978fa]/30 [animation-delay:-4s]" />
-      </div>
-
-      <div className="relative flex items-center gap-3">
-        <SchoolCrest className="w-36" />
-        <div className="leading-tight">
-          <p className="text-2xl font-bold tracking-tight">{t("app.name")}</p>
-          <p className="text-sm text-white/75">{t("app.tagline")}</p>
-        </div>
-      </div>
-
-      <div className="relative max-w-xl animate-in-up">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-xs font-semibold backdrop-blur">
-          <ShieldCheck aria-hidden className="size-3.5" />
-          {t("auth.brand.eyebrow")}
-        </span>
-        <h1 className="mt-6 text-[2.75rem] font-bold leading-[1.08] tracking-[-0.03em] xl:text-[3.4rem]">
-          <span className="bg-gradient-to-r from-[#c9b2ff] via-[#7ff0df] to-[#8bebfa] bg-clip-text text-transparent">
-            {t("auth.brand.headline")}
-          </span>
-        </h1>
-      </div>
-
-      <ul className="relative flex flex-col gap-3">
-        {FEATURES.map(({ key, dot }) => (
-          <li key={key} className="flex items-center gap-3 text-sm font-medium">
-            <span
-              aria-hidden
-              className={`size-2.5 shrink-0 rounded-full ring-4 ${dot}`}
-            />
-            {t(`auth.brand.${key}`)}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export function AuthCard() {
-  const t = useTranslations("app");
+  const t = useTranslations();
+  const [mode, setMode] = useState<Mode>("signin");
 
   return (
-    <main className="min-h-svh lg:grid lg:grid-cols-[1.05fr_1fr]">
+    <main className="min-h-svh lg:grid lg:grid-cols-[1fr_1.05fr]">
       <div
         aria-hidden
         className="fixed inset-x-0 top-0 z-10 h-1 bg-grad-tri lg:hidden"
       />
       <BrandPanel />
-      <section className="flex min-h-svh flex-col px-5 py-6 sm:px-8">
+      <section className="relative flex min-h-svh flex-col overflow-hidden bg-landing px-5 py-6 sm:px-8">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2.5 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
             <BrandMark className="size-9" />
-            <span className="text-lg font-bold tracking-[-0.03em]">
-              {t("name")}
+            <span className="truncate text-sm font-bold tracking-[-0.03em] min-[375px]:text-base sm:text-lg">
+              {t("app.name")}
             </span>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -199,11 +106,48 @@ export function AuthCard() {
             <LocaleSwitcher />
           </div>
         </div>
-        <div className="mx-auto flex w-full max-w-[26rem] flex-1 animate-in-up items-center py-10">
-          <SignInPanel />
+
+        <div
+          className={cn(
+            "mx-auto flex w-full flex-1 flex-col justify-center gap-8 py-8",
+            mode === "signin" ? "max-w-[27rem]" : "max-w-[34rem]"
+          )}
+        >
+          <div className="relative mx-auto grid w-full max-w-[27rem] grid-cols-2 rounded-full border bg-card p-1 shadow-sm">
+            <span
+              aria-hidden
+              className={cn(
+                "absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-grad-nav transition-transform duration-300 motion-reduce:transition-none",
+                mode === "signup" && "translate-x-full"
+              )}
+            />
+            {MODES.map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                onClick={() => setMode(m)}
+                className={cn(
+                  "relative h-10 rounded-full px-2 text-sm font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                  mode === m
+                    ? "text-white dark:text-[#140f22]"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {t(m === "signin" ? "auth.login.submit" : "auth.signup.title")}
+              </button>
+            ))}
+          </div>
+          <div key={mode} className="animate-in-up">
+            {mode === "signin" ? (
+              <SignInPanel />
+            ) : (
+              <SignUpPanel onDone={() => setMode("signin")} />
+            )}
+          </div>
         </div>
         <p className="text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} {t("name")}
+          © {new Date().getFullYear()} {t("app.name")}
         </p>
       </section>
     </main>

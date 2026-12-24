@@ -1,12 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
+import { getPendingRequests } from "@/lib/account-requests";
+import { AccountRequests } from "./account-requests";
 import { UsersManager, type UserRow } from "./users-manager";
 
 export default async function UsersSettingsPage() {
   const profile = await requireRole(...ADMIN_ROLES);
 
-  const [users, staff, students, guardians] = await Promise.all([
+  const t = await getTranslations("settings.users");
+
+  const [users, staff, students, guardians, requests] = await Promise.all([
     prisma.user.findMany({
       where: { establishmentId: profile.establishmentId },
       include: { staff: true, student: true, guardian: true },
@@ -30,6 +35,7 @@ export default async function UsersSettingsPage() {
         },
       },
     }),
+    getPendingRequests(profile.establishmentId),
   ]);
 
   // A staff / student / guardian record can back at most one account
@@ -66,20 +72,37 @@ export default async function UsersSettingsPage() {
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Utilisateurs & Rôles</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <UsersManager
-          users={rows}
-          staff={availableStaff}
-          students={availableStudents}
-          guardians={availableGuardians}
-          currentUserId={profile.id}
-          canManageSuperAdmins={profile.role === "super_admin"}
-        />
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-6">
+      {requests.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              {t("requests.title", { count: requests.length })}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <AccountRequests
+              requests={requests}
+              isSuperAdmin={profile.role === "super_admin"}
+            />
+          </CardContent>
+        </Card>
+      )}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <UsersManager
+            users={rows}
+            staff={availableStaff}
+            students={availableStudents}
+            guardians={availableGuardians}
+            currentUserId={profile.id}
+            canManageSuperAdmins={profile.role === "super_admin"}
+          />
+        </CardContent>
+      </Card>
+    </div>
   );
 }

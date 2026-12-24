@@ -1,6 +1,7 @@
 export { notifyStudentGuardians, notifyGuardiansOfStudents } from "./service";
 export {
   absenceTemplate,
+  absenceHoursTemplate,
   presenceTemplate,
   resultsTemplate,
   paymentTemplate,

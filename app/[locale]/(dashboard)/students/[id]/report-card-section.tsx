@@ -100,12 +100,16 @@ export function ReportCardSection({
             }
           : undefined,
       });
-      if (result?.error === "unjustified_exceeds_total") {
+      if (result.error === "unjustified_exceeds_total") {
         toast.error(t("errors.unjustified"));
-      } else if (result?.error) {
+      } else if (result.error) {
         toast.error(t("errors.generic"));
       } else {
-        toast.success(t("saved"));
+        toast.success(
+          result.notifiedParents == null
+            ? t("saved")
+            : t("savedHours", { count: result.notifiedParents })
+        );
       }
     });
   };

@@ -868,6 +868,7 @@
     "remark": "Class council remark",
     "save": "Save",
     "saved": "Report card updated.",
+    "savedHours": "Report card updated. {count, plural, =0 {No parent has an account to see the alert.} one {# parent notified.} other {# parents notified.}}",
     "fields": {
       "absenceHours": "Total absences (hours)",
       "unjustifiedHours": "Unjustified (hours)",

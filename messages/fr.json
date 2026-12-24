@@ -868,6 +868,7 @@
     "remark": "Appréciation du conseil de classe",
     "save": "Enregistrer",
     "saved": "Bulletin mis à jour.",
+    "savedHours": "Bulletin mis à jour. {count, plural, =0 {Aucun parent n''a de compte pour voir l''alerte.} one {# parent prévenu.} other {# parents prévenus.}}",
     "fields": {
       "absenceHours": "Absences totales (heures)",
       "unjustifiedHours": "Non justifiées (heures)",

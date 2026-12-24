@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   requireActionProfile,
@@ -9,7 +10,12 @@ import {
   ForbiddenError,
 } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
-import { notifyStudentGuardians, resultsTemplate } from "@/lib/notifications";
+import {
+  absenceHoursTemplate,
+  notifyStudentGuardians,
+  resultsTemplate,
+  type NotificationLocale,
+} from "@/lib/notifications";
 import { computeStudentTermReport } from "@/lib/grades";
 import {
   termSchema,
@@ -135,6 +141,10 @@ export async function saveGrades(values: GradesBatchValues) {
   return { success: true as const };
 }
 
+/** Hours as stored: two decimals. */
+const storedHours = (value: unknown) =>
+  value == null ? null : Math.round(Number(value) * 100) / 100;
+
 export async function saveRemark(values: RemarkValues) {
   const profile = await requireActionProfile(
     "super_admin",
@@ -161,7 +171,19 @@ export async function saveRemark(values: RemarkValues) {
   const [student, term, previous] = await Promise.all([
     prisma.student.findFirst({
       where: { id: studentId, establishmentId: profile.establishmentId },
-      select: { firstName: true, lastName: true, establishmentId: true },
+      select: {
+        firstName: true,
+        lastName: true,
+        establishmentId: true,
+        guardians: {
+          select: {
+            guardianId: true,
+            guardian: {
+              select: { userLink: { select: { preferredLocale: true } } },
+            },
+          },
+        },
+      },
     }),
     prisma.term.findFirst({
       where: {
@@ -172,18 +194,62 @@ export async function saveRemark(values: RemarkValues) {
     }),
     prisma.reportCardRemark.findUnique({
       where: { studentId_termId: { studentId, termId } },
-      select: { remark: true },
+      select: { remark: true, absenceHours: true, unjustifiedHours: true },
     }),
   ]);
   if (!student || !term) return { error: "not_found" as const };
 
+  // Parents hear about hours that were added or changed. A first entry of 0 h
+  // is not news, and saving the form again unchanged sends nothing.
+  const before = {
+    total: storedHours(previous?.absenceHours),
+    unjustified: storedHours(previous?.unjustifiedHours),
+  };
+  const hours = details && {
+    total: storedHours(details.absenceHours),
+    unjustified: storedHours(details.unjustifiedHours),
+  };
+  const hadHours = !!before.total || !!before.unjustified;
+  const hoursChanged =
+    !!hours &&
+    (hours.total !== before.total ||
+      hours.unjustified !== before.unjustified) &&
+    (hadHours || !!hours.total || !!hours.unjustified);
+  const hoursContent = (locale: NotificationLocale) =>
+    absenceHoursTemplate(locale, {
+      studentName: `${student.lastName} ${student.firstName}`,
+      termName: term.name,
+      total: hours?.total ?? null,
+      unjustified: hours?.unjustified ?? null,
+      corrected: hadHours,
+    });
+
   try {
     const data = { remark, authorId: profile.staffId, ...details };
-    await prisma.reportCardRemark.upsert({
-      where: { studentId_termId: { studentId, termId } },
-      create: { studentId, termId, ...data },
-      update: data,
-    });
+    const sentAt = new Date();
+    await prisma.$transaction([
+      prisma.reportCardRemark.upsert({
+        where: { studentId_termId: { studentId, termId } },
+        create: { studentId, termId, ...data },
+        update: data,
+      }),
+      prisma.notification.createMany({
+        data: hoursChanged
+          ? student.guardians.map(({ guardianId, guardian }) => ({
+              establishmentId: student.establishmentId,
+              event: "absence_recorded" as const,
+              channel: "app" as const,
+              guardianId,
+              studentId,
+              ...hoursContent(
+                guardian.userLink?.preferredLocale === "en" ? "en" : "fr"
+              ),
+              status: "sent" as const,
+              sentAt,
+            }))
+          : [],
+      }),
+    ]);
   } catch (error) {
     return { error: error instanceof Error ? error.message : "unknown" };
   }
@@ -195,6 +261,17 @@ export async function saveRemark(values: RemarkValues) {
     studentId,
     { term_id: termId }
   );
+
+  if (hoursChanged) {
+    after(() =>
+      notifyStudentGuardians(
+        student.establishmentId,
+        studentId,
+        "absence_recorded",
+        hoursContent
+      )
+    );
+  }
 
   // Tell guardians once, when the council's remark is first written: later
   // corrections must not send them the same message again.
@@ -232,5 +309,11 @@ export async function saveRemark(values: RemarkValues) {
   }
 
   revalidatePath("/", "layout");
-  return { success: true as const };
+  return {
+    success: true as const,
+    // null: the hours did not change, so nobody had to be told.
+    notifiedParents: hoursChanged
+      ? student.guardians.filter((g) => g.guardian.userLink).length
+      : null,
+  };
 }

@@ -52,6 +52,48 @@ export function absenceTemplate(
   };
 }
 
+/** Absence hours of a term, as entered on the report card. */
+export function absenceHoursTemplate(
+  locale: NotificationLocale,
+  p: {
+    studentName: string;
+    termName: string;
+    total: number | null;
+    unjustified: number | null;
+    corrected: boolean;
+  }
+): NotificationContent {
+  const hours = (value: number) =>
+    `${value.toLocaleString(locale === "en" ? "en-GB" : "fr-FR")} h`;
+  const cleared = p.total === null && p.unjustified === null;
+  if (locale === "en") {
+    const figures = [
+      p.total !== null && `total ${hours(p.total)}`,
+      p.unjustified !== null && `unjustified ${hours(p.unjustified)}`,
+    ].filter(Boolean);
+    return {
+      subject: `Absence hours — ${p.studentName} (${p.termName})`,
+      body: `Dear parent,\n\n${
+        cleared
+          ? `The absence hours reported earlier for ${p.studentName} — ${p.termName} have been withdrawn.`
+          : `Absence hours for ${p.studentName} — ${p.termName}: ${figures.join(", ")}.${p.corrected ? " This replaces the hours reported earlier." : ""}`
+      }\n\n— EDUMANENGOUBA`,
+    };
+  }
+  const figures = [
+    p.total !== null && `total ${hours(p.total)}`,
+    p.unjustified !== null && `non justifiées ${hours(p.unjustified)}`,
+  ].filter(Boolean);
+  return {
+    subject: `Heures d'absence — ${p.studentName} (${p.termName})`,
+    body: `Bonjour,\n\n${
+      cleared
+        ? `Les heures d'absence signalées précédemment pour ${p.studentName} — ${p.termName} ont été annulées.`
+        : `Heures d'absence de ${p.studentName} — ${p.termName} : ${figures.join(", ")}.${p.corrected ? " Ce message remplace les heures signalées précédemment." : ""}`
+    }\n\n— EDUMANENGOUBA`,
+  };
+}
+
 export function resultsTemplate(
   locale: NotificationLocale,
   p: {

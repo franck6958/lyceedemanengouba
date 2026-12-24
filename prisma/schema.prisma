@@ -72,6 +72,7 @@ model Establishment {
   createdAt      DateTime @default(now())
 
   schoolYears      SchoolYear[]
+  holidays         Holiday[]
   sections         Section[]
   classes          Class[]
   subjects         Subject[]
@@ -108,6 +109,19 @@ model SchoolYear {
   feeInstallments FeeInstallment[]
 
   @@unique([establishmentId, label])
+}
+
+/// Days without lessons: school holidays and public holidays, both ends included.
+model Holiday {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  name            String
+  startDate       DateTime      @db.Date
+  endDate         DateTime      @db.Date
+  createdAt       DateTime      @default(now())
+
+  @@index([establishmentId, endDate])
 }
 
 model Section {

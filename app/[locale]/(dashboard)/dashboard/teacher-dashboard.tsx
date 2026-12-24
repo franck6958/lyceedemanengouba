@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CircleCheck, ClipboardCheck } from "lucide-react";
+import { HolidayNotice } from "@/components/holidays";
 import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -10,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { schoolToday } from "@/lib/attendance";
 import type { SessionProfile } from "@/lib/auth/session";
+import { getUpcomingHolidays, holidayOn } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
 import { getTeacherClasses, type TeacherClass } from "@/lib/teacher";
 import { getTeacherLessons, type TeacherLesson } from "@/lib/timetable";
@@ -60,7 +62,11 @@ export async function TeacherDashboard({
     );
   }
 
-  const weekday = new Date(schoolToday()).getUTCDay();
+  const today = schoolToday();
+  const holidays = await getUpcomingHolidays(profile.establishmentId);
+  const weekday = holidayOn(holidays, today)
+    ? null
+    : new Date(today).getUTCDay();
   const taughtToday = new Set(
     lessons.filter((l) => l.dayOfWeek === weekday).map((l) => l.classId)
   );
@@ -75,6 +81,7 @@ export async function TeacherDashboard({
         })}
         action={t("messages")}
       />
+      <HolidayNotice establishmentId={profile.establishmentId} />
 
       <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr] lg:gap-x-6">
         <NextLessons
@@ -83,6 +90,7 @@ export async function TeacherDashboard({
             title: l.className,
             details: [l.subject, l.room],
           }))}
+          holidays={holidays}
           href={`/timetable/teacher/${profile.staffId}`}
           action={(lesson) => <RollCallLink lesson={lesson} classes={classes} />}
         />

@@ -1,6 +1,7 @@
 import { cache, Suspense } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ChevronRight, CircleCheck, Clock } from "lucide-react";
+import { HolidayNotice } from "@/components/holidays";
 import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -94,7 +95,7 @@ export async function StaffDashboard({
       : null,
     prisma.schoolYear.findFirst({
       where: { establishmentId: profile.establishmentId, isCurrent: true },
-      select: { label: true },
+      select: { label: true, startDate: true },
     }),
   ]);
 
@@ -108,6 +109,7 @@ export async function StaffDashboard({
         ].join(" · ")}
         action={t("messages")}
       />
+      <HolidayNotice establishmentId={profile.establishmentId} />
 
       <section className="flex flex-col gap-4">
         <SectionTitle title={t("figuresTitle")} />
@@ -125,7 +127,7 @@ export async function StaffDashboard({
       <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-8">
           <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
-            <ToDo profile={profile} hasYear={!!year} />
+            <ToDo profile={profile} yearStart={year?.startDate ?? null} />
           </Suspense>
           <section className="flex flex-col gap-4">
             <SectionTitle title={t("tasksTitle")} />
@@ -207,11 +209,11 @@ async function Figures({ profile }: { profile: SessionProfile }) {
     label: t("rollCall"),
     value:
       planned === 0
-        ? t("noLessons")
+        ? t(rollCalls.holiday ? "onHoliday" : "noLessons")
         : t("doneOf", { done: rollCalls.done, total: planned }),
     note:
       planned === 0
-        ? t("nothingToday")
+        ? (rollCalls.holiday?.name ?? t("nothingToday"))
         : rollCalls.done > 0
           ? t("absent", { count: rollCalls.absent })
           : t("notStarted"),
@@ -281,16 +283,23 @@ async function Figures({ profile }: { profile: SessionProfile }) {
 /** Only what waits for this role; nothing is listed at zero. */
 async function ToDo({
   profile,
-  hasYear,
+  yearStart,
 }: {
   profile: SessionProfile;
-  hasYear: boolean;
+  yearStart: Date | null;
 }) {
   const { establishmentId, role } = profile;
   const isAdmin = ADMIN_ROLES.includes(role);
   const isRegistrar = REGISTRAR_ROLES.includes(role);
 
-  const [t, rollCalls, requests, unplaced, withoutTeacher] = await Promise.all([
+  const [
+    t,
+    rollCalls,
+    requests,
+    unplaced,
+    withoutTeacher,
+    holidays,
+  ] = await Promise.all([
     getTranslations("dashboard.staff"),
     rollCallsOfTheDay(establishmentId),
     isAdmin ? prisma.accountRequest.count({ where: { establishmentId } }) : 0,
@@ -309,12 +318,17 @@ async function ToDo({
           },
         })
       : 0,
+    isAdmin && yearStart
+      ? prisma.holiday.count({
+          where: { establishmentId, endDate: { gte: yearStart } },
+        })
+      : null,
   ]);
 
   const items = [
     {
       key: "year" as const,
-      count: isAdmin && !hasYear ? 1 : 0,
+      count: isAdmin && !yearStart ? 1 : 0,
       href: "/settings/establishment",
       icon: "settingsEstablishment",
     },
@@ -341,6 +355,12 @@ async function ToDo({
       count: withoutTeacher,
       href: "/classes",
       icon: "classes",
+    },
+    {
+      key: "holidays" as const,
+      count: holidays === 0 ? 1 : 0,
+      href: "/settings/establishment",
+      icon: "timetable",
     },
   ].filter((item) => item.count > 0);
 
@@ -388,7 +408,7 @@ async function ToDo({
 }
 
 async function RollCalls({ establishmentId }: { establishmentId: string }) {
-  const [t, { date, classes }] = await Promise.all([
+  const [t, { date, classes, holiday }] = await Promise.all([
     getTranslations("dashboard.staff"),
     rollCallsOfTheDay(establishmentId),
   ]);
@@ -400,7 +420,13 @@ async function RollCalls({ establishmentId }: { establishmentId: string }) {
         link={t("rollCallsLink")}
       />
       {classes.length === 0 ? (
-        <PortalEmpty message={t("rollCallsEmpty")} />
+        <PortalEmpty
+          message={
+            holiday
+              ? t("rollCallsHoliday", { name: holiday.name })
+              : t("rollCallsEmpty")
+          }
+        />
       ) : (
         <ul className="grid grid-cols-2 gap-2 rounded-2xl border bg-card p-3 shadow-sm sm:grid-cols-3 sm:p-4">
           {classes.map((c) => {

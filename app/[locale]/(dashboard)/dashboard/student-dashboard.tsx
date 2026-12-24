@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { HolidayNotice } from "@/components/holidays";
 import { PortalEmpty } from "@/components/portal-empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SessionProfile } from "@/lib/auth/session";
+import { getUpcomingHolidays } from "@/lib/holidays";
 import { getPortalStudent } from "@/lib/portal";
 import { getClassLessons } from "@/lib/timetable";
 import {
@@ -40,6 +42,7 @@ export async function StudentDashboard({
         name={`${student.firstName} ${student.lastName}`}
         detail={student.class?.name ?? t("notEnrolled")}
       />
+      <HolidayNotice establishmentId={profile.establishmentId} />
 
       <section className="flex flex-col gap-4">
         <SectionTitle title={t("myTitle")} />
@@ -48,7 +51,10 @@ export async function StudentDashboard({
 
       <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-6">
         <Suspense fallback={<Skeleton className="h-72 rounded-2xl" />}>
-          <MyLessons klass={student.class} />
+          <MyLessons
+            klass={student.class}
+            establishmentId={profile.establishmentId}
+          />
         </Suspense>
         <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
           <LatestAnnouncements
@@ -62,9 +68,18 @@ export async function StudentDashboard({
   );
 }
 
-async function MyLessons({ klass }: { klass: PupilClass | null }) {
+async function MyLessons({
+  klass,
+  establishmentId,
+}: {
+  klass: PupilClass | null;
+  establishmentId: string;
+}) {
   const locale = await getLocale();
-  const lessons = klass ? await getClassLessons(klass.id, locale) : [];
+  const [lessons, holidays] = await Promise.all([
+    klass ? getClassLessons(klass.id, locale) : [],
+    getUpcomingHolidays(establishmentId),
+  ]);
   return (
     <NextLessons
       lessons={lessons.map((l) => ({
@@ -72,6 +87,7 @@ async function MyLessons({ klass }: { klass: PupilClass | null }) {
         title: l.subject,
         details: [l.teacher, l.room],
       }))}
+      holidays={holidays}
       href="/me/timetable"
     />
   );

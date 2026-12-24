@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BellRing, ChevronRight } from "lucide-react";
 import { ChildAvatar } from "@/components/child-links";
+import { HolidayNotice } from "@/components/holidays";
 import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -33,6 +34,7 @@ export async function ParentDashboard({ profile }: { profile: SessionProfile }) 
             : (profile.email ?? "")
         }
       />
+      <HolidayNotice establishmentId={profile.establishmentId} />
 
       <section className="flex flex-col gap-4">
         <SectionTitle

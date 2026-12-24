@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { resolvePortalContext } from "@/lib/portal";
 import { getClassLessons } from "@/lib/timetable";
+import { HolidayNotice, UpcomingHolidays } from "@/components/holidays";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
 import { TimetableGrid } from "@/components/timetable-grid";
@@ -54,6 +55,7 @@ export default async function MyTimetablePage({
   return (
     <div className="flex flex-col gap-6">
       {header}
+      <HolidayNotice establishmentId={profile.establishmentId} />
       <Card>
         <CardContent className="px-4 sm:px-6">
           <TimetableGrid
@@ -63,6 +65,7 @@ export default async function MyTimetablePage({
           />
         </CardContent>
       </Card>
+      <UpcomingHolidays establishmentId={profile.establishmentId} />
     </div>
   );
 }

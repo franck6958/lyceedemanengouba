@@ -474,6 +474,29 @@
     "next": "Suivant",
     "pageOf": "Page {page} sur {total}"
   },
+  "holidays": {
+    "title": "Congés et jours fériés",
+    "hint": "Pendant ces jours, aucun cours ni appel n'est attendu. Les parents, les élèves et les enseignants voient ces dates.",
+    "new": "Ajouter un congé",
+    "edit": "Modifier le congé",
+    "name": "Nom",
+    "namePlaceholder": "Congés de Noël",
+    "start": "Premier jour sans cours",
+    "end": "Dernier jour sans cours",
+    "datesHint": "Pour un seul jour férié, mettez deux fois la même date.",
+    "endBeforeStart": "Le dernier jour doit être après le premier.",
+    "period": "Du {start} au {end}",
+    "empty": "Aucun congé enregistré pour cette année.",
+    "saved": "Congé enregistré.",
+    "deleted": "Congé supprimé.",
+    "error": "Action impossible. Veuillez réessayer.",
+    "deleteTitle": "Supprimer « {name} » ?",
+    "deleteText": "Les cours et l'appel seront de nouveau attendus ces jours-là.",
+    "now": "Pas de cours : {dates}",
+    "soon": "Prochains congés : {dates}",
+    "upcoming": "Congés à venir",
+    "rollCallWarning": "Ce jour est un congé ({name}). Si vous enregistrez l'appel, les parents seront quand même prévenus."
+  },
   "dashboard": {
     "welcome": "Bonjour, {name}",
     "role": "Rôle : {role}",
@@ -486,6 +509,7 @@
       "inClasses": "{count, plural, =0 {Aucune classe} one {Dans # classe} other {Dans # classes}}",
       "rollCall": "Appel du jour",
       "doneOf": "{done} sur {total}",
+      "onHoliday": "Cong\u00e9s",
       "noLessons": "Pas de cours",
       "nothingToday": "Aucun appel à faire",
       "notStarted": "Aucun appel fait",
@@ -524,11 +548,16 @@
         "withoutTeacher": {
           "title": "{count, plural, one {# classe sans professeur principal} other {# classes sans professeur principal}}",
           "text": "Ouvrir la classe pour le choisir"
+        },
+        "holidays": {
+          "title": "Ajouter les congés de l'année",
+          "text": "Pour ne plus attendre d'appel ces jours-là"
         }
       },
       "rollCallsTitle": "Appel du jour, classe par classe",
       "rollCallsLink": "Vie scolaire",
       "rollCallsEmpty": "Pas de cours prévu aujourd'hui.",
+      "rollCallsHoliday": "{name} : pas d'appel aujourd'hui.",
       "rollCallToDo": "À faire",
       "tasksTitle": "Que voulez-vous faire ?",
       "tasks": {

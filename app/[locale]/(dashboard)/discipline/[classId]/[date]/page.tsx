@@ -1,4 +1,7 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { CalendarOff } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Card,
   CardContent,
@@ -31,7 +34,16 @@ export default async function AttendancePage({
   const dateObj = new Date(date);
   if (Number.isNaN(dateObj.getTime())) notFound();
 
-  const [enrollments, absences, recordCount] = await Promise.all([
+  const [t, holiday, enrollments, absences, recordCount] = await Promise.all([
+    getTranslations("holidays"),
+    prisma.holiday.findFirst({
+      where: {
+        establishmentId: profile.establishmentId,
+        startDate: { lte: dateObj },
+        endDate: { gte: dateObj },
+      },
+      select: { name: true },
+    }),
     prisma.enrollment.findMany({
       where: { classId, status: "active" },
       include: {
@@ -62,7 +74,15 @@ export default async function AttendancePage({
           l&apos;absence de leur enfant.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        {holiday && (
+          <Alert>
+            <CalendarOff className="text-warning" />
+            <AlertDescription className="text-foreground">
+              {t("rollCallWarning", { name: holiday.name })}
+            </AlertDescription>
+          </Alert>
+        )}
         <AttendanceGrid
           classId={classId}
           date={date}

@@ -8,7 +8,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_ROLES, requireRole } from "@/lib/auth/session";
+import { formatDate } from "@/lib/format";
 import { EstablishmentForm } from "./establishment-form";
+import { HolidaysManager } from "./holidays-manager";
 import { SchoolYears } from "./school-years";
 import { SectionsManager } from "./sections-manager";
 
@@ -29,6 +31,16 @@ export default async function EstablishmentSettingsPage() {
       orderBy: { code: "asc" },
     }),
   ]);
+
+  // Holidays of past years are of no use here any more.
+  const currentYear = schoolYears.find((y) => y.isCurrent);
+  const holidays = await prisma.holiday.findMany({
+    where: {
+      establishmentId: profile.establishmentId,
+      ...(currentYear && { endDate: { gte: currentYear.startDate } }),
+    },
+    orderBy: [{ startDate: "asc" }, { endDate: "asc" }],
+  });
 
   return (
     <div className="flex flex-col gap-6">
@@ -53,6 +65,15 @@ export default async function EstablishmentSettingsPage() {
       <Card>
         <CardContent className="flex flex-col gap-6 pt-6">
           <SchoolYears schoolYears={schoolYears} />
+          <Separator />
+          <HolidaysManager
+            holidays={holidays.map((h) => ({
+              id: h.id,
+              name: h.name,
+              start: formatDate(h.startDate),
+              end: formatDate(h.endDate),
+            }))}
+          />
           <Separator />
           <SectionsManager sections={sections} />
         </CardContent>

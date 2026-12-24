@@ -474,6 +474,29 @@
     "next": "Next",
     "pageOf": "Page {page} of {total}"
   },
+  "holidays": {
+    "title": "Holidays",
+    "hint": "No lesson or roll call is expected on these days. Parents, students and teachers see these dates.",
+    "new": "Add a holiday",
+    "edit": "Edit the holiday",
+    "name": "Name",
+    "namePlaceholder": "Christmas holidays",
+    "start": "First day without lessons",
+    "end": "Last day without lessons",
+    "datesHint": "For a single day off, enter the same date twice.",
+    "endBeforeStart": "The last day must come after the first.",
+    "period": "{start} to {end}",
+    "empty": "No holiday recorded for this year.",
+    "saved": "Holiday saved.",
+    "deleted": "Holiday deleted.",
+    "error": "Something went wrong. Please try again.",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "Lessons and roll calls will be expected again on those days.",
+    "now": "No lessons: {dates}",
+    "soon": "Next holiday: {dates}",
+    "upcoming": "Upcoming holidays",
+    "rollCallWarning": "This day is a holiday ({name}). If you save the roll call, parents will still be notified."
+  },
   "dashboard": {
     "welcome": "Hello, {name}",
     "role": "Role: {role}",
@@ -486,6 +509,7 @@
       "inClasses": "{count, plural, =0 {No class} one {In # class} other {In # classes}}",
       "rollCall": "Roll call",
       "doneOf": "{done} of {total}",
+      "onHoliday": "Holiday",
       "noLessons": "No lessons",
       "nothingToday": "No roll call to take",
       "notStarted": "None taken yet",
@@ -524,11 +548,16 @@
         "withoutTeacher": {
           "title": "{count, plural, one {# class without a main teacher} other {# classes without a main teacher}}",
           "text": "Open the class to choose one"
+        },
+        "holidays": {
+          "title": "Add this year's holidays",
+          "text": "So that no roll call is expected on those days"
         }
       },
       "rollCallsTitle": "Today's roll call, class by class",
       "rollCallsLink": "Student life",
       "rollCallsEmpty": "No lessons planned today.",
+      "rollCallsHoliday": "{name}: no roll call today.",
       "rollCallToDo": "To do",
       "tasksTitle": "What would you like to do?",
       "tasks": {

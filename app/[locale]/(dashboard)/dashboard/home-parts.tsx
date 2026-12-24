@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import type { SessionProfile } from "@/lib/auth/session";
+import type { HolidayPeriod } from "@/lib/holidays";
 import { mentionForAverage } from "@/lib/mentions";
 import {
   getAnnouncements,
@@ -276,10 +277,12 @@ type HomeLesson = LessonView & {
 /** Today's lessons, or the next day's once today's are over. */
 export async function NextLessons<T extends HomeLesson>({
   lessons,
+  holidays,
   href,
   action,
 }: {
   lessons: T[];
+  holidays: HolidayPeriod[];
   href: string;
   /** Shown beside each of today's lessons. */
   action?: (lesson: T) => React.ReactNode;
@@ -288,7 +291,7 @@ export async function NextLessons<T extends HomeLesson>({
     getTranslations("dashboard.home"),
     getFormatter(),
   ]);
-  const next = nextLessonDay(lessons, new Date());
+  const next = nextLessonDay(lessons, new Date(), holidays);
 
   const title = !next
     ? t("lessonsTitle")
@@ -299,6 +302,8 @@ export async function NextLessons<T extends HomeLesson>({
         : t("lessonsOn", {
             day: format.dateTime(next.date, {
               weekday: "long",
+              // A weekday alone would be taken for the coming one.
+              ...(next.inDays >= 7 && { day: "numeric", month: "long" }),
               timeZone: "UTC",
             }),
           });

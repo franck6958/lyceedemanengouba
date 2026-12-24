@@ -22,6 +22,15 @@ export const schoolYearSchema = z
   });
 export type SchoolYearValues = z.infer<typeof schoolYearSchema>;
 
+export const holidaySchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    start_date: z.iso.date(),
+    end_date: z.iso.date(),
+  })
+  .refine((data) => data.end_date >= data.start_date, { path: ["end_date"] });
+export type HolidayValues = z.infer<typeof holidaySchema>;
+
 export const sectionSchema = z.object({
   code: z.enum(["FR", "EN"]),
   name_fr: z.string().min(1),

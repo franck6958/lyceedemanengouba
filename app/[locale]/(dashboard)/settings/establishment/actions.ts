@@ -6,9 +6,11 @@ import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import {
   establishmentSchema,
+  holidaySchema,
   schoolYearSchema,
   sectionSchema,
   type EstablishmentValues,
+  type HolidayValues,
   type SchoolYearValues,
   type SectionValues,
 } from "@/lib/validation/settings";
@@ -73,6 +75,49 @@ export async function setCurrentSchoolYear(schoolYearId: string) {
   }
 
   await logAudit(profile, "set_current", "school_year", schoolYearId);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+/** Creates a holiday, or changes it when an id is given. */
+export async function saveHoliday(id: string | null, values: HolidayValues) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = holidaySchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const { establishmentId } = profile;
+  const data = {
+    name: parsed.data.name,
+    startDate: new Date(parsed.data.start_date),
+    endDate: new Date(parsed.data.end_date),
+  };
+  let entityId = id;
+  if (id) {
+    const { count } = await prisma.holiday.updateMany({
+      where: { id, establishmentId },
+      data,
+    });
+    if (count === 0) return { error: "not_found" as const };
+  } else {
+    const holiday = await prisma.holiday.create({
+      data: { ...data, establishmentId },
+    });
+    entityId = holiday.id;
+  }
+
+  await logAudit(profile, id ? "update" : "create", "holiday", entityId!);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function deleteHoliday(id: string) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const { count } = await prisma.holiday.deleteMany({
+    where: { id, establishmentId: profile.establishmentId },
+  });
+  if (count === 0) return { error: "not_found" as const };
+
+  await logAudit(profile, "delete", "holiday", id);
   revalidatePath("/", "layout");
   return { success: true as const };
 }

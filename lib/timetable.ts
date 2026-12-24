@@ -1,4 +1,5 @@
 import "server-only";
+import { type HolidayPeriod, holidayOn } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
 
 export type LessonView = {
@@ -44,17 +45,23 @@ export type LessonState = "past" | "now" | "next";
 
 /**
  * The day whose lessons matter now: today until its last lesson ends, then the
- * next day with lessons. Null when the timetable is empty.
+ * next day with lessons, past any holiday. Null when the timetable is empty.
  */
-export function nextLessonDay<T extends LessonView>(lessons: T[], now: Date) {
+export function nextLessonDay<T extends LessonView>(
+  lessons: T[],
+  now: Date,
+  holidays: HolidayPeriod[] = []
+) {
   // The school is in UTC+1 all year round; shifted this way, the UTC fields
   // read as local time.
   const local = new Date(now.getTime() + 60 * 60 * 1000);
   const time = local.toISOString().slice(11, 16);
 
-  for (let inDays = 0; inDays <= 7; inDays++) {
+  if (lessons.length === 0) return null;
+  for (let inDays = 0; inDays <= 366; inDays++) {
     const date = new Date(local);
     date.setUTCDate(date.getUTCDate() + inDays);
+    if (holidayOn(holidays, date.toISOString().slice(0, 10))) continue;
     const ofDay = lessons.filter((l) => l.dayOfWeek === date.getUTCDay());
     const over = inDays === 0 && ofDay.every((l) => l.endTime <= time);
     if (ofDay.length === 0 || over) continue;

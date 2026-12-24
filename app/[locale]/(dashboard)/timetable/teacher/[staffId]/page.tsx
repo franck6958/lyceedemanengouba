@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES } from "@/lib/auth/session";
 import { getTeacherLessons } from "@/lib/timetable";
+import { HolidayNotice, UpcomingHolidays } from "@/components/holidays";
 import { TimetableGrid } from "@/components/timetable-grid";
 
 export default async function TeacherTimetablePage({
@@ -43,6 +44,7 @@ export default async function TeacherTimetablePage({
         <ArrowLeft className="size-4" />
         {t("back")}
       </Link>
+      <HolidayNotice establishmentId={profile.establishmentId} />
       <Card>
         <CardHeader>
           <CardTitle>
@@ -58,6 +60,7 @@ export default async function TeacherTimetablePage({
           />
         </CardContent>
       </Card>
+      <UpcomingHolidays establishmentId={profile.establishmentId} />
     </div>
   );
 }

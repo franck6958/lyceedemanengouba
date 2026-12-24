@@ -29,21 +29,23 @@ export default async function DashboardLayout({
   ).map(({ href, labelKey, icon, group }) => ({ href, labelKey, icon, group }));
 
   return (
-    <DashboardShell
-      brand={{ name: t("app.name"), tagline: t("app.tagline") }}
-      user={{
-        email: profile.email ?? "—",
-        roleKey: profile.role,
-        initials: initialsFromEmail(profile.email),
-      }}
-      items={items}
-      headerAction={
-        profile.role === "parent" && (
-          <NotificationBell initial={await getUnreadNotifications(profile)} />
-        )
-      }
-    >
-      <ConfirmProvider>{children}</ConfirmProvider>
-    </DashboardShell>
+    <ConfirmProvider>
+      <DashboardShell
+        brand={{ name: t("app.name"), tagline: t("app.tagline") }}
+        user={{
+          email: profile.email ?? "—",
+          roleKey: profile.role,
+          initials: initialsFromEmail(profile.email),
+        }}
+        items={items}
+        headerAction={
+          profile.role === "parent" && (
+            <NotificationBell initial={await getUnreadNotifications(profile)} />
+          )
+        }
+      >
+        {children}
+      </DashboardShell>
+    </ConfirmProvider>
   );
 }

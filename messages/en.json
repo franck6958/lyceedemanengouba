@@ -17,6 +17,12 @@
       "contactAdmin": "No account? Your school administrator creates it for you."
     },
     "logout": "Sign out",
+    "logoutConfirm": {
+      "title": "Sign out?",
+      "description": "You will need to enter your email and password again to get back to your account.",
+      "confirm": "Sign out",
+      "cancel": "Stay signed in"
+    },
     "brand": {
       "eyebrow": "School management platform",
       "headline": "Your school's administration, simplified.",
@@ -146,7 +152,7 @@
     "error": "Payment failed.",
     "uncertain": "No clear answer from the operator. The customer may have been charged: check before trying again."
   },
-    "notifications": {
+  "notifications": {
     "title": "Notifications",
     "subtitle": "You are notified at every roll call, whether your child is present or absent.",
     "empty": "No notifications yet.",

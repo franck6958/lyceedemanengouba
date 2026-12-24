@@ -8,6 +8,8 @@ import {
   useState,
 } from "react";
 import { useTranslations } from "next-intl";
+import type { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,6 +26,8 @@ export type ConfirmOptions = {
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
+  /** Shown in a round badge above the title. */
+  icon?: LucideIcon;
 };
 
 type ConfirmFn = (options?: ConfirmOptions) => Promise<boolean>;
@@ -62,12 +66,27 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     resolver.current = null;
   };
 
+  const Icon = options.icon;
+
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
       <Dialog open={open} onOpenChange={(next) => !next && settle(false)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
+            {Icon && (
+              <span
+                aria-hidden
+                className={cn(
+                  "mx-auto mb-2 grid size-12 place-items-center rounded-full sm:mx-0",
+                  options.destructive
+                    ? "bg-destructive/10 text-destructive dark:bg-destructive/20"
+                    : "bg-brand-soft text-brand-ink"
+                )}
+              >
+                <Icon className="size-5" />
+              </span>
+            )}
             <DialogTitle>{options.title ?? t("confirmTitle")}</DialogTitle>
             <DialogDescription>
               {options.description ?? t("confirmDelete")}

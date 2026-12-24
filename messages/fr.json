@@ -404,6 +404,10 @@
     "empty": "Aucun cours programmé.",
     "error": "Action impossible. Veuillez réessayer.",
     "confirmDelete": "Supprimer ce cours ?",
+    "today": "Aujourd'hui",
+    "break": "Pause",
+    "noLessonDay": "Aucun cours ce jour-là.",
+    "delete": "Supprimer",
     "days": {
       "mon": "Lundi",
       "tue": "Mardi",

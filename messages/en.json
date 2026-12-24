@@ -404,6 +404,10 @@
     "empty": "No lesson scheduled.",
     "error": "Action failed. Please try again.",
     "confirmDelete": "Delete this lesson?",
+    "today": "Today",
+    "break": "Break",
+    "noLessonDay": "No lessons on this day.",
+    "delete": "Delete",
     "days": {
       "mon": "Monday",
       "tue": "Tuesday",

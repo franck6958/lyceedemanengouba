@@ -55,7 +55,7 @@ export default async function MyTimetablePage({
     <div className="flex flex-col gap-6">
       {header}
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className="px-4 sm:px-6">
           <TimetableGrid
             lessons={lessons}
             dayLabels={dayLabels}

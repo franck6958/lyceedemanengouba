@@ -696,6 +696,9 @@
     "noSanction": "No sanction recorded.",
     "back": "Back to student life",
     "parentsNotified": "When you save, parents are told whether their child is present or absent.",
+    "noStaffRecord": "Your account is not linked to a staff record: they will see your position, without your name.",
+    "subject": "Subject of this lesson",
+    "chooseSubject": "Choose the subject",
     "noStudent": "No student enrolled in this class.",
     "noParent": "No linked parent",
     "withoutAccount": "{name} (no account)",
@@ -712,6 +715,7 @@
     "save": "Save",
     "saved": "{count, plural, =0 {Roll call saved. No new parent to notify.} one {Roll call saved. # parent notified.} other {Roll call saved. # parents notified.}}",
     "errors": {
+      "subject": "Choose the subject of this lesson before saving.",
       "invalid": "The roll call contains an error. Reload the page.",
       "notAssigned": "You are not assigned to this class.",
       "studentsChanged": "The list of students has changed. Reload the page.",
@@ -1259,6 +1263,11 @@
       "noGrades": "No grades entered for this term."
     },
     "attendance": {
+      "rollCalls": "Latest roll calls",
+      "takenAt": "Roll call taken at {time}",
+      "administration": "Administration",
+      "present": "Present",
+      "absent": "Absent",
       "hours": "Absence hours by term",
       "term": "Term",
       "hoursTotal": "Total",

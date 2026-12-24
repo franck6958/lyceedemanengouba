@@ -5,7 +5,12 @@ import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
-import { findRollCallClass, schoolToday } from "@/lib/attendance";
+import {
+  findRollCallClass,
+  getRollCallSubjects,
+  schoolTime,
+  schoolToday,
+} from "@/lib/attendance";
 import {
   notifyStudentGuardians,
   absenceTemplate,
@@ -39,7 +44,8 @@ export async function saveAbsences(values: AbsencesBatchValues) {
   const klass = await findRollCallClass(profile, classId);
   if (!klass) return { error: "notAssigned" as const };
 
-  const [enrollments, teacher] = await Promise.all([
+  const [{ subjects, proposedId }, enrollments, staff] = await Promise.all([
+    getRollCallSubjects(profile, classId, dateText),
     prisma.enrollment.findMany({
       where: { classId, status: "active" },
       select: {
@@ -63,10 +69,14 @@ export async function saveAbsences(values: AbsencesBatchValues) {
     profile.staffId
       ? prisma.staff.findUnique({
           where: { id: profile.staffId },
-          select: { firstName: true, lastName: true },
+          select: { firstName: true, lastName: true, position: true },
         })
       : null,
   ]);
+  const subject =
+    subjects.find((s) => s.id === (parsed.data.subject_id ?? proposedId)) ?? null;
+  // Parents are told the subject: with several, it must not be guessed.
+  if (!subject && subjects.length > 0) return { error: "subject" as const };
   const students = new Map(enrollments.map((e) => [e.student.id, e.student]));
   if (
     entries.some((e) => !students.has(e.student_id)) ||
@@ -76,13 +86,21 @@ export async function saveAbsences(values: AbsencesBatchValues) {
   }
 
   const isToday = dateText === schoolToday();
+  const takenAt = new Date();
   const content = (change: Change, locale: NotificationLocale) => {
     const student = students.get(change.entry.student_id)!;
     const context = {
       studentName: `${student.lastName} ${student.firstName}`,
       className: klass.name,
-      teacherName: teacher && `${teacher.lastName} ${teacher.firstName}`,
       date: dateText,
+      takenBy: {
+        name: staff && `${staff.lastName} ${staff.firstName}`,
+        role: profile.role,
+        position: staff?.position ?? null,
+        subject,
+      },
+      takenOn: schoolToday(),
+      takenAt: schoolTime(takenAt),
     };
     return change.entry.absent
       ? absenceTemplate(locale, {
@@ -149,6 +167,9 @@ export async function saveAbsences(values: AbsencesBatchValues) {
             date,
             present: !e.absent,
             recordedById: profile.staffId,
+            recordedByRole: profile.role,
+            subjectId: subject?.id ?? null,
+            recordedAt: takenAt,
           })),
         });
 
@@ -215,7 +236,10 @@ export async function saveAbsences(values: AbsencesBatchValues) {
           change.entry.student_id,
           change.entry.absent ? "absence_recorded" : "presence_recorded",
           (locale) => content(change, locale),
-          { pushOnly: !change.entry.absent && !change.wasAbsent }
+          {
+            pushOnly: !change.entry.absent && !change.wasAbsent,
+            inBell: true,
+          }
         )
       )
     )

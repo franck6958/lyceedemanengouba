@@ -11,6 +11,8 @@ export type AbsenceEntryValues = z.infer<typeof absenceEntrySchema>;
 export const absencesBatchSchema = z.object({
   class_id: z.string().min(1),
   date: z.iso.date(),
+  /** Only asked from teachers with several subjects in the class. */
+  subject_id: z.string().optional(),
   entries: z.array(absenceEntrySchema),
 });
 export type AbsencesBatchValues = z.infer<typeof absencesBatchSchema>;

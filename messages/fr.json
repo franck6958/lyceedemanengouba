@@ -695,7 +695,10 @@
     "sanctionsHint": "Une sanction s'ajoute depuis la fiche de l'élève.",
     "noSanction": "Aucune sanction enregistrée.",
     "back": "Retour à la vie scolaire",
-    "parentsNotified": "À l'enregistrement, les parents sont prévenus de la présence ou de l'absence de leur enfant.",
+    "parentsNotified": "À l'enregistrement, les parents sont prévenus de la présence ou de l'absence de leur enfant, avec l'heure de l'appel, votre nom et votre matière ou fonction.",
+    "noStaffRecord": "Votre compte n'est relié à aucune fiche du personnel : ils verront votre fonction, sans votre nom.",
+    "subject": "Matière de ce cours",
+    "chooseSubject": "Choisir la matière",
     "noStudent": "Aucun élève inscrit dans cette classe.",
     "noParent": "Aucun parent lié",
     "withoutAccount": "{name} (sans compte)",
@@ -712,6 +715,7 @@
     "save": "Enregistrer",
     "saved": "{count, plural, =0 {Appel enregistré. Aucun nouveau parent à prévenir.} one {Appel enregistré. # parent prévenu.} other {Appel enregistré. # parents prévenus.}}",
     "errors": {
+      "subject": "Choisissez la matière de ce cours avant d'enregistrer.",
       "invalid": "L'appel contient une erreur. Rechargez la page.",
       "notAssigned": "Vous n'êtes pas affecté à cette classe.",
       "studentsChanged": "La liste des élèves a changé. Rechargez la page.",
@@ -1259,6 +1263,11 @@
       "noGrades": "Aucune note saisie pour cette période."
     },
     "attendance": {
+      "rollCalls": "Derniers appels",
+      "takenAt": "Appel fait à {time}",
+      "administration": "Administration",
+      "present": "Présent",
+      "absent": "Absent",
       "hours": "Heures d'absence par période",
       "term": "Période",
       "hoursTotal": "Total",

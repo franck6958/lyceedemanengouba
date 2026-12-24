@@ -112,7 +112,11 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
       if (first.href === pathname) return;
       toast(first.title, {
         id: first.key,
-        description: <span className="line-clamp-2">{textOf(first)}</span>,
+        description: (
+          <span className="line-clamp-6 whitespace-pre-line">
+            {textOf(first)}
+          </span>
+        ),
         action: { label: t("open"), onClick: () => router.push(first.href) },
       });
     };
@@ -333,7 +337,7 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
                         {item.title}
                       </span>
                       {text && (
-                        <span className="line-clamp-2 text-xs text-muted-foreground wrap-anywhere">
+                        <span className="line-clamp-6 whitespace-pre-line text-xs text-muted-foreground wrap-anywhere">
                           {text}
                         </span>
                       )}

@@ -123,7 +123,7 @@ export async function notifyGuardiansOfStudents(
   event: NotificationEvent,
   build: (locale: NotificationLocale) => NotificationContent,
   studentId?: string | null,
-  options: { pushOnly?: boolean } = {}
+  options: { pushOnly?: boolean; inBell?: boolean } = {}
 ): Promise<void> {
   if (studentIds.length === 0) return;
 
@@ -139,9 +139,13 @@ export async function notifyGuardiansOfStudents(
       const locale = await resolveGuardianLocale(guardianId);
       const content = build(locale);
       const tasks: Promise<void>[] = [pushToGuardian(guardianId, content)];
-      // Push-only callers write the bell's entry themselves, and announcements
-      // reach the bell on their own.
-      if (!options.pushOnly && event !== "announcement_published") {
+      // "inBell" callers have already written the bell's entry, and
+      // announcements reach the bell on their own.
+      if (
+        !options.pushOnly &&
+        !options.inBell &&
+        event !== "announcement_published"
+      ) {
         tasks.push(
           prisma.notification
             .create({
@@ -198,7 +202,7 @@ export async function notifyStudentGuardians(
   studentId: string,
   event: NotificationEvent,
   build: (locale: NotificationLocale) => NotificationContent,
-  options: { pushOnly?: boolean } = {}
+  options: { pushOnly?: boolean; inBell?: boolean } = {}
 ): Promise<void> {
   await notifyGuardiansOfStudents(
     establishmentId,

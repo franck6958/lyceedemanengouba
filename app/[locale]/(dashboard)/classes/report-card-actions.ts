@@ -121,7 +121,8 @@ export async function sendClassReportCards(classId: string, termId: string) {
               profile.establishmentId,
               student.id,
               "results_published",
-              (locale) => content(student, locale)
+              (locale) => content(student, locale),
+              { inBell: true }
             )
           )
       );

@@ -185,6 +185,7 @@ model Subject {
   staffAssignments StaffAssignment[]
   grades           Grade[]
   lessons          Lesson[]
+  rollCalls        AttendanceRecord[]
 
   @@unique([sectionId, nameFr])
 }
@@ -478,14 +479,14 @@ model Grade {
 }
 
 model ReportCardRemark {
-  id        String   @id @default(cuid())
-  studentId String
-  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  termId    String
-  term      Term     @relation(fields: [termId], references: [id], onDelete: Cascade)
-  remark    String
-  decision  String?
-  authorId  String?
+  id               String   @id @default(cuid())
+  studentId        String
+  student          Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  termId           String
+  term             Term     @relation(fields: [termId], references: [id], onDelete: Cascade)
+  remark           String
+  decision         String?
+  authorId         String?
   // Conduct for the term; null = not recorded.
   absenceHours     Decimal? @db.Decimal(6, 2)
   unjustifiedHours Decimal? @db.Decimal(6, 2)
@@ -498,8 +499,8 @@ model ReportCardRemark {
   honourRoll       Boolean?
   encouragements   Boolean?
   congratulations  Boolean?
-  author    Staff?   @relation("RemarkAuthor", fields: [authorId], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now())
+  author           Staff?   @relation("RemarkAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
 
   @@unique([studentId, termId])
 }
@@ -639,16 +640,20 @@ model Announcement {
 /// One roll-call result per student and day. Absence only stores absences, so
 /// this is what tells "present" apart from "roll call not taken yet".
 model AttendanceRecord {
-  id           String   @id @default(cuid())
-  studentId    String
-  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  classId      String
-  class        Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
-  date         DateTime @db.Date
-  present      Boolean
-  recordedById String?
-  recordedBy   Staff?   @relation("AttendanceRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
-  recordedAt   DateTime @default(now())
+  id             String    @id @default(cuid())
+  studentId      String
+  student        Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId        String
+  class          Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  date           DateTime  @db.Date
+  present        Boolean
+  recordedById   String?
+  recordedBy     Staff?    @relation("AttendanceRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  /// Role held at that time, and for a teacher the subject being taught.
+  recordedByRole UserRole?
+  subjectId      String?
+  subject        Subject?  @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  recordedAt     DateTime  @default(now())
 
   @@unique([studentId, date])
   @@index([classId, date])

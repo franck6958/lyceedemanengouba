@@ -298,7 +298,8 @@ export async function saveRemark(values: RemarkValues) {
         student.establishmentId,
         studentId,
         "absence_recorded",
-        hoursContent
+        hoursContent,
+        { inBell: true }
       )
     );
   }

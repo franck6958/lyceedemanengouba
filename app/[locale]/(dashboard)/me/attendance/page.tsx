@@ -1,4 +1,4 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import {
   CalendarX,
   CircleAlert,
@@ -8,12 +8,16 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { schoolDay } from "@/lib/attendance";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { getAbsenceHours, resolvePortalContext } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
+
+/** Latest roll calls listed; absences are all listed apart. */
+const MAX_ROLL_CALLS = 10;
 
 export default async function MyAttendancePage({
   searchParams,
@@ -22,15 +26,17 @@ export default async function MyAttendancePage({
 }) {
   const profile = await requireRole("eleve", "parent");
   const { child } = await searchParams;
-  const [t, format] = await Promise.all([
+  const [t, tRoles, format, locale] = await Promise.all([
     getTranslations("portal"),
+    getTranslations("roles"),
     getFormatter(),
+    getLocale(),
   ]);
   const { students, active } = await resolvePortalContext(profile, child);
 
   if (!active) return <PortalEmpty message={t("noChildren")} />;
 
-  const [absences, sanctions, hours] = await Promise.all([
+  const [absences, sanctions, hours, rollCalls] = await Promise.all([
     prisma.absence.findMany({
       where: { studentId: active.id },
       orderBy: { date: "desc" },
@@ -40,6 +46,22 @@ export default async function MyAttendancePage({
       orderBy: { date: "desc" },
     }),
     getAbsenceHours(active.id),
+    prisma.attendanceRecord.findMany({
+      where: { studentId: active.id },
+      orderBy: { date: "desc" },
+      take: MAX_ROLL_CALLS,
+      select: {
+        id: true,
+        date: true,
+        present: true,
+        recordedAt: true,
+        recordedByRole: true,
+        recordedBy: {
+          select: { firstName: true, lastName: true, position: true },
+        },
+        subject: { select: { nameFr: true, nameEn: true } },
+      },
+    }),
   ]);
   const unjustified = absences.filter((a) => !a.justified).length;
 
@@ -48,6 +70,23 @@ export default async function MyAttendancePage({
   // Calendar dates are stored at midnight UTC.
   const longDate = (date: Date) =>
     format.dateTime(date, { dateStyle: "full", timeZone: "UTC" });
+
+  /** "PROF Jean · Mathématiques", or the position of other staff. */
+  const takenBy = (r: (typeof rollCalls)[number]) =>
+    [
+      r.recordedBy && `${r.recordedBy.lastName} ${r.recordedBy.firstName}`,
+      r.subject
+        ? locale === "en"
+          ? r.subject.nameEn
+          : r.subject.nameFr
+        : r.recordedByRole &&
+          ((r.recordedByRole !== "enseignant" && r.recordedBy?.position) ||
+            (r.recordedByRole === "super_admin"
+              ? t("attendance.administration")
+              : tRoles(r.recordedByRole))),
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
   return (
     <div className="flex flex-col gap-6">
@@ -83,49 +122,102 @@ export default async function MyAttendancePage({
       </dl>
 
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("attendance.absences")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {absences.length === 0 ? (
-              <AllClear text={t("attendance.noAbsences")} />
-            ) : (
-              <ul className="flex flex-col divide-y">
-                {absences.map((a) => (
-                  <li
-                    key={a.id}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold first-letter:uppercase">
-                        {longDate(a.date)}
-                      </p>
-                      {a.justification && (
-                        <p className="mt-0.5 text-sm break-words text-muted-foreground">
-                          {a.justification}
-                        </p>
-                      )}
-                    </div>
-                    <Badge
-                      variant={a.justified ? "default" : "destructive"}
-                      className={cn(
-                        "px-3 py-1",
-                        a.justified && "bg-success/10 text-success"
-                      )}
+        <div className="flex min-w-0 flex-col gap-6">
+          {rollCalls.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("attendance.rollCalls")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="flex flex-col divide-y">
+                  {rollCalls.map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
                     >
-                      {t(
-                        a.justified
-                          ? "attendance.justified"
-                          : "attendance.unjustified"
-                      )}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold first-letter:uppercase">
+                          {longDate(r.date)}
+                        </p>
+                        <p className="mt-0.5 text-sm wrap-break-word text-muted-foreground">
+                          {t("attendance.takenAt", {
+                            // Entered on another day: say which one.
+                            time: format.dateTime(r.recordedAt, {
+                              ...(schoolDay(r.recordedAt) ===
+                              r.date.toISOString().slice(0, 10)
+                                ? {}
+                                : { day: "numeric", month: "short" }),
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              timeZone: "Africa/Douala",
+                            }),
+                          })}
+                        </p>
+                        {takenBy(r) && (
+                          <p className="text-sm wrap-break-word text-muted-foreground">
+                            {takenBy(r)}
+                          </p>
+                        )}
+                      </div>
+                      <Badge
+                        variant={r.present ? "default" : "destructive"}
+                        className={cn(
+                          "shrink-0 px-3 py-1",
+                          r.present && "bg-success/10 text-success"
+                        )}
+                      >
+                        {t(r.present ? "attendance.present" : "attendance.absent")}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("attendance.absences")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {absences.length === 0 ? (
+                <AllClear text={t("attendance.noAbsences")} />
+              ) : (
+                <ul className="flex flex-col divide-y">
+                  {absences.map((a) => (
+                    <li
+                      key={a.id}
+                      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold first-letter:uppercase">
+                          {longDate(a.date)}
+                        </p>
+                        {a.justification && (
+                          <p className="mt-0.5 text-sm break-words text-muted-foreground">
+                            {a.justification}
+                          </p>
+                        )}
+                      </div>
+                      <Badge
+                        variant={a.justified ? "default" : "destructive"}
+                        className={cn(
+                          "px-3 py-1",
+                          a.justified && "bg-success/10 text-success"
+                        )}
+                      >
+                        {t(
+                          a.justified
+                            ? "attendance.justified"
+                            : "attendance.unjustified"
+                        )}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="flex min-w-0 flex-col gap-6">
           {hours.length > 0 && (

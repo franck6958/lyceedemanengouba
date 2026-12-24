@@ -8,7 +8,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
-import { findRollCallClass, schoolToday } from "@/lib/attendance";
+import {
+  findRollCallClass,
+  getRollCallSubjects,
+  schoolToday,
+} from "@/lib/attendance";
 import { holidayName } from "@/lib/holidays";
 import { cn } from "@/lib/utils";
 import { AttendanceGrid } from "./attendance-grid";
@@ -42,6 +46,7 @@ export default async function AttendancePage({
     enrollments,
     absences,
     records,
+    { subjects, proposedId },
   ] = await Promise.all([
     getTranslations("discipline"),
     getTranslations("holidays"),
@@ -73,6 +78,7 @@ export default async function AttendancePage({
       where: { classId, date: dateObj },
       select: { studentId: true },
     }),
+    getRollCallSubjects(profile, classId, date),
   ]);
 
   const recordedIds = new Set(records.map((r) => r.studentId));
@@ -133,12 +139,20 @@ export default async function AttendancePage({
       )}
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <Bell aria-hidden className="mt-0.5 size-4 shrink-0" />
-        {t("parentsNotified")}
+        <span>
+          {t("parentsNotified")}
+          {!profile.staffId && ` ${t("noStaffRecord")}`}
+        </span>
       </p>
       <AttendanceGrid
         key={`${classId}-${date}`}
         classId={classId}
         date={date}
+        subjects={subjects.map((s) => ({
+          id: s.id,
+          name: locale === "en" ? s.nameEn : s.nameFr,
+        }))}
+        proposedSubjectId={proposedId}
         done={done}
         recorded={enrollments.every((e) => recordedIds.has(e.student.id))}
         initialStudents={enrollments.map((e) => {

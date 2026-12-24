@@ -206,7 +206,8 @@ async function familyFeed(profile: SessionProfile): Promise<Feed> {
         key: `notification:${n.id}`,
         kind: n.event,
         title: n.subject ?? "",
-        text: mainText(n).slice(0, EXCERPT),
+        // Roll calls end with when, by whom and for which subject.
+        text: mainText(n).replace(/\n+/g, "\n").slice(0, 2 * EXCERPT),
         at: n.createdAt.toISOString(),
         href:
           page && n.studentId

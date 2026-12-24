@@ -1,3 +1,5 @@
+import type { UserRole } from "@/lib/generated/prisma/client";
+
 export type NotificationLocale = "fr" | "en";
 
 export type NotificationContent = { subject: string; body: string };
@@ -5,9 +7,54 @@ export type NotificationContent = { subject: string; body: string };
 type RollCallContext = {
   studentName: string;
   className: string;
-  teacherName: string | null;
   date: string;
+  takenBy: {
+    /** Null when the account is not linked to a staff record. */
+    name: string | null;
+    role: UserRole;
+    position: string | null;
+    subject: { nameFr: string; nameEn: string } | null;
+  };
+  /** At the school: "2026-12-24" and "08:15". */
+  takenOn: string;
+  takenAt: string;
 };
+
+const STAFF_ROLES: Partial<Record<UserRole, { fr: string; en: string }>> = {
+  super_admin: { fr: "Administration", en: "Administration" },
+  direction: { fr: "Direction", en: "Principal's office" },
+  censeur: { fr: "Censeur / Surveillant général", en: "Discipline office" },
+  secretariat: { fr: "Secrétariat", en: "Secretary's office" },
+  enseignant: { fr: "Enseignant", en: "Teacher" },
+};
+
+/** When the roll call was taken, by whom, and for which subject or position. */
+function rollCallDetails(
+  locale: NotificationLocale,
+  { takenBy, takenOn, takenAt, date }: RollCallContext
+): string {
+  const { name, role, position, subject } = takenBy;
+  // A roll call entered for another day also says which day it was entered.
+  const late = takenOn !== date;
+  const held =
+    (role !== "enseignant" && position) || STAFF_ROLES[role]?.[locale] || role;
+  if (locale === "en") {
+    return [
+      `Roll call taken at: ${takenAt}${late ? ` on ${shortDate(takenOn)}` : ""}`,
+      name && `Taken by: ${name}`,
+      subject ? `Subject: ${subject.nameEn}` : `Position: ${held}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  return [
+    `Heure de l'appel : ${takenAt}${late ? ` (le ${shortDate(takenOn)})` : ""}`,
+    name && `Appel fait par : ${name}`,
+    subject ? `Matière : ${subject.nameFr}` : `Fonction : ${held}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
 
 /** "2026-12-24" → "24/12/2026" */
 function shortDate(date: string): string {
@@ -19,17 +66,16 @@ export function presenceTemplate(
   p: RollCallContext & { corrected: boolean }
 ): NotificationContent {
   const date = shortDate(p.date);
+  const details = rollCallDetails(locale, p);
   if (locale === "en") {
-    const by = p.teacherName ? ` by ${p.teacherName}` : "";
     return {
       subject: `Present — ${p.studentName}`,
-      body: `Dear parent,\n\n${p.studentName} (${p.className}) was marked present on ${date}${by}.${p.corrected ? " This corrects the absence reported earlier." : ""}\n\n— LYMANKONG`,
+      body: `Dear parent,\n\n${p.studentName} (${p.className}) was marked present on ${date}.${p.corrected ? " This corrects the absence reported earlier." : ""}\n\n${details}\n\n— LYMANKONG`,
     };
   }
-  const by = p.teacherName ? ` par ${p.teacherName}` : "";
   return {
     subject: `Présence — ${p.studentName}`,
-    body: `Bonjour,\n\nPrésence confirmée pour ${p.studentName} (${p.className}) le ${date}, appel fait${by || " par le lycée"}.${p.corrected ? " Ce message corrige l'absence signalée précédemment." : ""}\n\n— LYMANKONG`,
+    body: `Bonjour,\n\nPrésence confirmée pour ${p.studentName} (${p.className}) le ${date}.${p.corrected ? " Ce message corrige l'absence signalée précédemment." : ""}\n\n${details}\n\n— LYMANKONG`,
   };
 }
 
@@ -38,17 +84,16 @@ export function absenceTemplate(
   p: RollCallContext & { justified: boolean }
 ): NotificationContent {
   const date = shortDate(p.date);
+  const details = rollCallDetails(locale, p);
   if (locale === "en") {
-    const by = p.teacherName ? ` by ${p.teacherName}` : "";
     return {
       subject: `Absence recorded — ${p.studentName}`,
-      body: `Dear parent,\n\nAn absence was recorded for ${p.studentName} (${p.className}) on ${date}${by} — ${p.justified ? "justified" : "unjustified"}.\n\n— LYMANKONG`,
+      body: `Dear parent,\n\nAn absence was recorded for ${p.studentName} (${p.className}) on ${date} — ${p.justified ? "justified" : "unjustified"}.\n\n${details}\n\n— LYMANKONG`,
     };
   }
-  const by = p.teacherName ? ` par ${p.teacherName}` : "";
   return {
     subject: `Absence enregistrée — ${p.studentName}`,
-    body: `Bonjour,\n\nUne absence a été enregistrée pour ${p.studentName} (${p.className}) le ${date}${by} — ${p.justified ? "justifiée" : "non justifiée"}.\n\n— LYMANKONG`,
+    body: `Bonjour,\n\nUne absence a été enregistrée pour ${p.studentName} (${p.className}) le ${date} — ${p.justified ? "justifiée" : "non justifiée"}.\n\n${details}\n\n— LYMANKONG`,
   };
 }
 

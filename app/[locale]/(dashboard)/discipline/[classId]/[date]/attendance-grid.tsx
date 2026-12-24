@@ -7,6 +7,14 @@ import { Check, LoaderCircle, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { saveAbsences } from "../../actions";
 
@@ -27,12 +35,17 @@ const sameEntry = (a: StudentRow, b: StudentRow) =>
 export function AttendanceGrid({
   classId,
   date,
+  subjects,
+  proposedSubjectId,
   done,
   recorded,
   initialStudents,
 }: {
   classId: string;
   date: string;
+  /** The teacher's subjects in this class; empty for other staff. */
+  subjects: { id: string; name: string }[];
+  proposedSubjectId: string | null;
   /** A roll call exists for that day, even if some students are missing. */
   done: boolean;
   /** Every student already has a saved status for that day. */
@@ -42,6 +55,7 @@ export function AttendanceGrid({
   const t = useTranslations("discipline");
   const [students, setStudents] = useState(initialStudents);
   const [saved, setSaved] = useState(recorded ? initialStudents : null);
+  const [subjectId, setSubjectId] = useState(proposedSubjectId ?? "");
   const [isPending, startTransition] = useTransition();
 
   const update = (id: string, patch: Partial<StudentRow>) => {
@@ -54,10 +68,16 @@ export function AttendanceGrid({
   const unsaved = !saved || students.some((s, i) => !sameEntry(s, saved[i]));
 
   const handleSave = () => {
+    if (subjects.length > 0 && !subjectId) {
+      toast.error(t("errors.subject"));
+      document.getElementById("roll-call-subject")?.focus();
+      return;
+    }
     startTransition(async () => {
       const result = await saveAbsences({
         class_id: classId,
         date,
+        subject_id: subjectId || undefined,
         entries: students.map((s) => ({
           student_id: s.id,
           absent: s.absent,
@@ -84,6 +104,23 @@ export function AttendanceGrid({
 
   return (
     <>
+      {subjects.length > 1 && (
+        <div className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <Label htmlFor="roll-call-subject">{t("subject")}</Label>
+          <Select value={subjectId} onValueChange={setSubjectId}>
+            <SelectTrigger id="roll-call-subject" className="w-full sm:w-64">
+              <SelectValue placeholder={t("chooseSubject")} />
+            </SelectTrigger>
+            <SelectContent>
+              {subjects.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <ol className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
         {students.map((s, i) => (
           <li

@@ -28,7 +28,61 @@ export function findRollCallClass(profile: SessionProfile, classId: string) {
 
 /** Today's date (YYYY-MM-DD) at the school. */
 export function schoolToday(): string {
+  return schoolDay(new Date());
+}
+
+/** Calendar day at the school, as "2026-12-24". */
+export function schoolDay(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Douala",
-  }).format(new Date());
+  }).format(date);
+}
+
+const SCHOOL_TIME = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Africa/Douala",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** "08:15", at the school. */
+export function schoolTime(date: Date): string {
+  return SCHOOL_TIME.format(date);
+}
+
+/**
+ * Subjects a teacher has in a class, and the one to propose for the roll call:
+ * the only one, or the one on the timetable right now. Empty for other staff,
+ * who take it in the name of their position.
+ */
+export async function getRollCallSubjects(
+  profile: SessionProfile,
+  classId: string,
+  date: string
+) {
+  if (profile.role !== "enseignant" || !profile.staffId) {
+    return { subjects: [], proposedId: null };
+  }
+  const { staffId } = profile;
+  const assignments = await prisma.staffAssignment.findMany({
+    where: { classId, staffId },
+    select: { subject: { select: { id: true, nameFr: true, nameEn: true } } },
+    orderBy: { subject: { nameFr: "asc" } },
+  });
+  const subjects = assignments.map((a) => a.subject);
+  if (subjects.length <= 1 || date !== schoolToday()) {
+    return { subjects, proposedId: subjects.length === 1 ? subjects[0].id : null };
+  }
+  const now = schoolTime(new Date());
+  const lesson = await prisma.lesson.findFirst({
+    where: {
+      classId,
+      staffId,
+      subjectId: { in: subjects.map((s) => s.id) },
+      dayOfWeek: new Date(date).getUTCDay(),
+      startTime: { lte: now },
+      endTime: { gt: now },
+    },
+    select: { subjectId: true },
+  });
+  return { subjects, proposedId: lesson?.subjectId ?? null };
 }

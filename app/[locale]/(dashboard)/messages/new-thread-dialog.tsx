@@ -124,7 +124,7 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
               <div className="flex h-44 flex-col overflow-y-auto p-1">
                 {matches.length === 0 && (
                   <p className="px-2 py-3 text-sm text-muted-foreground">
-                    {t("noRecipients")}
+                    {t(directory.length === 0 ? "noRecipients" : "noMatch")}
                   </p>
                 )}
                 {matches.slice(0, MAX_SHOWN).map((d) => {
@@ -167,6 +167,7 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
             <Label htmlFor="body">{t("message")}</Label>
             <Textarea
               id="body"
+              className="max-h-48"
               rows={4}
               maxLength={5000}
               value={body}

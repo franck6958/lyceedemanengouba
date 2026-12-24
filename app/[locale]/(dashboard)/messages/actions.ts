@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, type UserRole } from "@/lib/auth/session";
-import { assertRecipientsAllowed } from "@/lib/messaging";
+import { assertRecipientsAllowed, markThreadRead } from "@/lib/messaging";
 import {
   createThreadSchema,
   postMessageSchema,
@@ -57,6 +57,12 @@ export async function createThread(values: CreateThreadValues) {
 
   revalidatePath("/messages");
   return { success: true as const, threadId };
+}
+
+export async function markRead(threadId: string) {
+  const profile = await requireActionProfile(...ALL_ROLES);
+  await markThreadRead(profile, threadId);
+  revalidatePath("/", "layout");
 }
 
 export async function postMessage(values: PostMessageValues) {

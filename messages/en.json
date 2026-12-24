@@ -462,6 +462,7 @@
     "sent": "Message sent.",
     "error": "Could not send. Please try again.",
     "noRecipients": "No recipient available.",
+    "noMatch": "Nobody matches this search.",
     "empty": "No conversation yet.",
     "back": "Back to messages",
     "replyPlaceholder": "Write a reply...",

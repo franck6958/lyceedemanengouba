@@ -46,7 +46,7 @@ export type LessonState = "past" | "now" | "next";
  * The day whose lessons matter now: today until its last lesson ends, then the
  * next day with lessons. Null when the timetable is empty.
  */
-export function nextLessonDay(lessons: LessonView[], now: Date) {
+export function nextLessonDay<T extends LessonView>(lessons: T[], now: Date) {
   // The school is in UTC+1 all year round; shifted this way, the UTC fields
   // read as local time.
   const local = new Date(now.getTime() + 60 * 60 * 1000);
@@ -74,13 +74,19 @@ export function nextLessonDay(lessons: LessonView[], now: Date) {
   return null;
 }
 
+export type TeacherLesson = LessonView & { classId: string; className: string };
+
 /** All lessons taught by a teacher, showing the class instead of the teacher. */
 export async function getTeacherLessons(
   staffId: string,
-  locale: string
-): Promise<(LessonView & { className: string })[]> {
+  locale: string,
+  { currentYearOnly = false }: { currentYearOnly?: boolean } = {}
+): Promise<TeacherLesson[]> {
   const lessons = await prisma.lesson.findMany({
-    where: { staffId },
+    where: {
+      staffId,
+      ...(currentYearOnly && { class: { schoolYear: { isCurrent: true } } }),
+    },
     include: { subject: true, class: true },
     orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
   });
@@ -92,6 +98,7 @@ export async function getTeacherLessons(
     subject: localizeSubject(l.subject, locale),
     teacher: null,
     room: l.room,
+    classId: l.classId,
     className: l.class.name,
   }));
 }

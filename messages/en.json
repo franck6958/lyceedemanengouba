@@ -208,6 +208,10 @@
       "schoolMessages": "Your conversations with the school staff"
     },
     "short": {
+      "dashboard": "Home",
+      "classes": "Classes",
+      "grades": "Grades",
+      "timetable": "Lessons",
       "myResults": "Grades",
       "myTimetable": "Lessons",
       "myAttendance": "Absences",
@@ -476,9 +480,34 @@
       "staff": "Staff",
       "passRate": "Pass rate",
       "feeCollection": "Fee collection",
-      "justifiedAbsences": "Justified absences",
-      "myClasses": "My classes",
-      "mySubjects": "My subjects"
+      "justifiedAbsences": "Justified absences"
+    },
+    "teacher": {
+      "messages": "My messages",
+      "summary": "{classes, plural, =0 {No class assigned} one {# class} other {# classes}} · {students, plural, one {# student} other {# students}}",
+      "noStaff": "Your account is not linked to a staff record yet. Please contact the school administration.",
+      "classesTitle": "My classes",
+      "classesLink": "All classes",
+      "noClasses": "No class is assigned to you this year. The administration can do so from your staff record.",
+      "mainTeacher": "Main teacher",
+      "takeRollCall": "Take roll call",
+      "rollCallDone": "Roll call done",
+      "rollCall": "Roll call",
+      "done": "Done",
+      "toDo": "To do",
+      "noLesson": "No lesson",
+      "openRollCall": "Open roll call",
+      "lessonToday": "You have a lesson today",
+      "absent": "{count, plural, =0 {Nobody absent} one {# absent} other {# absent}}",
+      "entered": "{done} of {total} grades",
+      "complete": "All entered",
+      "completeNote": "Nothing to enter",
+      "noSequence": "No sequence defined",
+      "students": "Students",
+      "studentsNote": "See the class",
+      "reportCards": "Report cards",
+      "reportCardsValue": "My class",
+      "reportCardsNote": "Download or send"
     },
     "home": {
       "myWeek": "My week",

@@ -1,10 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import {
-  BookOpen,
   CalendarCheck,
   ChevronRight,
   GraduationCap,
-  Library,
   type LucideIcon,
   TrendingUp,
   Users,
@@ -17,11 +15,11 @@ import { StatTile } from "@/components/stat-tile";
 import { chipTone } from "@/lib/chip-tone";
 import { cn } from "@/lib/utils";
 import { requireSession } from "@/lib/auth/session";
-import { prisma } from "@/lib/prisma";
 import { computeEstablishmentStats } from "@/lib/stats";
 import { NAV_ITEMS } from "@/lib/nav";
 import { ParentDashboard } from "./parent-dashboard";
 import { StudentDashboard } from "./student-dashboard";
+import { TeacherDashboard } from "./teacher-dashboard";
 
 type Tile = { icon: LucideIcon; label: string; value: string };
 
@@ -39,6 +37,9 @@ export default async function DashboardPage() {
   const profile = await requireSession();
   if (profile.role === "parent") return <ParentDashboard profile={profile} />;
   if (profile.role === "eleve") return <StudentDashboard profile={profile} />;
+  if (profile.role === "enseignant") {
+    return <TeacherDashboard profile={profile} />;
+  }
 
   const t = await getTranslations();
   const locale = await getLocale();
@@ -88,23 +89,6 @@ export default async function DashboardPage() {
         { icon: Wallet, label: tt("feeCollection"), value: pct(stats.feeCollectionRate) },
       ];
     }
-  } else if (profile.role === "enseignant" && profile.staffId) {
-    const assignments = await prisma.staffAssignment.findMany({
-      where: { staffId: profile.staffId },
-      select: { classId: true, subjectId: true },
-    });
-    tiles = [
-      {
-        icon: BookOpen,
-        label: tt("myClasses"),
-        value: String(new Set(assignments.map((a) => a.classId)).size),
-      },
-      {
-        icon: Library,
-        label: tt("mySubjects"),
-        value: String(new Set(assignments.map((a) => a.subjectId)).size),
-      },
-    ];
   }
 
   return (

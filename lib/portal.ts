@@ -197,7 +197,7 @@ export async function getPortalStudent(profile: SessionProfile) {
 }
 
 /**
- * What a pupil or parent may read: announcements for everyone, for the pupil's
+ * What a pupil, parent or teacher may read: announcements for everyone, for the pupil's
  * section or class, and for the reader's own role.
  */
 export function getAnnouncements(

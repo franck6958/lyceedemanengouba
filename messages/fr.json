@@ -208,6 +208,10 @@
       "schoolMessages": "Vos échanges avec l'équipe du lycée"
     },
     "short": {
+      "dashboard": "Accueil",
+      "classes": "Classes",
+      "grades": "Notes",
+      "timetable": "Cours",
       "myResults": "Notes",
       "myTimetable": "Cours",
       "myAttendance": "Absences",
@@ -476,9 +480,34 @@
       "staff": "Personnel",
       "passRate": "Taux de réussite",
       "feeCollection": "Recouvrement",
-      "justifiedAbsences": "Absences justifiées",
-      "myClasses": "Mes classes",
-      "mySubjects": "Mes matières"
+      "justifiedAbsences": "Absences justifiées"
+    },
+    "teacher": {
+      "messages": "Ma messagerie",
+      "summary": "{classes, plural, =0 {Aucune classe attribuée} one {# classe} other {# classes}} · {students, plural, one {# élève} other {# élèves}}",
+      "noStaff": "Votre compte n'est pas encore relié à une fiche du personnel. Adressez-vous à l'administration du lycée.",
+      "classesTitle": "Mes classes",
+      "classesLink": "Toutes les classes",
+      "noClasses": "Aucune classe ne vous est attribuée cette année. L'administration peut le faire depuis votre fiche du personnel.",
+      "mainTeacher": "Professeur principal",
+      "takeRollCall": "Faire l'appel",
+      "rollCallDone": "Appel fait",
+      "rollCall": "Appel du jour",
+      "done": "Fait",
+      "toDo": "À faire",
+      "noLesson": "Pas de cours",
+      "openRollCall": "Ouvrir l'appel",
+      "lessonToday": "Vous avez cours aujourd'hui",
+      "absent": "{count, plural, =0 {Aucun absent} one {# absent} other {# absents}}",
+      "entered": "{done} notes sur {total}",
+      "complete": "Toutes saisies",
+      "completeNote": "Rien à saisir",
+      "noSequence": "Aucune séquence définie",
+      "students": "Élèves",
+      "studentsNote": "Voir la classe",
+      "reportCards": "Bulletins",
+      "reportCardsValue": "Ma classe",
+      "reportCardsNote": "Télécharger ou envoyer"
     },
     "home": {
       "myWeek": "Ma semaine",

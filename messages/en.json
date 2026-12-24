@@ -1011,7 +1011,34 @@
     "mainTeacher": "Class master",
     "noMainTeacher": "None",
     "mainTeacherError": "Could not save the class master.",
-    "mainTeacherSaved": "Class master saved."
+    "mainTeacherSaved": "Class master saved.",
+    "tabs": {
+      "classes": "Classes",
+      "subjects": "Subjects"
+    },
+    "search": {
+      "classes": "Search for a class",
+      "subjects": "Search for a subject"
+    },
+    "year": "School year {year}",
+    "classCount": "{count, plural, =0 {No class} one {# class} other {# classes}}",
+    "subjectCount": "{count, plural, =0 {No subject} one {# subject} other {# subjects}}",
+    "studentCount": "{count, plural, =0 {No student} one {# student} other {# students}}",
+    "places": "{count, plural, =0 {No student} one {# student} other {# students}} for {capacity} places",
+    "withoutMainTeacher": "No class master",
+    "noClasses": "No class for the current year.",
+    "noSubjects": "No subject yet.",
+    "noYear": "Set the current school year in Administration > School to create classes.",
+    "section": "Section",
+    "capacityLabel": "Number of places",
+    "capacityHint": "Enter 0 if there is no limit.",
+    "nameFr": "Name in French",
+    "nameEn": "Name in English",
+    "classCreated": "Class created.",
+    "subjectCreated": "Subject created.",
+    "duplicateClass": "A class in this section already has this name.",
+    "duplicateSubject": "This subject already exists in this section.",
+    "error": "Something went wrong. Please try again."
   },
   "settings": {
     "establishment": {

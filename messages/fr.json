@@ -1011,7 +1011,34 @@
     "mainTeacher": "Professeur principal",
     "noMainTeacher": "Aucun",
     "mainTeacherError": "Impossible d'enregistrer le professeur principal.",
-    "mainTeacherSaved": "Professeur principal enregistré."
+    "mainTeacherSaved": "Professeur principal enregistré.",
+    "tabs": {
+      "classes": "Classes",
+      "subjects": "Matières"
+    },
+    "search": {
+      "classes": "Rechercher une classe",
+      "subjects": "Rechercher une matière"
+    },
+    "year": "Année scolaire {year}",
+    "classCount": "{count, plural, =0 {Aucune classe} one {# classe} other {# classes}}",
+    "subjectCount": "{count, plural, =0 {Aucune matière} one {# matière} other {# matières}}",
+    "studentCount": "{count, plural, =0 {Aucun élève} one {# élève} other {# élèves}}",
+    "places": "{count, plural, =0 {Aucun élève} one {# élève} other {# élèves}} sur {capacity} places",
+    "withoutMainTeacher": "Sans professeur principal",
+    "noClasses": "Aucune classe pour l'année en cours.",
+    "noSubjects": "Aucune matière pour le moment.",
+    "noYear": "Définissez l'année scolaire en cours dans Administration > Établissement pour créer des classes.",
+    "section": "Section",
+    "capacityLabel": "Nombre de places",
+    "capacityHint": "Mettez 0 s'il n'y a pas de limite.",
+    "nameFr": "Nom en français",
+    "nameEn": "Nom en anglais",
+    "classCreated": "Classe créée.",
+    "subjectCreated": "Matière créée.",
+    "duplicateClass": "Une classe de cette section porte déjà ce nom.",
+    "duplicateSubject": "Cette matière existe déjà dans cette section.",
+    "error": "Action impossible. Veuillez réessayer."
   },
   "settings": {
     "establishment": {

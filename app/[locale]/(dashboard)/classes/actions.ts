@@ -13,20 +13,31 @@ import {
   type ClassSubjectValues,
 } from "@/lib/validation/classes";
 
+/** A section cannot have the same subject, or the same class in a year, twice. */
+const failure = (error: unknown) =>
+  (error as { code?: string }).code === "P2002"
+    ? ("duplicate" as const)
+    : ("failed" as const);
+
 export async function createSubject(values: SubjectValues) {
   const profile = await requireActionProfile(...REGISTRAR_ROLES);
   const parsed = subjectSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
-  const subject = await prisma.subject.create({
-    data: {
-      establishmentId: profile.establishmentId,
-      sectionId: parsed.data.section_id,
-      nameFr: parsed.data.name_fr,
-      nameEn: parsed.data.name_en,
-      code: parsed.data.code || null,
-    },
-  });
+  let subject: { id: string };
+  try {
+    subject = await prisma.subject.create({
+      data: {
+        establishmentId: profile.establishmentId,
+        sectionId: parsed.data.section_id,
+        nameFr: parsed.data.name_fr,
+        nameEn: parsed.data.name_en,
+        code: parsed.data.code || null,
+      },
+    });
+  } catch (error) {
+    return { error: failure(error) };
+  }
 
   await logAudit(profile, "create", "subject", subject.id);
   revalidatePath("/", "layout");
@@ -46,16 +57,21 @@ export async function createClass(values: ClassValues) {
     return { error: "no_current_school_year" as const };
   }
 
-  const klass = await prisma.class.create({
-    data: {
-      establishmentId: profile.establishmentId,
-      sectionId: parsed.data.section_id,
-      schoolYearId: currentYear.id,
-      name: parsed.data.name,
-      level: parsed.data.level,
-      capacity: parsed.data.capacity,
-    },
-  });
+  let klass: { id: string };
+  try {
+    klass = await prisma.class.create({
+      data: {
+        establishmentId: profile.establishmentId,
+        sectionId: parsed.data.section_id,
+        schoolYearId: currentYear.id,
+        name: parsed.data.name,
+        level: parsed.data.level,
+        capacity: parsed.data.capacity,
+      },
+    });
+  } catch (error) {
+    return { error: failure(error) };
+  }
 
   await logAudit(profile, "create", "class", klass.id);
   revalidatePath("/", "layout");

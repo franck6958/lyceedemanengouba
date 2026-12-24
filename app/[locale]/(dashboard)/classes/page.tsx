@@ -1,9 +1,7 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
-import { ClassesManager } from "./classes-manager";
-import { SubjectsManager } from "./subjects-manager";
+import { ClassesBrowser } from "./classes-browser";
 
 export default async function ClassesPage() {
   const profile = await requireRole(
@@ -13,48 +11,94 @@ export default async function ClassesPage() {
     "enseignant",
     "censeur"
   );
+  const { establishmentId } = profile;
 
-  const [sections, subjects, currentYear] = await Promise.all([
-    prisma.section.findMany({
-      where: { establishmentId: profile.establishmentId },
-      orderBy: { code: "asc" },
-    }),
-    prisma.subject.findMany({
-      where: { establishmentId: profile.establishmentId },
-      orderBy: { nameFr: "asc" },
-    }),
-    prisma.schoolYear.findFirst({
-      where: { establishmentId: profile.establishmentId, isCurrent: true },
-    }),
-  ]);
-
-  const classes = currentYear
-    ? await prisma.class.findMany({
-        where: { schoolYearId: currentYear.id },
+  const locale = await getLocale();
+  const [t, currentYear, sections, classes, subjects] =
+    await Promise.all([
+      getTranslations("classes"),
+      prisma.schoolYear.findFirst({
+        where: { establishmentId, isCurrent: true },
+        select: { label: true },
+      }),
+      prisma.section.findMany({
+        where: { establishmentId },
+        select: { id: true, code: true },
+      }),
+      prisma.class.findMany({
+        where: { schoolYear: { establishmentId, isCurrent: true } },
+        select: {
+          id: true,
+          name: true,
+          level: true,
+          capacity: true,
+          section: { select: { code: true } },
+          mainTeacher: { select: { firstName: true, lastName: true } },
+          _count: {
+            select: {
+              classSubjects: true,
+              enrollments: { where: { status: "active" } },
+            },
+          },
+        },
         orderBy: { name: "asc" },
-      })
-    : [];
-
-  const canManage = REGISTRAR_ROLES.includes(profile.role);
+      }),
+      prisma.subject.findMany({
+        where: { establishmentId },
+        select: {
+          id: true,
+          nameFr: true,
+          nameEn: true,
+          section: { select: { code: true } },
+          _count: {
+            select: {
+              classSubjects: {
+                where: { class: { schoolYear: { isCurrent: true } } },
+              },
+            },
+          },
+        },
+        orderBy: locale === "en" ? { nameEn: "asc" } : { nameFr: "asc" },
+      }),
+    ]);
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
-        <CardContent className="flex flex-col gap-6 pt-6">
-          <ClassesManager
-            classes={classes}
-            sections={sections}
-            canManage={canManage}
-            hasCurrentSchoolYear={!!currentYear}
-          />
-          <Separator />
-          <SubjectsManager
-            subjects={subjects}
-            sections={sections}
-            canManage={canManage}
-          />
-        </CardContent>
-      </Card>
+      <section className="rounded-2xl border bg-grad-soft p-6">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {t("title")}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {[
+            currentYear && t("year", { year: currentYear.label }),
+            t("classCount", { count: classes.length }),
+            t("subjectCount", { count: subjects.length }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </section>
+
+      <ClassesBrowser
+        sections={sections}
+        classes={classes.map(({ section, mainTeacher, _count, ...c }) => ({
+          ...c,
+          section: section.code,
+          mainTeacher:
+            mainTeacher && `${mainTeacher.lastName} ${mainTeacher.firstName}`,
+          students: _count.enrollments,
+          subjects: _count.classSubjects,
+        }))}
+        subjects={subjects.map(({ id, nameFr, nameEn, section, _count }) => ({
+          id,
+          name: locale === "en" ? nameEn : nameFr,
+          otherName: locale === "en" ? nameFr : nameEn,
+          section: section.code,
+          classes: _count.classSubjects,
+        }))}
+        canManage={REGISTRAR_ROLES.includes(profile.role)}
+        hasYear={!!currentYear}
+      />
     </div>
   );
 }

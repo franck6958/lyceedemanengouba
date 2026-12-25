@@ -9,6 +9,8 @@ import {
   Clock,
   FileCheck,
   FileText,
+  NotebookPen,
+  Undo2,
   LifeBuoy,
   type LucideIcon,
   Megaphone,
@@ -53,13 +55,16 @@ const HIDDEN_POLL_MS = 60_000;
 const LATE_MS = 2 * 60_000;
 
 /** Pages made of what the bell announces. */
-const LIVE_PAGES = ["/dashboard", "/me/attendance", "/messages", "/me/notifications"];
+const LIVE_PAGES = ["/dashboard", "/lesson-book", "/me/attendance", "/messages", "/me/notifications"];
 
 const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   message: { icon: MessageCircle, tone: "chip-aqua" },
   announcement_published: { icon: Megaphone, tone: "chip-periwinkle" },
   student_alert: { icon: LifeBuoy, tone: "bg-warning/10 text-warning" },
   absence_excuse: { icon: FileCheck, tone: "chip-aqua" },
+  lesson_returned: { icon: Undo2, tone: "bg-warning/10 text-warning" },
+  lesson_corrected: { icon: NotebookPen, tone: "chip-mint" },
+  lesson_correction: { icon: NotebookPen, tone: "chip-aqua" },
   account_request: { icon: UserPlus, tone: "chip-lavender" },
   absence_recorded: {
     icon: CircleX,

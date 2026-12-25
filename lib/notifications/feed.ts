@@ -12,6 +12,7 @@ import {
 } from "@/lib/messaging";
 import { nameSelect, userDisplayName } from "@/lib/user-name";
 import type { NotificationEvent } from "@/lib/generated/prisma/client";
+import { getPendingCorrections } from "@/lib/lesson-sessions";
 import { getAnnouncementAudience } from "@/lib/portal";
 import type { Feed, FeedItem } from "./feed-types";
 import { getInbox, getUnreadCount } from "./inbox";
@@ -37,6 +38,8 @@ export async function getFeed(profile: SessionProfile): Promise<Feed> {
     announcementFeed(profile, seenAt),
     ADMIN_ROLES.includes(profile.role) ? requestFeed(profile, seenAt) : NONE,
     profile.role === "enseignant" ? alertFeed(profile, seenAt) : NONE,
+    profile.role === "enseignant" ? answeredFeed(profile, seenAt) : NONE,
+    profile.role === "censeur" ? correctionFeed(profile, seenAt) : NONE,
     COUNCIL_ROLES.includes(profile.role) ? excuseFeed(profile, seenAt) : NONE,
     profile.role === "parent" ? familyFeed(profile) : NONE,
     profile.role === "eleve" ? resultFeed(profile, seenAt) : NONE,
@@ -226,6 +229,97 @@ async function excuseFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> 
       href: "/discipline",
       unread: e.createdAt > seenAt,
     })),
+  };
+}
+
+const lessonName = {
+  class: { select: { name: true } },
+  subject: { select: { nameFr: true } },
+} as const;
+const titleOf = (note: {
+  class: { name: string };
+  subject: { nameFr: string };
+}) => `${note.class.name} · ${note.subject.nameFr}`;
+
+/** Lessons sent back to a teacher, and the answers to their corrections. */
+async function answeredFeed(
+  profile: SessionProfile,
+  seenAt: Date
+): Promise<Feed> {
+  const { staffId, establishmentId } = profile;
+  if (!staffId) return NONE;
+  const [returned, corrections] = await Promise.all([
+    prisma.lessonNote.findMany({
+      where: {
+        staffId,
+        establishmentId,
+        status: "draft",
+        reviews: { some: { decision: "returned" } },
+      },
+      select: {
+        id: true,
+        ...lessonName,
+        reviews: { orderBy: { createdAt: "desc" }, take: 1 },
+      },
+    }),
+    prisma.lessonCorrection.findMany({
+      where: {
+        note: { staffId, establishmentId },
+        decidedAt: { gte: new Date(Date.now() - 14 * 86_400_000) },
+      },
+      include: { note: { select: { id: true, ...lessonName } } },
+    }),
+  ]);
+  const items = [
+    ...returned.map((n): FeedItem => {
+      const [review] = n.reviews;
+      return {
+        key: `returned:${review.id}`,
+        kind: "lesson_returned",
+        title: titleOf(n),
+        text: (review.remark ?? "").slice(0, EXCERPT),
+        at: review.createdAt.toISOString(),
+        href: `/lesson-book/${n.id}`,
+        unread: review.createdAt > seenAt,
+      };
+    }),
+    ...corrections.map((c): FeedItem => ({
+      key: `corrected:${c.id}`,
+      kind: "lesson_corrected",
+      title: titleOf(c.note),
+      text: (c.reply ?? c.reason).slice(0, EXCERPT),
+      at: c.decidedAt!.toISOString(),
+      href: `/lesson-book/${c.note.id}`,
+      unread: c.decidedAt! > seenAt,
+    })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  return {
+    unread: items.filter((i) => i.unread).length,
+    items: items.slice(0, MAX_ITEMS),
+  };
+}
+
+/** Corrections asked for after a visa. */
+async function correctionFeed(
+  profile: SessionProfile,
+  seenAt: Date
+): Promise<Feed> {
+  const rows = await getPendingCorrections(profile, "fr");
+  const isNew = (at: string) => new Date(at) > seenAt;
+  return {
+    unread: rows.filter((c) => isNew(c.at)).length,
+    items: rows
+      .slice(-MAX_ITEMS)
+      .reverse()
+      .map((c) => ({
+        key: `correction:${c.id}`,
+        kind: "lesson_correction",
+        title: `${c.className} · ${c.subject}`,
+        text: c.reason.slice(0, EXCERPT),
+        at: c.at,
+        href: `/lesson-book/${c.noteId}`,
+        unread: isNew(c.at),
+      })),
   };
 }
 

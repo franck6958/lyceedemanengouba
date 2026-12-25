@@ -2,7 +2,7 @@ import "server-only";
 import { schoolToday } from "@/lib/attendance";
 import type { SessionProfile, UserRole } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
-import type { Prisma } from "@/lib/generated/prisma/client";
+import type { LessonStatus, Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
 /** Who reads the lesson books of the school; teachers also write theirs. */
@@ -12,6 +12,11 @@ export const LESSON_BOOK_ROLES: UserRole[] = [
   "censeur",
   "enseignant",
 ];
+
+/** What others than the author may read. */
+export const SHARED = {
+  status: { in: ["signed", "visaed"] },
+} satisfies Prisma.LessonNoteWhereInput;
 
 const include = {
   class: { select: { name: true } },
@@ -28,9 +33,12 @@ export type LessonEntry = {
   teacher: string | null;
   /** YYYY-MM-DD */
   date: string;
+  hours: string | null;
+  title: string | null;
   lesson: string;
   homework: string | null;
   dueDate: string | null;
+  status: LessonStatus;
 };
 
 const toEntry =
@@ -45,7 +53,10 @@ const toEntry =
     subject: locale === "en" ? n.subject.nameEn : n.subject.nameFr,
     teacher: n.staff ? `${n.staff.lastName} ${n.staff.firstName}` : null,
     date: formatDate(n.date),
+    hours: n.startTime && n.endTime ? `${n.startTime} – ${n.endTime}` : null,
+    title: n.title,
     lesson: n.lesson,
+    status: n.status,
     homework: n.homework,
     dueDate: n.dueDate ? formatDate(n.dueDate) : null,
   });
@@ -68,7 +79,7 @@ export async function getTeachingPairs(staffId: string, locale: string) {
   }));
 }
 
-/** Entries of a few days, for the staff: a teacher sees their own only. */
+/** Entries of a few days, for those who read them: drafts stay with their author. */
 export async function getLessonEntries(
   profile: SessionProfile,
   locale: string,
@@ -83,10 +94,10 @@ export async function getLessonEntries(
       ...(classId ? { classId } : {}),
       ...(profile.role === "enseignant"
         ? { staffId: profile.staffId ?? "" }
-        : {}),
+        : SHARED),
     },
     include,
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ date: "desc" }, { startTime: "desc" }, { createdAt: "desc" }],
   });
   return notes.map(toEntry(locale));
 }
@@ -101,6 +112,7 @@ export async function getHomeworkDue(
   const notes = await prisma.lessonNote.findMany({
     where: {
       classId: { in: classIds },
+      ...SHARED,
       homework: { not: null },
       dueDate: { gte: new Date(schoolToday()) },
     },
@@ -118,9 +130,9 @@ export async function getClassLessons(
   take: number
 ) {
   const notes = await prisma.lessonNote.findMany({
-    where: { classId },
+    where: { classId, ...SHARED },
     include,
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ date: "desc" }, { startTime: "desc" }, { createdAt: "desc" }],
     take,
   });
   return notes.map(toEntry(locale));

@@ -86,6 +86,9 @@ model Establishment {
   feeReminderRunOn  DateTime? @db.Date
   feeReminderCount  Int       @default(0)
 
+  /// Lessons before this day are never "late" in the lesson book.
+  lessonBookSince DateTime @default(now()) @db.Date
+
   schoolYears      SchoolYear[]
   holidays         Holiday[]
   events           SchoolEvent[]
@@ -407,16 +410,20 @@ model User {
   lastSeenAt          DateTime?
   createdAt           DateTime      @default(now())
 
-  auditLogs            AuditLog[]
-  threadsCreated       Thread[]            @relation("ThreadCreatedBy")
-  threadParticipations ThreadParticipant[]
-  messagesAuthored     Message[]           @relation("MessageAuthor")
-  attachmentsUploaded  MessageAttachment[]
-  pushSubscriptions    PushSubscription[]
-  gateArrivals         GateArrival[]
-  photo                UserPhoto?
-  passwordResets       PasswordReset[]
-  excusesSent          AbsenceExcuse[]     @relation("ExcuseSentBy")
+  lessonsVisaed            LessonNote[]        @relation("LessonsVisaed")
+  lessonReviews            LessonReview[]      @relation("LessonReviews")
+  lessonCorrectionsAsked   LessonCorrection[]  @relation("LessonCorrectionsAsked")
+  lessonCorrectionsDecided LessonCorrection[]  @relation("LessonCorrectionsDecided")
+  auditLogs                AuditLog[]
+  threadsCreated           Thread[]            @relation("ThreadCreatedBy")
+  threadParticipations     ThreadParticipant[]
+  messagesAuthored         Message[]           @relation("MessageAuthor")
+  attachmentsUploaded      MessageAttachment[]
+  pushSubscriptions        PushSubscription[]
+  gateArrivals             GateArrival[]
+  photo                    UserPhoto?
+  passwordResets           PasswordReset[]
+  excusesSent              AbsenceExcuse[]     @relation("ExcuseSentBy")
 }
 
 /// One "forgotten password" request: a 6-digit code sent by e-mail, then a
@@ -548,7 +555,8 @@ model Sequence {
   name   String
   order  Int
 
-  grades Grade[]
+  lessonNotes LessonNote[]
+  grades      Grade[]
 
   @@unique([termId, order])
 }
@@ -817,16 +825,106 @@ model LessonNote {
   staffId         String?
   staff           Staff?        @relation(fields: [staffId], references: [id], onDelete: SetNull)
   date            DateTime      @db.Date
+  /// Null on lessons written before sessions had hours.
+  startTime       String?
+  endTime         String?
+  sequenceId      String?
+  sequence        Sequence?     @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
+  kind            LessonKind    @default(lesson)
+  title           String?
+  /// What was done in class. May be empty on a draft.
   lesson          String
+  /// Text of each step of the session, by the names in lib/lesson-session.ts.
+  steps           Json?
+  /// Expected competence.
+  context         String?
+  expectedAction  String?
+  resources       String?
+  materials       String?
   homework        String?
   /// Set whenever there is homework.
   dueDate         DateTime?     @db.Date
+  /// For the staff only, never shown to families.
+  observations    String?
+  remediation     String?
+  /// Copied from the roll call when the session is signed.
+  enrolledCount   Int?
+  absentCount     Int?
+  status          LessonStatus  @default(draft)
+  signedAt        DateTime?
+  visaedAt        DateTime?
+  visaedById      String?
+  visaedBy        User?         @relation("LessonsVisaed", fields: [visaedById], references: [id], onDelete: SetNull)
+  /// Goes up at each change, so that two devices cannot overwrite each other.
+  version         Int           @default(1)
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
+  reviews     LessonReview[]
+  corrections LessonCorrection[]
+
+  @@unique([staffId, classId, subjectId, date, startTime])
   @@index([classId, date])
   @@index([classId, dueDate])
   @@index([staffId, date])
+  @@index([establishmentId, status, date])
+}
+
+enum LessonKind {
+  lesson
+  exercises
+  practical
+  assessment
+  correction
+  remediation
+}
+
+/// "Late" is not a status: it is worked out from the timetable.
+enum LessonStatus {
+  draft
+  signed
+  visaed
+}
+
+enum LessonDecision {
+  visaed
+  returned
+}
+
+/// What the discipline office answered to a signed session.
+model LessonReview {
+  id         String         @id @default(cuid())
+  noteId     String
+  note       LessonNote     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  reviewerId String?
+  reviewer   User?          @relation("LessonReviews", fields: [reviewerId], references: [id], onDelete: SetNull)
+  decision   LessonDecision
+  remark     String?
+  createdAt  DateTime       @default(now())
+
+  @@index([noteId])
+}
+
+/// A change asked for after the visa. The session stays as it was until it is
+/// accepted; both contents are kept.
+model LessonCorrection {
+  id          String       @id @default(cuid())
+  noteId      String
+  note        LessonNote   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  authorId    String?
+  author      User?        @relation("LessonCorrectionsAsked", fields: [authorId], references: [id], onDelete: SetNull)
+  reason      String
+  before      Json
+  after       Json
+  status      ExcuseStatus @default(pending)
+  reply       String?
+  decidedById String?
+  decidedBy   User?        @relation("LessonCorrectionsDecided", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt   DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@index([noteId])
+  @@index([status])
 }
 
 model AttendanceRecord {

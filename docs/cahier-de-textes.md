@@ -1,6 +1,12 @@
 # Cahier de textes : cadrage
 
-État au 25 décembre 2026. Livrables 1 et 2. L'appel à chaque cours est codé. Le reste du livrable 4 attend la validation des maquettes.
+État au 25 décembre 2026. Livrables 1 et 2 terminés, maquettes validées. Avancement du livrable 4 :
+
+- [x] Appel à chaque cours
+- [x] Journée, semaine, séance, signature, visa (seul ou par lot), renvoi, correction après visa
+- [ ] Programmes, progression, taux, export PDF
+- [ ] Saisie hors connexion
+- [ ] Animateur pédagogique et inspecteur
 
 **À VALIDER** signale un point à confirmer auprès du MINESEC ou de l'établissement.
 
@@ -103,6 +109,16 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 2. **Signé** : visible du censeur et, pour la leçon et le travail à faire, des familles. L'auteur peut encore modifier ; chaque modification repart avec une nouvelle date de signature.
 3. **Visé** : verrouillé côté serveur. Seule une `SessionCorrection` acceptée change le contenu ; l'auteur, la date, le motif et les valeurs avant et après sont conservés.
 4. **Renvoyé** : le censeur refuse le visa avec une remarque obligatoire ; la séance redevient un brouillon chez l'enseignant, et disparaît du portail des familles jusqu'à la nouvelle signature.
+
+### Choix faits en codant le cycle de vie
+
+- `SessionReview` et `SessionCorrection` s'appellent `LessonReview` et `LessonCorrection`. Les étapes du déroulement tiennent dans `LessonNote.steps` (JSON), sans table à part : elles sont toujours lues avec la séance.
+- La fiche a la même identité que le créneau par classe, date et heure de début. Elle ne garde pas de lien vers le créneau, qui peut être supprimé.
+- Rien n'est « En retard » avant `Establishment.lessonBookSince`, le jour de la mise en service.
+- Un cours marqué « enseignant absent » à l'appel est « Non assuré » : il n'est ni à remplir ni en retard.
+- Une séance se signe une fois le cours commencé, jamais d'avance.
+- Une leçon reprise sans heures peut être visée par lot : il n'y a rien à comparer.
+- Le délai de 24 h est fixé dans le code (`SIGN_DELAY_HOURS`) jusqu'aux réglages de l'établissement.
 
 ### Calcul des taux
 

@@ -22,8 +22,13 @@ export function LessonCard({
         <p className="font-bold wrap-anywhere">
           {withClass ? `${e.className} · ${e.subject}` : e.subject}
         </p>
-        {e.teacher && (
-          <p className="text-xs text-muted-foreground">{e.teacher}</p>
+        {(e.teacher || e.hours) && (
+          <p className="text-xs text-muted-foreground">
+            {[e.hours, e.teacher].filter(Boolean).join(" · ")}
+          </p>
+        )}
+        {e.title && (
+          <p className="mt-2 text-sm font-semibold wrap-anywhere">{e.title}</p>
         )}
         <p className="mt-2 text-sm whitespace-pre-line wrap-anywhere">
           {e.lesson}

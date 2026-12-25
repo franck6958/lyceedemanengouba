@@ -1444,7 +1444,8 @@
       "mention": "Mention",
       "downloadPdf": "Bulletin PDF",
       "noTerms": "Aucune période n'est encore définie.",
-      "noGrades": "Aucune note saisie pour cette période."
+      "noGrades": "Aucune note saisie pour cette période.",
+      "listen": "Écouter"
     },
     "attendance": {
       "rollCalls": "Derniers appels",
@@ -2006,7 +2007,8 @@
       "support": "Courage {name}, on avance ensemble !",
       "text": "Le bulletin complet contient toutes les notes et les coefficients.",
       "pdf": "Ouvrir le bulletin",
-      "again": "Revoir"
+      "again": "Revoir",
+      "listen": "Écouter le bulletin"
     },
     "share": {
       "button": "Partager l'image",
@@ -2312,5 +2314,22 @@
     "handleFor": "C'est vu : {name}",
     "handled": "Signalement classé",
     "error": "Le signalement n'a pas pu être classé. Réessayez."
+  },
+  "listen": {
+    "title": "Le bulletin à voix haute",
+    "back": "Retour aux notes",
+    "language": "Langue de lecture",
+    "play": "Écouter le bulletin",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre la lecture",
+    "progress": "Avancement de la lecture",
+    "text": "Texte lu",
+    "restart": "Depuis le début",
+    "tapHint": "Touchez une phrase pour l'écouter.",
+    "problems": {
+      "unsupported": "Ce navigateur ne sait pas lire à voix haute. Essayez avec Chrome, Edge ou Safari. Le texte reste lisible ci-dessous.",
+      "noVoice": "Votre appareil n'a pas de voix {lang, select, en {anglaise} other {française}} : la prononciation peut être étrange. Vous pouvez en installer une dans les réglages de synthèse vocale.",
+      "failed": "La lecture s'est arrêtée. Touchez Écouter pour réessayer."
+    }
   }
 }

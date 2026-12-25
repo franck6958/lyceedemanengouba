@@ -26,6 +26,23 @@ export function datedTerms<T extends TermDates>(terms: T[], yearStart: Date) {
     : null;
 }
 
+/** The days of one term, for a query; null when they are not known. */
+export function termDays(
+  terms: TermDates[],
+  year: { startDate: Date; endDate: Date },
+  termId: string
+): { gte: Date; lt?: Date; lte?: Date } | null {
+  const dated = datedTerms(terms, year.startDate);
+  const i = dated?.findIndex((term) => term.id === termId) ?? -1;
+  if (!dated || i < 0) return null;
+  const next = dated[i + 1];
+  return {
+    // Days before the first term belong to it.
+    gte: i === 0 ? year.startDate : dated[i].start,
+    ...(next ? { lt: next.start } : { lte: year.endDate }),
+  };
+}
+
 /** How many times a student came late, for each term of the current year. */
 export async function getLateTotals(studentId: string): Promise<LateTotals> {
   const enrollment = await prisma.enrollment.findFirst({

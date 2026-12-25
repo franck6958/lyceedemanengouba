@@ -1,7 +1,7 @@
 import "server-only";
 import { toRemarkResults, type RemarkResults } from "@/lib/council-remark";
 import type { RemarkLang } from "@/lib/council-messages";
-import { datedTerms } from "@/lib/lateness";
+import { termDays } from "@/lib/lateness";
 import { prisma } from "@/lib/prisma";
 import { computeReportCards } from "@/lib/report-card";
 import {
@@ -109,9 +109,7 @@ export async function getCouncilRoom(
     studentId: { in: ids },
     date: { gte: year.startDate, lte: year.endDate },
   };
-  const dated = datedTerms(year.terms, year.startDate);
-  const position = dated?.findIndex((term) => term.id === termId) ?? -1;
-  const nextStart = position >= 0 ? dated![position + 1]?.start : undefined;
+  const termDates = termDays(year.terms, year, termId);
   const [cards, remarks, absences, sanctions, lates] = await Promise.all([
     computeReportCards(ids, klass, termId),
     prisma.reportCardRemark.findMany({
@@ -132,13 +130,7 @@ export async function getCouncilRoom(
       where: {
         studentId: { in: ids },
         late: true,
-        date:
-          position < 0
-            ? thisYear.date
-            : {
-                gte: dated![position].start,
-                ...(nextStart ? { lt: nextStart } : { lte: year.endDate }),
-              },
+        date: termDates ?? thisYear.date,
       },
       _count: true,
     }),
@@ -204,7 +196,7 @@ export async function getCouncilRoom(
         exclusionDays: number(r?.exclusionDays),
       },
       sanctions: sanctionsOf.get(s.id) ?? 0,
-      lates: { count: latesOf.get(s.id) ?? 0, inTerm: position >= 0 },
+      lates: { count: latesOf.get(s.id) ?? 0, inTerm: termDates !== null },
       record: {
         remark: r?.remark ?? "",
         council: held

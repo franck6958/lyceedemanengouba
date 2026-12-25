@@ -7,7 +7,9 @@ import {
   Target,
   TrendingDown,
   TrendingUp,
+  Volume2,
 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { RingGauge } from "@/components/ring-gauge";
 import { Badge } from "@/components/ui/badge";
 import type { SubjectAverage } from "@/lib/grades";
@@ -20,6 +22,9 @@ const PASS = 10;
 const STRONG = 12;
 /** How many subjects the highlights name at most. */
 const HIGHLIGHTS = 3;
+
+const ACTION =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/65 bg-card px-5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft max-sm:flex-1 max-sm:whitespace-nowrap";
 
 type Result = {
   average: number | null;
@@ -185,12 +190,15 @@ export async function TermResults({
   report,
   previous,
   pdfHref,
+  listenHref,
 }: {
   term: Term;
   report: Result & { subjects: SubjectAverage[] };
   /** The term before, to show how each subject moved. */
   previous?: { subjects: SubjectAverage[] };
   pdfHref: string;
+  /** Null until the school has sent the report card. */
+  listenHref: string | null;
 }) {
   const { t, locale, score, mention } = await getResultLabels();
   const nameOf = (s: SubjectAverage) => (locale === "en" ? s.nameEn : s.nameFr);
@@ -252,15 +260,23 @@ export async function TermResults({
             </dl>
           )}
         </div>
-        <a
-          href={pdfHref}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/65 bg-card px-5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft max-sm:w-full"
-        >
-          <Download aria-hidden className="size-4" />
-          {t("downloadPdf")}
-        </a>
+        <div className="flex flex-wrap gap-2 max-sm:w-full">
+          {listenHref && graded.length > 0 && (
+            <Link href={listenHref} className={ACTION}>
+                <Volume2 aria-hidden className="size-4" />
+                {t("listen")}
+            </Link>
+          )}
+          <a
+            href={pdfHref}
+            target="_blank"
+            rel="noreferrer"
+            className={ACTION}
+          >
+            <Download aria-hidden className="size-4" />
+            {t("downloadPdf")}
+          </a>
+        </div>
       </div>
 
       {graded.length === 0 ? (

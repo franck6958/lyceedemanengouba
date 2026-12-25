@@ -6,6 +6,7 @@ import {
   computeStudentTermReport,
   computeStudentYearReport,
 } from "@/lib/grades";
+import { getPublishedTerms } from "@/lib/story";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
 import { StoryLink } from "@/components/story-link";
@@ -55,7 +56,8 @@ export default async function MyResultsPage({
     orderBy: { order: "asc" },
   });
 
-  const [yearReport, termReports] = await Promise.all([
+  const [published, yearReport, termReports] = await Promise.all([
+    getPublishedTerms(active.id),
     computeStudentYearReport(active.id, enrollment.classId),
     Promise.all(
       terms.map(async (term) => ({
@@ -107,6 +109,11 @@ export default async function MyResultsPage({
                 report={report}
                 previous={termReports[i - 1]?.report}
                 pdfHref={`/students/${active.id}/report-card?termId=${term.id}`}
+                listenHref={
+                  published.some((p) => p.id === term.id)
+                    ? `/me/results/listen?term=${term.id}&child=${active.id}`
+                    : null
+                }
               />
             ),
           }))}

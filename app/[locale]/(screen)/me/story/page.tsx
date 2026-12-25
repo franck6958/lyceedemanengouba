@@ -46,6 +46,7 @@ export default async function StoryPage({
       }}
       backHref={`/me/results?child=${active.id}`}
       pdfHref={`/students/${active.id}/report-card?termId=${termId}`}
+      listenHref={`/me/results/listen?term=${termId}&child=${active.id}`}
     />
   );
 }

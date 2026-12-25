@@ -20,6 +20,7 @@ import {
   Target,
   TrendingDown,
   TrendingUp,
+  Volume2,
   X,
 } from "lucide-react";
 import { StudentPhoto } from "@/components/child-links";
@@ -48,11 +49,13 @@ export function StoryPlayer({
   student,
   backHref,
   pdfHref,
+  listenHref,
 }: {
   story: Story;
   student: { firstName: string; photoUrl: string | null };
   backHref: string;
   pdfHref: string;
+  listenHref: string;
 }) {
   const t = useTranslations("story");
   const tCard = useTranslations("reportCard");
@@ -367,6 +370,13 @@ export function StoryPlayer({
             )}
             {t("share.button")}
           </button>
+          <Link
+            href={listenHref}
+            className={cn(action, "bg-white/15 ring-1 ring-white/40")}
+          >
+            <Volume2 aria-hidden className="size-5" />
+            {t("end.listen")}
+          </Link>
           <a
             href={pdfHref}
             target="_blank"

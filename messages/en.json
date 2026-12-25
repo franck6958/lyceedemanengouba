@@ -1444,7 +1444,8 @@
       "mention": "Grade",
       "downloadPdf": "Report card PDF",
       "noTerms": "No term has been defined yet.",
-      "noGrades": "No grades entered for this term."
+      "noGrades": "No grades entered for this term.",
+      "listen": "Listen"
     },
     "attendance": {
       "rollCalls": "Latest roll calls",
@@ -2006,7 +2007,8 @@
       "support": "Keep going, {name}: we move forward together!",
       "text": "The full report card holds every mark and coefficient.",
       "pdf": "Open the report card",
-      "again": "Watch again"
+      "again": "Watch again",
+      "listen": "Listen to the report card"
     },
     "share": {
       "button": "Share the picture",
@@ -2312,5 +2314,22 @@
     "handleFor": "Done: {name}",
     "handled": "Alert closed",
     "error": "The alert could not be closed. Please try again."
+  },
+  "listen": {
+    "title": "The report card aloud",
+    "back": "Back to the grades",
+    "language": "Reading language",
+    "play": "Listen to the report card",
+    "pause": "Pause",
+    "resume": "Resume reading",
+    "progress": "Reading progress",
+    "text": "Text being read",
+    "restart": "From the start",
+    "tapHint": "Tap a sentence to hear it.",
+    "problems": {
+      "unsupported": "This browser cannot read aloud. Try Chrome, Edge or Safari. The text can still be read below.",
+      "noVoice": "Your device has no {lang, select, en {English} other {French}} voice: the pronunciation may sound odd. You can install one in the text-to-speech settings.",
+      "failed": "Reading stopped. Tap Listen to try again."
+    }
   }
 }

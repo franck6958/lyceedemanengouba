@@ -13,6 +13,8 @@ import {
 import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
 import { momoEnabled } from "@/lib/payments/mobilemoney";
 import { prisma } from "@/lib/prisma";
+import { toRemarkResults } from "@/lib/council-remark";
+import { computeStudentTermAverages } from "@/lib/grades";
 import { isYearDecision } from "@/lib/report-card-fields";
 import { canViewClassCards } from "@/lib/school-cards";
 import { canEditRecord } from "@/lib/student-access";
@@ -148,9 +150,21 @@ export default async function StudentDetailPage({
         orderBy: { order: "asc" },
       })
     : [];
-  const remarks = await prisma.reportCardRemark.findMany({
-    where: { studentId: id, termId: { in: terms.map((term) => term.id) } },
-  });
+  const termIds = terms.map((term) => term.id);
+  const [remarks, termAverages] = await Promise.all([
+    prisma.reportCardRemark.findMany({
+      where: { studentId: id, termId: { in: termIds } },
+    }),
+    latest ? computeStudentTermAverages(id, latest.classId, termIds) : null,
+  ]);
+  // Remarks are written in the language the report card is printed in.
+  const remarkLang = latest?.class.section.code === "EN" ? "en" : "fr";
+  const resultsByTerm = Object.fromEntries(
+    [...(termAverages ?? [])].map(([termId, { average, subjects }]) => [
+      termId,
+      toRemarkResults(average, subjects, remarkLang),
+    ])
+  );
   const hours = (value: { toString(): string } | null) =>
     value === null ? null : Number(value);
   const recordsByTerm: Record<string, TermRecord> = Object.fromEntries(
@@ -417,6 +431,8 @@ export default async function StudentDetailPage({
               studentId={id}
               terms={terms}
               recordsByTerm={recordsByTerm}
+              resultsByTerm={resultsByTerm}
+              remarkLang={remarkLang}
               canManageRemark={
                 canManageCouncil || profile.role === "enseignant"
               }

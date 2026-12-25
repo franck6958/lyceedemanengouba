@@ -9,6 +9,7 @@ import {
   COUNCIL_ROLES,
   ForbiddenError,
 } from "@/lib/auth/session";
+import { contradictions } from "@/lib/council-remark";
 import { logAudit } from "@/lib/audit";
 import {
   absenceHoursTemplate,
@@ -184,6 +185,19 @@ export async function saveRemark(values: RemarkValues) {
     details.unjustifiedHours > details.absenceHours
   ) {
     return { error: "unjustified_exceeds_total" as const };
+  }
+  if (
+    details &&
+    contradictions({
+      workBlame: !!details.workBlame,
+      conductWarning: !!details.conductWarning,
+      conductBlame: !!details.conductBlame,
+      honourRoll: !!details.honourRoll,
+      encouragements: !!details.encouragements,
+      congratulations: !!details.congratulations,
+    }).length > 0
+  ) {
+    return { error: "contradictory_decisions" as const };
   }
 
   const [student, term, previous] = await Promise.all([

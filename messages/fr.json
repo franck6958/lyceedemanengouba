@@ -1678,7 +1678,8 @@
     },
     "errors": {
       "unjustified": "Les absences non justifiées ne peuvent pas dépasser le total.",
-      "generic": "Enregistrement impossible. Vérifiez les valeurs saisies."
+      "generic": "Enregistrement impossible. Vérifiez les valeurs saisies.",
+      "contradictory": "Une récompense et un « Blâme travail » ne peuvent pas être enregistrés ensemble."
     },
     "councilHeld": "Le conseil de classe a délibéré",
     "councilHint": "Cochez les décisions prises : les autres sont imprimées NON. Avant le conseil, les cases restent vides sur le bulletin.",
@@ -1689,7 +1690,22 @@
       "promoted": "Admis(e) en classe supérieure",
       "repeats": "Redouble la classe",
       "excluded": "Exclu(e)"
-    }
+    },
+    "quoted": "« {name} »",
+    "regenerate": "Régénérer",
+    "remarkGenerated": "Texte automatique : il suit les décisions cochées. Pensez à enregistrer.",
+    "remarkCustom": "Texte personnalisé : il ne sera jamais remplacé sans votre accord.",
+    "remarkEmpty": "Aucune appréciation pour le moment.",
+    "replaceTitle": "Remplacer votre appréciation ?",
+    "replaceText": "Ce texte n'est pas celui généré automatiquement. Voulez-vous le remplacer par l'appréciation qui correspond aux décisions cochées ?",
+    "regenerateText": "Votre texte sera remplacé par l'appréciation automatique.",
+    "replaceConfirm": "Remplacer",
+    "replaceCancel": "Garder mon texte",
+    "refused": "{field} est impossible avec {against} : le conseil ne peut pas récompenser et blâmer le même travail. Décochez d'abord {against}.",
+    "unusualTitle": "Récompense et sanction de conduite ?",
+    "unusualText": "Vous associez {rewards} à {sanctions}. C'est possible si le travail est bon mais le comportement à revoir. Confirmez-vous ce choix ?",
+    "unusualConfirm": "Confirmer",
+    "unusual": "Combinaison inhabituelle : {rewards} avec {sanctions}. Vérifiez qu'elle correspond bien à la décision du conseil."
   },
   "schoolCards": {
     "title": "Carte scolaire",

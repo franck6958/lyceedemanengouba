@@ -180,6 +180,18 @@ export async function computeStudentYearAverage(
   return annualAverage(book, studentId, terms);
 }
 
+/** Term averages of one student, by term: reads their grades only. */
+export async function computeStudentTermAverages(
+  studentId: string,
+  classId: string,
+  termIds: string[]
+) {
+  const book = await loadGradebook(classId, studentId);
+  return new Map(
+    termIds.map((termId) => [termId, termAverages(book, studentId, termId)])
+  );
+}
+
 /** Annual average = mean of a student's non-empty term averages for the
  * school year & section of the given class, plus the class rank on that basis. */
 export async function computeYearReports(

@@ -1678,7 +1678,8 @@
     },
     "errors": {
       "unjustified": "Unjustified absences cannot exceed the total.",
-      "generic": "Could not save. Check the values entered."
+      "generic": "Could not save. Check the values entered.",
+      "contradictory": "A reward and a “Work warning” can't be saved together."
     },
     "councilHeld": "The class council has met",
     "councilHint": "Tick the decisions taken: the others are printed NO. Before the council, the boxes stay blank on the report card.",
@@ -1689,7 +1690,22 @@
       "promoted": "Promoted to the next class",
       "repeats": "To repeat the class",
       "excluded": "Dismissed"
-    }
+    },
+    "quoted": "“{name}”",
+    "regenerate": "Regenerate",
+    "remarkGenerated": "Automatic text: it follows the decisions ticked. Remember to save.",
+    "remarkCustom": "Custom text: it will never be replaced without your agreement.",
+    "remarkEmpty": "No remark yet.",
+    "replaceTitle": "Replace your remark?",
+    "replaceText": "This text is not the one generated automatically. Do you want to replace it with the remark that matches the decisions ticked?",
+    "regenerateText": "Your text will be replaced with the automatic remark.",
+    "replaceConfirm": "Replace",
+    "replaceCancel": "Keep my text",
+    "refused": "{field} can't be combined with {against}: the council can't reward and blame the same work. Untick {against} first.",
+    "unusualTitle": "Reward and conduct sanction?",
+    "unusualText": "You are combining {rewards} with {sanctions}. This is possible when the work is good but conduct must improve. Do you confirm this choice?",
+    "unusualConfirm": "Confirm",
+    "unusual": "Unusual combination: {rewards} with {sanctions}. Check that it matches the council's decision."
   },
   "schoolCards": {
     "title": "School ID card",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { REMARK_MAX_LENGTH } from "@/lib/council-messages";
 import { YEAR_DECISIONS } from "@/lib/report-card-fields";
 
 export const termSchema = z.object({
@@ -35,7 +36,7 @@ const conductValue = z.number().min(0).max(999).nullable();
 export const remarkSchema = z.object({
   student_id: z.string().min(1),
   term_id: z.string().min(1),
-  remark: z.string().trim().max(500),
+  remark: z.string().trim().max(REMARK_MAX_LENGTH),
   /** Conduct figures and council decisions; only sent by those who may set them. */
   details: z
     .object({

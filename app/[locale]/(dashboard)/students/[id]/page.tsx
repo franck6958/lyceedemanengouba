@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ArrowLeft, FileText } from "lucide-react";
+import { StudentPhoto } from "@/components/child-links";
 import { PortalEmpty } from "@/components/portal-empty";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
@@ -13,6 +14,8 @@ import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
 import { momoEnabled } from "@/lib/payments/mobilemoney";
 import { prisma } from "@/lib/prisma";
 import { isYearDecision } from "@/lib/report-card-fields";
+import { canViewClassCards } from "@/lib/school-cards";
+import { studentPhotoUrl } from "@/lib/student-photo";
 import { cn } from "@/lib/utils";
 import { DisciplineSection } from "./discipline-section";
 import { EditStudentButton } from "./edit-student-button";
@@ -173,6 +176,12 @@ export default async function StudentDetailPage({
   );
 
   const thisYear = enrollments.find((e) => e.schoolYearId === currentYear?.id);
+  const photoVersion = student.photo?.updatedAt.getTime() ?? null;
+  const photoUrl =
+    photoVersion === null ||
+    canViewClassCards(profile, thisYear?.class ?? { mainTeacherId: null })
+      ? studentPhotoUrl({ id, gender: student.gender, photoVersion })
+      : null;
   const unjustified = absences.filter((a) => !a.justified).length;
   const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
   const details = [
@@ -214,12 +223,19 @@ export default async function StudentDetailPage({
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
           <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-            <span
-              aria-hidden
-              className="grid size-16 shrink-0 place-items-center rounded-2xl bg-grad-nav text-xl font-bold text-white sm:size-20 sm:text-2xl dark:text-[#140f22]"
-            >
-              {`${student.lastName.charAt(0)}${student.firstName.charAt(0)}`.toUpperCase()}
-            </span>
+            {photoUrl ? (
+              <StudentPhoto
+                src={photoUrl}
+                className="size-16 rounded-2xl sm:size-20"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="grid size-16 shrink-0 place-items-center rounded-2xl bg-grad-nav text-xl font-bold text-white sm:size-20 sm:text-2xl dark:text-[#140f22]"
+              >
+                {`${student.lastName.charAt(0)}${student.firstName.charAt(0)}`.toUpperCase()}
+              </span>
+            )}
             <div className="min-w-0">
               <h1 className="text-xl font-bold tracking-tight wrap-break-word sm:text-3xl">
                 {student.lastName} {student.firstName}
@@ -263,7 +279,7 @@ export default async function StudentDetailPage({
                     address: student.address,
                     fatherName: student.fatherName,
                     motherName: student.motherName,
-                    photoVersion: student.photo?.updatedAt.getTime() ?? null,
+                    photoVersion,
                     classId: thisYear?.classId ?? null,
                   }}
                   classes={classes.map(({ section, ...c }) => ({

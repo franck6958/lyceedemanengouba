@@ -18,9 +18,12 @@ const SIZE = 400;
 
 export function PhotoEditor({
   photoUrl,
+  fallbackUrl,
   initials,
 }: {
   photoUrl: string | null;
+  /** Shown until a photo is chosen; it cannot be removed here. */
+  fallbackUrl: string | null;
   initials: string;
 }) {
   const t = useTranslations("account.photo");
@@ -70,7 +73,7 @@ export function PhotoEditor({
       className="group relative block rounded-3xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <UserAvatar
-        photoUrl={photoUrl}
+        photoUrl={photoUrl ?? fallbackUrl}
         initials={initials}
         className="size-24 rounded-3xl text-3xl ring-4 ring-card"
       />

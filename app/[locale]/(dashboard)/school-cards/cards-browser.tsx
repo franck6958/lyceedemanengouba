@@ -157,6 +157,10 @@ export function CardsBrowser({
         </div>
       )}
 
+      {cards.some((card) => card.testPhoto) && (
+        <p className="text-sm text-muted-foreground">{t("testPhotos")}</p>
+      )}
+
       {found.length === 0 ? (
         <p className="rounded-2xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground shadow-sm">
           {cards.length === 0 ? t("emptyClass") : tCommon("noResults")}

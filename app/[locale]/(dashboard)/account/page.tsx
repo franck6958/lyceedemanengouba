@@ -21,7 +21,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { chipTone } from "@/lib/chip-tone";
-import { getChildren, getPortalGuardian } from "@/lib/portal";
+import { getChildren, getOwnIdentityPhoto, getPortalGuardian } from "@/lib/portal";
 import { getPhotoUrl } from "@/lib/profile-photo";
 import { cn } from "@/lib/utils";
 import { ChangePasswordForm } from "./change-password-form";
@@ -43,10 +43,11 @@ export default async function AccountPage() {
   const t = await getTranslations();
 
   const isParent = profile.role === "parent";
-  const [guardian, children, photoUrl] = await Promise.all([
+  const [guardian, children, photoUrl, identityPhoto] = await Promise.all([
     getPortalGuardian(profile),
     getChildren(profile),
     getPhotoUrl(profile.id),
+    getOwnIdentityPhoto(profile),
   ]);
   const name = guardian && `${guardian.firstName} ${guardian.lastName}`;
 
@@ -80,6 +81,7 @@ export default async function AccountPage() {
         <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:items-end sm:gap-5 sm:px-6">
           <PhotoEditor
             photoUrl={photoUrl}
+            fallbackUrl={identityPhoto}
             initials={
               guardian
                 ? `${guardian.firstName.charAt(0)}${guardian.lastName.charAt(0)}`.toUpperCase()

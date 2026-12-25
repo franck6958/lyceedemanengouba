@@ -4,6 +4,7 @@ import { fold } from "@/lib/fold";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { canPortalViewStudent } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
+import { isTestPhoto, studentPhotoUrl } from "@/lib/student-photo";
 import { classSeries, type CardField, type SchoolCard } from "@/lib/school-card";
 
 // ---------------------------------------------------------------------------
@@ -142,6 +143,12 @@ async function findCards(where: Prisma.EnrollmentWhereInput) {
       father: s.fatherName || parent(FATHER),
       mother: s.motherName || parent(MOTHER),
     } as const;
+    const photoVersion = s.photo?.updatedAt.getTime() ?? null;
+    const photoUrl = studentPhotoUrl({
+      id: s.id,
+      gender: s.gender,
+      photoVersion,
+    });
     const missing = (
       ["gender", "dob", "pob", "father", "mother"] as const
     ).filter((field): field is Exclude<CardField, "photo"> => !details[field]);
@@ -157,8 +164,9 @@ async function findCards(where: Prisma.EnrollmentWhereInput) {
       firstName: s.firstName,
       className: klass.name,
       series: classSeries(klass.name),
-      photoVersion: s.photo?.updatedAt.getTime() ?? null,
-      missing: s.photo ? missing : ["photo", ...missing],
+      photoUrl,
+      testPhoto: isTestPhoto(s.gender, photoVersion),
+      missing: photoUrl ? missing : ["photo", ...missing],
     };
   });
 }

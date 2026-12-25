@@ -21,8 +21,9 @@ export type SchoolCard = {
   className: string;
   /** Null for classes without one (6ème to 3ème, Form 1 to Form 5). */
   series: string | null;
-  /** Changes with every new photo; null without one. */
-  photoVersion: number | null;
+  photoUrl: string | null;
+  /** Shown with a photo that is not theirs (see TEST_PHOTOS). */
+  testPhoto: boolean;
   missing: CardField[];
 };
 

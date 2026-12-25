@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { canViewClassCards } from "@/lib/school-cards";
+import { studentPhotoUrl } from "@/lib/student-photo";
 import { NewStudentButton } from "./student-dialog";
 import { StudentsBrowser } from "./students-browser";
 
@@ -40,19 +42,36 @@ export default async function StudentsPage() {
       }),
       prisma.class.findMany({
         where: { schoolYear: { establishmentId, isCurrent: true } },
-        select: { id: true, name: true, section: { select: { code: true } } },
+        select: {
+          id: true,
+          name: true,
+          mainTeacherId: true,
+          section: { select: { code: true } },
+        },
         orderBy: { name: "asc" },
       }),
     ]
   );
 
-  const students = studentsRaw.map(({ enrollments, photo, ...student }) => ({
-    ...student,
-    photoVersion: photo?.updatedAt.getTime() ?? null,
-    classId: enrollments[0]?.classId ?? null,
-  }));
-  const classes = classesRaw.map(({ section, ...c }) => ({
-    ...c,
+  const classesById = new Map(classesRaw.map((c) => [c.id, c]));
+  const students = studentsRaw.map(({ enrollments, photo, ...student }) => {
+    const classId = enrollments[0]?.classId ?? null;
+    const photoVersion = photo?.updatedAt.getTime() ?? null;
+    const klass = classId ? classesById.get(classId) : null;
+    return {
+      ...student,
+      photoVersion,
+      photoUrl:
+        photoVersion === null ||
+        canViewClassCards(profile, klass ?? { mainTeacherId: null })
+          ? studentPhotoUrl({ ...student, photoVersion })
+          : null,
+      classId,
+    };
+  });
+  const classes = classesRaw.map(({ id, name, section }) => ({
+    id,
+    name,
     section: section.code,
   }));
   const canManage = REGISTRAR_ROLES.includes(profile.role);

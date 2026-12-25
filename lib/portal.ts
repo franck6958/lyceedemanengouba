@@ -3,7 +3,37 @@ import { cache } from "react";
 import { computeStudentBalance } from "@/lib/fees";
 import { computeStudentYearAverage } from "@/lib/grades";
 import { prisma } from "@/lib/prisma";
+import { studentPhotoUrl } from "@/lib/student-photo";
 import type { SessionProfile } from "@/lib/auth/session";
+
+const withPhoto = {
+  gender: true,
+  photo: { select: { updatedAt: true } },
+} as const;
+
+type PhotoOwner = {
+  id: string;
+  gender: string | null;
+  photo: { updatedAt: Date } | null;
+};
+
+const photoUrlOf = ({ id, gender, photo }: PhotoOwner) =>
+  studentPhotoUrl({
+    id,
+    gender,
+    photoVersion: photo?.updatedAt.getTime() ?? null,
+  });
+
+/** A pupil's identity photo, until they choose one for their account. Cached
+ *  for the request: the layout and the profile page both need it. */
+export const getOwnIdentityPhoto = cache(async (profile: SessionProfile) => {
+  if (profile.role !== "eleve" || !profile.studentId) return null;
+  const student = await prisma.student.findFirst({
+    where: { id: profile.studentId, establishmentId: profile.establishmentId },
+    select: { id: true, ...withPhoto },
+  });
+  return student && photoUrlOf(student);
+});
 
 export type PortalStudent = {
   id: string;
@@ -12,6 +42,7 @@ export type PortalStudent = {
   matricule: string;
   /** Class of the current school year. */
   className: string | null;
+  photoUrl: string | null;
 };
 
 /**
@@ -28,6 +59,7 @@ export async function getPortalStudents(
     firstName: true,
     lastName: true,
     matricule: true,
+    ...withPhoto,
     enrollments: {
       where: { schoolYear: { isCurrent: true } },
       orderBy: { enrolledAt: "desc" },
@@ -35,10 +67,16 @@ export async function getPortalStudents(
       select: { class: { select: { name: true } } },
     },
   } as const;
-  const withClass = <T extends { enrollments: { class: { name: string } }[] }>({
+  const withClass = <
+    T extends PhotoOwner & { enrollments: { class: { name: string } }[] },
+  >({
     enrollments,
     ...student
-  }: T) => ({ ...student, className: enrollments[0]?.class.name ?? null });
+  }: T) => ({
+    ...student,
+    className: enrollments[0]?.class.name ?? null,
+    photoUrl: photoUrlOf(student),
+  });
 
   if (profile.role === "eleve" && profile.studentId) {
     const student = await prisma.student.findFirst({
@@ -121,6 +159,7 @@ export async function getChildren(profile: SessionProfile) {
           lastName: true,
           matricule: true,
           dob: true,
+          ...withPhoto,
           enrollments: {
             where: { schoolYear: { isCurrent: true } },
             orderBy: { enrolledAt: "desc" },
@@ -144,6 +183,7 @@ export async function getChildren(profile: SessionProfile) {
   });
   return links.map(({ relationship, student: { enrollments, ...student } }) => ({
     ...student,
+    photoUrl: photoUrlOf(student),
     relationship,
     schoolYearId: enrollments[0]?.schoolYearId ?? null,
     class: enrollments[0]?.class ?? null,

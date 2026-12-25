@@ -6,6 +6,7 @@ import { getSessionProfile } from "@/lib/auth/session";
 import { safeFilename } from "@/lib/exports";
 import { prisma } from "@/lib/prisma";
 import { canDownloadCards, getClassCards } from "@/lib/school-cards";
+import { TEST_PHOTO_DATA } from "@/lib/test-photos";
 import { SchoolCardsDocument } from "./school-cards-document";
 
 // A full class has some sixty photos.
@@ -56,7 +57,11 @@ export async function GET(
       title: `Cartes scolaires - ${klass.name}`,
       cards: cards.map((card) => ({
         ...card,
-        photo: photos.get(card.studentId) ?? null,
+        photo:
+          photos.get(card.studentId) ??
+          (card.testPhoto && card.gender
+            ? Buffer.from(TEST_PHOTO_DATA[card.gender], "base64")
+            : null),
       })),
     }) as unknown as ReactElement<DocumentProps>
   );

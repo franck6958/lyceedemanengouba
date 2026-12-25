@@ -4,7 +4,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { ADMIN_ROLES, INTERNAL_ROLES, requireSession } from "@/lib/auth/session";
 import { NAV_ITEMS } from "@/lib/nav";
-import { getPortalGuardian } from "@/lib/portal";
+import { getOwnIdentityPhoto, getPortalGuardian } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
 import { getPhotoUrl } from "@/lib/profile-photo";
 
@@ -25,10 +25,11 @@ export default async function DashboardLayout({
 }) {
   const profile = await requireSession();
   // All at once: every page waits for this.
-  const [t, guardian, photoUrl, pendingRequests] = await Promise.all([
+  const [t, guardian, photoUrl, identityPhoto, pendingRequests] = await Promise.all([
     getTranslations(),
     getPortalGuardian(profile),
     getPhotoUrl(profile.id),
+    getOwnIdentityPhoto(profile),
     ADMIN_ROLES.includes(profile.role)
       ? prisma.accountRequest.count({
           where: { establishmentId: profile.establishmentId },
@@ -56,7 +57,7 @@ export default async function DashboardLayout({
           : (profile.email ?? "—"),
         email: profile.email ?? "—",
           roleKey: profile.role,
-          photoUrl,
+          photoUrl: photoUrl ?? identityPhoto,
           initials: guardian
           ? `${guardian.firstName.charAt(0)}${guardian.lastName.charAt(0)}`.toUpperCase()
           : initialsFromEmail(profile.email),

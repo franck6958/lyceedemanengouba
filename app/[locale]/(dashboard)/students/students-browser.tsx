@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StudentPhoto } from "@/components/child-links";
 import { LinkPending } from "@/components/link-pending";
 import { Link } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
@@ -49,6 +50,8 @@ export type StudentRow = {
   /** Null when the student is not enrolled this year. */
   classId: string | null;
 };
+/** With the photo this user may see, if any. */
+type ListedStudent = StudentRow & { photoUrl: string | null };
 export type ClassOption = { id: string; name: string; section: "FR" | "EN" };
 
 const ALL = "all";
@@ -61,7 +64,7 @@ export function StudentsBrowser({
   classes,
   canManage,
 }: {
-  students: StudentRow[];
+  students: ListedStudent[];
   classes: ClassOption[];
   canManage: boolean;
 }) {
@@ -87,7 +90,7 @@ export function StudentsBrowser({
 
   // Not Map.groupBy: phones from before 2024 do not have it.
   const byClass = useMemo(() => {
-    const groups = new Map<string, StudentRow[]>();
+    const groups = new Map<string, ListedStudent[]>();
     for (const s of students) {
       const key = s.classId ?? NOT_ENROLLED;
       const group = groups.get(key);
@@ -300,7 +303,7 @@ function StudentList({
   classOf,
   canManage,
 }: {
-  students: StudentRow[];
+  students: ListedStudent[];
   classes: ClassOption[];
   classOf: (student: StudentRow) => string | null;
   canManage: boolean;
@@ -344,15 +347,19 @@ function StudentList({
                 href={`/students/${s.id}`}
                 className="flex min-w-0 flex-1 items-center gap-3 py-3.5 pl-4 sm:gap-4 sm:pl-6"
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold",
-                    s.gender === "M" ? "chip-aqua" : "chip-lavender"
-                  )}
-                >
-                  {`${s.lastName.charAt(0)}${s.firstName.charAt(0)}`.toUpperCase()}
-                </span>
+                {s.photoUrl ? (
+                  <StudentPhoto src={s.photoUrl} className="size-10 rounded-full" />
+                ) : (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold",
+                      s.gender === "M" ? "chip-aqua" : "chip-lavender"
+                    )}
+                  >
+                    {`${s.lastName.charAt(0)}${s.firstName.charAt(0)}`.toUpperCase()}
+                  </span>
+                )}
                 <span className="grid min-w-0 flex-1 items-center gap-x-4 gap-y-0.5 md:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]">
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold wrap-break-word">

@@ -1613,6 +1613,7 @@
     "download": "Télécharger en PDF",
     "checkText": "Le secrétariat ou la direction peut les compléter dans la fiche de l'élève. Imprimées maintenant, elles porteront un tiret ou un cadre photo vide.",
     "downloadAll": "{count, plural, one {Télécharger quand même la carte} other {Télécharger les # cartes quand même}}",
-    "downloadComplete": "{count, plural, one {Seulement la carte complète} other {Seulement les # complètes}}"
+    "downloadComplete": "{count, plural, one {Seulement la carte complète} other {Seulement les # complètes}}",
+    "testPhotos": "Site en test : les élèves sans photo portent une photo d'exemple, sur la carte comme sur le PDF."
   }
 }

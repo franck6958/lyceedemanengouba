@@ -135,10 +135,10 @@ export function SchoolCard({ card }: { card: Card }) {
               color: C.via,
             }}
           >
-            {card.photoVersion ? (
+            {card.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={`/api/student-photo/${card.studentId}?v=${card.photoVersion}`}
+                src={card.photoUrl}
                 alt=""
                 className="size-full object-cover"
               />

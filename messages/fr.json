@@ -797,6 +797,10 @@
     "sanctionPages": "Pages des sanctions"
   },
   "holidays": {
+    "past": "Terminé",
+    "underWay": "En cours",
+    "inDays": "{count, plural, one {Demain} other {Dans # jours}}",
+    "length": "{count, plural, one {# jour} other {# jours}}",
     "title": "Congés et jours fériés",
     "hint": "Pendant ces jours, aucun cours ni appel n'est attendu. Les parents, les élèves et les enseignants voient ces dates.",
     "new": "Ajouter un congé",

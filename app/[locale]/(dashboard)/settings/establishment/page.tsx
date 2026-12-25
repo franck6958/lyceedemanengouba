@@ -6,6 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { schoolToday } from "@/lib/attendance";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_ROLES, requireRole } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
@@ -99,6 +100,7 @@ export default async function EstablishmentSettingsPage() {
           <SchoolYears schoolYears={schoolYears} />
           <Separator />
           <HolidaysManager
+            today={schoolToday()}
             holidays={holidays}
             publicHolidays={publicHolidays.map((h) => ({
               ...h,

@@ -797,6 +797,10 @@
     "sanctionPages": "Pages of sanctions"
   },
   "holidays": {
+    "past": "Over",
+    "underWay": "Under way",
+    "inDays": "{count, plural, one {Tomorrow} other {In # days}}",
+    "length": "{count, plural, one {# day} other {# days}}",
     "title": "Holidays",
     "hint": "No lesson or roll call is expected on these days. Parents, students and teachers see these dates.",
     "new": "Add a holiday",

@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarOff, Plus, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
@@ -20,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import type { HolidayPeriod } from "@/lib/holidays";
 import { holidaySchema, type HolidayValues } from "@/lib/validation/settings";
 import { deleteHoliday, saveHoliday } from "./actions";
+import { HolidayCard } from "./holiday-card";
 import { PublicHolidaysDialog, type PublicHolidayRow } from "./public-holidays-dialog";
 
 type Holiday = HolidayPeriod & { nameFr: string; nameEn: string };
@@ -27,14 +29,16 @@ type Holiday = HolidayPeriod & { nameFr: string; nameEn: string };
 export function HolidaysManager({
   holidays,
   publicHolidays,
+  today,
 }: {
   holidays: Holiday[];
+  /** At the school, as YYYY-MM-DD. */
+  today: string;
   /** Those of the school year that are not in the list yet. */
   publicHolidays: PublicHolidayRow[];
 }) {
   const t = useTranslations("holidays");
   const tCommon = useTranslations("common");
-  const format = useFormatter();
   const confirm = useConfirm();
   const [editing, setEditing] = useState<Holiday | null>(null);
   const [open, setOpen] = useState(false);
@@ -86,14 +90,19 @@ export function HolidaysManager({
     });
   };
 
-  const day = (date: string) =>
-    format.dateTime(new Date(date), { dateStyle: "medium", timeZone: "UTC" });
+  // The list is in order: this one is under way, or the next to come.
+  const featured = holidays.find((h) => h.end >= today)?.id;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-60">
-          <h3 className="text-sm font-semibold">{t("title")}</h3>
+          <h3 className="flex items-center gap-2 font-bold tracking-tight">
+            {t("title")}
+            {holidays.length > 0 && (
+              <Badge className="tabular-nums">{holidays.length}</Badge>
+            )}
+          </h3>
           <p className="mt-1 text-sm text-muted-foreground">{t("hint")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -108,40 +117,27 @@ export function HolidaysManager({
       </div>
 
       {holidays.length === 0 ? (
-        <p className="py-4 text-center text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-10 text-center">
+          <span
+            aria-hidden
+            className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand-ink"
+          >
+            <CalendarOff className="size-6" />
+          </span>
+          <p className="text-sm text-muted-foreground">{t("empty")}</p>
+        </div>
       ) : (
-        <ul className="divide-y rounded-xl border">
+        <ul className="grid gap-3 xl:grid-cols-2">
           {holidays.map((h) => (
-            <li key={h.id} className="flex items-center gap-2 px-4 py-2.5">
-              <span className="min-w-0 flex-1 text-sm">
-                <span className="block font-semibold">{h.name}</span>
-                <span className="block text-muted-foreground">
-                  {h.start === h.end
-                    ? day(h.start)
-                    : t("period", { start: day(h.start), end: day(h.end) })}
-                </span>
-              </span>
-              <Button
-                size="icon"
-                variant="ghost"
-                disabled={isPending}
-                aria-label={`${tCommon("edit")} : ${h.name}`}
-                onClick={() => openForm(h)}
-              >
-                <Pencil className="size-4" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                disabled={isPending}
-                aria-label={`${tCommon("delete")} : ${h.name}`}
-                onClick={() => handleDelete(h)}
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            </li>
+            <HolidayCard
+              key={h.id}
+              holiday={h}
+              today={today}
+              featured={h.id === featured}
+              disabled={isPending}
+              onEdit={() => openForm(h)}
+              onDelete={() => handleDelete(h)}
+            />
           ))}
         </ul>
       )}

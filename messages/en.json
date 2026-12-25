@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "LYMANKONG",
-    "tagline": "Manengouba High School"
+    "tagline": "Manengouba High School",
+    "copyright": "© {year} by Lycée Du MANENGOUBA | All Rights Reserved | Developed By EULIORIX"
   },
   "theme": {
     "toggle": "Toggle theme"

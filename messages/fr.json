@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "LYMANKONG",
-    "tagline": "Lycée du Manengouba"
+    "tagline": "Lycée du Manengouba",
+    "copyright": "© {year} par Lycée Du MANENGOUBA | Tous Droits Réservés | Developed By EULIORIX"
   },
   "theme": {
     "toggle": "Changer de thème"

@@ -690,10 +690,10 @@ export default async function HomePage({
             <Languages aria-hidden className="size-4" />
             {t("footer.bilingual")}
           </p>
-          <p>
-            © {new Date().getFullYear()} {tApp("name")}
-          </p>
         </div>
+        <p className="mx-auto max-w-7xl px-5 pb-8 text-center text-xs leading-relaxed text-balance text-muted-foreground md:border-t md:px-8 md:py-5">
+          {tApp("copyright", { year: String(new Date().getFullYear()) })}
+        </p>
       </footer>
       <PhoneNav />
     </div>

@@ -45,7 +45,7 @@ export function AuthShell({
           {children}
         </div>
         <p className="text-center text-xs text-muted-foreground max-md:hidden">
-          © {new Date().getFullYear()} {t("app.name")}
+          {t("app.copyright", { year: String(new Date().getFullYear()) })}
         </p>
       </section>
     </main>

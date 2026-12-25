@@ -499,8 +499,13 @@
   },
   "pwa": {
     "installTitle": "Install LYMANKONG",
-    "installText": "Add the app to your home screen for quick access.",
-    "installIos": "Tap Share, then \"Add to Home Screen\".",
+    "installText": "Grades, report cards and school messages, one tap away.",
+    "iosShare": "Tap Share",
+    "iosAdd": "Choose \"Add to Home Screen\"",
+    "perkFast": "Quick access",
+    "perkAlerts": "Notifications",
+    "perkFree": "Free",
+    "later": "Later",
     "install": "Install",
     "dismiss": "Dismiss"
   },

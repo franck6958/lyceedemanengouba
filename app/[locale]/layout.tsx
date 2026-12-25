@@ -46,7 +46,7 @@ export async function generateMetadata({
       title: "LYMANKONG",
       statusBarStyle: "default",
     },
-    icons: { apple: "/icons/180.png?v=2" },
+    icons: { apple: "/icons/180.png?v=3" },
   };
 }
 

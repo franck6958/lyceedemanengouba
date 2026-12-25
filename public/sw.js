@@ -1,9 +1,9 @@
 // LYMANKONG service worker — offline shell + static asset caching.
 // Deliberately does NOT cache authenticated pages/data (they must stay fresh);
 // it only provides an offline fallback for navigations and caches static assets.
-const CACHE = "lymankong-v7";
+const CACHE = "lymankong-v8";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/192.png?v=2", "/icons/512.png?v=2", "/logo-lycee.png"];
+const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/tile-192.png?v=3", "/icons/tile-512.png?v=3", "/logo-lycee.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -42,8 +42,8 @@ self.addEventListener("push", (event) => {
         for (const client of clients) client.postMessage({ type: "notification" });
         return self.registration.showNotification(data.title || "LYMANKONG", {
           body: data.body || "",
-          icon: "/icons/192.png?v=2",
-          badge: "/icons/192.png?v=2",
+          icon: "/icons/tile-192.png?v=3",
+          badge: "/icons/tile-192.png?v=3",
           data: { url: data.url },
           // A silent alert may not vibrate: browsers refuse both together.
           ...(clients.some((c) => c.visibilityState === "visible")

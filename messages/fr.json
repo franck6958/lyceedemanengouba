@@ -499,8 +499,13 @@
   },
   "pwa": {
     "installTitle": "Installer LYMANKONG",
-    "installText": "Ajoutez l'application à votre écran d'accueil pour un accès rapide.",
-    "installIos": "Appuyez sur Partager, puis « Sur l'écran d'accueil ».",
+    "installText": "Notes, bulletins et messages du lycée, en un seul geste.",
+    "iosShare": "Appuyez sur Partager",
+    "iosAdd": "Choisissez « Sur l'écran d'accueil »",
+    "perkFast": "Accès rapide",
+    "perkAlerts": "Notifications",
+    "perkFree": "Gratuit",
+    "later": "Plus tard",
     "install": "Installer",
     "dismiss": "Fermer"
   },

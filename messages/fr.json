@@ -2164,5 +2164,17 @@
     },
     "compare": "Comparez chaque ligne avec le papier. Si un nom, une note ou un montant est différent, demandez au lycée : le papier a pu être modifié, ou une note corrigée depuis.",
     "ask": "En cas de doute, appelez le lycée au {phone}."
+  },
+  "feeReminders": {
+    "title": "Rappels automatiques",
+    "off": "Désactivés : les rappels partent seulement quand vous les envoyez à la main.",
+    "on": "Chaque matin sauf le dimanche, les parents en retard sont prévenus, au plus une fois tous les {days} jours.",
+    "last": "Dernier passage le {date} : {count, plural, =0 {aucun rappel} one {# élève} other {# élèves}}.",
+    "before": "Prévenir aussi 3 jours avant l'échéance",
+    "choiceOff": "Désactivés",
+    "choice": "{days, plural, =7 {Chaque semaine} =14 {Toutes les 2 semaines} other {Tous les # jours}}",
+    "turnedOn": "Rappels automatiques réglés.",
+    "turnedOff": "Rappels automatiques désactivés.",
+    "error": "Action impossible. Veuillez réessayer."
   }
 }

@@ -33,3 +33,6 @@ export const momoInitiateSchema = z.object({
   phone: z.string().min(6).max(20),
 });
 export type MomoInitiateValues = z.infer<typeof momoInitiateSchema>;
+
+/** Days between two automatic reminders for the same student. */
+export const REMINDER_INTERVALS = [7, 14, 30] as const;

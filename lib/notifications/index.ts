@@ -11,6 +11,7 @@ export {
   resultsTemplate,
   paymentTemplate,
   feeReminderTemplate,
+  feeUpcomingTemplate,
   announcementTemplate,
 } from "./templates";
 export type { NotificationLocale, NotificationContent } from "./templates";

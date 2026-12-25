@@ -215,6 +215,27 @@ export function feeReminderTemplate(
   };
 }
 
+export function feeUpcomingTemplate(
+  locale: NotificationLocale,
+  p: { studentName: string; amount: number; label: string; dueDate: Date }
+): NotificationContent {
+  const amount = `${p.amount.toLocaleString("fr-FR")} FCFA`;
+  const date = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(p.dueDate);
+  if (locale === "en") {
+    return {
+      subject: `Payment due soon — ${p.studentName}`,
+      body: `Dear parent,\n\nThe payment "${p.label}" for ${p.studentName}, ${amount}, is due on ${date}. If you have already paid, please ignore this message.\n\n— LYMANKONG`,
+    };
+  }
+  return {
+    subject: `Échéance proche — ${p.studentName}`,
+    body: `Bonjour,\n\nLe versement « ${p.label} » de ${p.studentName}, soit ${amount}, est attendu le ${date}. Si vous l'avez déjà réglé, ne tenez pas compte de ce message.\n\n— LYMANKONG`,
+  };
+}
+
 export function announcementTemplate(
   locale: NotificationLocale,
   p: { title: string; body: string }

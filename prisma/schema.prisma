@@ -68,15 +68,22 @@ enum NotificationEvent {
 // ---------------------------------------------------------------------------
 
 model Establishment {
-  id             String   @id @default(cuid())
-  name           String
-  address        String?
-  phone          String?
-  email          String?
-  logoUrl        String?
-  bulletinHeader String?
-  bulletinFooter String?
-  createdAt      DateTime @default(now())
+  id                String    @id @default(cuid())
+  name              String
+  address           String?
+  phone             String?
+  email             String?
+  logoUrl           String?
+  bulletinHeader    String?
+  bulletinFooter    String?
+  createdAt         DateTime  @default(now())
+  /// Automatic fee reminders: days between two for the same student; null = off.
+  feeReminderEvery  Int?
+  /// Also write a few days before an installment is due.
+  feeReminderBefore Boolean   @default(false)
+  /// Day of the last automatic run, and how many students it was about.
+  feeReminderRunOn  DateTime? @db.Date
+  feeReminderCount  Int       @default(0)
 
   schoolYears      SchoolYear[]
   holidays         Holiday[]

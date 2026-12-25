@@ -2164,5 +2164,17 @@
     },
     "compare": "Compare each line with the paper. If a name, a mark or an amount differs, ask the school: the paper may have been altered, or a mark corrected since.",
     "ask": "If in doubt, call the school on {phone}."
+  },
+  "feeReminders": {
+    "title": "Automatic reminders",
+    "off": "Off: reminders only go out when you send them by hand.",
+    "on": "Every morning except Sunday, parents who are late are told, at most once every {days} days.",
+    "last": "Last run on {date}: {count, plural, =0 {no reminder} one {# student} other {# students}}.",
+    "before": "Also tell them 3 days before the due date",
+    "choiceOff": "Off",
+    "choice": "{days, plural, =7 {Every week} =14 {Every 2 weeks} other {Every # days}}",
+    "turnedOn": "Automatic reminders set.",
+    "turnedOff": "Automatic reminders turned off.",
+    "error": "This could not be done. Please try again."
   }
 }

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { computeOverdueAmounts, computeStudentBalances } from "@/lib/fees";
+import { AutoReminders } from "./auto-reminders";
 import { FeeScheduleManager } from "./fee-schedule-manager";
 import { FeesTabs } from "./fees-tabs";
 import { StudentBalances } from "./student-balances";
@@ -76,12 +77,21 @@ export default async function FeesPage() {
     }),
   ]);
 
-  const [balances, overdue] = await Promise.all([
+  const [balances, overdue, settings] = await Promise.all([
     computeStudentBalances(
       students.map((s) => s.id),
       currentYear.id
     ),
     computeOverdueAmounts(currentYear.id),
+    prisma.establishment.findUniqueOrThrow({
+      where: { id: establishmentId },
+      select: {
+        feeReminderEvery: true,
+        feeReminderBefore: true,
+        feeReminderRunOn: true,
+        feeReminderCount: true,
+      },
+    }),
   ]);
   const rows = students.map((s) => ({
     id: s.id,
@@ -145,6 +155,14 @@ export default async function FeesPage() {
           />
         </div>
       </section>
+
+      <AutoReminders
+        every={settings.feeReminderEvery}
+        before={settings.feeReminderBefore}
+        lastRun={settings.feeReminderRunOn}
+        lastCount={settings.feeReminderCount}
+        canEdit={ADMIN_ROLES.includes(profile.role)}
+      />
 
       {ADMIN_ROLES.includes(profile.role) ? (
         <FeesTabs

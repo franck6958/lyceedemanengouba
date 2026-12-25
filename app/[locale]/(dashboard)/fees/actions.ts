@@ -23,6 +23,7 @@ import {
   feeScheduleSchema,
   paymentSchema,
   installmentSchema,
+  REMINDER_INTERVALS,
   momoInitiateSchema,
   type FeeScheduleValues,
   type PaymentValues,
@@ -191,6 +192,27 @@ export async function remindOverdue(studentId: string, schoolYearId: string) {
     overdue: overdueAmount,
   });
   return { success: true as const, overdueAmount };
+}
+
+/** Turns the automatic reminders on or off, and sets how often they go out. */
+export async function setFeeReminders(every: number | null, before: boolean) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  if (every !== null && !REMINDER_INTERVALS.some((days) => days === every)) {
+    return { error: "invalid" as const };
+  }
+  await prisma.establishment.update({
+    where: { id: profile.establishmentId },
+    data: { feeReminderEvery: every, feeReminderBefore: before === true },
+  });
+  await logAudit(
+    profile,
+    "fee_reminders",
+    "establishment",
+    profile.establishmentId,
+    { every, before: before === true }
+  );
+  revalidatePath("/", "layout");
+  return { success: true as const };
 }
 
 /** Starts a Mobile Money collection; confirmation arrives via the webhook. */

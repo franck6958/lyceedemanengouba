@@ -284,6 +284,7 @@ model Student {
   feeInstallments  FeeInstallment[]
   momoTransactions MobileMoneyTransaction[]
   alerts           StudentAlert[]
+  excuses          AbsenceExcuse[]
 
   @@unique([establishmentId, matricule])
 }
@@ -405,6 +406,7 @@ model User {
   gateArrivals         GateArrival[]
   photo                UserPhoto?
   passwordResets       PasswordReset[]
+  excusesSent          AbsenceExcuse[]     @relation("ExcuseSentBy")
 }
 
 /// One "forgotten password" request: a 6-digit code sent by e-mail, then a
@@ -604,6 +606,47 @@ model Absence {
 
   @@unique([studentId, date])
   @@index([classId])
+}
+
+enum ExcuseStatus {
+  pending
+  accepted
+  refused
+}
+
+/// A parent's explanation of one or more days of absence, for the discipline
+/// office to accept or refuse. Kept apart from Absence, whose rows are written
+/// again each time a roll call is corrected.
+model AbsenceExcuse {
+  id         String             @id @default(cuid())
+  studentId  String
+  student    Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reason     String
+  /// Certificate, as a JPEG.
+  photo      Bytes?
+  status     ExcuseStatus       @default(pending)
+  /// Said to the parent when it is refused.
+  reply      String?
+  sentById   String?
+  sentBy     User?              @relation("ExcuseSentBy", fields: [sentById], references: [id], onDelete: SetNull)
+  answeredBy String?
+  answeredAt DateTime?
+  createdAt  DateTime           @default(now())
+  days       AbsenceExcuseDay[]
+
+  @@index([studentId])
+  @@index([status])
+}
+
+/// A day has one explanation at a time.
+model AbsenceExcuseDay {
+  studentId String
+  date      DateTime      @db.Date
+  excuseId  String
+  excuse    AbsenceExcuse @relation(fields: [excuseId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, date])
+  @@index([excuseId])
 }
 
 model Sanction {

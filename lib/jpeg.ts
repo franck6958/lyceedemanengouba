@@ -2,6 +2,36 @@ export function isJpeg(bytes: Uint8Array) {
   return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 }
 
+/** In the browser: the whole picture, reduced so that its text stays readable. */
+export async function fitJpeg(file: File, maxSide: number): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(
+      1,
+      maxSide / Math.max(image.naturalWidth, image.naturalHeight)
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve, reject) =>
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("encode"))),
+        "image/jpeg",
+        0.75
+      )
+    );
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 /**
  * In the browser: the picture cropped to the given size, as a small JPEG, since
  * phone photos weigh several MB. What is cut comes more from the bottom than

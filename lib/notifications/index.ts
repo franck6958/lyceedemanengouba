@@ -7,6 +7,7 @@ export {
   absenceTemplate,
   arrivalTemplate,
   absenceHoursTemplate,
+  excuseTemplate,
   latenessTemplate,
   presenceTemplate,
   resultsTemplate,

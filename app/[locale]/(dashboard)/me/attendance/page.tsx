@@ -14,10 +14,12 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { getAbsenceHours, resolvePortalContext } from "@/lib/portal";
 import { cn } from "@/lib/utils";
+import { getExcusesByDay } from "@/lib/absence-excuses";
 import { getLateTotals } from "@/lib/lateness";
 import { LateTerms } from "@/components/late-terms";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
+import { ExcuseDialog } from "./excuse-dialog";
 
 /** Latest roll calls listed; absences are all listed apart. */
 const MAX_ROLL_CALLS = 10;
@@ -40,41 +42,50 @@ export default async function MyAttendancePage({
 
   if (!active) return <PortalEmpty message={t("noChildren")} />;
 
-  const [absences, sanctions, hours, rollCalls, arrivals, lates] = await Promise.all([
-    prisma.absence.findMany({
-      where: { studentId: active.id },
-      orderBy: { date: "desc" },
-    }),
-    prisma.sanction.findMany({
-      where: { studentId: active.id },
-      orderBy: { date: "desc" },
-    }),
-    getAbsenceHours(active.id),
-    prisma.attendanceRecord.findMany({
-      where: { studentId: active.id },
-      orderBy: { date: "desc" },
-      take: MAX_ROLL_CALLS,
-      select: {
-        id: true,
-        date: true,
-        present: true,
-        late: true,
-        recordedAt: true,
-        recordedByRole: true,
-        recordedBy: {
-          select: { firstName: true, lastName: true, position: true },
+  const [absences, sanctions, hours, rollCalls, arrivals, lates, excuses] =
+    await Promise.all([
+      prisma.absence.findMany({
+        where: { studentId: active.id },
+        orderBy: { date: "desc" },
+      }),
+      prisma.sanction.findMany({
+        where: { studentId: active.id },
+        orderBy: { date: "desc" },
+      }),
+      getAbsenceHours(active.id),
+      prisma.attendanceRecord.findMany({
+        where: { studentId: active.id },
+        orderBy: { date: "desc" },
+        take: MAX_ROLL_CALLS,
+        select: {
+          id: true,
+          date: true,
+          present: true,
+          late: true,
+          recordedAt: true,
+          recordedByRole: true,
+          recordedBy: {
+            select: { firstName: true, lastName: true, position: true },
+          },
+          subject: { select: { nameFr: true, nameEn: true } },
         },
-        subject: { select: { nameFr: true, nameEn: true } },
-      },
-    }),
-    prisma.gateArrival.findMany({
-      where: { studentId: active.id },
-      orderBy: { date: "desc" },
-      take: MAX_ARRIVALS,
-      select: { id: true, date: true, arrivedAt: true },
-    }),
-    getLateTotals(active.id),
-  ]);
+      }),
+      prisma.gateArrival.findMany({
+        where: { studentId: active.id },
+        orderBy: { date: "desc" },
+        take: MAX_ARRIVALS,
+        select: { id: true, date: true, arrivedAt: true },
+      }),
+      getLateTotals(active.id),
+      getExcusesByDay(active.id),
+    ]);
+  const day = (date: Date) => date.toISOString().slice(0, 10);
+  // Days still to be explained: neither justified nor waiting for an answer.
+  const toExplain = absences
+    .filter(
+      (a) => !a.justified && excuses.get(day(a.date))?.status !== "pending",
+    )
+    .map((a) => day(a.date));
   const unjustified = absences.filter((a) => !a.justified).length;
 
   const formatHours = (value: number | null) =>
@@ -119,7 +130,7 @@ export default async function MyAttendancePage({
           label={t(
             unjustified === 1
               ? "attendance.unjustified"
-              : "attendance.hoursUnjustified"
+              : "attendance.hoursUnjustified",
           )}
           value={unjustified}
           alert={unjustified > 0}
@@ -206,7 +217,7 @@ export default async function MyAttendancePage({
                           r.present &&
                             (r.late
                               ? "bg-warning/10 text-warning"
-                              : "bg-success/10 text-success")
+                              : "bg-success/10 text-success"),
                         )}
                       >
                         {t(
@@ -214,7 +225,7 @@ export default async function MyAttendancePage({
                             ? "attendance.late"
                             : r.present
                               ? "attendance.present"
-                              : "attendance.absent"
+                              : "attendance.absent",
                         )}
                       </Badge>
                     </li>
@@ -232,36 +243,67 @@ export default async function MyAttendancePage({
                 <AllClear text={t("attendance.noAbsences")} />
               ) : (
                 <ul className="flex flex-col divide-y">
-                  {absences.map((a) => (
-                    <li
-                      key={a.id}
-                      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold first-letter:uppercase">
-                          {longDate(a.date)}
-                        </p>
-                        {a.justification && (
-                          <p className="mt-0.5 text-sm break-words text-muted-foreground">
-                            {a.justification}
-                          </p>
-                        )}
-                      </div>
-                      <Badge
-                        variant={a.justified ? "default" : "destructive"}
-                        className={cn(
-                          "px-3 py-1",
-                          a.justified && "bg-success/10 text-success"
-                        )}
+                  {absences.map((a) => {
+                    const excuse = a.justified
+                      ? undefined
+                      : excuses.get(day(a.date));
+                    return (
+                      <li
+                        key={a.id}
+                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0"
                       >
-                        {t(
-                          a.justified
-                            ? "attendance.justified"
-                            : "attendance.unjustified"
-                        )}
-                      </Badge>
-                    </li>
-                  ))}
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold first-letter:uppercase">
+                            {longDate(a.date)}
+                          </p>
+                          {a.justification && (
+                            <p className="mt-0.5 text-sm break-words text-muted-foreground">
+                              {a.justification}
+                            </p>
+                          )}
+                          {excuse && (
+                            <p className="mt-0.5 text-sm break-words text-muted-foreground">
+                              {t(`excuse.${excuse.status}`)}
+                              {excuse.reply && ` : ${excuse.reply}`}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge
+                            variant={
+                              a.justified || excuse?.status === "pending"
+                                ? "default"
+                                : "destructive"
+                            }
+                            className={cn(
+                              "px-3 py-1",
+                              a.justified
+                                ? "bg-success/10 text-success"
+                                : excuse?.status === "pending" &&
+                                    "bg-warning/10 text-warning",
+                            )}
+                          >
+                            {t(
+                              a.justified
+                                ? "attendance.justified"
+                                : excuse?.status === "pending"
+                                  ? "excuse.waiting"
+                                  : "attendance.unjustified",
+                            )}
+                          </Badge>
+                          {profile.role === "parent" &&
+                            toExplain.includes(day(a.date)) && (
+                              <ExcuseDialog
+                                studentId={active.id}
+                                studentName={active.firstName}
+                                date={day(a.date)}
+                                days={toExplain}
+                              />
+                            )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </CardContent>
@@ -299,7 +341,7 @@ export default async function MyAttendancePage({
                               "mt-0.5 text-xs font-medium",
                               h.unjustified > 0
                                 ? "text-destructive"
-                                : "text-muted-foreground"
+                                : "text-muted-foreground",
                             )}
                           >
                             {t("attendance.hoursUnjustified")} ·{" "}
@@ -372,14 +414,14 @@ function Figure({
     <div
       className={cn(
         "flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:gap-4 sm:p-5",
-        className
+        className,
       )}
     >
       <span
         aria-hidden
         className={cn(
           "grid size-11 shrink-0 place-items-center rounded-2xl",
-          alert ? "bg-destructive/10 text-destructive" : "chip-lavender"
+          alert ? "bg-destructive/10 text-destructive" : "chip-lavender",
         )}
       >
         <Icon className="size-5" />
@@ -389,7 +431,7 @@ function Figure({
         <dd
           className={cn(
             "text-2xl font-bold tracking-tight",
-            alert && "text-destructive"
+            alert && "text-destructive",
           )}
         >
           {value}

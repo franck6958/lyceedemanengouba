@@ -366,7 +366,8 @@
       "results_published": "Bulletin",
       "fee_payment_recorded": "Paiement",
       "fee_due_reminder": "Rappel de paiement",
-      "student_alert": "Élève en difficulté"
+      "student_alert": "Élève en difficulté",
+      "absence_excuse": "Absence à vérifier"
     }
   },
   "push": {
@@ -813,6 +814,27 @@
       "present": "Présent",
       "late": "En retard",
       "absent": "Absent"
+    },
+    "excuses": {
+      "title": "{count, plural, one {# justification à vérifier} other {# justifications à vérifier}}",
+      "sentOn": "Envoyé le {date}",
+      "absentOn": "{count, plural, one {Absent le} other {Absent # jours :}}",
+      "seePhoto": "Voir le certificat",
+      "noPhoto": "Sans certificat",
+      "accept": "Accepter",
+      "acceptFor": "Accepter : {name}",
+      "refuse": "Refuser",
+      "refuseFor": "Refuser : {name}",
+      "refuseTitle": "Refuser la justification de {name}",
+      "refuseHint": "Le parent est prévenu et peut envoyer une nouvelle justification.",
+      "reply": "Raison du refus (facultatif)",
+      "confirmRefuse": "Refuser",
+      "accepted": "Absence justifiée, le parent est prévenu.",
+      "refused": "Justification refusée, le parent est prévenu.",
+      "errors": {
+        "answered": "Quelqu'un a déjà répondu. Rechargez la page.",
+        "invalid": "La réponse n'a pas pu être enregistrée. Réessayez."
+      }
     }
   },
   "holidays": {
@@ -1513,6 +1535,32 @@
       "timetable": "Emploi du temps",
       "attendance": "Absences",
       "fees": "Frais"
+    },
+    "excuse": {
+      "explain": "Justifier",
+      "explainDay": "Justifier l'absence du {date}",
+      "title": "Justifier l'absence de {name}",
+      "hint": "La surveillance vérifie votre message, puis vous prévient de sa réponse.",
+      "days": "Jours concernés",
+      "reason": "Motif",
+      "reasonPlaceholder": "Ex. Paludisme, repos de trois jours",
+      "photo": "Photo du certificat (facultatif)",
+      "addPhoto": "Ajouter une photo",
+      "removePhoto": "Retirer la photo",
+      "photoAlt": "Certificat à envoyer",
+      "photoHint": "La photo n'est vue que par la surveillance et la direction. Le motif, lui, est aussi visible des enseignants.",
+      "send": "Envoyer",
+      "sent": "Justification envoyée",
+      "waiting": "En attente",
+      "pending": "Justification envoyée, en attente de réponse",
+      "accepted": "Justification acceptée",
+      "refused": "Justification refusée",
+      "errors": {
+        "reason": "Écrivez le motif de l'absence.",
+        "photo": "Cette photo n'a pas pu être lue. Essayez-en une autre.",
+        "changed": "Cette absence a changé entre-temps. Rechargez la page.",
+        "invalid": "L'envoi a échoué. Vérifiez votre connexion et réessayez."
+      }
     }
   },
   "landing": {

@@ -7,6 +7,7 @@ import {
   CircleCheck,
   CircleX,
   Clock,
+  FileCheck,
   FileText,
   LifeBuoy,
   type LucideIcon,
@@ -51,12 +52,13 @@ const HIDDEN_POLL_MS = 60_000;
 const LATE_MS = 2 * 60_000;
 
 /** Pages made of what the bell announces. */
-const LIVE_PAGES = ["/dashboard", "/messages", "/me/notifications"];
+const LIVE_PAGES = ["/dashboard", "/me/attendance", "/messages", "/me/notifications"];
 
 const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   message: { icon: MessageCircle, tone: "chip-aqua" },
   announcement_published: { icon: Megaphone, tone: "chip-periwinkle" },
   student_alert: { icon: LifeBuoy, tone: "bg-warning/10 text-warning" },
+  absence_excuse: { icon: FileCheck, tone: "chip-aqua" },
   account_request: { icon: UserPlus, tone: "chip-lavender" },
   absence_recorded: {
     icon: CircleX,

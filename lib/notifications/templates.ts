@@ -133,6 +133,29 @@ export function absenceTemplate(
   };
 }
 
+/** The answer to a parent who explained an absence online. */
+export function excuseTemplate(
+  locale: NotificationLocale,
+  p: {
+    studentName: string;
+    dates: string[];
+    accepted: boolean;
+    reply: string | null;
+  }
+): NotificationContent {
+  const dates = p.dates.map(shortDate).join(", ");
+  if (locale === "en") {
+    return {
+      subject: `${p.accepted ? "Absence justified" : "Justification refused"} — ${p.studentName}`,
+      body: `Dear parent,\n\nYour explanation for the absence of ${p.studentName} (${dates}) has been ${p.accepted ? "accepted. The absence is now justified" : "refused. The absence stays unjustified"}.${p.reply ? `\n\nReason: ${p.reply}` : ""}\n\n— LYMANKONG`,
+    };
+  }
+  return {
+    subject: `${p.accepted ? "Absence justifiée" : "Justification refusée"} — ${p.studentName}`,
+    body: `Bonjour,\n\nVotre justification pour l'absence de ${p.studentName} (${dates}) a été ${p.accepted ? "acceptée. L'absence est maintenant justifiée" : "refusée. L'absence reste non justifiée"}.${p.reply ? `\n\nMotif : ${p.reply}` : ""}\n\n— LYMANKONG`,
+  };
+}
+
 /** Absence hours of a term, as entered on the report card. */
 export function absenceHoursTemplate(
   locale: NotificationLocale,

@@ -1,6 +1,11 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { ADMIN_ROLES, type SessionProfile } from "@/lib/auth/session";
+import { getPendingExcuses } from "@/lib/absence-excuses";
+import {
+  ADMIN_ROLES,
+  COUNCIL_ROLES,
+  type SessionProfile,
+} from "@/lib/auth/session";
 import {
   isUnread,
   messagePreview,
@@ -32,6 +37,7 @@ export async function getFeed(profile: SessionProfile): Promise<Feed> {
     announcementFeed(profile, seenAt),
     ADMIN_ROLES.includes(profile.role) ? requestFeed(profile, seenAt) : NONE,
     profile.role === "enseignant" ? alertFeed(profile, seenAt) : NONE,
+    COUNCIL_ROLES.includes(profile.role) ? excuseFeed(profile, seenAt) : NONE,
     profile.role === "parent" ? familyFeed(profile) : NONE,
     profile.role === "eleve" ? resultFeed(profile, seenAt) : NONE,
   ]);
@@ -202,6 +208,23 @@ async function alertFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> {
       at: a.createdAt.toISOString(),
       href: `/students/${a.studentId}`,
       unread: a.createdAt > seenAt,
+    })),
+  };
+}
+
+/** Explanations of absences that nobody has answered yet. */
+async function excuseFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> {
+  const rows = await getPendingExcuses(profile.establishmentId);
+  return {
+    unread: rows.filter((e) => e.createdAt > seenAt).length,
+    items: rows.slice(0, MAX_ITEMS).map((e) => ({
+      key: `excuse:${e.id}`,
+      kind: "absence_excuse",
+      title: `${e.name}${e.className ? ` (${e.className})` : ""}`,
+      text: e.reason.slice(0, EXCERPT),
+      at: e.createdAt.toISOString(),
+      href: "/discipline",
+      unread: e.createdAt > seenAt,
     })),
   };
 }

@@ -5,12 +5,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { rollCallClassFilter, schoolToday } from "@/lib/attendance";
-import { requireRole } from "@/lib/auth/session";
+import { COUNCIL_ROLES, requireRole } from "@/lib/auth/session";
 import { countArrivals, GATE_ROLES } from "@/lib/gate";
 import { holidayName } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
 import { canViewClassCards } from "@/lib/school-cards";
 import { studentPhotoUrl } from "@/lib/student-photo";
+import { PendingExcuses } from "./pending-excuses";
 import { RecentSanctions } from "./recent-sanctions";
 import { RollCallBoard } from "./roll-call-board";
 
@@ -132,6 +133,10 @@ export default async function DisciplinePage({
           </div>
         )}
       </section>
+
+      {COUNCIL_ROLES.includes(profile.role) && (
+        <PendingExcuses establishmentId={establishmentId} />
+      )}
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-bold tracking-tight">{t("rollCall")}</h2>

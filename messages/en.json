@@ -366,7 +366,8 @@
       "results_published": "Report card",
       "fee_payment_recorded": "Payment",
       "fee_due_reminder": "Payment reminder",
-      "student_alert": "Student in difficulty"
+      "student_alert": "Student in difficulty",
+      "absence_excuse": "Absence to check"
     }
   },
   "push": {
@@ -813,6 +814,27 @@
       "present": "Present",
       "late": "Late",
       "absent": "Absent"
+    },
+    "excuses": {
+      "title": "{count, plural, one {# explanation to check} other {# explanations to check}}",
+      "sentOn": "Sent {date}",
+      "absentOn": "{count, plural, one {Absent on} other {Absent # days:}}",
+      "seePhoto": "See the certificate",
+      "noPhoto": "No certificate",
+      "accept": "Accept",
+      "acceptFor": "Accept: {name}",
+      "refuse": "Refuse",
+      "refuseFor": "Refuse: {name}",
+      "refuseTitle": "Refuse {name}'s explanation",
+      "refuseHint": "The parent is told and can send a new explanation.",
+      "reply": "Reason for refusing (optional)",
+      "confirmRefuse": "Refuse",
+      "accepted": "Absence justified; the parent has been told.",
+      "refused": "Explanation refused; the parent has been told.",
+      "errors": {
+        "answered": "Someone has already answered. Reload the page.",
+        "invalid": "The answer could not be saved. Please try again."
+      }
     }
   },
   "holidays": {
@@ -1513,6 +1535,32 @@
       "timetable": "Timetable",
       "attendance": "Absences",
       "fees": "Fees"
+    },
+    "excuse": {
+      "explain": "Explain",
+      "explainDay": "Explain the absence of {date}",
+      "title": "Explain {name}'s absence",
+      "hint": "The discipline office checks your message, then lets you know its answer.",
+      "days": "Days concerned",
+      "reason": "Reason",
+      "reasonPlaceholder": "E.g. Malaria, three days of rest",
+      "photo": "Photo of the certificate (optional)",
+      "addPhoto": "Add a photo",
+      "removePhoto": "Remove the photo",
+      "photoAlt": "Certificate to send",
+      "photoHint": "Only the discipline office and the principal's office see the photo. The reason is also visible to teachers.",
+      "send": "Send",
+      "sent": "Explanation sent",
+      "waiting": "Pending",
+      "pending": "Explanation sent, waiting for an answer",
+      "accepted": "Explanation accepted",
+      "refused": "Explanation refused",
+      "errors": {
+        "reason": "Write the reason for the absence.",
+        "photo": "This photo could not be read. Try another one.",
+        "changed": "This absence has changed in the meantime. Reload the page.",
+        "invalid": "Sending failed. Check your connection and try again."
+      }
     }
   },
   "landing": {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
@@ -8,12 +8,11 @@ import {
   ArrowRight,
   Check,
   ListOrdered,
-  Maximize,
-  Minimize,
   TriangleAlert,
   X,
 } from "lucide-react";
 import { StudentPhoto } from "@/components/child-links";
+import { FullscreenButton } from "@/components/fullscreen-button";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
@@ -71,25 +70,6 @@ function without<T>(all: Record<string, T>, id: string) {
   return Object.fromEntries(Object.entries(all).filter(([key]) => key !== id));
 }
 
-const onFullscreen = (change: () => void) => {
-  document.addEventListener("fullscreenchange", change);
-  return () => document.removeEventListener("fullscreenchange", change);
-};
-
-/** "none" where the browser has no full screen, such as on an iPhone. */
-function useFullscreen() {
-  return useSyncExternalStore(
-    onFullscreen,
-    () =>
-      document.fullscreenEnabled
-        ? document.fullscreenElement
-          ? "on"
-          : "off"
-        : "none",
-    () => "none"
-  );
-}
-
 export function StudentFace({
   student,
   className,
@@ -129,7 +109,6 @@ export function CouncilRoom({
   const router = useRouter();
   const confirm = useConfirm();
   const mark = useMark();
-  const fullscreen = useFullscreen();
   const [byMerit, setByMerit] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   /** What was changed and is not stored yet. */
@@ -293,28 +272,7 @@ export function CouncilRoom({
             <ListOrdered />
             {t("students")}
           </Button>
-          {fullscreen !== "none" && (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t(
-                fullscreen === "on" ? "exitFullscreen" : "fullscreen"
-              )}
-              title={t(fullscreen === "on" ? "exitFullscreen" : "fullscreen")}
-              onClick={() =>
-                void (fullscreen === "on"
-                  ? document.exitFullscreen()
-                  : document.documentElement.requestFullscreen()
-                ).catch(() => {})
-              }
-            >
-              {fullscreen === "on" ? (
-                <Minimize className="size-5" />
-              ) : (
-                <Maximize className="size-5" />
-              )}
-            </Button>
-          )}
+          <FullscreenButton />
         </div>
       </header>
 

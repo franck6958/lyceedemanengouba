@@ -16,8 +16,12 @@ export async function getRollCallsOfTheDay(establishmentId: string) {
       select: {
         id: true,
         name: true,
-        _count: {
-          select: { lessons: { where: { dayOfWeek: date.getUTCDay() } } },
+        // When the day starts for this class.
+        lessons: {
+          where: { dayOfWeek: date.getUTCDay() },
+          select: { startTime: true },
+          orderBy: { startTime: "asc" },
+          take: 1,
         },
       },
       orderBy: { name: "asc" },
@@ -37,9 +41,11 @@ export async function getRollCallsOfTheDay(establishmentId: string) {
       return {
         id: c.id,
         name: c.name,
-        hasLessons: !holiday && c._count.lessons > 0,
+        hasLessons: !holiday && c.lessons.length > 0,
+        start: c.lessons[0]?.startTime ?? null,
         done: taken.length > 0,
         absent: taken.find((r) => !r.present)?._count ?? 0,
+        present: taken.find((r) => r.present)?._count ?? 0,
       };
     })
     .filter((c) => c.hasLessons || c.done);
@@ -50,5 +56,6 @@ export async function getRollCallsOfTheDay(establishmentId: string) {
     classes: rollCalls,
     done: rollCalls.filter((c) => c.done).length,
     absent: rollCalls.reduce((sum, c) => sum + c.absent, 0),
+    present: rollCalls.reduce((sum, c) => sum + c.present, 0),
   };
 }

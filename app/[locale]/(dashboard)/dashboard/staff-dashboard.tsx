@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import {
   ADMIN_ROLES,
+  COUNCIL_ROLES,
   REGISTRAR_ROLES,
   type SessionProfile,
   type UserRole,
@@ -26,6 +27,7 @@ const rollCallsOfTheDay = cache(getRollCallsOfTheDay);
 /** What each role comes to do most often, in its own words. */
 const TASKS: {
   key:
+    | "live"
     | "students"
     | "payments"
     | "grades"
@@ -37,6 +39,12 @@ const TASKS: {
   icon: string;
   roles: UserRole[];
 }[] = [
+  {
+    key: "live",
+    href: "/live",
+    icon: "live",
+    roles: COUNCIL_ROLES,
+  },
   {
     key: "students",
     href: "/students",

@@ -949,6 +949,10 @@
         "accounts": {
           "title": "Manage accounts",
           "text": "Create access or accept a request"
+        },
+        "live": {
+          "title": "The school live",
+          "text": "To leave open on a screen of the office"
         }
       }
     },
@@ -2056,5 +2060,38 @@
     "deleteText": "This date will disappear from everyone's calendar.",
     "openCouncil": "Open the council",
     "period": "{start} to {end}"
+  },
+  "live": {
+    "title": "The school live",
+    "close": "Back to the dashboard",
+    "live": "Updated every 30 seconds",
+    "offline": "Connection lost: figures not up to date",
+    "holiday": "No lessons today: {name}",
+    "presentTitle": "Students present today",
+    "noRollCall": "No roll call taken yet",
+    "ofCounted": "of {counted, number} students called ({enrolled, number} enrolled)",
+    "absent": "Absent",
+    "arrivals": "Through the gate",
+    "presentShare": "Attendance in roll calls taken",
+    "missingTitle": "Classes without roll call",
+    "noLessons": "No lesson today.",
+    "allDone": "{count, plural, one {The roll call is done.} other {All # roll calls are done.}}",
+    "late": "late",
+    "rollCallShare": "Roll calls done",
+    "feesTitle": "Fees collected today",
+    "payments": "{count, plural, =0 {No payment} one {# payment} other {# payments}}",
+    "month": "This month",
+    "year": "This year",
+    "feesShare": "Collected of {due} expected",
+    "alertsTitle": "Alerts",
+    "noAlert": "Nothing to report.",
+    "alerts": {
+      "late": "{count, plural, one {# class: the roll call is late} other {# classes: the roll call is late}}",
+      "absences": "{count, plural, one {# student absent 3 days or more without reason in 2 weeks} other {# students absent 3 days or more without reason in 2 weeks}}",
+      "sanctions": "{count, plural, one {# sanction given today} other {# sanctions given today}}",
+      "overdue": "{count, plural, one {# student late on payment} other {# students late on payment}}",
+      "requests": "{count, plural, one {# account request to handle} other {# account requests to handle}}"
+    },
+    "eventsTitle": "Today in the calendar"
   }
 }

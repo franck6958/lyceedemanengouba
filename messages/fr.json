@@ -303,7 +303,8 @@
       "childrenFees": "Ce qui est payé et ce qui reste à payer",
       "schoolAnnouncements": "Les informations de l'établissement",
       "schoolMessages": "Vos échanges avec l'équipe du lycée",
-      "schoolCards": "Cartes scolaires des élèves"
+      "schoolCards": "Cartes scolaires des élèves",
+      "calendar": "Examens, conseils de classe et congés"
     },
     "short": {
       "dashboard": "Accueil",
@@ -318,9 +319,11 @@
       "childrenResults": "Notes",
       "childrenTimetable": "Cours",
       "childrenAttendance": "Absences",
-      "schoolCards": "Carte"
+      "schoolCards": "Carte",
+      "calendar": "Agenda"
     },
-    "schoolCards": "Carte scolaire"
+    "schoolCards": "Carte scolaire",
+    "calendar": "Calendrier"
   },
   "momo": {
     "title": "Paiement Mobile Money",
@@ -2005,5 +2008,53 @@
     "error": "Action impossible. Veuillez réessayer.",
     "emptyClassTitle": "Aucun élève",
     "emptyClassText": "Cette classe n'a pas d'élève inscrit."
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "subtitle": "Les examens et les congés, mois par mois.",
+    "subtitleStaff": "Les examens, les conseils de classe et les congés, mois par mois.",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "thisMonth": "Ce mois-ci",
+    "today": "aujourd'hui",
+    "class": "Classe",
+    "allClasses": "Toutes les classes",
+    "add": "Ajouter une date",
+    "edit": "Modifier la date",
+    "more": "+ {count} autres",
+    "nextTitle": "Prochaines dates",
+    "emptyTitle": "Aucun examen ce mois-ci",
+    "emptyText": "Les prochaines dates apparaîtront ici.",
+    "emptyManage": "Ajoutez un examen ou un conseil de classe avec « Ajouter une date ».",
+    "kind": "Type",
+    "kinds": {
+      "exam": "Examen",
+      "council": "Conseil de classe"
+    },
+    "visibility": {
+      "exam": "Visible par le personnel, et par les élèves et parents concernés.",
+      "council": "Visible par le personnel seulement."
+    },
+    "name": "Intitulé",
+    "placeholder": {
+      "exam": "Ex. Épreuve de maths, séquence 3",
+      "council": "Ex. Conseil du 1er trimestre"
+    },
+    "audience": "Pour qui",
+    "wholeSchool": "Tout le lycée",
+    "firstDay": "Premier jour",
+    "lastDay": "Dernier jour",
+    "from": "De (facultatif)",
+    "until": "À (facultatif)",
+    "endBefore": "La fin doit être après le début.",
+    "room": "Salle (facultatif)",
+    "note": "Précisions (facultatif)",
+    "saved": "Date enregistrée.",
+    "deleted": "Date supprimée.",
+    "error": "Action impossible. Veuillez réessayer.",
+    "deleteTitle": "Supprimer « {name} » ?",
+    "deleteText": "Cette date disparaîtra du calendrier de tous.",
+    "openCouncil": "Ouvrir le conseil",
+    "period": "Du {start} au {end}"
   }
 }

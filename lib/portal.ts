@@ -249,7 +249,7 @@ export async function getPortalStudent(profile: SessionProfile) {
 }
 
 /** Classes whose announcements concern this account. */
-async function audienceClasses({ role, studentId, guardianId }: SessionProfile) {
+export async function audienceClasses({ role, studentId, guardianId }: SessionProfile) {
   const student =
     role === "eleve" && studentId
       ? { id: studentId }

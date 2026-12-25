@@ -2,6 +2,7 @@ import { cache, Suspense } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ChevronRight, CircleCheck, Clock } from "lucide-react";
 import { HolidayNotice } from "@/components/holidays";
+import { EventNotice } from "@/components/school-events";
 import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -101,6 +102,7 @@ export async function StaffDashboard({
         action={t("messages")}
       />
       <HolidayNotice establishmentId={profile.establishmentId} />
+      <EventNotice profile={profile} />
 
       <section className="flex flex-col gap-4">
         <SectionTitle title={t("figuresTitle")} />

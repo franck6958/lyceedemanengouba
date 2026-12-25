@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CircleCheck, ClipboardCheck } from "lucide-react";
 import { HolidayNotice } from "@/components/holidays";
+import { EventNotice } from "@/components/school-events";
 import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -83,6 +84,7 @@ export async function TeacherDashboard({
         action={t("messages")}
       />
       <HolidayNotice establishmentId={profile.establishmentId} />
+      <EventNotice profile={profile} />
 
       <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr] lg:gap-x-6">
         <NextLessons

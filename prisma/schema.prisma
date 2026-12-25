@@ -80,6 +80,7 @@ model Establishment {
 
   schoolYears      SchoolYear[]
   holidays         Holiday[]
+  events           SchoolEvent[]
   sections         Section[]
   classes          Class[]
   subjects         Subject[]
@@ -132,6 +133,33 @@ model Holiday {
   @@index([establishmentId, endDate])
 }
 
+enum SchoolEventKind {
+  exam
+  council
+}
+
+/// Exams and class councils. Without class or section, the whole school.
+model SchoolEvent {
+  id              String          @id @default(cuid())
+  establishmentId String
+  establishment   Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  kind            SchoolEventKind
+  title           String
+  startDate       DateTime        @db.Date
+  endDate         DateTime        @db.Date
+  startTime       String? // "HH:MM" (24h)
+  endTime         String? // "HH:MM" (24h)
+  room            String?
+  note            String?
+  sectionId       String?
+  section         Section?        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  classId         String?
+  class           Class?          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  createdAt       DateTime        @default(now())
+
+  @@index([establishmentId, startDate])
+}
+
 model Section {
   id              String        @id @default(cuid())
   establishmentId String
@@ -145,6 +173,7 @@ model Section {
   subjects      Subject[]
   terms         Term[]
   announcements Announcement[]
+  events        SchoolEvent[]
 
   @@unique([establishmentId, code])
 }
@@ -173,6 +202,7 @@ model Class {
   feeSchedules     FeeSchedule[]
   announcements    Announcement[]
   lessons          Lesson[]
+  events           SchoolEvent[]
 
   @@unique([schoolYearId, sectionId, name])
 }

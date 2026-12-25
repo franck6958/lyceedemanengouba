@@ -303,7 +303,8 @@
       "childrenFees": "What is paid and what is still owed",
       "schoolAnnouncements": "News from the school",
       "schoolMessages": "Your conversations with the school staff",
-      "schoolCards": "Students' school ID cards"
+      "schoolCards": "Students' school ID cards",
+      "calendar": "Exams, class councils and holidays"
     },
     "short": {
       "dashboard": "Home",
@@ -318,9 +319,11 @@
       "childrenResults": "Grades",
       "childrenTimetable": "Lessons",
       "childrenAttendance": "Absences",
-      "schoolCards": "Card"
+      "schoolCards": "Card",
+      "calendar": "Calendar"
     },
-    "schoolCards": "School ID card"
+    "schoolCards": "School ID card",
+    "calendar": "Calendar"
   },
   "momo": {
     "title": "Mobile Money payment",
@@ -2005,5 +2008,53 @@
     "error": "This could not be done. Please try again.",
     "emptyClassTitle": "No student",
     "emptyClassText": "This class has no enrolled student."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Exams and holidays, month by month.",
+    "subtitleStaff": "Exams, class councils and holidays, month by month.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "thisMonth": "This month",
+    "today": "today",
+    "class": "Class",
+    "allClasses": "All classes",
+    "add": "Add a date",
+    "edit": "Edit the date",
+    "more": "+ {count} more",
+    "nextTitle": "Next dates",
+    "emptyTitle": "No exam this month",
+    "emptyText": "The next dates will appear here.",
+    "emptyManage": "Add an exam or a class council with “Add a date”.",
+    "kind": "Type",
+    "kinds": {
+      "exam": "Exam",
+      "council": "Class council"
+    },
+    "visibility": {
+      "exam": "Visible to the staff, and to the students and parents concerned.",
+      "council": "Visible to the staff only."
+    },
+    "name": "Title",
+    "placeholder": {
+      "exam": "E.g. Maths paper, sequence 3",
+      "council": "E.g. First term council"
+    },
+    "audience": "For whom",
+    "wholeSchool": "The whole school",
+    "firstDay": "First day",
+    "lastDay": "Last day",
+    "from": "From (optional)",
+    "until": "To (optional)",
+    "endBefore": "The end must be after the start.",
+    "room": "Room (optional)",
+    "note": "Details (optional)",
+    "saved": "Date saved.",
+    "deleted": "Date deleted.",
+    "error": "This could not be done. Please try again.",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "This date will disappear from everyone's calendar.",
+    "openCouncil": "Open the council",
+    "period": "{start} to {end}"
   }
 }

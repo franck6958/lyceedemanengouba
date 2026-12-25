@@ -160,9 +160,11 @@ export function ClassSubjectsManager({
         <TableHeader>
           <TableRow>
             <TableHead>{t("name")}</TableHead>
-            <TableHead>{t("coefficient")}</TableHead>
+            <TableHead className="max-sm:hidden">{t("coefficient")}</TableHead>
             {canManage && (
-              <TableHead className="text-right">{tCommon("actions")}</TableHead>
+              <TableHead className="text-right">
+                <span className="max-sm:sr-only">{tCommon("actions")}</span>
+              </TableHead>
             )}
           </TableRow>
         </TableHeader>
@@ -181,8 +183,11 @@ export function ClassSubjectsManager({
             <TableRow key={row.subjectId}>
               <TableCell className="font-medium whitespace-normal">
                 {row.nameFr}
+                <span className="block text-xs font-normal text-muted-foreground sm:hidden">
+                  {t("coefficient")} : {row.coefficient}
+                </span>
               </TableCell>
-              <TableCell>{row.coefficient}</TableCell>
+              <TableCell className="max-sm:hidden">{row.coefficient}</TableCell>
               {canManage && (
                 <TableCell className="text-right">
                   <Button

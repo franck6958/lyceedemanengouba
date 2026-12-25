@@ -170,8 +170,10 @@ export function StaffAssignmentsManager({
         <TableHeader>
           <TableRow>
             <TableHead>{tClasses("title")}</TableHead>
-            <TableHead>{tClasses("name")}</TableHead>
-            <TableHead className="text-right">{tCommon("actions")}</TableHead>
+            <TableHead className="max-sm:hidden">{tClasses("name")}</TableHead>
+            <TableHead className="text-right">
+              <span className="max-sm:sr-only">{tCommon("actions")}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -184,8 +186,15 @@ export function StaffAssignmentsManager({
           )}
           {rows.map((a) => (
             <TableRow key={`${a.classId}-${a.subjectId}`}>
-              <TableCell className="font-medium">{a.class.name}</TableCell>
-              <TableCell className="whitespace-normal">{a.subject.nameFr}</TableCell>
+              <TableCell className="font-medium whitespace-normal">
+                {a.class.name}
+                <span className="block text-xs font-normal text-muted-foreground sm:hidden">
+                  {a.subject.nameFr}
+                </span>
+              </TableCell>
+              <TableCell className="whitespace-normal max-sm:hidden">
+                {a.subject.nameFr}
+              </TableCell>
               <TableCell className="text-right">
                 <Button
                   size="icon"

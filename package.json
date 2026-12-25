@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts",
+    "test": "tsx --test lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts",
     "postinstall": "prisma generate",
     "seed:admin": "tsx --env-file=.env.local scripts/bootstrap-admin.ts",
     "seed:classes": "tsx --env-file=.env.local scripts/seed-classes.ts",

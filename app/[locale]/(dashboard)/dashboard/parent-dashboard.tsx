@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { BellRing, ChevronRight } from "lucide-react";
 import { ChildAvatar } from "@/components/child-links";
 import { HolidayNotice } from "@/components/holidays";
+import { HomeworkNotice } from "@/components/homework-notice";
 import { EventNotice } from "@/components/school-events";
 import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
@@ -40,6 +41,7 @@ export async function ParentDashboard({ profile }: { profile: SessionProfile }) 
       <HomeHeader name={own.name} />
       <HolidayNotice establishmentId={profile.establishmentId} />
       <EventNotice profile={profile} />
+      <HomeworkNotice profile={profile} />
 
       {children.length > 0 && (
         <Suspense>

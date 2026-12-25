@@ -41,6 +41,7 @@ export type PortalStudent = {
   lastName: string;
   matricule: string;
   /** Class of the current school year. */
+  classId: string | null;
   className: string | null;
   photoUrl: string | null;
 };
@@ -64,16 +65,19 @@ export async function getPortalStudents(
       where: { schoolYear: { isCurrent: true } },
       orderBy: { enrolledAt: "desc" },
       take: 1,
-      select: { class: { select: { name: true } } },
+      select: { class: { select: { id: true, name: true } } },
     },
   } as const;
   const withClass = <
-    T extends PhotoOwner & { enrollments: { class: { name: string } }[] },
+    T extends PhotoOwner & {
+      enrollments: { class: { id: string; name: string } }[];
+    },
   >({
     enrollments,
     ...student
   }: T) => ({
     ...student,
+    classId: enrollments[0]?.class.id ?? null,
     className: enrollments[0]?.class.name ?? null,
     photoUrl: photoUrlOf(student),
   });

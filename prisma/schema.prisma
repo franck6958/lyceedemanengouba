@@ -104,6 +104,7 @@ model Establishment {
   feeInstallments  FeeInstallment[]
   momoTransactions MobileMoneyTransaction[]
   accountRequests  AccountRequest[]
+  lessonNotes      LessonNote[]
 }
 
 model SchoolYear {
@@ -210,6 +211,7 @@ model Class {
   announcements    Announcement[]
   lessons          Lesson[]
   events           SchoolEvent[]
+  lessonNotes      LessonNote[]
 
   @@unique([schoolYearId, sectionId, name])
 }
@@ -230,6 +232,7 @@ model Subject {
   grades           Grade[]
   lessons          Lesson[]
   rollCalls        AttendanceRecord[]
+  lessonNotes      LessonNote[]
 
   @@unique([sectionId, nameFr])
 }
@@ -350,6 +353,7 @@ model Staff {
   announcements    Announcement[]     @relation("AnnouncementAuthor")
   lessons          Lesson[]           @relation("StaffLessons")
   mainClasses      Class[]            @relation("ClassMainTeacher")
+  lessonNotes      LessonNote[]
 }
 
 model StaffAssignment {
@@ -713,6 +717,30 @@ model Announcement {
 
 /// One roll-call result per student and day. Absence only stores absences, so
 /// this is what tells "present" apart from "roll call not taken yet".
+/// Lesson book: what a teacher taught in a class, and the work to do.
+model LessonNote {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  classId         String
+  class           Class         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId       String
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  staffId         String?
+  staff           Staff?        @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  date            DateTime      @db.Date
+  lesson          String
+  homework        String?
+  /// Set whenever there is homework.
+  dueDate         DateTime?     @db.Date
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([classId, date])
+  @@index([classId, dueDate])
+  @@index([staffId, date])
+}
+
 model AttendanceRecord {
   id             String    @id @default(cuid())
   studentId      String

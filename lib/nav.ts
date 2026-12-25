@@ -74,6 +74,13 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["eleve"],
   },
   {
+    href: "/me/homework",
+    labelKey: "lessonBook",
+    icon: "lessonBook",
+    group: "portal",
+    roles: ["eleve"],
+  },
+  {
     href: "/calendar",
     labelKey: "calendar",
     icon: "calendar",
@@ -134,6 +141,13 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/me/fees",
     labelKey: "childrenFees",
     icon: "fees",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
+    href: "/me/homework",
+    labelKey: "lessonBook",
+    icon: "lessonBook",
     group: "family",
     roles: ["parent"],
   },
@@ -218,6 +232,13 @@ export const NAV_ITEMS: NavItem[] = [
       "secretariat",
       "enseignant",
     ],
+  },
+  {
+    href: "/lesson-book",
+    labelKey: "lessonBook",
+    icon: "lessonBook",
+    group: "academic",
+    roles: ["super_admin", "direction", "censeur", "enseignant"],
   },
   {
     href: "/calendar",

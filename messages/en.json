@@ -323,7 +323,8 @@
       "calendar": "Calendar"
     },
     "schoolCards": "School ID card",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "lessonBook": "Lesson book"
   },
   "momo": {
     "title": "Mobile Money payment",
@@ -2176,5 +2177,58 @@
     "turnedOn": "Automatic reminders set.",
     "turnedOff": "Automatic reminders turned off.",
     "error": "This could not be done. Please try again."
+  },
+  "lessonBook": {
+    "title": "Lesson book",
+    "subtitleTeacher": "Write down the lesson and the homework: students and parents see them at once.",
+    "subtitleStaff": "Lessons and homework written by the teachers, week by week.",
+    "week": "{start} – {end}",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "class": "Class",
+    "allClasses": "All classes",
+    "add": "Write a lesson",
+    "edit": "Edit the lesson",
+    "visibleTo": "Visible to the students of the class and their parents.",
+    "classSubject": "Class and subject",
+    "choose": "Choose",
+    "date": "Lesson date",
+    "lesson": "Taught in class",
+    "lessonPlaceholder": "E.g. Fractions: adding and subtracting",
+    "homework": "Homework (optional)",
+    "homeworkPlaceholder": "E.g. Exercises 4 and 5, page 32",
+    "dueDate": "Homework due on",
+    "dueError": "Choose a date from the day of the lesson.",
+    "dueOn": "Due {date}",
+    "saved": "Lesson saved.",
+    "deleted": "Lesson deleted.",
+    "deleteTitle": "Delete this lesson?",
+    "deleteText": "Students and parents will no longer see the lesson or its homework.",
+    "error": "This could not be done. Please try again.",
+    "emptyTitle": "No lesson this week",
+    "emptyTeacher": "Write your first lesson of the week.",
+    "emptyStaff": "The teachers have not written anything for this week.",
+    "noAssignment": "No subject is assigned to you. Please ask the school office.",
+    "toDo": "Homework to do",
+    "nothingToDo": "No homework due for now.",
+    "lessons": "Latest lessons",
+    "noLessons": "No lesson has been written yet.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "homeworkIn": "{subject} homework"
+  },
+  "voiceGrades": {
+    "title": "Dictate the grades",
+    "intro": "Read the grades in the order of the list, or say a name and then its grade. You check before saving.",
+    "unsupported": "Dictation is not possible in this browser. Try Chrome, Edge or Safari.",
+    "start": "Dictate",
+    "stop": "Stop",
+    "listening": "Listening",
+    "hint": "“14 and a half”, “Abena 12”, “next”, “back”…",
+    "endOfList": "End of the list",
+    "notUnderstood": "Not understood: “{text}”",
+    "undo": "Undo",
+    "denied": "The microphone is blocked. Allow it in the browser settings, then try again.",
+    "failed": "Dictation stopped. Check the internet connection, then try again."
   }
 }

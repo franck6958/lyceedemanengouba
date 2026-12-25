@@ -323,7 +323,8 @@
       "calendar": "Agenda"
     },
     "schoolCards": "Carte scolaire",
-    "calendar": "Calendrier"
+    "calendar": "Calendrier",
+    "lessonBook": "Cahier de textes"
   },
   "momo": {
     "title": "Paiement Mobile Money",
@@ -2176,5 +2177,58 @@
     "turnedOn": "Rappels automatiques réglés.",
     "turnedOff": "Rappels automatiques désactivés.",
     "error": "Action impossible. Veuillez réessayer."
+  },
+  "lessonBook": {
+    "title": "Cahier de textes",
+    "subtitleTeacher": "Notez la leçon et les devoirs : les élèves et leurs parents les voient aussitôt.",
+    "subtitleStaff": "Les leçons et les devoirs notés par les professeurs, semaine par semaine.",
+    "week": "{start} – {end}",
+    "previousWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "class": "Classe",
+    "allClasses": "Toutes les classes",
+    "add": "Noter une leçon",
+    "edit": "Modifier la leçon",
+    "visibleTo": "Visible par les élèves de la classe et leurs parents.",
+    "classSubject": "Classe et matière",
+    "choose": "Choisir",
+    "date": "Date du cours",
+    "lesson": "Leçon faite en classe",
+    "lessonPlaceholder": "Ex. Les fractions : addition et soustraction",
+    "homework": "Devoirs (facultatif)",
+    "homeworkPlaceholder": "Ex. Exercices 4 et 5, page 32",
+    "dueDate": "Devoirs pour le",
+    "dueError": "Choisissez une date à partir du jour du cours.",
+    "dueOn": "Pour {date}",
+    "saved": "Leçon enregistrée.",
+    "deleted": "Leçon supprimée.",
+    "deleteTitle": "Supprimer cette leçon ?",
+    "deleteText": "La leçon et ses devoirs ne seront plus visibles par les élèves et les parents.",
+    "error": "Action impossible. Veuillez réessayer.",
+    "emptyTitle": "Aucune leçon cette semaine",
+    "emptyTeacher": "Notez votre première leçon de la semaine.",
+    "emptyStaff": "Les professeurs n'ont rien noté pour cette semaine.",
+    "noAssignment": "Aucune matière ne vous est attribuée. Adressez-vous à la direction.",
+    "toDo": "Devoirs à faire",
+    "nothingToDo": "Aucun devoir à rendre pour le moment.",
+    "lessons": "Dernières leçons",
+    "noLessons": "Aucune leçon n'a encore été notée.",
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "homeworkIn": "Devoir de {subject}"
+  },
+  "voiceGrades": {
+    "title": "Dicter les notes",
+    "intro": "Lisez les notes dans l'ordre de la liste, ou dites un nom puis sa note. Vous vérifiez avant d'enregistrer.",
+    "unsupported": "La dictée n'est pas possible dans ce navigateur. Essayez avec Chrome, Edge ou Safari.",
+    "start": "Dicter",
+    "stop": "Arrêter",
+    "listening": "À l'écoute",
+    "hint": "« 14 et demi », « Abena 12 », « suivant », « retour »…",
+    "endOfList": "Fin de la liste",
+    "notUnderstood": "Non compris : « {text} »",
+    "undo": "Annuler",
+    "denied": "Le micro est bloqué. Autorisez-le dans les réglages du navigateur, puis réessayez.",
+    "failed": "La dictée s'est arrêtée. Vérifiez la connexion internet, puis réessayez."
   }
 }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { HolidayNotice } from "@/components/holidays";
+import { HomeworkNotice } from "@/components/homework-notice";
 import { EventNotice } from "@/components/school-events";
 import { PortalEmpty } from "@/components/portal-empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,6 +47,7 @@ export async function StudentDashboard({
       />
       <HolidayNotice establishmentId={profile.establishmentId} />
       <EventNotice profile={profile} />
+      <HomeworkNotice profile={profile} />
 
       <section className="flex flex-col gap-4">
         <SectionTitle title={t("myTitle")} />

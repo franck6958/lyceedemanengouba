@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { saveGrades } from "../../../actions";
+import { VoiceDictation } from "./voice-dictation";
 
 type StudentRow = {
   id: string;
@@ -25,6 +26,9 @@ function parseScore(text: string): number | null | undefined {
   const score = Number(raw);
   return score <= 20 ? score : undefined;
 }
+
+const scoreText = (score: number, locale: string) =>
+  String(score).replace(".", locale === "fr" ? "," : ".");
 
 export function GradeEntryGrid({
   classId,
@@ -48,12 +52,15 @@ export function GradeEntryGrid({
     Object.fromEntries(
       students.map((s) => [
         s.id,
-        s.score === null
-          ? ""
-          : String(s.score).replace(".", locale === "fr" ? "," : "."),
+        s.score === null ? "" : scoreText(s.score, locale),
       ])
     )
   );
+
+  /** Whose grade is being dictated. */
+  const [dictated, setDictated] = useState<string | null>(null);
+  const type = (id: string, text: string) =>
+    setTyped((all) => ({ ...all, [id]: text }));
 
   const rows = students.map((s) => {
     const score = parseScore(typed[s.id]);
@@ -185,11 +192,21 @@ export function GradeEntryGrid({
       </section>
 
       <div className="flex min-w-0 flex-col gap-4">
+        <VoiceDictation
+          students={students}
+          gradeOf={(id) => typed[id]}
+          onGrade={(id, score) => type(id, scoreText(score, locale))}
+          onUndo={type}
+          onTurn={setDictated}
+        />
         <ol className="divide-y rounded-2xl border bg-card shadow-sm">
           {rows.map((r, i) => (
             <li
               key={r.id}
-              className="flex items-center gap-3 px-4 py-2.5 transition-colors focus-within:bg-brand-soft sm:px-5"
+              className={cn(
+                "flex items-center gap-3 px-4 py-2.5 transition-colors focus-within:bg-brand-soft sm:px-5",
+                dictated === r.id && "bg-brand-soft"
+              )}
             >
               <span
                 aria-hidden
@@ -230,10 +247,7 @@ export function GradeEntryGrid({
                   value={typed[r.id]}
                   aria-invalid={r.score === undefined}
                   aria-describedby={`note-${r.id}`}
-                  onChange={(e) => {
-                    const { value } = e.target;
-                    setTyped((all) => ({ ...all, [r.id]: value }));
-                  }}
+                  onChange={(e) => type(r.id, e.target.value)}
                   onKeyDown={(e) => onKeyDown(e, i)}
                   className={cn(
                     "h-11 w-20 bg-card text-center text-base font-bold tabular-nums",

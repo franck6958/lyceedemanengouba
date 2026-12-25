@@ -86,7 +86,7 @@ function AccountLink({
       href="/account"
       aria-label={t("account.title")}
       title={user.email}
-      className="flex items-center gap-3 rounded-2xl p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 xl:pr-3"
+      className="-mx-1 flex shrink-0 items-center gap-3 rounded-2xl p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <UserAvatar
         photoUrl={user.photoUrl}
@@ -299,18 +299,18 @@ export function DashboardShell({
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="shrink-0 lg:hidden"
             aria-label={t("nav.menu")}
             onClick={() => setOpen(true)}
           >
             <Menu className="size-5" />
           </Button>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-base font-bold tracking-tight sm:text-lg">
               {activeLabel}
             </p>
           </div>
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2 [&>*]:shrink-0">
             {headerAction}
             <ThemeToggle />
             <div className="hidden sm:block">

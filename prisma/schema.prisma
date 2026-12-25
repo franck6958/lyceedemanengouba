@@ -212,6 +212,7 @@ model Class {
   lessons          Lesson[]
   events           SchoolEvent[]
   lessonNotes      LessonNote[]
+  alerts           StudentAlert[]
 
   @@unique([schoolYearId, sectionId, name])
 }
@@ -282,6 +283,7 @@ model Student {
   notifications    Notification[]
   feeInstallments  FeeInstallment[]
   momoTransactions MobileMoneyTransaction[]
+  alerts           StudentAlert[]
 
   @@unique([establishmentId, matricule])
 }
@@ -717,6 +719,34 @@ model Announcement {
 
 /// One roll-call result per student and day. Absence only stores absences, so
 /// this is what tells "present" apart from "roll call not taken yet".
+enum StudentAlertKind {
+  grades
+  absences
+}
+
+/// A student in difficulty, brought to the attention of the main teacher.
+model StudentAlert {
+  id        String           @id @default(cuid())
+  studentId String
+  student   Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId   String
+  class     Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  kind      StudentAlertKind
+  /// Told once per sequence for the grades, once per day at most for absences.
+  key       String
+  /// Averages of the sequence before and of the latest one.
+  before    Decimal?         @db.Decimal(4, 2)
+  after     Decimal?         @db.Decimal(4, 2)
+  /// Unjustified absences of the last days.
+  days      Int?
+  createdAt DateTime         @default(now())
+  /// Set once the main teacher has dealt with it.
+  handledAt DateTime?
+
+  @@unique([studentId, kind, key])
+  @@index([classId, handledAt])
+}
+
 /// Lesson book: what a teacher taught in a class, and the work to do.
 model LessonNote {
   id              String        @id @default(cuid())

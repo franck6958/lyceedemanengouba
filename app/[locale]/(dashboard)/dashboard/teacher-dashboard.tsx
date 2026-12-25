@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CircleCheck, ClipboardCheck } from "lucide-react";
 import { HolidayNotice } from "@/components/holidays";
+import { StudentAlerts } from "@/components/student-alerts";
 import { EventNotice } from "@/components/school-events";
 import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
@@ -85,6 +86,11 @@ export async function TeacherDashboard({
       />
       <HolidayNotice establishmentId={profile.establishmentId} />
       <EventNotice profile={profile} />
+      <StudentAlerts
+        classIds={classes
+          .filter((c) => c.isMainTeacher)
+          .map((c) => c.id)}
+      />
 
       <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr] lg:gap-x-6">
         <NextLessons

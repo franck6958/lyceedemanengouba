@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
+import { refreshAbsenceAlerts } from "@/lib/student-alerts";
 import {
   findRollCallClass,
   getRollCallSubjects,
@@ -225,6 +226,7 @@ export async function saveAbsences(values: AbsencesBatchValues) {
 
   await logAudit(profile, "update", "absences", classId, { date: dateText });
 
+  after(() => refreshAbsenceAlerts(classId));
   // Push, e-mail and SMS go out once the teacher has their answer. A plain
   // "present" only uses push: one e-mail or SMS per pupil per day would be
   // costly and would exhaust the quotas absences depend on.

@@ -365,7 +365,8 @@
       "presence_recorded": "Attendance",
       "results_published": "Report card",
       "fee_payment_recorded": "Payment",
-      "fee_due_reminder": "Payment reminder"
+      "fee_due_reminder": "Payment reminder",
+      "student_alert": "Student in difficulty"
     }
   },
   "push": {
@@ -2230,5 +2231,17 @@
     "undo": "Undo",
     "denied": "The microphone is blocked. Allow it in the browser settings, then try again.",
     "failed": "Dictation stopped. Check the internet connection, then try again."
+  },
+  "studentAlerts": {
+    "title": "{count, plural, one {# student to follow up} other {# alerts to follow up}}",
+    "subtitle": "Average down by at least 2 points, or 3 unjustified absences in two weeks.",
+    "reasons": {
+      "grades": "Average down from {before, number, ::.00} to {after, number, ::.00}",
+      "absences": "{days, plural, one {# unjustified absence} other {# unjustified absences}} in two weeks"
+    },
+    "handle": "Done",
+    "handleFor": "Done: {name}",
+    "handled": "Alert closed",
+    "error": "The alert could not be closed. Please try again."
   }
 }

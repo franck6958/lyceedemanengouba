@@ -31,6 +31,7 @@ export async function getFeed(profile: SessionProfile): Promise<Feed> {
     messageFeed(profile),
     announcementFeed(profile, seenAt),
     ADMIN_ROLES.includes(profile.role) ? requestFeed(profile, seenAt) : NONE,
+    profile.role === "enseignant" ? alertFeed(profile, seenAt) : NONE,
     profile.role === "parent" ? familyFeed(profile) : NONE,
     profile.role === "eleve" ? resultFeed(profile, seenAt) : NONE,
   ]);
@@ -170,6 +171,37 @@ async function requestFeed(profile: SessionProfile, seenAt: Date): Promise<Feed>
       at: r.createdAt.toISOString(),
       href: "/settings/users",
       unread: r.createdAt > seenAt,
+    })),
+  };
+}
+
+/** Students in difficulty, for the main teacher of their class. */
+async function alertFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> {
+  if (!profile.staffId) return NONE;
+  const rows = await prisma.studentAlert.findMany({
+    where: {
+      handledAt: null,
+      class: { mainTeacherId: profile.staffId, schoolYear: { isCurrent: true } },
+    },
+    orderBy: { createdAt: "desc" },
+    include: { student: { select: { firstName: true, lastName: true } } },
+  });
+  return {
+    unread: rows.filter((a) => a.createdAt > seenAt).length,
+    items: rows.slice(0, MAX_ITEMS).map((a) => ({
+      key: `alert:${a.id}`,
+      kind: "student_alert",
+      title: `${a.student.lastName} ${a.student.firstName}`,
+      text: "",
+      alert: {
+        kind: a.kind,
+        before: a.before === null ? null : Number(a.before),
+        after: a.after === null ? null : Number(a.after),
+        days: a.days,
+      },
+      at: a.createdAt.toISOString(),
+      href: `/students/${a.studentId}`,
+      unread: a.createdAt > seenAt,
     })),
   };
 }

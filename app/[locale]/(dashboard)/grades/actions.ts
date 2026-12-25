@@ -18,6 +18,7 @@ import {
   type NotificationLocale,
 } from "@/lib/notifications";
 import { computeStudentTermReport } from "@/lib/grades";
+import { refreshGradeAlerts } from "@/lib/student-alerts";
 import {
   termSchema,
   sequenceSchema,
@@ -156,6 +157,9 @@ export async function saveGrades(values: GradesBatchValues) {
     subject_id: parsed.data.subject_id,
     sequence_id: parsed.data.sequence_id,
   });
+  after(() =>
+    refreshGradeAlerts(parsed.data.class_id, parsed.data.sequence_id)
+  );
   revalidatePath("/", "layout");
   return { success: true as const };
 }

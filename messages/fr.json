@@ -365,7 +365,8 @@
       "presence_recorded": "Présence",
       "results_published": "Bulletin",
       "fee_payment_recorded": "Paiement",
-      "fee_due_reminder": "Rappel de paiement"
+      "fee_due_reminder": "Rappel de paiement",
+      "student_alert": "Élève en difficulté"
     }
   },
   "push": {
@@ -2230,5 +2231,17 @@
     "undo": "Annuler",
     "denied": "Le micro est bloqué. Autorisez-le dans les réglages du navigateur, puis réessayez.",
     "failed": "La dictée s'est arrêtée. Vérifiez la connexion internet, puis réessayez."
+  },
+  "studentAlerts": {
+    "title": "{count, plural, one {# élève à suivre} other {# signalements à suivre}}",
+    "subtitle": "Moyenne en baisse d'au moins 2 points, ou 3 absences non justifiées en deux semaines.",
+    "reasons": {
+      "grades": "Moyenne en baisse : de {before, number, ::.00} à {after, number, ::.00}",
+      "absences": "{days, plural, one {# absence non justifiée} other {# absences non justifiées}} en deux semaines"
+    },
+    "handle": "C'est vu",
+    "handleFor": "C'est vu : {name}",
+    "handled": "Signalement classé",
+    "error": "Le signalement n'a pas pu être classé. Réessayez."
   }
 }

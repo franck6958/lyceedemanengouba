@@ -10,6 +10,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { requireRole, COUNCIL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { canPrintClassReportCards } from "@/lib/class-report-cards";
+import { StudentAlerts } from "@/components/student-alerts";
+import { canHandleAlerts } from "@/lib/student-alerts";
 import { ClassReportCards } from "@/components/class-report-cards";
 import { ClassSubjectsManager } from "./class-subjects-manager";
 import { MainTeacherSelect } from "./main-teacher-select";
@@ -117,6 +119,8 @@ export default async function ClassDetailPage({
           ) : null}
         </CardHeader>
       </Card>
+
+      {canHandleAlerts(profile, klass) && <StudentAlerts classIds={[id]} />}
 
       {canPrintClassReportCards(profile, klass) && (
         <ClassReportCards

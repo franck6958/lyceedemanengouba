@@ -8,6 +8,7 @@ import {
   CircleX,
   Clock,
   FileText,
+  LifeBuoy,
   type LucideIcon,
   Megaphone,
   MessageCircle,
@@ -55,6 +56,7 @@ const LIVE_PAGES = ["/dashboard", "/messages", "/me/notifications"];
 const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   message: { icon: MessageCircle, tone: "chip-aqua" },
   announcement_published: { icon: Megaphone, tone: "chip-periwinkle" },
+  student_alert: { icon: LifeBuoy, tone: "bg-warning/10 text-warning" },
   account_request: { icon: UserPlus, tone: "chip-lavender" },
   absence_recorded: {
     icon: CircleX,
@@ -70,6 +72,7 @@ const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
 export function NotificationBell({ showAll }: { showAll: boolean }) {
   const t = useTranslations("notifications");
   const tRoles = useTranslations("roles");
+  const tAlerts = useTranslations("studentAlerts");
   const format = useFormatter();
   const router = useRouter();
   const pathname = usePathname();
@@ -86,8 +89,14 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
     (item: FeedItem) =>
       item.role
         ? t("wantsAccount", { role: tRoles(item.role) })
-        : item.text,
-    [t, tRoles]
+        : item.alert
+          ? tAlerts(`reasons.${item.alert.kind}`, {
+              before: item.alert.before ?? 0,
+              after: item.alert.after ?? 0,
+              days: item.alert.days ?? 0,
+            })
+          : item.text,
+    [t, tRoles, tAlerts]
   );
 
   // Called from timers and events, which must see the current page.

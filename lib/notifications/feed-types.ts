@@ -1,13 +1,24 @@
-import type { NotificationEvent, UserRole } from "@/lib/generated/prisma/client";
+import type {
+  NotificationEvent,
+  StudentAlertKind,
+  UserRole,
+} from "@/lib/generated/prisma/client";
 
 export type FeedItem = {
   /** Changes with each arrival: a new message in a known thread rings again. */
   key: string;
-  kind: NotificationEvent | "message" | "account_request";
+  kind: NotificationEvent | "message" | "account_request" | "student_alert";
   title: string;
   text: string;
   /** Role asked for, on account requests. */
   role?: UserRole;
+  /** What a student in difficulty is signalled for. */
+  alert?: {
+    kind: StudentAlertKind;
+    before: number | null;
+    after: number | null;
+    days: number | null;
+  };
   at: string;
   href: string;
   unread: boolean;

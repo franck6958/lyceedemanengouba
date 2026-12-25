@@ -1,9 +1,9 @@
 /**
- * While the site is being tried out, students without an identity photo are
- * shown with one of the two in public/test. Before the school really uses the
- * site, set this to false: nothing is stored for any student.
+ * Set to true to try the site out: students without an identity photo are then
+ * shown with one of the two in public/test. Nothing is stored for any student,
+ * and it must stay false on the site the school really uses.
  */
-export const TEST_PHOTOS = true;
+export const TEST_PHOTOS: boolean = false;
 
 type Gender = string | null;
 

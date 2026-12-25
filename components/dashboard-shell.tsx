@@ -295,7 +295,9 @@ export function DashboardShell({
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky top-0 z-30 flex h-20 items-center gap-3 px-4 pt-1 sm:px-6 lg:px-8">
+        {/* Opaque: the page scrolls underneath. The line is a shadow, so that it
+            takes no room from the bar. */}
+        <header className="sticky top-0 z-30 flex h-20 items-center gap-3 bg-background px-4 pt-1 shadow-[0_1px_0_var(--border),0_8px_16px_-14px_rgb(30_27_75/0.35)] sm:px-6 lg:px-8">
           <Button
             variant="ghost"
             size="icon"

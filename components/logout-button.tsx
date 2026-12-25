@@ -19,7 +19,6 @@ export function LogoutButton() {
       confirmLabel: t("logoutConfirm.confirm"),
       cancelLabel: t("logoutConfirm.cancel"),
       destructive: true,
-      icon: LogOut,
     });
     if (confirmed) startTransition(() => logout());
   };

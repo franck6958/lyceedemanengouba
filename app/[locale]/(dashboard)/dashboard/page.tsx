@@ -1,19 +1,9 @@
-import { getTranslations } from "next-intl/server";
 import { requireSession } from "@/lib/auth/session";
+import { getOwnName } from "@/lib/user-name";
 import { ParentDashboard } from "./parent-dashboard";
 import { StaffDashboard } from "./staff-dashboard";
 import { StudentDashboard } from "./student-dashboard";
 import { TeacherDashboard } from "./teacher-dashboard";
-
-function displayName(email: string | null): string {
-  const local = (email ?? "").split("@")[0] ?? "";
-  if (!local) return "";
-  return local
-    .split(/[.\-_+]/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
 
 export default async function DashboardPage() {
   const profile = await requireSession();
@@ -23,11 +13,6 @@ export default async function DashboardPage() {
     return <TeacherDashboard profile={profile} />;
   }
 
-  const t = await getTranslations("app");
-  return (
-    <StaffDashboard
-      profile={profile}
-      fallbackName={displayName(profile.email) || t("name")}
-    />
-  );
+  const { name } = await getOwnName(profile);
+  return <StaffDashboard profile={profile} name={name} />;
 }

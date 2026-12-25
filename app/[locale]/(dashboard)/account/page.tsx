@@ -23,33 +23,27 @@ import { requireSession } from "@/lib/auth/session";
 import { chipTone } from "@/lib/chip-tone";
 import { getChildren, getOwnIdentityPhoto, getPortalGuardian } from "@/lib/portal";
 import { getPhotoUrl } from "@/lib/profile-photo";
+import { getOwnName } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 import { ChangePasswordForm } from "./change-password-form";
+import { DisplayNameForm } from "./display-name-form";
 import { PhotoEditor } from "./photo-editor";
 import { PushToggle } from "./push-toggle";
 
 const LANGUAGES: Record<string, string> = { fr: "Français", en: "English" };
-
-function initials(email: string | null): string {
-  const local = (email ?? "").split("@")[0] ?? "";
-  const parts = local.split(/[.\-_+]/).filter(Boolean);
-  const letters =
-    parts.length >= 2 ? parts[0][0] + parts[1][0] : local.slice(0, 2) || "?";
-  return letters.toUpperCase();
-}
 
 export default async function AccountPage() {
   const profile = await requireSession();
   const t = await getTranslations();
 
   const isParent = profile.role === "parent";
-  const [guardian, children, photoUrl, identityPhoto] = await Promise.all([
+  const [own, guardian, children, photoUrl, identityPhoto] = await Promise.all([
+    getOwnName(profile),
     getPortalGuardian(profile),
     getChildren(profile),
     getPhotoUrl(profile.id),
     getOwnIdentityPhoto(profile),
   ]);
-  const name = guardian && `${guardian.firstName} ${guardian.lastName}`;
 
   const rows: { icon: LucideIcon; label: string; value: string }[] = [
     { icon: Mail, label: t("account.email"), value: profile.email ?? "—" },
@@ -82,15 +76,11 @@ export default async function AccountPage() {
           <PhotoEditor
             photoUrl={photoUrl}
             fallbackUrl={identityPhoto}
-            initials={
-              guardian
-                ? `${guardian.firstName.charAt(0)}${guardian.lastName.charAt(0)}`.toUpperCase()
-                : initials(profile.email)
-            }
+            initials={own.initials}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pt-4">
             <h1 className="min-w-0 text-2xl font-bold tracking-tight break-words sm:text-3xl">
-              {name || t("account.title")}
+              {own.name}
             </h1>
             <Badge className="px-3 py-1">{t(`roles.${profile.role}`)}</Badge>
           </div>
@@ -110,7 +100,13 @@ export default async function AccountPage() {
                 )}
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-6">
+              {own.editable && (
+                <DisplayNameForm
+                  value={own.displayName}
+                  fallback={own.displayName ? "" : own.name}
+                />
+              )}
               <dl className="flex flex-col divide-y">
                 {rows.map(({ icon: Icon, label, value }, i) => (
                   <div

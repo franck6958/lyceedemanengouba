@@ -186,6 +186,15 @@
     }
   },
   "account": {
+    "displayName": {
+      "label": "Display name",
+      "hint": "This is the name others see in the app, for example in messages. Leave empty to use your email address.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Name saved.",
+      "invalid": "Enter a name of 2 to 60 characters, without symbols.",
+      "error": "Could not save the name. Please try again."
+    },
     "title": "My profile",
     "photo": {
       "add": "Add a photo",

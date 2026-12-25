@@ -9,30 +9,8 @@ import {
   type ThreadListItem,
 } from "@/lib/messaging-types";
 import { contactPhotoUrl } from "@/lib/profile-photo";
+import { nameSelect, userDisplayName } from "@/lib/user-name";
 import type { UserRole } from "@/lib/generated/prisma/client";
-
-type NamedUser = {
-  email: string;
-  staff: { firstName: string; lastName: string } | null;
-  student: { firstName: string; lastName: string } | null;
-  guardian: { firstName: string; lastName: string } | null;
-};
-
-export function userDisplayName(u: NamedUser): string {
-  if (u.staff) return `${u.staff.lastName} ${u.staff.firstName}`;
-  if (u.student) return `${u.student.lastName} ${u.student.firstName}`;
-  if (u.guardian) return `${u.guardian.lastName} ${u.guardian.firstName}`;
-  return u.email.split("@")[0] || u.email;
-}
-
-/** Just what userDisplayName needs. */
-const personName = { select: { firstName: true, lastName: true } } as const;
-export const nameSelect = {
-  email: true,
-  staff: personName,
-  student: personName,
-  guardian: personName,
-} as const;
 
 const contactSelect = {
   id: true,
@@ -43,7 +21,7 @@ const contactSelect = {
 } as const;
 
 const toEntry = (
-  u: NamedUser & {
+  u: Parameters<typeof userDisplayName>[0] & {
     id: string;
     role: UserRole;
     photo: { updatedAt: Date } | null;

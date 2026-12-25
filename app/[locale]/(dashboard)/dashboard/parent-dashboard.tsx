@@ -10,7 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import type { SessionProfile } from "@/lib/auth/session";
 import { getInbox } from "@/lib/notifications/inbox";
-import { getChildren, getPortalGuardian } from "@/lib/portal";
+import { getChildren } from "@/lib/portal";
+import { getOwnName } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 import { ChildPhonePanel } from "./child-phone-panel";
 import { ChildTabs } from "./child-tabs";
@@ -26,21 +27,15 @@ import {
  * figure opens its detail for that child, so there is nothing to select.
  */
 export async function ParentDashboard({ profile }: { profile: SessionProfile }) {
-  const [t, guardian, children] = await Promise.all([
+  const [t, own, children] = await Promise.all([
     getTranslations("dashboard"),
-    getPortalGuardian(profile),
+    getOwnName(profile),
     getChildren(profile),
   ]);
 
   return (
     <div className="flex flex-col gap-8">
-      <HomeHeader
-        name={
-          guardian
-            ? `${guardian.firstName} ${guardian.lastName}`
-            : (profile.email ?? "")
-        }
-      />
+      <HomeHeader name={own.name} />
       <HolidayNotice establishmentId={profile.establishmentId} />
 
       <section className="flex flex-col gap-4">

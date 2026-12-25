@@ -186,6 +186,15 @@
     }
   },
   "account": {
+    "displayName": {
+      "label": "Nom affiché",
+      "hint": "C'est ce nom que les autres voient dans l'application, par exemple dans la messagerie. Laissez vide pour utiliser votre adresse e-mail.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "saved": "Nom enregistré.",
+      "invalid": "Écrivez un nom de 2 à 60 caractères, sans symboles.",
+      "error": "Impossible d'enregistrer le nom. Veuillez réessayer."
+    },
     "title": "Mon profil",
     "photo": {
       "add": "Ajouter une photo",

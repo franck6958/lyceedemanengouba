@@ -13,6 +13,7 @@ import { schoolToday } from "@/lib/attendance";
 import type { SessionProfile } from "@/lib/auth/session";
 import { getUpcomingHolidays, holidayOn } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
+import { getOwnName } from "@/lib/user-name";
 import { getTeacherClasses, type TeacherClass } from "@/lib/teacher";
 import { getTeacherLessons, type TeacherLesson } from "@/lib/timetable";
 import {
@@ -56,7 +57,7 @@ export async function TeacherDashboard({
   if (!staff) {
     return (
       <div className="flex flex-col gap-8">
-        <HomeHeader name={profile.email ?? ""} action={t("messages")} />
+        <HomeHeader name={(await getOwnName(profile)).name} action={t("messages")} />
         <PortalEmpty message={t("noStaff")} />
       </div>
     );

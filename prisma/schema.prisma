@@ -328,6 +328,8 @@ model User {
   student             Student?      @relation(fields: [studentId], references: [id], onDelete: SetNull)
   guardianId          String?       @unique
   guardian            Guardian?     @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  /// Chosen by staff whose account has no record; a record's name wins.
+  displayName         String?
   preferredLocale     String        @default("fr")
   failedLoginAttempts Int           @default(0)
   lockedUntil         DateTime?

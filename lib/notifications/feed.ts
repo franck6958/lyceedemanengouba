@@ -4,9 +4,8 @@ import { ADMIN_ROLES, type SessionProfile } from "@/lib/auth/session";
 import {
   isUnread,
   messagePreview,
-  nameSelect,
-  userDisplayName,
 } from "@/lib/messaging";
+import { nameSelect, userDisplayName } from "@/lib/user-name";
 import type { NotificationEvent } from "@/lib/generated/prisma/client";
 import { getAnnouncementAudience } from "@/lib/portal";
 import type { Feed, FeedItem } from "./feed-types";

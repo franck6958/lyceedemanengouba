@@ -19,6 +19,7 @@ export default async function UsersSettingsPage() {
       select: {
         id: true,
         email: true,
+        displayName: true,
         role: true,
         sectionScope: true,
         lockedUntil: true,
@@ -82,6 +83,7 @@ export default async function UsersSettingsPage() {
       email: u.email,
       role: u.role,
       section_scope: u.sectionScope,
+      displayName: linked ? null : u.displayName,
       linkedName: linked ? `${linked.lastName} ${linked.firstName}` : null,
       locked: u.lockedUntil ? u.lockedUntil > now : false,
     };

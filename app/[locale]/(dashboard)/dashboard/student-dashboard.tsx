@@ -7,6 +7,7 @@ import type { SessionProfile } from "@/lib/auth/session";
 import { getUpcomingHolidays } from "@/lib/holidays";
 import { getPortalStudent } from "@/lib/portal";
 import { getClassLessons } from "@/lib/timetable";
+import { getOwnName } from "@/lib/user-name";
 import {
   HomeHeader,
   LatestAnnouncements,
@@ -30,7 +31,7 @@ export async function StudentDashboard({
   if (!student) {
     return (
       <div className="flex flex-col gap-8">
-        <HomeHeader name={profile.email ?? ""} />
+        <HomeHeader name={(await getOwnName(profile)).name} />
         <PortalEmpty message={t("noStudent")} />
       </div>
     );

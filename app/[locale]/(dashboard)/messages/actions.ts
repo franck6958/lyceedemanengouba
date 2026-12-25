@@ -7,9 +7,8 @@ import { requireActionProfile, type UserRole } from "@/lib/auth/session";
 import {
   assertRecipientsAllowed,
   markThreadRead,
-  nameSelect,
-  userDisplayName,
 } from "@/lib/messaging";
+import { nameSelect, userDisplayName } from "@/lib/user-name";
 import { pushToUsers } from "@/lib/notifications";
 import {
   createThreadSchema,

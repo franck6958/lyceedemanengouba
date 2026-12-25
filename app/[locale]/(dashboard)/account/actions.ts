@@ -1,15 +1,36 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { signIn } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getSessionProfile } from "@/lib/auth/session";
 import { serverPass } from "@/lib/auth/turnstile";
 import { logAudit } from "@/lib/audit";
+import { getOwnName } from "@/lib/user-name";
 import {
   changePasswordSchema,
+  displayNameSchema,
   type ChangePasswordValues,
 } from "@/lib/validation/account";
+
+export async function saveDisplayName(name: string) {
+  const profile = await getSessionProfile();
+  if (!profile) return { error: "unauthenticated" as const };
+  const parsed = displayNameSchema.safeParse(name);
+  if (!parsed.success) return { error: "invalid" as const };
+  if (!(await getOwnName(profile)).editable) {
+    return { error: "forbidden" as const };
+  }
+
+  await prisma.user.update({
+    where: { id: profile.id },
+    data: { displayName: parsed.data || null },
+  });
+  await logAudit(profile, "update", "user_display_name", profile.id);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
 
 export async function changePassword(values: ChangePasswordValues) {
   const profile = await getSessionProfile();

@@ -75,6 +75,8 @@ export type UserRow = {
   role: UserRole;
   section_scope: "FR" | "EN" | null;
   linkedName: string | null;
+  /** Chosen by a staff member without a record. */
+  displayName: string | null;
   locked: boolean;
 };
 
@@ -104,7 +106,7 @@ const ROLE_TONES: Record<UserRole, string> = {
 };
 
 function initials(user: UserRow) {
-  const words = (user.linkedName ?? user.email ?? "").split(/\s+/);
+  const words = (user.linkedName ?? user.displayName ?? user.email ?? "").split(/\s+/);
   return words
     .filter(Boolean)
     .slice(0, 2)
@@ -181,7 +183,7 @@ export function UsersManager({
     const words = fold(query).split(/\s+/).filter(Boolean);
     return users.filter((u) => {
       if (roleFilter !== ALL && u.role !== roleFilter) return false;
-      const text = fold(`${u.email ?? ""} ${u.linkedName ?? ""}`);
+      const text = fold(`${u.email ?? ""} ${u.linkedName ?? u.displayName ?? ""}`);
       return words.every((w) => text.includes(w));
     });
   }, [users, query, roleFilter]);
@@ -560,9 +562,9 @@ export function UsersManager({
                       </p>
                       {/* On a phone, the other columns fold under the e-mail. */}
                       <div className="md:hidden">
-                        {u.linkedName && (
+                        {(u.linkedName ?? u.displayName) && (
                           <p className="text-xs text-muted-foreground">
-                            {u.linkedName}
+                            {u.linkedName ?? u.displayName}
                           </p>
                         )}
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -578,6 +580,7 @@ export function UsersManager({
                 </TableCell>
                 <TableCell className="whitespace-normal wrap-anywhere max-md:hidden">
                   {u.linkedName ??
+                    u.displayName ??
                     (unlinked || (
                       <span className="text-muted-foreground">—</span>
                     ))}

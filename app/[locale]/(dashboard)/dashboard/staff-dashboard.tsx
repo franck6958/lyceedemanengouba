@@ -76,23 +76,14 @@ const TASKS: {
  */
 export async function StaffDashboard({
   profile,
-  fallbackName,
+  name,
 }: {
   profile: SessionProfile;
-  fallbackName: string;
+  name: string;
 }) {
-  const [t, tRoles, staff, year] = await Promise.all([
+  const [t, tRoles, year] = await Promise.all([
     getTranslations("dashboard.staff"),
     getTranslations("roles"),
-    profile.staffId
-      ? prisma.staff.findFirst({
-          where: {
-            id: profile.staffId,
-            establishmentId: profile.establishmentId,
-          },
-          select: { firstName: true, lastName: true },
-        })
-      : null,
     prisma.schoolYear.findFirst({
       where: { establishmentId: profile.establishmentId, isCurrent: true },
       select: { label: true, startDate: true },
@@ -102,7 +93,7 @@ export async function StaffDashboard({
   return (
     <div className="flex flex-col gap-8">
       <HomeHeader
-        name={staff ? `${staff.firstName} ${staff.lastName}` : fallbackName}
+        name={name}
         detail={[
           tRoles(profile.role),
           year ? t("year", { year: year.label }) : t("noYear"),

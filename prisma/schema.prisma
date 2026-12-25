@@ -209,6 +209,7 @@ model Class {
   grades           Grade[]
   absences         Absence[]
   attendance       AttendanceRecord[]
+  lessonRollCalls  LessonRollCall[]
   feeSchedules     FeeSchedule[]
   announcements    Announcement[]
   lessons          Lesson[]
@@ -237,6 +238,7 @@ model Subject {
   grades           Grade[]
   lessons          Lesson[]
   rollCalls        AttendanceRecord[]
+  lessonRollCalls  LessonRollCall[]
   lessonNotes      LessonNote[]
 
   @@unique([sectionId, nameFr])
@@ -281,6 +283,7 @@ model Student {
   remarks          ReportCardRemark[]
   absences         Absence[]
   attendance       AttendanceRecord[]
+  lessonAttendance LessonAttendance[]
   gateArrivals     GateArrival[]
   sanctions        Sanction[]
   payments         Payment[]
@@ -350,18 +353,20 @@ model Staff {
   photoUrl        String?
   createdAt       DateTime      @default(now())
 
-  assignments      StaffAssignment[]
-  userLink         User?
-  absencesRecorded Absence[]          @relation("AbsenceRecordedBy")
-  attendanceTaken  AttendanceRecord[] @relation("AttendanceRecordedBy")
-  sanctionsDecided Sanction[]         @relation("SanctionDecidedBy")
-  paymentsRecorded Payment[]          @relation("PaymentRecordedBy")
-  gradesEntered    Grade[]            @relation("GradeEnteredBy")
-  remarksAuthored  ReportCardRemark[] @relation("RemarkAuthor")
-  announcements    Announcement[]     @relation("AnnouncementAuthor")
-  lessons          Lesson[]           @relation("StaffLessons")
-  mainClasses      Class[]            @relation("ClassMainTeacher")
-  lessonNotes      LessonNote[]
+  assignments            StaffAssignment[]
+  userLink               User?
+  absencesRecorded       Absence[]          @relation("AbsenceRecordedBy")
+  attendanceTaken        AttendanceRecord[] @relation("AttendanceRecordedBy")
+  lessonRollCallsTaken   LessonRollCall[]   @relation("RollCallTakenBy")
+  lessonRollCallsPlanned LessonRollCall[]   @relation("RollCallTeacher")
+  sanctionsDecided       Sanction[]         @relation("SanctionDecidedBy")
+  paymentsRecorded       Payment[]          @relation("PaymentRecordedBy")
+  gradesEntered          Grade[]            @relation("GradeEnteredBy")
+  remarksAuthored        ReportCardRemark[] @relation("RemarkAuthor")
+  announcements          Announcement[]     @relation("AnnouncementAuthor")
+  lessons                Lesson[]           @relation("StaffLessons")
+  mainClasses            Class[]            @relation("ClassMainTeacher")
+  lessonNotes            LessonNote[]
 }
 
 model StaffAssignment {
@@ -844,6 +849,47 @@ model AttendanceRecord {
 
   @@unique([studentId, date])
   @@index([classId, date])
+}
+
+/// The roll call of one lesson. AttendanceRecord and Absence hold the day as a
+/// whole, worked out again from these each time one is saved.
+model LessonRollCall {
+  id            String   @id @default(cuid())
+  classId       String
+  class         Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  date          DateTime @db.Date
+  /// Copied from the timetable, which may change during the year.
+  startTime     String
+  endTime       String
+  subjectId     String?
+  subject       Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  teacherId     String?
+  teacher       Staff?   @relation("RollCallTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  /// The lesson was not given: someone else took the roll call.
+  teacherAbsent Boolean  @default(false)
+  takenById     String?
+  takenBy       Staff?   @relation("RollCallTakenBy", fields: [takenById], references: [id], onDelete: SetNull)
+  takenByRole   UserRole
+  takenAt       DateTime @default(now())
+
+  entries LessonAttendance[]
+
+  @@unique([classId, date, startTime])
+  @@index([teacherId, date])
+}
+
+model LessonAttendance {
+  rollCallId    String
+  rollCall      LessonRollCall @relation(fields: [rollCallId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  present       Boolean
+  late          Boolean        @default(false)
+  justified     Boolean        @default(false)
+  justification String?
+
+  @@id([rollCallId, studentId])
+  @@index([studentId])
 }
 
 /// First passage of a student at the gate each day. Kept apart from the roll

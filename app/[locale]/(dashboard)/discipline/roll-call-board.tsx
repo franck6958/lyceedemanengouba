@@ -15,7 +15,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-type ClassStatus = { id: string; name: string; done: boolean; absent: number };
+type ClassStatus = {
+  id: string;
+  name: string;
+  done: boolean;
+  absent: number;
+  /** Roll calls taken and expected that day. */
+  taken: number;
+  planned: number;
+};
 
 const addDays = (date: string, days: number) => {
   const d = new Date(date);
@@ -70,7 +78,8 @@ export function RollCallBoard({
   }, [typed, date, router]);
 
   const all = groups.flatMap((g) => g.classes);
-  const done = all.filter((c) => c.done).length;
+  const done = all.reduce((sum, c) => sum + c.taken, 0);
+  const planned = all.reduce((sum, c) => sum + c.planned, 0);
   const absent = all.reduce((sum, c) => sum + c.absent, 0);
 
   return (
@@ -87,7 +96,7 @@ export function RollCallBoard({
             })}
           </p>
           <p role="status" className="text-sm text-muted-foreground">
-            {t("progress", { done, total: all.length })}
+            {t("progress", { done, total: planned })}
             {done > 0 && ` · ${t("absent", { count: absent })}`}
           </p>
         </div>
@@ -165,9 +174,17 @@ export function RollCallBoard({
                         {c.name}
                       </span>
                       <span className="block text-xs text-muted-foreground">
-                        {c.done
+                        {c.taken > 0
                           ? t("absent", { count: c.absent })
                           : t("notDone")}
+                        {c.planned > 1 && (
+                          <span className="block">
+                            {t("lessonsCalled", {
+                              taken: c.taken,
+                              planned: c.planned,
+                            })}
+                          </span>
+                        )}
                       </span>
                     </span>
                   </Link>

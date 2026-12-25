@@ -1,5 +1,6 @@
 import "server-only";
 import { schoolToday } from "@/lib/attendance";
+import { mergeLessons } from "@/lib/day-attendance";
 import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 
@@ -34,7 +35,8 @@ export async function getTeacherClasses(staffId: string) {
     c.staffAssignments.map((a) => a.subject.id)
   );
 
-  const [terms, grades, rollCalls] = await Promise.all([
+  const day = new Date(schoolToday());
+  const [terms, grades, rollCalls, ownLessons, lessonCalls] = await Promise.all([
     prisma.term.findMany({
       where: {
         schoolYear: { isCurrent: true },
@@ -63,8 +65,28 @@ export async function getTeacherClasses(staffId: string) {
     }),
     prisma.attendanceRecord.groupBy({
       by: ["classId", "present"],
-      where: { classId: { in: classIds }, date: new Date(schoolToday()) },
+      where: { classId: { in: classIds }, date: day },
       _count: true,
+    }),
+    prisma.lesson.findMany({
+      where: { staffId, classId: { in: classIds }, dayOfWeek: day.getUTCDay() },
+      select: {
+        classId: true,
+        startTime: true,
+        endTime: true,
+        subjectId: true,
+        staffId: true,
+      },
+    }),
+    prisma.lessonRollCall.findMany({
+      where: { classId: { in: classIds }, date: day },
+      select: {
+        classId: true,
+        startTime: true,
+        endTime: true,
+        _count: { select: { entries: { where: { present: false } } } },
+      },
+      orderBy: { startTime: "asc" },
     }),
   ]);
 
@@ -78,16 +100,30 @@ export async function getTeacherClasses(staffId: string) {
       .filter((t) => t.sectionId === c.sectionId)
       .flatMap((t) => t.sequences);
     const calls = rollCalls.filter((r) => r.classId === c.id);
+    const byLesson = lessonCalls.filter((r) => r.classId === c.id);
+    // With a roll call per lesson, a teacher only answers for their own.
+    const own = mergeLessons(ownLessons.filter((l) => l.classId === c.id)).map(
+      (l) => l.startTime
+    );
+    const ownCalls = byLesson.filter((r) => own.includes(r.startTime));
+    const waiting = byLesson.length > 0 && ownCalls.length < own.length;
 
     return {
       id: c.id,
       name: c.name,
       students,
       isMainTeacher: c.mainTeacherId === staffId,
+      /** Lessons called today, whoever gives them. */
+      lessonCalls: byLesson.map(({ startTime, endTime }) => ({
+        startTime,
+        endTime,
+      })),
       rollCall:
-        calls.length === 0
+        calls.length === 0 || waiting
           ? null
-          : { absent: calls.find((r) => !r.present)?._count ?? 0 },
+          : ownCalls.length > 0
+            ? { absent: ownCalls.at(-1)!._count.entries }
+            : { absent: calls.find((r) => !r.present)?._count ?? 0 },
       subjects: c.staffAssignments.map(({ subject }) => {
         const progress = sequences.map((sequence) => ({
           ...sequence,

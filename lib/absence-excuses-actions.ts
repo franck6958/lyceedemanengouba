@@ -164,6 +164,16 @@ export async function answerExcuse(values: z.infer<typeof answerSchema>) {
         where: { ...scope, justified: false },
         data: { justified: true, justification: excuse.reason },
       });
+      // The day is worked out from these at the next roll call.
+      await tx.lessonAttendance.updateMany({
+        where: {
+          studentId,
+          present: false,
+          justified: false,
+          rollCall: { date: scope.date },
+        },
+        data: { justified: true, justification: excuse.reason },
+      });
     }
     await tx.notification.createMany({
       data: student.guardians.map(({ guardianId, guardian }) => {

@@ -766,7 +766,7 @@
   },
   "discipline": {
     "title": "Student life",
-    "subtitle": "Each class's roll call, day by day, and sanctions.",
+    "subtitle": "The roll call of each lesson, day by day, and sanctions.",
     "rollCall": "Roll call",
     "noClass": "No class for the current school year.",
     "noClassTeacher": "No class is assigned to you this year. The administration can assign one from your staff record.",
@@ -804,7 +804,8 @@
       "invalid": "The roll call contains an error. Reload the page.",
       "notAssigned": "You are not assigned to this class.",
       "studentsChanged": "The list of students has changed. Reload the page.",
-      "unknown": "The roll call could not be saved. Please try again."
+      "unknown": "The roll call could not be saved. Please try again.",
+      "lessonChanged": "The timetable or this day's roll call has changed. Reload the page."
     },
     "sanctionPages": "Pages of sanctions",
     "gate": "Scan at the gate",
@@ -836,7 +837,14 @@
         "answered": "Someone has already answered. Reload the page.",
         "invalid": "The answer could not be saved. Please try again."
       }
-    }
+    },
+    "lessons": "Lessons of the day",
+    "lesson": "Lesson",
+    "lessonsCalled": "{taken} / {planned} lessons",
+    "teacherAbsent": "{name} is absent: I am taking the roll call instead",
+    "teacherWasAbsent": "Teacher absent, roll call taken",
+    "missedBefore": "Absent from the previous lesson",
+    "parentsNotifiedLesson": "Parents are told at the first roll call of the day, then only when something changes for their child: a missed lesson, a lateness or a return to class."
   },
   "holidays": {
     "past": "Over",
@@ -1150,7 +1158,9 @@
     "editDetails": "Edit the details",
     "editGuardian": "Edit the parent",
     "guardianUpdated": "Parent updated.",
-    "makePrimary": "Make this the main contact"
+    "makePrimary": "Make this the main contact",
+    "missedLessons": "Missed lessons",
+    "missedLessonsHint": "On days when the student attended other lessons."
   },
   "staff": {
     "name": "Name",

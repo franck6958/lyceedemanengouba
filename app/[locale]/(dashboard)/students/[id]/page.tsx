@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, FileText } from "lucide-react";
 import { StudentPhoto } from "@/components/child-links";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -99,6 +99,8 @@ export default async function StudentDetailPage({
     fees,
     classes,
     lates,
+    missed,
+    locale,
   ] = await Promise.all([
     getTranslations("students"),
     getTranslations("studentRecord"),
@@ -140,6 +142,30 @@ export default async function StudentDetailPage({
         })
       : [],
     getLateTotals(id),
+    prisma.lessonAttendance.findMany({
+      where: {
+        studentId: id,
+        present: false,
+        rollCall: { class: { schoolYear: { isCurrent: true } } },
+      },
+      select: {
+        justified: true,
+        rollCall: {
+          select: {
+            id: true,
+            date: true,
+            startTime: true,
+            endTime: true,
+            subject: { select: { nameFr: true, nameEn: true } },
+          },
+        },
+      },
+      orderBy: [
+        { rollCall: { date: "desc" } },
+        { rollCall: { startTime: "desc" } },
+      ],
+    }),
+    getLocale(),
   ]);
 
   const latest = enrollments[0];
@@ -202,6 +228,18 @@ export default async function StudentDetailPage({
     photoVersion === null || canViewClassCards(profile, klass)
       ? studentPhotoUrl({ id, gender: student.gender, photoVersion })
       : null;
+  // Whole days are listed as absences already.
+  const absentDays = new Set(absences.map((a) => a.date.getTime()));
+  const missedLessons = missed
+    .filter((l) => !absentDays.has(l.rollCall.date.getTime()))
+    .slice(0, 20)
+    .map(({ justified, rollCall: { id, date, startTime, endTime, subject } }) => ({
+      id,
+      date,
+      hours: `${startTime} – ${endTime}`,
+      subject: subject && (locale === "en" ? subject.nameEn : subject.nameFr),
+      justified,
+    }));
   const unjustified = absences.filter((a) => !a.justified).length;
   const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
   const details = [
@@ -448,6 +486,7 @@ export default async function StudentDetailPage({
               absences={absences}
               sanctions={sanctions}
               lates={lates}
+              missedLessons={missedLessons}
               canManage={["super_admin", "direction", "censeur"].includes(
                 profile.role
               )}

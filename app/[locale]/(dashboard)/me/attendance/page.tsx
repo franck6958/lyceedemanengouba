@@ -19,6 +19,7 @@ import { getLateTotals } from "@/lib/lateness";
 import { LateTerms } from "@/components/late-terms";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
+import { LessonList } from "./lesson-list";
 import { ExcuseDialog } from "./excuse-dialog";
 
 /** Latest roll calls listed; absences are all listed apart. */
@@ -80,6 +81,30 @@ export default async function MyAttendancePage({
       getExcusesByDay(active.id),
     ]);
   const day = (date: Date) => date.toISOString().slice(0, 10);
+  // Lesson by lesson, for the days listed.
+  const lessons =
+    rollCalls.length === 0
+      ? []
+      : await prisma.lessonAttendance.findMany({
+          where: {
+            studentId: active.id,
+            rollCall: { date: { in: rollCalls.map((r) => r.date) } },
+          },
+          select: {
+            present: true,
+            late: true,
+            rollCall: {
+              select: {
+                id: true,
+                date: true,
+                startTime: true,
+                endTime: true,
+                subject: { select: { nameFr: true, nameEn: true } },
+              },
+            },
+          },
+          orderBy: { rollCall: { startTime: "asc" } },
+        });
   // Days still to be explained: neither justified nor waiting for an answer.
   const toExplain = absences
     .filter(
@@ -184,9 +209,9 @@ export default async function MyAttendancePage({
                   {rollCalls.map((r) => (
                     <li
                       key={r.id}
-                      className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                      className="flex flex-wrap items-center justify-between gap-x-4 py-3.5 first:pt-0 last:pb-0"
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold first-letter:uppercase">
                           {longDate(r.date)}
                         </p>
@@ -228,6 +253,24 @@ export default async function MyAttendancePage({
                               : "attendance.absent",
                         )}
                       </Badge>
+                      <LessonList
+                        lessons={lessons
+                          .filter((l) => day(l.rollCall.date) === day(r.date))
+                          .map(({ present, late, rollCall }) => ({
+                            id: rollCall.id,
+                            hours: `${rollCall.startTime} – ${rollCall.endTime}`,
+                            subject: rollCall.subject
+                              ? locale === "en"
+                                ? rollCall.subject.nameEn
+                                : rollCall.subject.nameFr
+                              : null,
+                            status: !present
+                              ? "absent"
+                              : late
+                                ? "late"
+                                : "present",
+                          }))}
+                      />
                     </li>
                   ))}
                 </ul>

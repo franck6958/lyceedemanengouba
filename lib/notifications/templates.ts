@@ -22,6 +22,12 @@ type RollCallContext = {
   /** At the school: "2026-12-24" and "08:15". */
   takenOn: string;
   takenAt: string;
+  /** Left out when the roll call is for the whole day. */
+  lesson?: {
+    startTime: string;
+    endTime: string;
+    subject: { nameFr: string; nameEn: string } | null;
+  };
 };
 
 const STAFF_ROLES: Partial<Record<UserRole, { fr: string; en: string }>> = {
@@ -35,26 +41,35 @@ const STAFF_ROLES: Partial<Record<UserRole, { fr: string; en: string }>> = {
 /** When the roll call was taken, by whom, and for which subject or position. */
 function rollCallDetails(
   locale: NotificationLocale,
-  { takenBy, takenOn, takenAt, date }: RollCallContext
+  { takenBy, takenOn, takenAt, date, lesson }: RollCallContext
 ): string {
   const { name, role, position, subject } = takenBy;
   // A roll call entered for another day also says which day it was entered.
   const late = takenOn !== date;
   const held =
     (role !== "enseignant" && position) || STAFF_ROLES[role]?.[locale] || role;
+  const hours = lesson && `${lesson.startTime} - ${lesson.endTime}`;
+  // The subject is already in the line of the lesson.
+  const showPosition = !lesson || role !== "enseignant";
   if (locale === "en") {
     return [
+      lesson &&
+        `Lesson: ${lesson.subject ? `${lesson.subject.nameEn} (${hours})` : hours}`,
       `Roll call taken at: ${takenAt}${late ? ` on ${shortDate(takenOn)}` : ""}`,
       name && `Taken by: ${name}`,
-      subject ? `Subject: ${subject.nameEn}` : `Position: ${held}`,
+      showPosition &&
+        (subject ? `Subject: ${subject.nameEn}` : `Position: ${held}`),
     ]
       .filter(Boolean)
       .join("\n");
   }
   return [
+    lesson &&
+      `Cours : ${lesson.subject ? `${lesson.subject.nameFr} (${hours})` : hours}`,
     `Heure de l'appel : ${takenAt}${late ? ` (le ${shortDate(takenOn)})` : ""}`,
     name && `Appel fait par : ${name}`,
-    subject ? `Matière : ${subject.nameFr}` : `Fonction : ${held}`,
+    showPosition &&
+      (subject ? `Matière : ${subject.nameFr}` : `Fonction : ${held}`),
   ]
     .filter(Boolean)
     .join("\n");

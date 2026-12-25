@@ -14,6 +14,10 @@ export const absencesBatchSchema = z.object({
   date: z.iso.date(),
   /** Only asked from teachers with several subjects in the class. */
   subject_id: z.string().optional(),
+  /** Start of the lesson; left out when the day has a single roll call. */
+  at: z.iso.time({ precision: -1 }).optional(),
+  /** The lesson was not given, someone else takes the roll call. */
+  teacher_absent: z.boolean().default(false),
   entries: z.array(absenceEntrySchema),
 });
 export type AbsencesBatchValues = z.input<typeof absencesBatchSchema>;

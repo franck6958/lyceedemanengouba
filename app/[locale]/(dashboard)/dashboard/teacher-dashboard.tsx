@@ -137,7 +137,7 @@ export async function TeacherDashboard({
   );
 }
 
-/** One roll call a day covers the class, whatever the lesson. */
+/** To the roll call of this lesson. */
 async function RollCallLink({
   lesson,
   classes,
@@ -151,18 +151,24 @@ async function RollCallLink({
     (c) => c.id === lesson.classId && c.subjects.length > 0
   );
   if (!klass) return null;
-  const Icon = klass.rollCall ? CircleCheck : ClipboardCheck;
+  const done =
+    klass.lessonCalls.length > 0
+      ? klass.lessonCalls.some(
+          (c) => c.startTime <= lesson.startTime && lesson.startTime < c.endTime
+        )
+      : !!klass.rollCall;
+  const Icon = done ? CircleCheck : ClipboardCheck;
   return (
     <Button
       asChild
       size="sm"
-      variant={klass.rollCall ? "ghost" : "outline"}
+      variant={done ? "ghost" : "outline"}
     >
-      <Link href={rollCallHref(klass.id)}>
+      <Link href={`${rollCallHref(klass.id)}?at=${lesson.startTime}`}>
         <LinkPending>
           <Icon className="size-4" />
         </LinkPending>
-        {t(klass.rollCall ? "rollCallDone" : "takeRollCall")}
+        {t(done ? "rollCallDone" : "takeRollCall")}
       </Link>
     </Button>
   );

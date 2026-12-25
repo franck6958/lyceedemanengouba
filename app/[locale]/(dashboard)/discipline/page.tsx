@@ -4,7 +4,8 @@ import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { rollCallClassFilter, schoolToday } from "@/lib/attendance";
+import { rollCallClassFilter, schoolTime, schoolToday } from "@/lib/attendance";
+import { rollCallProgress } from "@/lib/day-attendance";
 import { COUNCIL_ROLES, requireRole } from "@/lib/auth/session";
 import { countArrivals, GATE_ROLES } from "@/lib/gate";
 import { holidayName } from "@/lib/holidays";
@@ -63,6 +64,22 @@ export default async function DisciplinePage({
               absences: { where: { date: day } },
             },
           },
+          lessons: {
+            where: { dayOfWeek: day.getUTCDay() },
+            select: {
+              startTime: true,
+              endTime: true,
+              subjectId: true,
+              staffId: true,
+            },
+          },
+          lessonRollCalls: {
+            where: { date: day },
+            select: {
+              startTime: true,
+              entries: { where: { present: false }, select: { studentId: true } },
+            },
+          },
         },
         orderBy: { name: "asc" },
       }),
@@ -98,13 +115,28 @@ export default async function DisciplinePage({
       label: tSections(code),
       classes: classes
         .filter((c) => c.section.code === code)
-        .map(({ id, name, _count }) => ({
-          id,
-          name,
+        .map(({ id, name, _count, lessons, lessonRollCalls }) => {
           // Days before roll calls were recorded only have their absences.
-          done: _count.attendance > 0 || _count.absences > 0,
-          absent: _count.absences,
-        })),
+          const recorded = _count.attendance > 0 || _count.absences > 0;
+          return {
+            id,
+            name,
+            ...rollCallProgress({
+              lessons: holiday ? [] : lessons,
+              calls: lessonRollCalls.map((c) => c.startTime),
+              recorded,
+              now: date === today ? schoolTime(new Date()) : null,
+            }),
+            absent:
+              lessonRollCalls.length > 0
+                ? new Set(
+                    lessonRollCalls.flatMap((c) =>
+                      c.entries.map((e) => e.studentId)
+                    )
+                  ).size
+                : _count.absences,
+          };
+        }),
     }))
     .filter((group) => group.classes.length > 0);
 

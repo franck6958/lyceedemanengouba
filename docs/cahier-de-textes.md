@@ -1,6 +1,6 @@
 # Cahier de textes : cadrage
 
-État au 25 décembre 2026. Livrables 1 et 2. Rien n'est encore codé : le livrable 4 attend la validation des maquettes.
+État au 25 décembre 2026. Livrables 1 et 2. L'appel à chaque cours est codé. Le reste du livrable 4 attend la validation des maquettes.
 
 **À VALIDER** signale un point à confirmer auprès du MINESEC ou de l'établissement.
 
@@ -26,11 +26,20 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 | Signature | Acte daté, lié au compte connecté. Sa valeur administrative est **À VALIDER**. |
 | Effectif et absents | Copiés dans la séance au moment de la signature, pour rester exacts si la classe change ensuite. |
 
-### Questions bloquantes
+### Décisions prises le 25 décembre 2026
 
-1. **Technique** : confirmez-vous l'extension de l'application Next.js existante ?
-2. **Correction d'une séance visée** : l'enseignant propose, le censeur accepte. L'ancienne version reste affichée jusqu'à l'accord. Est-ce la règle de l'établissement ?
-3. **Absents** : l'appel actuel est fait une fois par jour, pas à chaque cours. Le nombre d'absents est donc prérempli depuis l'appel du jour et l'enseignant le corrige. Est-ce suffisant, ou faut-il un appel nominatif par séance ?
+1. **Technique** : l'application Next.js existante est étendue.
+2. **Correction d'une séance visée** : l'enseignant propose, le censeur accepte. L'ancienne version reste affichée jusqu'à l'accord.
+3. **Absents** : un appel nominatif à chaque cours, fait même quand l'enseignant est absent (voir ci-dessous).
+
+### L'appel à chaque cours
+
+- Un appel par cours de l'emploi du temps. Deux périodes qui se suivent, même matière et même enseignant, forment un seul cours.
+- L'enseignant fait l'appel. S'il est absent, la surveillance, l'administration ou un autre enseignant de la classe le fait et coche « absent ».
+- Une classe sans emploi du temps ce jour-là garde un seul appel pour la journée.
+- La journée est calculée à partir des cours : absent s'il manque à tous les cours appelés, en retard s'il a manqué le premier ou est arrivé en retard à l'un d'eux. Bulletins, alertes et justifications utilisent cette journée. **À VALIDER** par l'établissement.
+- Les parents sont prévenus au premier appel, puis seulement quand la situation de leur enfant change.
+- Tables : `LessonRollCall` et `LessonAttendance`. L'effectif et les absents d'une séance viendront de là.
 
 ### Questions non bloquantes, avec valeur par défaut
 

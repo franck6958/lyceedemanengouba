@@ -450,7 +450,8 @@
       "noParent": "Aucun parent de cette classe n’a encore de compte.",
       "error": "L’envoi a échoué. Réessayez."
     },
-    "council": "Conseil de classe"
+    "council": "Conseil de classe",
+    "honourRoll": "Tableau d'honneur"
   },
   "import": {
     "title": "Import de données",
@@ -2093,5 +2094,35 @@
       "requests": "{count, plural, one {# demande de compte à traiter} other {# demandes de compte à traiter}}"
     },
     "eventsTitle": "Aujourd'hui au calendrier"
+  },
+  "honourRoll": {
+    "title": "Tableau d'honneur",
+    "terms": "Périodes",
+    "print": "{count, plural, one {Imprimer l''affiche (# élève)} other {Imprimer l''affiche (# élèves)}}",
+    "emptyTitle": "Aucun élève distingué",
+    "emptyText": "La liste se remplit quand le conseil de classe coche Tableau d'honneur, Encouragements ou Félicitations.",
+    "missingConsent": "{count, plural, one {# élève n''est pas sur l''affiche : l''accord de ses parents manque. Ils peuvent le donner depuis « Mes enfants », ou sur papier.} other {# élèves ne sont pas sur l''affiche : l''accord de leurs parents manque. Ils peuvent le donner depuis « Mes enfants », ou sur papier.}}",
+    "distinctions": {
+      "congratulations": "Félicitations",
+      "encouragements": "Encouragements",
+      "honourRoll": "Tableau d'honneur"
+    },
+    "waiting": "Pas de réponse",
+    "consented": "Accord donné",
+    "notConsented": "Refusé",
+    "paper": "Accord reçu sur papier",
+    "paperTitle": "Accord des parents de {name} ?",
+    "paperText": "Confirmez seulement si vous avez leur accord écrit : son nom et sa photo seront sur l'affiche. Cette confirmation est gardée dans le journal d'audit.",
+    "paperConfirm": "J'ai leur accord",
+    "consentTitle": "Tableau d'honneur",
+    "consentAsk": "Acceptez-vous que son nom et sa photo soient affichés au lycée s'il ou elle est au tableau d'honneur ?",
+    "consentGiven": "Vous acceptez que son nom et sa photo soient affichés au lycée.",
+    "consentRefused": "Son nom et sa photo ne seront pas affichés.",
+    "accept": "J'accepte",
+    "refuse": "Je refuse",
+    "withdraw": "Retirer mon accord",
+    "accepted": "Accord enregistré.",
+    "refused": "C'est noté : rien ne sera affiché.",
+    "error": "Action impossible. Veuillez réessayer."
   }
 }

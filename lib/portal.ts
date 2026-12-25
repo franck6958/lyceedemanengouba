@@ -159,6 +159,7 @@ export async function getChildren(profile: SessionProfile) {
           lastName: true,
           matricule: true,
           dob: true,
+          posterConsent: true,
           ...withPhoto,
           enrollments: {
             where: { schoolYear: { isCurrent: true } },

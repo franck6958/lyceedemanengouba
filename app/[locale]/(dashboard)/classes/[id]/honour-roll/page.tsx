@@ -1,0 +1,141 @@
+import { notFound } from "next/navigation";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { ArrowLeft, FileText, Trophy } from "lucide-react";
+import { ChildAvatar } from "@/components/child-links";
+import { EmptyState } from "@/components/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { INTERNAL_ROLES, requireRole } from "@/lib/auth/session";
+import {
+  canPrintClassReportCards,
+  getPrintableTerms,
+} from "@/lib/class-report-cards";
+import { getHonourRoll } from "@/lib/honour-roll";
+import { prisma } from "@/lib/prisma";
+import { cn } from "@/lib/utils";
+import { PaperConsent } from "./paper-consent";
+
+/** The students a class council distinguished, and who may be on the poster. */
+export default async function HonourRollPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ term?: string }>;
+}) {
+  const profile = await requireRole(...INTERNAL_ROLES);
+  const [{ id }, { term: termId }, t, format] = await Promise.all([
+    params,
+    searchParams,
+    getTranslations("honourRoll"),
+    getFormatter(),
+  ]);
+  const klass = await prisma.class.findFirst({
+    where: { id, establishmentId: profile.establishmentId },
+  });
+  if (!klass || !canPrintClassReportCards(profile, klass)) notFound();
+  const terms = await getPrintableTerms(klass);
+  const term = termId ? terms.find((x) => x.id === termId) : terms.at(-1);
+  if (!term) notFound();
+
+  const students = await getHonourRoll(id, term.id);
+  const shown = students.filter((s) => s.posterConsent).length;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href={`/classes/${id}`}
+          className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand-ink hover:underline"
+        >
+          <ArrowLeft aria-hidden className="size-4" />
+          {klass.name}
+        </Link>
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-grad-soft p-6">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {t("title")}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {klass.name} · {term.name}
+            </p>
+          </div>
+          {shown > 0 && (
+            <Button asChild>
+              <a
+                href={`/classes/${id}/honour-roll/poster?term=${term.id}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <FileText />
+                {t("print", { count: shown })}
+              </a>
+            </Button>
+          )}
+        </section>
+      </div>
+
+      {terms.length > 1 && (
+        <nav aria-label={t("terms")} className="flex flex-wrap gap-2">
+          {terms.map((x) => (
+            <Link
+              key={x.id}
+              href={`/classes/${id}/honour-roll?term=${x.id}`}
+              aria-current={x.id === term.id ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center rounded-xl border bg-card px-4 text-sm font-semibold transition-colors",
+                x.id === term.id
+                  ? "border-transparent bg-brand-soft text-brand-ink"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {x.name}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {students.length === 0 ? (
+        <EmptyState
+          icon={Trophy}
+          title={t("emptyTitle")}
+          text={t("emptyText")}
+        />
+      ) : (
+        <>
+          {shown < students.length && (
+            <p className="rounded-2xl border bg-card px-5 py-4 text-sm shadow-sm">
+              {t("missingConsent", { count: students.length - shown })}
+            </p>
+          )}
+          <ul className="divide-y rounded-2xl border bg-card shadow-sm">
+            {students.map((s, i) => (
+              <li
+                key={s.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-6"
+              >
+                <ChildAvatar child={s} tone={i} />
+                <div className="min-w-0 flex-1 basis-44">
+                  <p className="font-semibold wrap-break-word">
+                    {s.lastName} {s.firstName}
+                  </p>
+                  <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                    <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
+                    {s.average !== null &&
+                      `${format.number(s.average, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / 20`}
+                  </p>
+                </div>
+                <PaperConsent
+                  studentId={s.id}
+                  name={`${s.lastName} ${s.firstName}`}
+                  consent={s.posterConsent}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}

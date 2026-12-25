@@ -450,7 +450,8 @@
       "noParent": "No parent of this class has an account yet.",
       "error": "Sending failed. Please try again."
     },
-    "council": "Class council"
+    "council": "Class council",
+    "honourRoll": "Honour roll"
   },
   "import": {
     "title": "Data import",
@@ -2093,5 +2094,35 @@
       "requests": "{count, plural, one {# account request to handle} other {# account requests to handle}}"
     },
     "eventsTitle": "Today in the calendar"
+  },
+  "honourRoll": {
+    "title": "Honour roll",
+    "terms": "Terms",
+    "print": "{count, plural, one {Print the poster (# student)} other {Print the poster (# students)}}",
+    "emptyTitle": "No student distinguished",
+    "emptyText": "The list fills up when the class council ticks Honour roll, Encouragements or Congratulations.",
+    "missingConsent": "{count, plural, one {# student is not on the poster: their parents'' agreement is missing. They can give it from “My children”, or on paper.} other {# students are not on the poster: their parents'' agreement is missing. They can give it from “My children”, or on paper.}}",
+    "distinctions": {
+      "congratulations": "Congratulations",
+      "encouragements": "Encouragements",
+      "honourRoll": "Honour roll"
+    },
+    "waiting": "No answer yet",
+    "consented": "Agreed",
+    "notConsented": "Refused",
+    "paper": "Agreement received on paper",
+    "paperTitle": "Agreement of {name}'s parents?",
+    "paperText": "Confirm only if you have their written agreement: the name and photo will be on the poster. This confirmation is kept in the audit log.",
+    "paperConfirm": "I have their agreement",
+    "consentTitle": "Honour roll",
+    "consentAsk": "Do you agree to their name and photo being posted at school if they are on the honour roll?",
+    "consentGiven": "You agree to their name and photo being posted at school.",
+    "consentRefused": "Their name and photo will not be posted.",
+    "accept": "I agree",
+    "refuse": "I refuse",
+    "withdraw": "Withdraw my agreement",
+    "accepted": "Agreement recorded.",
+    "refused": "Noted: nothing will be posted.",
+    "error": "This could not be done. Please try again."
   }
 }

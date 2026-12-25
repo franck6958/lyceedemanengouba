@@ -252,6 +252,10 @@ model Student {
   /// As printed on the school card.
   fatherName      String?
   motherName      String?
+  /// Parents' agreement to show name and photo on the roll of honour posted at
+  /// school; null until they answer, and then nothing is shown.
+  posterConsent   Boolean?
+  posterConsentAt DateTime?
   createdAt       DateTime      @default(now())
 
   photo            StudentPhoto?

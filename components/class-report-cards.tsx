@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { FileText, Presentation } from "lucide-react";
+import { FileText, Presentation, Trophy } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
   Card,
@@ -72,6 +72,14 @@ export async function ClassReportCards({
                       {t("council")}
                     </Link>
                   )}
+                  <Link
+                    href={`/classes/${klass.id}/honour-roll?term=${term.id}`}
+                    aria-label={`${t("honourRoll")} : ${term.name}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/65 bg-card px-4 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft dark:bg-transparent"
+                  >
+                    <Trophy aria-hidden className="size-4" />
+                    {t("honourRoll")}
+                  </Link>
                   <a
                     href={`/classes/${klass.id}/report-cards?termId=${term.id}`}
                     target="_blank"

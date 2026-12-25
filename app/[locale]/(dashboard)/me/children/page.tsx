@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ChildAvatar } from "@/components/child-links";
+import { PosterConsent } from "@/components/poster-consent";
 import { PortalEmpty } from "@/components/portal-empty";
 import { Badge } from "@/components/ui/badge";
 import { requireRole } from "@/lib/auth/session";
@@ -116,6 +117,8 @@ export default async function MyChildrenPage() {
                   </div>
                 ))}
               </dl>
+
+              <PosterConsent studentId={child.id} consent={child.posterConsent} />
             </div>
           </article>
         );

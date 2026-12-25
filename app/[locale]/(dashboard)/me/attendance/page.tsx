@@ -1,6 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import {
   CalendarX,
+  Clock,
   CircleAlert,
   CircleCheck,
   Gavel,
@@ -13,6 +14,8 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { getAbsenceHours, resolvePortalContext } from "@/lib/portal";
 import { cn } from "@/lib/utils";
+import { getLateTotals } from "@/lib/lateness";
+import { LateTerms } from "@/components/late-terms";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
 
@@ -37,7 +40,7 @@ export default async function MyAttendancePage({
 
   if (!active) return <PortalEmpty message={t("noChildren")} />;
 
-  const [absences, sanctions, hours, rollCalls, arrivals] = await Promise.all([
+  const [absences, sanctions, hours, rollCalls, arrivals, lates] = await Promise.all([
     prisma.absence.findMany({
       where: { studentId: active.id },
       orderBy: { date: "desc" },
@@ -55,6 +58,7 @@ export default async function MyAttendancePage({
         id: true,
         date: true,
         present: true,
+        late: true,
         recordedAt: true,
         recordedByRole: true,
         recordedBy: {
@@ -69,6 +73,7 @@ export default async function MyAttendancePage({
       take: MAX_ARRIVALS,
       select: { id: true, date: true, arrivedAt: true },
     }),
+    getLateTotals(active.id),
   ]);
   const unjustified = absences.filter((a) => !a.justified).length;
 
@@ -103,12 +108,11 @@ export default async function MyAttendancePage({
         active={active}
       />
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Figure
           icon={CalendarX}
           label={t("attendance.absences")}
           value={absences.length}
-          className="col-span-2 sm:col-span-1"
         />
         <Figure
           icon={CircleAlert}
@@ -119,6 +123,11 @@ export default async function MyAttendancePage({
           )}
           value={unjustified}
           alert={unjustified > 0}
+        />
+        <Figure
+          icon={Clock}
+          label={t("attendance.lates")}
+          value={lates.total}
         />
         <Figure
           icon={Gavel}
@@ -194,10 +203,19 @@ export default async function MyAttendancePage({
                         variant={r.present ? "default" : "destructive"}
                         className={cn(
                           "shrink-0 px-3 py-1",
-                          r.present && "bg-success/10 text-success"
+                          r.present &&
+                            (r.late
+                              ? "bg-warning/10 text-warning"
+                              : "bg-success/10 text-success")
                         )}
                       >
-                        {t(r.present ? "attendance.present" : "attendance.absent")}
+                        {t(
+                          r.late
+                            ? "attendance.late"
+                            : r.present
+                              ? "attendance.present"
+                              : "attendance.absent"
+                        )}
                       </Badge>
                     </li>
                   ))}
@@ -251,6 +269,16 @@ export default async function MyAttendancePage({
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
+          {lates.total > 0 && lates.terms && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("attendance.latesByTerm")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <LateTerms terms={lates.terms} />
+              </CardContent>
+            </Card>
+          )}
           {hours.length > 0 && (
             <Card>
               <CardHeader>

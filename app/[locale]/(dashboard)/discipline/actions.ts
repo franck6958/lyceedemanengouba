@@ -15,6 +15,7 @@ import {
 import {
   notifyStudentGuardians,
   absenceTemplate,
+  latenessTemplate,
   presenceTemplate,
   type NotificationLocale,
 } from "@/lib/notifications";
@@ -26,7 +27,11 @@ import {
   type SanctionValues,
 } from "@/lib/validation/discipline";
 
-type Change = { entry: AbsenceEntryValues; wasAbsent: boolean };
+type Change = {
+  entry: AbsenceEntryValues;
+  wasAbsent: boolean;
+  wasLate: boolean;
+};
 
 export async function saveAbsences(values: AbsencesBatchValues) {
   const profile = await requireActionProfile(
@@ -39,7 +44,12 @@ export async function saveAbsences(values: AbsencesBatchValues) {
   const parsed = absencesBatchSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
-  const { class_id: classId, date: dateText, entries } = parsed.data;
+  const { class_id: classId, date: dateText } = parsed.data;
+  // Nobody is both absent and late.
+  const entries = parsed.data.entries.map((e) => ({
+    ...e,
+    late: e.late && !e.absent,
+  }));
   const date = new Date(dateText);
 
   const klass = await findRollCallClass(profile, classId);
@@ -108,7 +118,16 @@ export async function saveAbsences(values: AbsencesBatchValues) {
           ...context,
           justified: change.entry.justified,
         })
-      : presenceTemplate(locale, { ...context, corrected: change.wasAbsent });
+      : change.entry.late
+        ? latenessTemplate(locale, { ...context, corrected: change.wasAbsent })
+        : presenceTemplate(locale, {
+            ...context,
+            corrected: change.wasAbsent
+              ? "absence"
+              : change.wasLate
+                ? "lateness"
+                : null,
+          });
   };
 
   let toNotify: Change[] = [];
@@ -135,6 +154,7 @@ export async function saveAbsences(values: AbsencesBatchValues) {
           const absence = absenceOf.get(e.student_id);
           return (
             recordOf.get(e.student_id)?.present !== !e.absent ||
+            recordOf.get(e.student_id)?.late !== e.late ||
             !!absence !== e.absent ||
             (absence &&
               (absence.justified !== e.justified ||
@@ -167,6 +187,7 @@ export async function saveAbsences(values: AbsencesBatchValues) {
             classId,
             date,
             present: !e.absent,
+            late: e.late,
             recordedById: profile.staffId,
             recordedByRole: profile.role,
             subjectId: subject?.id ?? null,
@@ -175,18 +196,19 @@ export async function saveAbsences(values: AbsencesBatchValues) {
         });
 
         // Parents hear about a new absence, a change of its justification, a
-        // corrected absence, and today's presences — not about presences
+        // corrected absence, a lateness, and today's presences — not about presences
         // entered later for a past day, nor about an unchanged roll call.
         toNotify = changed
           .map((entry) => ({
             entry,
             wasAbsent: absenceOf.has(entry.student_id),
+            wasLate: recordOf.get(entry.student_id)?.late ?? false,
           }))
-          .filter(({ entry, wasAbsent }) =>
+          .filter(({ entry, wasAbsent, wasLate }) =>
             entry.absent
               ? !wasAbsent ||
                 absenceOf.get(entry.student_id)!.justified !== entry.justified
-              : wasAbsent || isToday
+              : wasAbsent || wasLate || entry.late || isToday
           );
 
         const sentAt = new Date();

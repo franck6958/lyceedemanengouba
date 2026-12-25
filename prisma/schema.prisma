@@ -517,6 +517,9 @@ model Term {
   section      Section    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   name         String
   order        Int
+  /// First day of the term, for the totals per term. The first one starts
+  /// with the school year when it is not given.
+  startsOn     DateTime?  @db.Date
 
   sequences Sequence[]
   remarks   ReportCardRemark[]
@@ -779,6 +782,8 @@ model AttendanceRecord {
   class          Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
   date           DateTime  @db.Date
   present        Boolean
+  /// Present, but arrived after the lesson had started.
+  late           Boolean   @default(false)
   recordedById   String?
   recordedBy     Staff?    @relation("AttendanceRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
   /// Role held at that time, and for a teacher the subject being taught.

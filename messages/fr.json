@@ -780,19 +780,17 @@
     "sanctionsHint": "Une sanction s'ajoute depuis la fiche de l'élève.",
     "noSanction": "Aucune sanction enregistrée.",
     "back": "Retour à la vie scolaire",
-    "parentsNotified": "À l'enregistrement, les parents sont prévenus de la présence ou de l'absence de leur enfant, avec l'heure de l'appel, votre nom et votre matière ou fonction.",
+    "parentsNotified": "À l'enregistrement, les parents sont prévenus de la présence, du retard ou de l'absence de leur enfant, avec l'heure de l'appel, votre nom et votre matière ou fonction.",
     "noStaffRecord": "Votre compte n'est relié à aucune fiche du personnel : ils verront votre fonction, sans votre nom.",
     "subject": "Matière de ce cours",
     "chooseSubject": "Choisir la matière",
     "noStudent": "Aucun élève inscrit dans cette classe.",
     "noParent": "Aucun parent lié",
     "withoutAccount": "{name} (sans compte)",
-    "isPresent": "Présent",
-    "isAbsent": "Absent",
     "justified": "Absence justifiée",
     "reason": "Motif de l'absence",
     "reasonOf": "Motif de l'absence de {name}",
-    "summary": "{present, plural, =0 {Aucun présent} one {# présent} other {# présents}} · {absent, plural, =0 {aucun absent} one {# absent} other {# absents}}",
+    "summary": "{present, plural, =0 {Aucun présent} one {# présent} other {# présents}}{late, plural, =0 {} one { (dont # en retard)} other { (dont # en retard)}} · {absent, plural, =0 {aucun absent} one {# absent} other {# absents}}",
     "notSaved": "Pas encore enregistré",
     "incomplete": "Présences à compléter",
     "unsaved": "Modifications non enregistrées",
@@ -810,7 +808,12 @@
     "gate": "Scanner au portail",
     "gateArrivals": "{count, plural, one {# élève arrivé} other {# élèves arrivés}}",
     "gatePassed": "Portail à {time}",
-    "gateMissed": "Pas vu au portail"
+    "gateMissed": "Pas vu au portail",
+    "status": {
+      "present": "Présent",
+      "late": "En retard",
+      "absent": "Absent"
+    }
   },
   "holidays": {
     "past": "Terminé",
@@ -1197,7 +1200,17 @@
     "sequenceCreated": "Séquence créée.",
     "duplicate": "Cette période existe déjà. Rechargez la page.",
     "error": "Action impossible. Veuillez réessayer.",
-    "noYear": "Définissez l'année scolaire en cours dans Administration > Établissement avant de créer des trimestres."
+    "noYear": "Définissez l'année scolaire en cours dans Administration > Établissement avant de créer des trimestres.",
+    "startsOn": "Début : {date}",
+    "noStart": "Indiquer le début",
+    "startOf": "Début : {term}",
+    "firstDay": "Premier jour",
+    "startHint": "Cette date sert à compter les retards de chaque trimestre. Laissez vide pour l'effacer.",
+    "startSaved": "Date enregistrée.",
+    "startErrors": {
+      "outsideYear": "Cette date est en dehors de l'année scolaire.",
+      "order": "Les trimestres doivent se suivre dans l'ordre."
+    }
   },
   "gradeEntry": {
     "title": "Saisie des notes",
@@ -1432,7 +1445,13 @@
       "type": "Type",
       "noAbsences": "Aucun jour d'absence relevé à l'appel.",
       "noSanctions": "Aucune sanction enregistrée.",
-      "gate": "Arrivées au portail"
+      "gate": "Arrivées au portail",
+      "late": "En retard",
+      "lates": "Retards",
+      "latesByTerm": "Retards par trimestre",
+      "noLates": "Aucun retard cette année.",
+      "latesThisYear": "{count, plural, one {# retard} other {# retards}} cette année",
+      "latesNoTerms": "Le total par trimestre s'affichera quand la direction aura indiqué le début des trimestres dans « Notes & Bulletins »."
     },
     "fees": {
       "paidLabel": "payés",
@@ -1835,7 +1854,9 @@
     "best": "Meilleure moyenne",
     "left": "{count, plural, one {# élève à délibérer} other {# élèves à délibérer}}",
     "notSent": "Les parents ne sont pas encore prévenus. Relisez les bulletins sur la page de la classe, puis utilisez « Envoyer aux parents ».",
-    "backToClass": "Retour à la classe"
+    "backToClass": "Retour à la classe",
+    "latesTerm": "Retards du trimestre",
+    "latesYear": "Retards de l'année"
   },
   "gate": {
     "title": "Entrée du lycée",

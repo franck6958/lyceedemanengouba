@@ -21,10 +21,12 @@ import { computeStudentTermReport } from "@/lib/grades";
 import { refreshGradeAlerts } from "@/lib/student-alerts";
 import {
   termSchema,
+  termStartSchema,
   sequenceSchema,
   gradesBatchSchema,
   remarkSchema,
   type TermValues,
+  type TermStartValues,
   type SequenceValues,
   type GradesBatchValues,
   type RemarkValues,
@@ -57,6 +59,52 @@ export async function createTerm(values: TermValues) {
   }
 
   await logAudit(profile, "create", "term", termId);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+/** The first day of a term, on which the totals per term are based. */
+export async function setTermStart(values: TermStartValues) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = termStartSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+  const { term_id: termId, starts_on: day } = parsed.data;
+
+  const term = await prisma.term.findFirst({
+    where: {
+      id: termId,
+      schoolYear: { establishmentId: profile.establishmentId },
+    },
+    include: {
+      schoolYear: {
+        select: {
+          startDate: true,
+          endDate: true,
+          terms: { select: { sectionId: true, order: true, startsOn: true } },
+        },
+      },
+    },
+  });
+  if (!term) return { error: "invalid" as const };
+  const startsOn = day ? new Date(day) : null;
+  if (startsOn) {
+    const { startDate, endDate, terms } = term.schoolYear;
+    if (startsOn < startDate || startsOn > endDate) {
+      return { error: "outsideYear" as const };
+    }
+    const inOrder = terms.every(
+      (other) =>
+        other.sectionId !== term.sectionId ||
+        !other.startsOn ||
+        other.order === term.order ||
+        (other.order < term.order
+          ? other.startsOn < startsOn
+          : other.startsOn > startsOn)
+    );
+    if (!inOrder) return { error: "order" as const };
+  }
+  await prisma.term.update({ where: { id: termId }, data: { startsOn } });
+  await logAudit(profile, "update", "term", termId, { starts_on: day });
   revalidatePath("/", "layout");
   return { success: true as const };
 }

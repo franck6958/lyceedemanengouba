@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, LoaderCircle, Save, ScanLine, X } from "lucide-react";
+import { Check, Clock, LoaderCircle, Save, ScanLine, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ type StudentRow = {
   id: string;
   name: string;
   absent: boolean;
+  late: boolean;
   justified: boolean;
   justification: string;
   /** When the student passed the gate; null when it was not in use. */
@@ -31,8 +32,18 @@ type StudentRow = {
 
 const sameEntry = (a: StudentRow, b: StudentRow) =>
   a.absent === b.absent &&
+  a.late === b.late &&
   (!a.absent ||
     (a.justified === b.justified && a.justification === b.justification));
+
+const STATUSES = [
+  { id: "present", icon: Check, tone: "bg-success/10 text-success" },
+  { id: "late", icon: Clock, tone: "bg-warning/10 text-warning" },
+  { id: "absent", icon: X, tone: "bg-destructive/10 text-destructive" },
+] as const;
+
+const statusOf = (s: StudentRow) =>
+  s.absent ? "absent" : s.late ? "late" : "present";
 
 export function AttendanceGrid({
   classId,
@@ -67,6 +78,7 @@ export function AttendanceGrid({
   };
 
   const absent = students.filter((s) => s.absent).length;
+  const late = students.filter((s) => s.late).length;
   const unsaved = !saved || students.some((s, i) => !sameEntry(s, saved[i]));
 
   const handleSave = () => {
@@ -83,6 +95,7 @@ export function AttendanceGrid({
         entries: students.map((s) => ({
           student_id: s.id,
           absent: s.absent,
+          late: s.late,
           justified: s.justified,
           justification: s.justification || undefined,
         })),
@@ -129,7 +142,8 @@ export function AttendanceGrid({
             key={s.id}
             className={cn(
               "flex flex-col gap-3 px-4 py-3 transition-colors sm:px-5",
-              s.absent && "bg-destructive/5"
+              s.absent && "bg-destructive/5",
+              s.late && "bg-warning/5"
             )}
           >
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -177,30 +191,32 @@ export function AttendanceGrid({
               <div
                 role="radiogroup"
                 aria-labelledby={`name-${s.id}`}
-                className="grid shrink-0 grid-cols-2 gap-1 rounded-xl border bg-card p-1 max-sm:ml-9"
+                className="grid shrink-0 grid-cols-3 gap-1 rounded-xl border bg-card p-1 sm:ml-0 min-[380px]:max-sm:ml-9"
               >
-                {[false, true].map((value) => {
-                  const Icon = value ? X : Check;
+                {STATUSES.map(({ id: status, icon: Icon, tone }) => {
+                  const checked = statusOf(s) === status;
                   return (
                     <label
-                      key={String(value)}
+                      key={status}
                       className={cn(
-                        "flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
-                        s.absent === value &&
-                          (value
-                            ? "bg-destructive/10 text-destructive hover:text-destructive"
-                            : "bg-success/10 text-success hover:text-success")
+                        "flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 sm:px-3",
+                        checked && tone
                       )}
                     >
                       <input
                         type="radio"
                         name={`status-${s.id}`}
-                        checked={s.absent === value}
-                        onChange={() => update(s.id, { absent: value })}
+                        checked={checked}
+                        onChange={() =>
+                          update(s.id, {
+                            absent: status === "absent",
+                            late: status === "late",
+                          })
+                        }
                         className="sr-only"
                       />
-                      <Icon aria-hidden className="size-4" />
-                      {t(value ? "isAbsent" : "isPresent")}
+                      <Icon aria-hidden className="size-4 max-sm:hidden" />
+                      {t(`status.${status}`)}
                     </label>
                   );
                 })}
@@ -234,7 +250,7 @@ export function AttendanceGrid({
       <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 pl-4 shadow-lg lg:bottom-4">
         <div className="min-w-0 text-sm">
           <p className="font-bold">
-            {t("summary", { present: students.length - absent, absent })}
+            {t("summary", { present: students.length - absent, absent, late })}
           </p>
           <p
             role="status"

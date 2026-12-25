@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth/session";
 import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
 import { momoEnabled } from "@/lib/payments/mobilemoney";
+import { getLateTotals } from "@/lib/lateness";
 import { prisma } from "@/lib/prisma";
 import { toRemarkResults } from "@/lib/council-remark";
 import { computeStudentTermAverages } from "@/lib/grades";
@@ -97,6 +98,7 @@ export default async function StudentDetailPage({
     sanctions,
     fees,
     classes,
+    lates,
   ] = await Promise.all([
     getTranslations("students"),
     getTranslations("studentRecord"),
@@ -137,6 +139,7 @@ export default async function StudentDetailPage({
           orderBy: { name: "asc" },
         })
       : [],
+    getLateTotals(id),
   ]);
 
   const latest = enrollments[0];
@@ -444,6 +447,7 @@ export default async function StudentDetailPage({
               studentId={id}
               absences={absences}
               sanctions={sanctions}
+              lates={lates}
               canManage={["super_admin", "direction", "censeur"].includes(
                 profile.role
               )}

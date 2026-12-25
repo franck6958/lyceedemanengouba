@@ -122,8 +122,9 @@ export default async function GradesPage() {
                       code: s.code,
                       terms: terms
                         .filter((term) => term.sectionId === s.id)
-                        .map(({ id, name, order, sequences }) => ({
+                        .map(({ id, name, order, startsOn, sequences }) => ({
                           id,
+                          startsOn: startsOn?.toISOString().slice(0, 10) ?? null,
                           name,
                           order,
                           sequences: sequences.map((seq) => ({
@@ -134,7 +135,11 @@ export default async function GradesPage() {
                         })),
                     }))
                 )}
-                schoolYearId={currentYear.id}
+                schoolYear={{
+                  id: currentYear.id,
+                  start: currentYear.startDate.toISOString().slice(0, 10),
+                  end: currentYear.endDate.toISOString().slice(0, 10),
+                }}
               />
             ) : (
               <p className="text-sm text-muted-foreground">{t("noYear")}</p>

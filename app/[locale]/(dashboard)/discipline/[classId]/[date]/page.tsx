@@ -14,6 +14,7 @@ import {
   schoolTime,
   schoolToday,
 } from "@/lib/attendance";
+import { firstLesson, isLate } from "@/lib/gate";
 import { holidayName } from "@/lib/holidays";
 import { cn } from "@/lib/utils";
 import { AttendanceGrid } from "./attendance-grid";
@@ -49,6 +50,7 @@ export default async function AttendancePage({
     records,
     arrivals,
     { subjects, proposedId },
+    start,
   ] = await Promise.all([
     getTranslations("discipline"),
     getTranslations("holidays"),
@@ -78,7 +80,7 @@ export default async function AttendancePage({
     prisma.absence.findMany({ where: { classId, date: dateObj } }),
     prisma.attendanceRecord.findMany({
       where: { classId, date: dateObj },
-      select: { studentId: true },
+      select: { studentId: true, late: true },
     }),
     prisma.gateArrival.findMany({
       where: {
@@ -88,9 +90,10 @@ export default async function AttendancePage({
       select: { studentId: true, arrivedAt: true },
     }),
     getRollCallSubjects(profile, classId, date),
+    firstLesson(classId, date),
   ]);
 
-  const recordedIds = new Set(records.map((r) => r.studentId));
+  const recordOf = new Map(records.map((r) => [r.studentId, r]));
   const arrivalOf = new Map(
     arrivals.map((a) => [a.studentId, schoolTime(a.arrivedAt)])
   );
@@ -166,19 +169,25 @@ export default async function AttendancePage({
         }))}
         proposedSubjectId={proposedId}
         done={done}
-        recorded={enrollments.every((e) => recordedIds.has(e.student.id))}
+        recorded={enrollments.every((e) => recordOf.has(e.student.id))}
         initialStudents={enrollments.map((e) => {
           const absence = absenceByStudent.get(e.student.id);
+          const passedAt = arrivalOf.get(e.student.id);
           return {
             id: e.student.id,
             name: `${e.student.lastName} ${e.student.firstName}`,
             absent: !!absence,
+            // Until the roll call is saved, the gate tells who is late.
+            late:
+              !absence &&
+              (recordOf.get(e.student.id)?.late ??
+                (passedAt !== undefined && isLate(passedAt, start))),
             justified: absence?.justified ?? false,
             justification: absence?.justification ?? "",
             // Says nothing on days when nobody was at the gate.
             gate:
               arrivals.length > 0
-                ? (arrivalOf.get(e.student.id) ?? "missed")
+                ? (passedAt ?? "missed")
                 : null,
             parents: e.student.guardians.map(({ guardian }) => ({
               id: guardian.id,

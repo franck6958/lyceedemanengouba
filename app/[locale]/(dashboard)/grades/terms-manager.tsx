@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CircleCheck, Plus } from "lucide-react";
+import { CalendarDays, CircleCheck, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,10 +18,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { chipTone } from "@/lib/chip-tone";
 import { cn } from "@/lib/utils";
-import { createSequence, createTerm } from "./actions";
+import { createSequence, createTerm, setTermStart } from "./actions";
 
 type Period = { id: string; name: string; order: number };
-type TermRow = Period & { sequences: Period[] };
+type TermRow = Period & { startsOn: string | null; sequences: Period[] };
 export type SectionTerms = {
   id: string;
   code: "FR" | "EN";
@@ -53,14 +53,16 @@ const freeOrder = (periods: Period[], max: number) =>
 /** The terms of each section side by side, with what is still missing. */
 export function TermsManager({
   sections,
-  schoolYearId,
+  schoolYear,
 }: {
   sections: SectionTerms[];
-  schoolYearId: string;
+  schoolYear: { id: string; start: string; end: string };
 }) {
   const t = useTranslations("terms");
   const tSections = useTranslations("sections");
+  const format = useFormatter();
   const [adding, setAdding] = useState<Adding | null>(null);
+  const [dating, setDating] = useState<TermRow | null>(null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -102,9 +104,35 @@ export function TermsManager({
                       >
                         {term.order}
                       </span>
-                      <p className="min-w-0 font-semibold wrap-break-word">
-                        {term.name}
-                      </p>
+                      <div className="min-w-0">
+                        <p className="font-semibold wrap-break-word">
+                          {term.name}
+                        </p>
+                        <button
+                          type="button"
+                          aria-label={t("startOf", { term: term.name })}
+                          onClick={() => setDating(term)}
+                          className={cn(
+                            "inline-flex min-h-7 items-center gap-1.5 text-left text-xs font-medium underline-offset-4 hover:underline",
+                            term.startsOn || term.order === 1
+                              ? "text-muted-foreground"
+                              : "text-warning"
+                          )}
+                        >
+                          <CalendarDays
+                            aria-hidden
+                            className="size-3.5 shrink-0"
+                          />
+                          {term.startsOn || term.order === 1
+                            ? t("startsOn", {
+                                date: format.dateTime(
+                                  new Date(term.startsOn ?? schoolYear.start),
+                                  { dateStyle: "medium", timeZone: "UTC" }
+                                ),
+                              })
+                            : t("noStart")}
+                        </button>
+                      </div>
                     </div>
                     <ul className="flex flex-wrap gap-2">
                       {term.sequences.map((sequence) => (
@@ -163,14 +191,90 @@ export function TermsManager({
         );
       })}
 
+      {dating && (
+        <StartDialog
+          term={dating}
+          schoolYear={schoolYear}
+          onClose={() => setDating(null)}
+        />
+      )}
       {adding && (
         <AddDialog
           adding={adding}
-          schoolYearId={schoolYearId}
+          schoolYearId={schoolYear.id}
           onClose={() => setAdding(null)}
         />
       )}
     </div>
+  );
+}
+
+function StartDialog({
+  term,
+  schoolYear,
+  onClose,
+}: {
+  term: TermRow;
+  schoolYear: { start: string; end: string };
+  onClose: () => void;
+}) {
+  const t = useTranslations("terms");
+  const tCommon = useTranslations("common");
+  const [date, setDate] = useState(
+    term.startsOn ?? (term.order === 1 ? schoolYear.start : "")
+  );
+  const [isPending, startTransition] = useTransition();
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("startOf", { term: term.name })}</DialogTitle>
+          <DialogDescription>{t("startHint")}</DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            startTransition(async () => {
+              const result = await setTermStart({
+                term_id: term.id,
+                starts_on: date || null,
+              });
+              if (result.error) {
+                toast.error(
+                  t(
+                    result.error === "invalid"
+                      ? "error"
+                      : `startErrors.${result.error}`
+                  )
+                );
+                return;
+              }
+              toast.success(t("startSaved"));
+              onClose();
+            });
+          }}
+          className="flex flex-col gap-4"
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="term-start">{t("firstDay")}</Label>
+            <Input
+              id="term-start"
+              type="date"
+              min={schoolYear.start}
+              max={schoolYear.end}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={isPending}>
+              {tCommon("save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

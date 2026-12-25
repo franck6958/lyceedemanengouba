@@ -55,7 +55,7 @@ function toGateStudent(
 }
 
 /** When the first lesson of a class starts on that day, as "07:30". */
-async function firstLesson(classId: string, date: string) {
+export async function firstLesson(classId: string, date: string) {
   const lesson = await prisma.lesson.findFirst({
     where: { classId, dayOfWeek: new Date(date).getUTCDay() },
     select: { startTime: true },
@@ -64,7 +64,7 @@ async function firstLesson(classId: string, date: string) {
   return lesson?.startTime ?? null;
 }
 
-const isLate = (time: string, start: string | null) =>
+export const isLate = (time: string, start: string | null) =>
   start !== null && time > start;
 
 export type GateRequest = {

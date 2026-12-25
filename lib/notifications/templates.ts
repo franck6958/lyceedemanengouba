@@ -63,19 +63,37 @@ function shortDate(date: string): string {
 
 export function presenceTemplate(
   locale: NotificationLocale,
-  p: RollCallContext & { corrected: boolean }
+  p: RollCallContext & { corrected: "absence" | "lateness" | null }
 ): NotificationContent {
   const date = shortDate(p.date);
   const details = rollCallDetails(locale, p);
   if (locale === "en") {
     return {
       subject: `Present — ${p.studentName}`,
-      body: `Dear parent,\n\n${p.studentName} (${p.className}) was marked present on ${date}.${p.corrected ? " This corrects the absence reported earlier." : ""}\n\n${details}\n\n— LYMANKONG`,
+      body: `Dear parent,\n\n${p.studentName} (${p.className}) was marked present on ${date}.${p.corrected ? ` This corrects the ${p.corrected} reported earlier.` : ""}\n\n${details}\n\n— LYMANKONG`,
     };
   }
   return {
     subject: `Présence — ${p.studentName}`,
-    body: `Bonjour,\n\nPrésence confirmée pour ${p.studentName} (${p.className}) le ${date}.${p.corrected ? " Ce message corrige l'absence signalée précédemment." : ""}\n\n${details}\n\n— LYMANKONG`,
+    body: `Bonjour,\n\nPrésence confirmée pour ${p.studentName} (${p.className}) le ${date}.${p.corrected ? ` Ce message corrige ${p.corrected === "absence" ? "l'absence signalée" : "le retard signalé"} précédemment.` : ""}\n\n${details}\n\n— LYMANKONG`,
+  };
+}
+
+export function latenessTemplate(
+  locale: NotificationLocale,
+  p: RollCallContext & { corrected: boolean }
+): NotificationContent {
+  const date = shortDate(p.date);
+  const details = rollCallDetails(locale, p);
+  if (locale === "en") {
+    return {
+      subject: `Late — ${p.studentName}`,
+      body: `Dear parent,\n\n${p.studentName} (${p.className}) arrived late on ${date}.${p.corrected ? " This corrects the absence reported earlier." : ""}\n\n${details}\n\n— LYMANKONG`,
+    };
+  }
+  return {
+    subject: `Retard — ${p.studentName}`,
+    body: `Bonjour,\n\n${p.studentName} (${p.className}) est arrivé en retard le ${date}.${p.corrected ? " Ce message corrige l'absence signalée précédemment." : ""}\n\n${details}\n\n— LYMANKONG`,
   };
 }
 

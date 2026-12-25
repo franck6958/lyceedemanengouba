@@ -10,6 +10,12 @@ export const termSchema = z.object({
 });
 export type TermValues = z.infer<typeof termSchema>;
 
+export const termStartSchema = z.object({
+  term_id: z.string().min(1),
+  starts_on: z.iso.date().nullable(),
+});
+export type TermStartValues = z.infer<typeof termStartSchema>;
+
 export const sequenceSchema = z.object({
   term_id: z.string().min(1),
   name: z.string().min(1),

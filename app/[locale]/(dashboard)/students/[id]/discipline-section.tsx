@@ -18,7 +18,12 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { sanctionSchema, type SanctionValues } from "@/lib/validation/discipline";
+import {
+  sanctionSchema,
+  type SanctionValues,
+} from "@/lib/validation/discipline";
+import { LateTerms } from "@/components/late-terms";
+import type { LateTotals } from "@/lib/lateness";
 import { createSanction } from "../../discipline/actions";
 import { Panel, PanelEmpty } from "./panel";
 
@@ -42,11 +47,13 @@ export function DisciplineSection({
   studentId,
   absences,
   sanctions,
+  lates,
   canManage,
 }: {
   studentId: string;
   absences: AbsenceItem[];
   sanctions: SanctionItem[];
+  lates: LateTotals;
   canManage: boolean;
 }) {
   const t = useTranslations("studentRecord");
@@ -100,30 +107,52 @@ export function DisciplineSection({
         )}
       </Panel>
 
-      <Panel
-        title={tLife("sanctions")}
-        action={canManage && <AddSanction studentId={studentId} />}
-      >
-        {sanctions.length === 0 ? (
-          <PanelEmpty>{tLife("noSanctions")}</PanelEmpty>
-        ) : (
-          <ul className="flex flex-col divide-y">
-            {sanctions.map((s) => (
-              <li key={s.id} className="py-3.5 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                  <p className="font-semibold wrap-break-word">{s.type}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {longDate(s.date)}
-                  </p>
+      <div className="flex min-w-0 flex-col gap-6">
+        <Panel title={tLife("lates")}>
+          {lates.total === 0 ? (
+            <PanelEmpty>{tLife("noLates")}</PanelEmpty>
+          ) : (
+            <>
+              <p className="font-semibold">
+                {tLife("latesThisYear", { count: lates.total })}
+              </p>
+              {lates.terms ? (
+                <div className="mt-3 border-t pt-3">
+                  <LateTerms terms={lates.terms} />
                 </div>
-                <p className="mt-0.5 text-sm wrap-break-word text-muted-foreground">
-                  {s.reason}
+              ) : (
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {tLife("latesNoTerms")}
                 </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
+              )}
+            </>
+          )}
+        </Panel>
+        <Panel
+          title={tLife("sanctions")}
+          action={canManage && <AddSanction studentId={studentId} />}
+        >
+          {sanctions.length === 0 ? (
+            <PanelEmpty>{tLife("noSanctions")}</PanelEmpty>
+          ) : (
+            <ul className="flex flex-col divide-y">
+              {sanctions.map((s) => (
+                <li key={s.id} className="py-3.5 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                    <p className="font-semibold wrap-break-word">{s.type}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {longDate(s.date)}
+                    </p>
+                  </div>
+                  <p className="mt-0.5 text-sm wrap-break-word text-muted-foreground">
+                    {s.reason}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }
@@ -160,7 +189,7 @@ function AddSanction({ studentId }: { studentId: string }) {
   const field = (
     name: "type" | "reason" | "date",
     label: string,
-    props?: React.ComponentProps<"input">
+    props?: React.ComponentProps<"input">,
   ) => (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`sanction-${name}`}>{label}</Label>

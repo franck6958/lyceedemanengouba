@@ -1,6 +1,7 @@
 import "server-only";
 import { toRemarkResults, type RemarkResults } from "@/lib/council-remark";
 import type { RemarkLang } from "@/lib/council-messages";
+import { datedTerms } from "@/lib/lateness";
 import { prisma } from "@/lib/prisma";
 import { computeReportCards } from "@/lib/report-card";
 import {
@@ -38,6 +39,8 @@ export type RoomStudent = {
   /** Figures of the term typed on the report card. They are saved back as they are. */
   conduct: Record<ConductField, number | null>;
   sanctions: number;
+  /** In the term when its dates are known, otherwise in the year. */
+  lates: { count: number; inTerm: boolean };
   record: RoomRecord;
 };
 
@@ -71,7 +74,14 @@ export async function getCouncilRoom(
   const [year, enrollments] = await Promise.all([
     prisma.schoolYear.findUniqueOrThrow({
       where: { id: klass.schoolYearId },
-      select: { startDate: true, endDate: true },
+      select: {
+        startDate: true,
+        endDate: true,
+        terms: {
+          where: { sectionId: klass.sectionId },
+          select: { id: true, name: true, order: true, startsOn: true },
+        },
+      },
     }),
     // The same students as in the PDF of the class.
     prisma.enrollment.findMany({
@@ -99,7 +109,10 @@ export async function getCouncilRoom(
     studentId: { in: ids },
     date: { gte: year.startDate, lte: year.endDate },
   };
-  const [cards, remarks, absences, sanctions] = await Promise.all([
+  const dated = datedTerms(year.terms, year.startDate);
+  const position = dated?.findIndex((term) => term.id === termId) ?? -1;
+  const nextStart = position >= 0 ? dated![position + 1]?.start : undefined;
+  const [cards, remarks, absences, sanctions, lates] = await Promise.all([
     computeReportCards(ids, klass, termId),
     prisma.reportCardRemark.findMany({
       where: { termId, studentId: { in: ids } },
@@ -114,10 +127,26 @@ export async function getCouncilRoom(
       where: thisYear,
       _count: true,
     }),
+    prisma.attendanceRecord.groupBy({
+      by: ["studentId"],
+      where: {
+        studentId: { in: ids },
+        late: true,
+        date:
+          position < 0
+            ? thisYear.date
+            : {
+                gte: dated![position].start,
+                ...(nextStart ? { lt: nextStart } : { lte: year.endDate }),
+              },
+      },
+      _count: true,
+    }),
   ]);
   if (!cards) return null;
 
   const remarkOf = new Map(remarks.map((r) => [r.studentId, r]));
+  const latesOf = new Map(lates.map((l) => [l.studentId, l._count]));
   const sanctionsOf = new Map(sanctions.map((s) => [s.studentId, s._count]));
   const days = (studentId: string, unjustifiedOnly: boolean) =>
     absences
@@ -175,6 +204,7 @@ export async function getCouncilRoom(
         exclusionDays: number(r?.exclusionDays),
       },
       sanctions: sanctionsOf.get(s.id) ?? 0,
+      lates: { count: latesOf.get(s.id) ?? 0, inTerm: position >= 0 },
       record: {
         remark: r?.remark ?? "",
         council: held

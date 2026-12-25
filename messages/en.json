@@ -780,19 +780,17 @@
     "sanctionsHint": "Sanctions are added from the student's record.",
     "noSanction": "No sanction recorded.",
     "back": "Back to student life",
-    "parentsNotified": "When you save, parents are told whether their child is present or absent.",
+    "parentsNotified": "When you save, parents are told whether their child is present, late or absent, with the time of the roll call, your name and your subject or position.",
     "noStaffRecord": "Your account is not linked to a staff record: they will see your position, without your name.",
     "subject": "Subject of this lesson",
     "chooseSubject": "Choose the subject",
     "noStudent": "No student enrolled in this class.",
     "noParent": "No linked parent",
     "withoutAccount": "{name} (no account)",
-    "isPresent": "Present",
-    "isAbsent": "Absent",
     "justified": "Justified absence",
     "reason": "Reason for the absence",
     "reasonOf": "Reason for the absence of {name}",
-    "summary": "{present, plural, =0 {Nobody present} other {# present}} · {absent, plural, =0 {nobody absent} other {# absent}}",
+    "summary": "{present, plural, =0 {None present} other {# present}}{late, plural, =0 {} other { (# late)}} · {absent, plural, =0 {none absent} other {# absent}}",
     "notSaved": "Not saved yet",
     "incomplete": "Some students have no saved status",
     "unsaved": "Unsaved changes",
@@ -810,7 +808,12 @@
     "gate": "Scan at the gate",
     "gateArrivals": "{count, plural, one {# student arrived} other {# students arrived}}",
     "gatePassed": "Gate at {time}",
-    "gateMissed": "Not seen at the gate"
+    "gateMissed": "Not seen at the gate",
+    "status": {
+      "present": "Present",
+      "late": "Late",
+      "absent": "Absent"
+    }
   },
   "holidays": {
     "past": "Over",
@@ -1197,7 +1200,17 @@
     "sequenceCreated": "Sequence created.",
     "duplicate": "This period already exists. Reload the page.",
     "error": "Something went wrong. Please try again.",
-    "noYear": "Set the current school year in Administration > School before creating terms."
+    "noYear": "Set the current school year in Administration > School before creating terms.",
+    "startsOn": "Starts {date}",
+    "noStart": "Set the start date",
+    "startOf": "Start of {term}",
+    "firstDay": "First day",
+    "startHint": "This date is used to count lateness for each term. Leave empty to clear it.",
+    "startSaved": "Date saved.",
+    "startErrors": {
+      "outsideYear": "This date is outside the school year.",
+      "order": "Terms must follow one another in order."
+    }
   },
   "gradeEntry": {
     "title": "Grade entry",
@@ -1432,7 +1445,13 @@
       "type": "Type",
       "noAbsences": "No day of absence recorded at roll call.",
       "noSanctions": "No sanction recorded.",
-      "gate": "Arrivals at the gate"
+      "gate": "Arrivals at the gate",
+      "late": "Late",
+      "lates": "Times late",
+      "latesByTerm": "Times late per term",
+      "noLates": "Never late this year.",
+      "latesThisYear": "Late {count, plural, one {# time} other {# times}} this year",
+      "latesNoTerms": "The total per term will show once the principal's office has set the start of each term in Grades & Reports."
     },
     "fees": {
       "paidLabel": "paid",
@@ -1835,7 +1854,9 @@
     "best": "Best average",
     "left": "{count, plural, one {# student left to decide} other {# students left to decide}}",
     "notSent": "Parents have not been told yet. Check the report cards on the class page, then use “Send to parents”.",
-    "backToClass": "Back to the class"
+    "backToClass": "Back to the class",
+    "latesTerm": "Late this term",
+    "latesYear": "Late this year"
   },
   "gate": {
     "title": "School gate",

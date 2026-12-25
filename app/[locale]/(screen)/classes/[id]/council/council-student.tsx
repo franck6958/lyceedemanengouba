@@ -94,6 +94,10 @@ export function CouncilStudent({
           value: t("days", { count: student.absences.days }),
           detail: unjustified(student.absences.unjustifiedDays),
         },
+    {
+      label: t(student.lates.inTerm ? "latesTerm" : "latesYear"),
+      value: String(student.lates.count),
+    },
     { label: t("sanctionsYear"), value: String(student.sanctions) },
   ];
   const ticked = DECISION_KINDS.flatMap(({ reward, fields }) =>

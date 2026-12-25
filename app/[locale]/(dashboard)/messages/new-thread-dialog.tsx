@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { LoaderCircle, Plus, Search, Send, X } from "lucide-react";
+import { LoaderCircle, Search, Send, SquarePen, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { fold } from "@/lib/fold";
 import type { DirectoryEntry } from "@/lib/messaging-types";
 import { createThread } from "./actions";
+import { ContactAvatar } from "./contact-avatar";
 
 /** Same limit as the server. */
 const MAX_RECIPIENTS = 50;
@@ -60,7 +61,6 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
         return;
       }
       if (res?.success) {
-        toast.success(t("sent"));
         setOpen(false);
         setQuery("");
         setSubject("");
@@ -74,9 +74,13 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="size-4" />
-          {t("new")}
+        <Button
+          size="icon"
+          aria-label={t("new")}
+          title={t("new")}
+          className="size-11 shrink-0 rounded-full"
+        >
+          <SquarePen className="size-5" />
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -139,6 +143,10 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
                         disabled={!checked && selected.length >= MAX_RECIPIENTS}
                         onCheckedChange={() => toggle(d.id)}
                       />
+                      <ContactAvatar
+                        contacts={[d]}
+                        className="size-8 text-[0.65rem]"
+                      />
                       <span className="min-w-0 flex-1 truncate">{d.name}</span>
                       <span className="max-w-[45%] shrink-0 truncate text-xs text-muted-foreground">
                         {tRoles(d.role)}
@@ -173,6 +181,7 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
               value={body}
               onChange={(e) => setBody(e.target.value)}
             />
+            <p className="text-xs text-muted-foreground">{t("filesLater")}</p>
           </div>
         </div>
         <DialogFooter>

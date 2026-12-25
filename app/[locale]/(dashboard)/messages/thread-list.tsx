@@ -1,110 +1,226 @@
-import { getFormatter, getTranslations } from "next-intl/server";
-import { MessagesSquare } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+"use client";
+
+import { useState } from "react";
+import { useSelectedLayoutSegment } from "next/navigation";
+import { useFormatter, useNow, useTranslations } from "next-intl";
+import { MessagesSquare, Paperclip, Search, SearchX, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { TIME_ZONE, type ThreadListItem } from "@/lib/messaging-types";
+import { fold } from "@/lib/fold";
+import {
+  type DirectoryEntry,
+  isOnline,
+  type ThreadListItem,
+  TIME_ZONE,
+} from "@/lib/messaging-types";
 import { cn } from "@/lib/utils";
-import { InitialsAvatar } from "./initials-avatar";
+import { ContactAvatar } from "./contact-avatar";
+import { MessageTicks } from "./message-ticks";
+import { NewThreadDialog } from "./new-thread-dialog";
+import { PaneMessage } from "./pane-message";
+import { useDayLabel } from "./use-day-label";
 
-export async function ThreadList({ threads }: { threads: ThreadListItem[] }) {
-  const [t, format] = await Promise.all([
-    getTranslations("messages"),
-    getFormatter(),
-  ]);
+export function ThreadList({
+  threads,
+  directory,
+}: {
+  threads: ThreadListItem[];
+  directory: DirectoryEntry[];
+}) {
+  const t = useTranslations("messages");
+  const [query, setQuery] = useState("");
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const unread = threads.filter((thread) => thread.unread).length;
 
-  if (threads.length === 0) {
-    return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl border bg-card px-6 py-14 text-center shadow-sm">
-        <span
-          aria-hidden
-          className="chip-lavender grid size-14 place-items-center rounded-2xl"
-        >
-          <MessagesSquare className="size-7" />
-        </span>
-        <div>
-          <p className="font-semibold">{t("empty")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t("emptyHint")}</p>
-        </div>
-      </div>
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const shown = threads.filter((th) => {
+    if (unreadOnly && !th.unread) return false;
+    const text = fold(
+      `${th.participants.map((p) => p.name).join(" ")} ${th.subject} ${th.preview}`
     );
-  }
-
-  const day = (date: Date) =>
-    format.dateTime(date, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      timeZone: TIME_ZONE,
-    });
-  const today = day(new Date());
+    return words.every((word) => text.includes(word));
+  });
 
   return (
-    <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
-      {threads.map((th) => {
-        const names = th.participants.map((p) => p.name);
-        return (
-          <li key={th.id}>
-            <Link
-              href={`/messages/${th.id}`}
-              className={cn(
-                "flex items-start gap-3 px-4 py-4 outline-none transition-colors hover:bg-table-row-hover focus-visible:bg-brand-soft sm:gap-4 sm:px-6",
-                th.unread && "bg-brand-soft/50"
+    <>
+      <header className="flex flex-col gap-3 border-b p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight">{t("title")}</h1>
+            <p className="text-xs text-muted-foreground">
+              {t("unreadCount", { count: unread })}
+            </p>
+          </div>
+          <NewThreadDialog directory={directory} />
+        </div>
+        {threads.length > 0 && (
+          <>
+            <div className="relative">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label={t("search")}
+                placeholder={t("search")}
+                className="h-11 w-full rounded-full border border-transparent bg-muted pr-11 pl-11 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label={t("clearSearch")}
+                  className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <X className="size-4" />
+                </button>
               )}
-            >
-              <InitialsAvatar name={names[0] ?? "?"} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p
-                    className={cn(
-                      "truncate text-sm",
-                      th.unread ? "font-bold" : "font-medium"
-                    )}
-                  >
-                    {names.slice(0, 2).join(", ") || "—"}
-                    {names.length > 2 && ` +${names.length - 2}`}
-                  </p>
-                  <time
-                    dateTime={th.lastMessageAt.toISOString()}
-                    className={cn(
-                      "shrink-0 text-xs tabular-nums",
-                      th.unread
-                        ? "font-semibold text-brand-ink"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {day(th.lastMessageAt) === today
-                      ? format.dateTime(th.lastMessageAt, {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          timeZone: TIME_ZONE,
-                        })
-                      : day(th.lastMessageAt)}
-                  </time>
-                </div>
-                <p
+            </div>
+            <div className="flex gap-2">
+              {[false, true].map((only) => (
+                <button
+                  key={String(only)}
+                  type="button"
+                  aria-pressed={unreadOnly === only}
+                  onClick={() => setUnreadOnly(only)}
                   className={cn(
-                    "mt-0.5 truncate",
-                    th.unread ? "font-bold" : "font-semibold"
+                    "min-h-8 rounded-full px-3.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    unreadOnly === only
+                      ? "bg-brand-ink text-card"
+                      : "bg-muted text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {th.subject}
-                </p>
-                <div className="mt-0.5 flex items-center justify-between gap-3">
-                  <p className="truncate text-sm text-muted-foreground">
-                    {th.lastIsMine && `${t("you")} : `}
-                    {th.preview}
-                  </p>
-                  {th.unread && (
-                    <Badge className="bg-brand-ink text-card">
-                      {t("unread")}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                  {t(only ? "filterUnread" : "filterAll")}
+                  {only && unread > 0 && ` · ${unread}`}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </header>
+
+      <p role="status" className="sr-only">
+        {words.length > 0 && t("found", { count: shown.length })}
+      </p>
+      {threads.length === 0 ? (
+        <PaneMessage
+          icon={MessagesSquare}
+          title={t("empty")}
+          text={t("emptyHint")}
+        />
+      ) : shown.length === 0 ? (
+        <PaneMessage
+          icon={SearchX}
+          tone="chip-periwinkle"
+          title={t(words.length > 0 ? "noThread" : "allRead")}
+          text={t(words.length > 0 ? "noThreadHint" : "allReadHint")}
+        />
+      ) : (
+        <ul className="min-h-0 flex-1 overflow-y-auto p-2">
+          {shown.map((thread) => (
+            <ThreadRow key={thread.id} thread={thread} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function ThreadRow({ thread: th }: { thread: ThreadListItem }) {
+  const t = useTranslations("messages");
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 30_000 });
+  const dayLabel = useDayLabel();
+  const active = useSelectedLayoutSegment() === th.id;
+  const names = th.participants.map((p) => p.name);
+  const day = dayLabel(th.lastMessageAt, "short");
+
+  return (
+    <li>
+      <Link
+        href={`/messages/${th.id}`}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex items-center gap-3 rounded-2xl px-3 py-3 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          active ? "bg-brand-soft" : "hover:bg-muted"
+        )}
+      >
+        <ContactAvatar
+          contacts={th.participants}
+          online={th.participants.length === 1 && isOnline(th.participants[0], now)}
+          className="size-12"
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <p
+              className={cn(
+                "truncate text-[0.95rem]",
+                th.unread ? "font-bold" : "font-semibold"
+              )}
+            >
+              {names.slice(0, 2).join(", ") || "—"}
+              {names.length > 2 && ` +${names.length - 2}`}
+            </p>
+            <time
+              dateTime={th.lastMessageAt.toISOString()}
+              suppressHydrationWarning
+              className={cn(
+                "shrink-0 text-xs tabular-nums",
+                th.unread
+                  ? "font-bold text-brand-ink"
+                  : "text-muted-foreground"
+              )}
+            >
+              {day === t("today")
+                ? format.dateTime(th.lastMessageAt, {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    timeZone: TIME_ZONE,
+                  })
+                : day}
+            </time>
+          </div>
+          <p className="truncate text-xs font-medium text-muted-foreground">
+            {th.subject}
+          </p>
+          <div className="mt-0.5 flex items-center gap-1.5">
+            {th.lastStatus && (
+              <MessageTicks
+                status={th.lastStatus}
+                className="text-muted-foreground"
+                readClassName="text-brand-ink"
+              />
+            )}
+            {th.previewIsFile && (
+              <Paperclip
+                aria-hidden
+                className="size-3.5 shrink-0 text-muted-foreground"
+              />
+            )}
+            <p
+              className={cn(
+                "min-w-0 flex-1 truncate text-sm",
+                th.unread ? "font-semibold" : "text-muted-foreground"
+              )}
+            >
+              {th.lastIsMine && <span className="sr-only">{t("you")} : </span>}
+              {th.preview}
+            </p>
+            {th.unread && (
+              <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-brand-ink px-1.5 text-xs font-bold tabular-nums text-card animate-in zoom-in-50">
+                <span aria-hidden>
+                  {th.unreadCount > 99 ? "99+" : th.unreadCount}
+                </span>
+                <span className="sr-only">
+                  {t("unreadMessages", { count: th.unreadCount })}
+                </span>
+              </span>
+            )}
+          </div>
+        </div>
+      </Link>
+    </li>
   );
 }

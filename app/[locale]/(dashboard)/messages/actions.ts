@@ -97,37 +97,63 @@ export async function postMessage(values: PostMessageValues) {
   const parsed = postMessageSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
+  const { id, thread_id: threadId, body } = parsed.data;
+  const attachmentIds = [...new Set(parsed.data.attachment_ids)];
   const participant = await prisma.threadParticipant.findUnique({
-    where: {
-      threadId_userId: { threadId: parsed.data.thread_id, userId: profile.id },
-    },
+    where: { threadId_userId: { threadId, userId: profile.id } },
   });
   if (!participant) return { error: "forbidden" as const };
 
+  let firstFile: string | undefined;
   try {
-    await prisma.$transaction([
-      prisma.message.create({
-        data: {
-          threadId: parsed.data.thread_id,
-          authorId: profile.id,
-          body: parsed.data.body,
-        },
-      }),
-      prisma.thread.update({
-        where: { id: parsed.data.thread_id },
-        data: { lastMessageAt: new Date() },
-      }),
-      prisma.threadParticipant.updateMany({
-        where: { threadId: parsed.data.thread_id, userId: profile.id },
-        data: { lastReadAt: new Date() },
-      }),
-    ]);
+    await prisma.$transaction(async (db) => {
+      const { createdAt } = await db.message.create({
+        data: { id, threadId, authorId: profile.id, body },
+      });
+      if (attachmentIds.length > 0) {
+        const { count } = await db.messageAttachment.updateMany({
+          where: {
+            id: { in: attachmentIds },
+            uploaderId: profile.id,
+            threadId,
+            messageId: null,
+          },
+          data: { messageId: id },
+        });
+        if (count !== attachmentIds.length) throw new Error("attachments");
+        const file = await db.messageAttachment.findFirst({
+          where: { messageId: id },
+          orderBy: { createdAt: "asc" },
+          select: { name: true },
+        });
+        firstFile = file?.name;
+      }
+      await db.thread.update({
+        where: { id: threadId },
+        data: { lastMessageAt: createdAt },
+      });
+      await db.threadParticipant.updateMany({
+        where: { threadId, userId: profile.id },
+        data: { lastReadAt: createdAt },
+      });
+    });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    // A second try of a message that did arrive: the first answer was lost.
+    const arrived = await prisma.message
+      .findFirst({
+        where: { id, threadId, authorId: profile.id },
+        select: { id: true },
+      })
+      .catch(() => null);
+    if (!arrived) {
+      console.error("post_message_failed", error);
+      return { error: "unknown" as const };
+    }
+    revalidatePath("/", "layout");
+    return { success: true as const };
   }
 
-  pushMessage(profile.id, parsed.data.thread_id, parsed.data.body);
-  revalidatePath(`/messages/${parsed.data.thread_id}`);
-  revalidatePath("/messages");
+  pushMessage(profile.id, threadId, body || (firstFile ?? ""));
+  revalidatePath("/", "layout");
   return { success: true as const };
 }

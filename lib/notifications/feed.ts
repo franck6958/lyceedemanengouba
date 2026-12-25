@@ -1,7 +1,12 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_ROLES, type SessionProfile } from "@/lib/auth/session";
-import { isUnread, nameSelect, userDisplayName } from "@/lib/messaging";
+import {
+  isUnread,
+  messagePreview,
+  nameSelect,
+  userDisplayName,
+} from "@/lib/messaging";
 import type { NotificationEvent } from "@/lib/generated/prisma/client";
 import { getAnnouncementAudience } from "@/lib/portal";
 import type { Feed, FeedItem } from "./feed-types";
@@ -58,6 +63,7 @@ async function messageFeed(profile: SessionProfile): Promise<Feed> {
               createdAt: true,
               authorId: true,
               author: { select: nameSelect },
+              attachments: { select: { name: true }, take: 1 },
             },
           },
         },
@@ -72,7 +78,7 @@ async function messageFeed(profile: SessionProfile): Promise<Feed> {
         key: `message:${last.id}`,
         kind: "message",
         title: userDisplayName(last.author),
-        text: last.body.slice(0, EXCERPT),
+        text: messagePreview(last).slice(0, EXCERPT),
         at: last.createdAt.toISOString(),
         href: `/messages/${threadId}`,
         unread: isUnread(profile, last, lastReadAt),

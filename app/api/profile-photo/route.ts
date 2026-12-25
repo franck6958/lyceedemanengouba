@@ -1,12 +1,48 @@
-import { getSessionProfile } from "@/lib/auth/session";
+import {
+  getSessionProfile,
+  INTERNAL_ROLES,
+  type SessionProfile,
+} from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
-/** The signed-in user's own photo. */
-export async function GET() {
+/** People who may write to each other, or already share a conversation. */
+async function canSeePhoto(profile: SessionProfile, userId: string) {
+  if (userId === profile.id) return true;
+  const isStaff = INTERNAL_ROLES.includes(profile.role);
+  const user = await prisma.user.findFirst({
+    where: {
+      id: userId,
+      establishmentId: profile.establishmentId,
+      ...(isStaff
+        ? {}
+        : {
+            OR: [
+              { role: { in: INTERNAL_ROLES } },
+              {
+                threadParticipations: {
+                  some: {
+                    thread: { participants: { some: { userId: profile.id } } },
+                  },
+                },
+              },
+            ],
+          }),
+    },
+    select: { id: true },
+  });
+  return !!user;
+}
+
+/** The signed-in user's photo, or the one of the contact given by `user`. */
+export async function GET(request: Request) {
   const profile = await getSessionProfile();
   if (!profile) return new Response(null, { status: 401 });
+  const userId = new URL(request.url).searchParams.get("user") ?? profile.id;
+  if (!(await canSeePhoto(profile, userId))) {
+    return new Response(null, { status: 404 });
+  }
   const photo = await prisma.userPhoto.findUnique({
-    where: { userId: profile.id },
+    where: { userId },
     select: { data: true },
   });
   if (!photo) return new Response(null, { status: 404 });

@@ -14,3 +14,14 @@ export const getPhotoUrl = cache(async (userId: string) => {
   });
   return photo && `/api/profile-photo?v=${photo.updatedAt.getTime()}`;
 });
+
+/** Same, for someone else's photo. */
+export function contactPhotoUrl(
+  userId: string,
+  photo: { updatedAt: Date } | null
+): string | null {
+  return (
+    photo &&
+    `/api/profile-photo?user=${encodeURIComponent(userId)}&v=${photo.updatedAt.getTime()}`
+  );
+}

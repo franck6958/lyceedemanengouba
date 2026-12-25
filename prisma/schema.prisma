@@ -333,12 +333,15 @@ model User {
   lockedUntil         DateTime?
   /// Announcements and requests received later are new for the bell.
   notificationsSeenAt DateTime      @default(now())
+  /// Last time the app was open on one of their devices.
+  lastSeenAt          DateTime?
   createdAt           DateTime      @default(now())
 
   auditLogs            AuditLog[]
   threadsCreated       Thread[]            @relation("ThreadCreatedBy")
   threadParticipations ThreadParticipant[]
   messagesAuthored     Message[]           @relation("MessageAuthor")
+  attachmentsUploaded  MessageAttachment[]
   pushSubscriptions    PushSubscription[]
   photo                UserPhoto?
   passwordResets       PasswordReset[]
@@ -718,6 +721,7 @@ model Thread {
 
   participants ThreadParticipant[]
   messages     Message[]
+  attachments  MessageAttachment[]
 
   @@index([establishmentId])
   @@index([lastMessageAt])
@@ -743,7 +747,33 @@ model Message {
   body      String
   createdAt DateTime @default(now())
 
+  attachments MessageAttachment[]
+
   @@index([threadId])
+}
+
+/// File sent in a conversation. It is uploaded first, then tied to its message;
+/// one that never was is deleted the next day.
+model MessageAttachment {
+  id         String   @id @default(cuid())
+  threadId   String
+  thread     Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  uploaderId String
+  uploader   User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  messageId  String?
+  message    Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  name       String
+  mime       String
+  size       Int
+  /// Pixels, for images: their place is kept while they load.
+  width      Int?
+  height     Int?
+  data       Bytes
+  createdAt  DateTime @default(now())
+
+  @@index([messageId])
+  @@index([threadId])
+  @@index([uploaderId, createdAt])
 }
 
 // ---------------------------------------------------------------------------

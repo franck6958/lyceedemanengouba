@@ -1,11 +1,14 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { INTERNAL_ROLES, type SessionProfile } from "@/lib/auth/session";
-import type {
-  DirectoryEntry,
-  ThreadDetail,
-  ThreadListItem,
+import {
+  messageStatus,
+  type Contact,
+  type DirectoryEntry,
+  type ThreadDetail,
+  type ThreadListItem,
 } from "@/lib/messaging-types";
+import { contactPhotoUrl } from "@/lib/profile-photo";
 import type { UserRole } from "@/lib/generated/prisma/client";
 
 type NamedUser = {
@@ -31,13 +34,50 @@ export const nameSelect = {
   guardian: personName,
 } as const;
 
-const nameInclude = { staff: true, student: true, guardian: true } as const;
+const contactSelect = {
+  id: true,
+  role: true,
+  lastSeenAt: true,
+  photo: { select: { updatedAt: true } },
+  ...nameSelect,
+} as const;
 
-const toEntry = (u: NamedUser & { id: string; role: UserRole }): DirectoryEntry => ({
+const toEntry = (
+  u: NamedUser & {
+    id: string;
+    role: UserRole;
+    photo: { updatedAt: Date } | null;
+  }
+): DirectoryEntry => ({
   id: u.id,
   name: userDisplayName(u),
   role: u.role,
+  photoUrl: contactPhotoUrl(u.id, u.photo),
 });
+
+const participantSelect = {
+  userId: true,
+  lastReadAt: true,
+  user: { select: contactSelect },
+} as const;
+
+/** The other people of a conversation. */
+function toContacts(
+  profile: SessionProfile,
+  participants: {
+    userId: string;
+    lastReadAt: Date | null;
+    user: Parameters<typeof toEntry>[0] & { lastSeenAt: Date | null };
+  }[]
+): Contact[] {
+  return participants
+    .filter((p) => p.userId !== profile.id)
+    .map((p) => ({
+      ...toEntry(p.user),
+      lastReadAt: p.lastReadAt,
+      lastSeenAt: p.user.lastSeenAt,
+    }));
+}
 
 /**
  * Users the current account may start a conversation with. Portal users
@@ -54,7 +94,7 @@ export async function getMessagingDirectory(
       id: { not: profile.id },
       ...(isPortal ? { role: { in: INTERNAL_ROLES } } : {}),
     },
-    include: nameInclude,
+    select: contactSelect,
     orderBy: { email: "asc" },
   });
   return users.map(toEntry);
@@ -89,61 +129,120 @@ export function isUnread(
   );
 }
 
+/** Messages from others since the reader last looked, by conversation. */
+async function getUnreadCounts(userId: string): Promise<Map<string, number>> {
+  const rows = await prisma.$queryRaw<{ threadId: string; count: number }[]>`
+    SELECT p."threadId", COUNT(*)::int AS "count"
+    FROM "ThreadParticipant" p
+    JOIN "Message" m ON m."threadId" = p."threadId"
+    WHERE p."userId" = ${userId}
+      AND m."authorId" <> ${userId}
+      AND (p."lastReadAt" IS NULL OR m."createdAt" > p."lastReadAt")
+    GROUP BY p."threadId"`;
+  return new Map(rows.map((r) => [r.threadId, r.count]));
+}
+
 export async function getUserThreads(
   profile: SessionProfile
 ): Promise<ThreadListItem[]> {
-  const parts = await prisma.threadParticipant.findMany({
-    where: { userId: profile.id },
-    include: {
-      thread: {
-        include: {
-          participants: { include: { user: { include: nameInclude } } },
-          messages: { orderBy: { createdAt: "desc" }, take: 1 },
+  const [parts, unreadCounts] = await Promise.all([
+    prisma.threadParticipant.findMany({
+      where: { userId: profile.id },
+      select: {
+        lastReadAt: true,
+        thread: {
+          select: {
+            id: true,
+            subject: true,
+            lastMessageAt: true,
+            participants: { select: participantSelect },
+            messages: {
+              orderBy: { createdAt: "desc" },
+              take: 1,
+              select: {
+                body: true,
+                createdAt: true,
+                authorId: true,
+                attachments: { select: { name: true }, take: 1 },
+              },
+            },
+          },
         },
       },
-    },
-  });
+      orderBy: { thread: { lastMessageAt: "desc" } },
+    }),
+    getUnreadCounts(profile.id),
+  ]);
 
-  return parts
-    .map((p) => {
-      const t = p.thread;
-      const last = t.messages[0] ?? null;
-      const unread = isUnread(profile, last, p.lastReadAt);
-      return {
-        id: t.id,
-        subject: t.subject,
-        lastMessageAt: t.lastMessageAt,
-        preview: last ? last.body.slice(0, 120) : "",
-        lastIsMine: last?.authorId === profile.id,
-        participants: t.participants
-          .filter((pp) => pp.userId !== profile.id)
-          .map((pp) => toEntry(pp.user)),
-        unread,
-      };
-    })
-    .sort((a, b) => b.lastMessageAt.getTime() - a.lastMessageAt.getTime());
+  return parts.map(({ thread: t, lastReadAt }) => {
+    const last = t.messages[0] ?? null;
+    const lastIsMine = last?.authorId === profile.id;
+    const participants = toContacts(profile, t.participants);
+    const unread = isUnread(profile, last, lastReadAt);
+    return {
+      id: t.id,
+      subject: t.subject,
+      lastMessageAt: t.lastMessageAt,
+      preview: last ? messagePreview(last).slice(0, 120) : "",
+      previewIsFile: !!last && !last.body,
+      lastIsMine,
+      lastStatus:
+        last && lastIsMine ? messageStatus(last.createdAt, participants) : null,
+      participants,
+      unread,
+      unreadCount: unread ? (unreadCounts.get(t.id) ?? 1) : 0,
+    };
+  });
+}
+
+/** Its text or, for a file sent alone, the name of the file. */
+export function messagePreview(message: {
+  body: string;
+  attachments: { name: string }[];
+}): string {
+  return message.body || (message.attachments[0]?.name ?? "");
 }
 
 export async function getThread(
   profile: SessionProfile,
   threadId: string
 ): Promise<ThreadDetail | null> {
-  const participant = await prisma.threadParticipant.findUnique({
-    where: { threadId_userId: { threadId, userId: profile.id } },
-  });
-  if (!participant) return null;
-
   const thread = await prisma.thread.findFirst({
-    where: { id: threadId, establishmentId: profile.establishmentId },
-    include: {
-      participants: { include: { user: { include: nameInclude } } },
+    where: {
+      id: threadId,
+      establishmentId: profile.establishmentId,
+      participants: { some: { userId: profile.id } },
+    },
+    select: {
+      id: true,
+      subject: true,
+      participants: { select: participantSelect },
       messages: {
         orderBy: { createdAt: "asc" },
-        include: { author: { include: nameInclude } },
+        select: {
+          id: true,
+          body: true,
+          createdAt: true,
+          authorId: true,
+          author: { select: nameSelect },
+          // Never the content: files are loaded one by one.
+          attachments: {
+            orderBy: { createdAt: "asc" },
+            select: {
+              id: true,
+              name: true,
+              mime: true,
+              size: true,
+              width: true,
+              height: true,
+            },
+          },
+        },
       },
     },
   });
   if (!thread) return null;
+  const mine = thread.participants.find((p) => p.userId === profile.id);
 
   return {
     id: thread.id,
@@ -151,20 +250,33 @@ export async function getThread(
     unread: isUnread(
       profile,
       thread.messages.at(-1) ?? null,
-      participant.lastReadAt
+      mine?.lastReadAt ?? null
     ),
-    participants: thread.participants
-      .filter((p) => p.userId !== profile.id)
-      .map((p) => toEntry(p.user)),
-    messages: thread.messages.map((m) => ({
-      id: m.id,
-      body: m.body,
-      createdAt: m.createdAt,
-      authorId: m.authorId,
-      authorName: userDisplayName(m.author),
+    participants: toContacts(profile, thread.participants),
+    messages: thread.messages.map(({ author, ...m }) => ({
+      ...m,
+      authorName: userDisplayName(author),
       isMine: m.authorId === profile.id,
     })),
   };
+}
+
+const SEEN_EVERY_MS = 20_000;
+
+/** Notes that the account has the app open: its contacts see it online, and
+ *  their messages as received. */
+export async function touchPresence(userId: string) {
+  const now = new Date();
+  await prisma.user.updateMany({
+    where: {
+      id: userId,
+      OR: [
+        { lastSeenAt: null },
+        { lastSeenAt: { lt: new Date(now.getTime() - SEEN_EVERY_MS) } },
+      ],
+    },
+    data: { lastSeenAt: now },
+  });
 }
 
 /** Marks the given thread as read for the current user. */

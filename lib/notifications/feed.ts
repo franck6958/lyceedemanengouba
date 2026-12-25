@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ADMIN_ROLES, type SessionProfile } from "@/lib/auth/session";
 import { isUnread, nameSelect, userDisplayName } from "@/lib/messaging";
 import type { NotificationEvent } from "@/lib/generated/prisma/client";
-import { announcementAudience } from "@/lib/portal";
+import { getAnnouncementAudience } from "@/lib/portal";
 import type { Feed, FeedItem } from "./feed-types";
 import { getInbox, getUnreadCount } from "./inbox";
 import { mainText } from "./text";
@@ -82,27 +82,11 @@ async function messageFeed(profile: SessionProfile): Promise<Feed> {
   return { unread: items.filter((i) => i.unread).length, items };
 }
 
-/** Classes whose announcements concern this account. */
-async function audienceClasses({ role, studentId, guardianId }: SessionProfile) {
-  const student =
-    role === "eleve" && studentId
-      ? { id: studentId }
-      : role === "parent" && guardianId
-        ? { guardians: { some: { guardianId } } }
-        : null;
-  if (!student) return [];
-  const enrollments = await prisma.enrollment.findMany({
-    where: { student, schoolYear: { isCurrent: true } },
-    select: { class: { select: { id: true, sectionId: true } } },
-  });
-  return enrollments.map((e) => e.class);
-}
-
 async function announcementFeed(
   profile: SessionProfile,
   seenAt: Date
 ): Promise<Feed> {
-  const audience = announcementAudience(profile, await audienceClasses(profile));
+  const audience = await getAnnouncementAudience(profile);
   // Accounts without a staff record sign nothing: the audit log tells which
   // announcements are their own.
   const own =

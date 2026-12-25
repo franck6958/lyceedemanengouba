@@ -14,7 +14,12 @@ import { getChildren, getPortalGuardian } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 import { ChildPhonePanel } from "./child-phone-panel";
 import { ChildTabs } from "./child-tabs";
-import { HomeHeader, SectionTitle, StudentFigures } from "./home-parts";
+import {
+  HomeHeader,
+  LatestAnnouncements,
+  SectionTitle,
+  StudentFigures,
+} from "./home-parts";
 
 /**
  * Parents' home: how each child is doing, then what the school sent. Every
@@ -89,9 +94,18 @@ export async function ParentDashboard({ profile }: { profile: SessionProfile }) 
       </section>
 
       <div className="grid items-start gap-8 lg:grid-cols-[3fr_2fr] lg:gap-6">
-        <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
-          <LatestNotifications profile={profile} />
-        </Suspense>
+        <div className="flex min-w-0 flex-col gap-8">
+          <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
+            <LatestAnnouncements
+              profile={profile}
+              href="/me/announcements"
+              take={3}
+            />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
+            <LatestNotifications profile={profile} />
+          </Suspense>
+        </div>
         <SchoolLinks />
       </div>
     </div>

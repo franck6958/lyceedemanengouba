@@ -48,11 +48,12 @@ export async function pushToUsers(
 
 async function pushToGuardian(
   guardianId: string,
-  content: NotificationContent
+  content: NotificationContent,
+  url?: string
 ): Promise<void> {
   await pushToUsers(
     { guardianId },
-    { title: content.subject, body: pushText(content.body) }
+    { title: content.subject, body: pushText(content.body), url }
   );
 }
 
@@ -123,7 +124,7 @@ export async function notifyGuardiansOfStudents(
   event: NotificationEvent,
   build: (locale: NotificationLocale) => NotificationContent,
   studentId?: string | null,
-  options: { pushOnly?: boolean; inBell?: boolean } = {}
+  options: { pushOnly?: boolean; inBell?: boolean; url?: string } = {}
 ): Promise<void> {
   if (studentIds.length === 0) return;
 
@@ -138,7 +139,9 @@ export async function notifyGuardiansOfStudents(
     Array.from(guardians.entries()).map(async ([guardianId, guardian]) => {
       const locale = await resolveGuardianLocale(guardianId);
       const content = build(locale);
-      const tasks: Promise<void>[] = [pushToGuardian(guardianId, content)];
+      const tasks: Promise<void>[] = [
+        pushToGuardian(guardianId, content, options.url),
+      ];
       // "inBell" callers have already written the bell's entry, and
       // announcements reach the bell on their own.
       if (

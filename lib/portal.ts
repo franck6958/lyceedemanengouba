@@ -208,30 +208,42 @@ export async function getPortalStudent(profile: SessionProfile) {
   };
 }
 
-/** Announcements for everyone, for the given classes or their sections, and for
- *  the reader's own role. */
-export function announcementAudience(
-  profile: SessionProfile,
-  classes: { id: string; sectionId: string }[]
-) {
+/** Classes whose announcements concern this account. */
+async function audienceClasses({ role, studentId, guardianId }: SessionProfile) {
+  const student =
+    role === "eleve" && studentId
+      ? { id: studentId }
+      : role === "parent" && guardianId
+        ? { guardians: { some: { guardianId } } }
+        : null;
+  if (!student) return [];
+  const enrollments = await prisma.enrollment.findMany({
+    where: { student, schoolYear: { isCurrent: true } },
+    select: { class: { select: { id: true, sectionId: true } } },
+  });
+  return enrollments.map((e) => e.class);
+}
+
+/** Announcements for everyone, for the reader's own role, and for the classes
+ *  or sections of the pupil or of all the parent's children. Parents also read
+ *  what is addressed to pupils. */
+export async function getAnnouncementAudience(profile: SessionProfile) {
+  const classes = await audienceClasses(profile);
   return {
     establishmentId: profile.establishmentId,
     OR: [
       { sectionId: null, classId: null, role: null },
       { role: profile.role },
+      ...(profile.role === "parent" ? [{ role: "eleve" as const }] : []),
       ...classes.flatMap((c) => [{ sectionId: c.sectionId }, { classId: c.id }]),
     ],
   };
 }
 
 /** What a pupil, parent or teacher may read. */
-export function getAnnouncements(
-  profile: SessionProfile,
-  klass: { id: string; sectionId: string } | null,
-  take: number
-) {
+export async function getAnnouncements(profile: SessionProfile, take: number) {
   return prisma.announcement.findMany({
-    where: announcementAudience(profile, klass ? [klass] : []),
+    where: await getAnnouncementAudience(profile),
     include: { author: true, section: true, class: true },
     orderBy: { createdAt: "desc" },
     take,

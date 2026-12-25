@@ -381,19 +381,17 @@ export async function NextLessons<T extends HomeLesson>({
 
 export async function LatestAnnouncements({
   profile,
-  klass,
   href,
   take = 4,
 }: {
   profile: SessionProfile;
-  klass: { id: string; sectionId: string } | null;
   href: string;
   take?: number;
 }) {
   const [t, format, items] = await Promise.all([
     getTranslations("dashboard.home"),
     getFormatter(),
-    getAnnouncements(profile, klass, take),
+    getAnnouncements(profile, take),
   ]);
   return (
     <section className="flex flex-col gap-4">

@@ -633,7 +633,7 @@
     },
     "titleField": "Title",
     "message": "Message",
-    "parentsNotified": "The parents concerned will also be told by e-mail, text message or phone alert.",
+    "parentsNotified": "The parents concerned will see it on their home page and in their bell. They will also be told by e-mail, text message or phone alert.",
     "parentsNotNotified": "Parents will not be notified.",
     "publish": "Publish",
     "published": "Announcement published.",
@@ -1318,7 +1318,11 @@
     "announcements": {
       "title": "Announcements",
       "none": "No announcement for now.",
-      "all": "General"
+      "all": "General",
+      "subtitle": "News sent by the school.",
+      "parentSubtitle": "News sent by the school, for you and all your children.",
+      "latest": "Latest announcement",
+      "school": "School administration"
     },
     "children": {
       "absenceDays": "{count, plural, one {# day} other {# days}}",

@@ -633,7 +633,7 @@
     },
     "titleField": "Titre",
     "message": "Message",
-    "parentsNotified": "Les parents concernés seront aussi prévenus par e-mail, SMS ou alerte sur leur téléphone.",
+    "parentsNotified": "Les parents concernés la verront sur leur accueil et dans leur cloche. Ils seront aussi prévenus par e-mail, SMS ou alerte sur leur téléphone.",
     "parentsNotNotified": "Les parents ne recevront pas de notification.",
     "publish": "Publier",
     "published": "Annonce publiée.",
@@ -1318,7 +1318,11 @@
     "announcements": {
       "title": "Annonces",
       "none": "Aucune annonce pour le moment.",
-      "all": "Général"
+      "all": "Général",
+      "subtitle": "Les informations envoyées par le lycée.",
+      "parentSubtitle": "Les informations envoyées par le lycée, pour vous et tous vos enfants.",
+      "latest": "Dernière annonce",
+      "school": "Administration du lycée"
     },
     "children": {
       "absenceDays": "{count, plural, =0 {0 jour} one {# jour} other {# jours}}",

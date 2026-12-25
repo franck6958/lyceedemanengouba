@@ -59,7 +59,6 @@ export async function StudentDashboard({
         <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
           <LatestAnnouncements
             profile={profile}
-            klass={student.class}
             href="/me/announcements"
           />
         </Suspense>

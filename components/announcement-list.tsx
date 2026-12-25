@@ -1,4 +1,8 @@
-import { useFormatter, useTranslations } from "next-intl";
+import {
+  type DateTimeFormatOptions,
+  useFormatter,
+  useTranslations,
+} from "next-intl";
 import {
   Languages,
   type LucideIcon,
@@ -6,7 +10,6 @@ import {
   School,
   UsersRound,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import type { SectionCode, UserRole } from "@/lib/generated/prisma/enums";
 import { cn } from "@/lib/utils";
 
@@ -25,11 +28,15 @@ export type AnnouncementItem = {
 
 type Audience = { label: string; icon: LucideIcon; tone: string };
 
-/** Announcements as cards, grouped by month, with who each one is for. */
+/** Announcements as cards, newest first and grouped by month: the day, who each
+ *  one is for, the message and who wrote it. */
 export function AnnouncementList({
   announcements,
+  highlightLatest = false,
 }: {
   announcements: AnnouncementItem[];
+  /** The first card stands out as the latest announcement. */
+  highlightLatest?: boolean;
 }) {
   const t = useTranslations("portal");
   const tRoles = useTranslations("roles");
@@ -77,6 +84,9 @@ export function AnnouncementList({
     months.set(month, [...(months.get(month) ?? []), a]);
   }
 
+  const part = (date: Date, options: DateTimeFormatOptions) =>
+    format.dateTime(date, { ...options, timeZone: TIME_ZONE });
+
   return [...months].map(([month, items]) => (
     <section key={month} className="flex flex-col gap-3">
       <h2 className="text-sm font-bold tracking-tight first-letter:uppercase">
@@ -84,55 +94,79 @@ export function AnnouncementList({
       </h2>
       {items.map((a) => {
         const audiences = audiencesOf(a);
-        const { icon: Icon, tone } = audiences[0];
+        const latest = highlightLatest && a.id === announcements[0].id;
+        const author = a.author
+          ? `${a.author.lastName} ${a.author.firstName}`
+          : t("announcements.school");
         return (
           <article
             key={a.id}
-            className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-6"
+            className={cn(
+              "grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-4 rounded-2xl border bg-card p-5 shadow-sm sm:gap-x-6 sm:p-6",
+              latest && "border-primary/40 bg-grad-soft"
+            )}
           >
-            <header className="flex items-start gap-4">
-              <span
-                aria-hidden
+            <time
+              dateTime={a.createdAt.toISOString()}
+              className={cn(
+                "flex w-16 flex-col items-center self-start rounded-2xl py-2.5 text-center sm:row-span-2",
+                latest
+                  ? "bg-brand-ink text-background"
+                  : [audiences[0].tone, "text-foreground!"]
+              )}
+            >
+              <span className="text-xs font-semibold first-letter:uppercase">
+                {part(a.createdAt, { weekday: "short" })}
+              </span>
+              <span className="text-2xl leading-tight font-bold tabular-nums">
+                {part(a.createdAt, { day: "numeric" })}
+              </span>
+              <span className="text-xs font-semibold">
+                {part(a.createdAt, { month: "short" })}
+              </span>
+            </time>
+
+            <header className="flex min-w-0 flex-col justify-center gap-2 sm:justify-start">
+              <div className="flex flex-wrap gap-1.5">
+                {latest && (
+                  <span className="rounded-full bg-brand-ink px-2.5 py-1 text-xs font-semibold text-background">
+                    {t("announcements.latest")}
+                  </span>
+                )}
+                {audiences.map(({ label, icon: Icon, tone }) => (
+                  <span
+                    key={label}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+                      latest ? "bg-card" : tone,
+                      "text-foreground!"
+                    )}
+                  >
+                    <Icon aria-hidden className="size-3.5" />
+                    {label}
+                  </span>
+                ))}
+              </div>
+              <h3
                 className={cn(
-                  "grid size-11 shrink-0 place-items-center rounded-2xl",
-                  tone
+                  "font-bold tracking-tight break-words",
+                  latest ? "text-xl sm:text-2xl" : "text-lg"
                 )}
               >
-                <Icon className="size-5" />
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                <div className="min-w-0">
-                  <h3 className="text-base font-bold tracking-tight break-words sm:text-lg">
-                    {a.title}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    <time
-                      dateTime={a.createdAt.toISOString()}
-                      className="inline-block first-letter:uppercase"
-                    >
-                      {format.dateTime(a.createdAt, {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                        timeZone: TIME_ZONE,
-                      })}
-                    </time>
-                    {a.author &&
-                      ` · ${a.author.lastName} ${a.author.firstName}`}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-wrap gap-1.5">
-                  {audiences.map(({ label }) => (
-                    <Badge key={label} className="px-3 py-1">
-                      {label}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
+                {a.title}
+              </h3>
             </header>
-            <p className="text-sm leading-relaxed break-words whitespace-pre-line sm:text-[0.95rem]">
-              {a.body}
-            </p>
+
+            <div className="col-span-2 flex min-w-0 flex-col gap-4 sm:col-span-1 sm:col-start-2">
+              <p className="max-w-prose leading-relaxed break-words whitespace-pre-line">
+                {a.body}
+              </p>
+              <p className="border-t pt-3 text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground">{author}</span>
+                {" · "}
+                {part(a.createdAt, { hour: "2-digit", minute: "2-digit" })}
+              </p>
+            </div>
           </article>
         );
       })}

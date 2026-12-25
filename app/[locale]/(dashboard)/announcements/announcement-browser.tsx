@@ -68,7 +68,10 @@ export function AnnouncementBrowser({
           {t("noMatch")}
         </p>
       ) : (
-        <AnnouncementList announcements={matches} />
+        <AnnouncementList
+          announcements={matches}
+          highlightLatest={words.length === 0}
+        />
       )}
     </>
   );

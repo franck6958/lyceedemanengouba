@@ -58,7 +58,10 @@ export async function createAnnouncement(values: AnnouncementValues) {
     studentIds = rows.map((r) => r.studentId);
   } else if (parsed.data.section_id) {
     const rows = await prisma.enrollment.findMany({
-      where: { class: { sectionId: parsed.data.section_id } },
+      where: {
+        class: { sectionId: parsed.data.section_id },
+        schoolYear: { isCurrent: true },
+      },
       select: { studentId: true },
     });
     studentIds = rows.map((r) => r.studentId);
@@ -71,37 +74,58 @@ export async function createAnnouncement(values: AnnouncementValues) {
   }
 
   studentIds = [...new Set(studentIds)];
-  if (studentIds.length > 0) {
-    await notifyGuardiansOfStudents(
-      profile.establishmentId,
-      studentIds,
-      "announcement_published",
-      (locale) =>
-        announcementTemplate(locale, {
-          title: parsed.data.title,
-          body: parsed.data.body,
-        })
-    );
-  }
 
-  // Guardians were alerted above; this is for pupils and staff.
+  // Sent once the author has their answer: a whole school takes a while.
   const { title, body, role, class_id, section_id } = parsed.data;
+  const { establishmentId } = profile;
+  const forFamilies = !role || role === "parent" || role === "eleve";
   after(() =>
-    pushToUsers(
-      {
-        establishmentId: profile.establishmentId,
-        id: { not: profile.id },
-        AND: [
-          { role: { not: "parent" } },
-          class_id || section_id
-            ? { studentId: { in: studentIds } }
-            : role
-              ? { role }
-              : {},
-        ],
-      },
-      { title, body }
-    )
+    Promise.all([
+      notifyGuardiansOfStudents(
+        establishmentId,
+        studentIds,
+        "announcement_published",
+        (locale) => announcementTemplate(locale, { title, body }),
+        null,
+        { url: "/me/announcements" }
+      ),
+      // Parents not linked to a child yet are missed above.
+      !class_id && !section_id && forFamilies
+        ? pushToUsers(
+            {
+              establishmentId,
+              role: "parent",
+              OR: [
+                { guardianId: null },
+                { guardian: { students: { none: {} } } },
+              ],
+            },
+            { title, body, url: "/me/announcements" }
+          )
+        : null,
+      class_id || section_id || !role || role === "eleve"
+        ? pushToUsers(
+            {
+              establishmentId,
+              role: "eleve",
+              ...(class_id || section_id
+                ? { studentId: { in: studentIds } }
+                : {}),
+            },
+            { title, body, url: "/me/announcements" }
+          )
+        : null,
+      !class_id && !section_id && role !== "eleve" && role !== "parent"
+        ? pushToUsers(
+            {
+              establishmentId,
+              id: { not: profile.id },
+              role: role ?? { notIn: ["eleve", "parent"] },
+            },
+            { title, body, url: "/announcements" }
+          )
+        : null,
+    ])
   );
 
   revalidatePath("/", "layout");

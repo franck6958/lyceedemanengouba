@@ -1,48 +1,43 @@
 import { getTranslations } from "next-intl/server";
-import { prisma } from "@/lib/prisma";
-import { requireRole } from "@/lib/auth/session";
-import { getAnnouncements, resolvePortalContext } from "@/lib/portal";
+import { Megaphone } from "lucide-react";
 import { AnnouncementList } from "@/components/announcement-list";
-import { PortalHeader } from "@/components/portal-header";
-import { PortalEmpty } from "@/components/portal-empty";
+import { Card } from "@/components/ui/card";
+import { requireRole } from "@/lib/auth/session";
+import { getAnnouncements } from "@/lib/portal";
 
-export default async function MyAnnouncementsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ child?: string }>;
-}) {
+/** A parent sees at once what concerns any of their children, so there is no
+ *  child to choose. */
+export default async function MyAnnouncementsPage() {
   const profile = await requireRole("eleve", "parent");
-  const { child } = await searchParams;
-  const t = await getTranslations("portal");
-  const { students, active } = await resolvePortalContext(profile, child);
-
-  if (!active) return <PortalEmpty message={t("noChildren")} />;
-
-  const enrollment = await prisma.enrollment.findFirst({
-    where: { studentId: active.id },
-    orderBy: { enrolledAt: "desc" },
-    include: { class: { select: { id: true, sectionId: true } } },
-  });
-
-  const announcements = await getAnnouncements(
-    profile,
-    enrollment?.class ?? null,
-    50
-  );
+  const [t, announcements] = await Promise.all([
+    getTranslations("portal.announcements"),
+    getAnnouncements(profile, 50),
+  ]);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <PortalHeader
-        title={t("announcements.title")}
-        students={students}
-        active={active}
-      />
+      <section className="rounded-2xl border bg-grad-soft p-6">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {t("title")}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t(profile.role === "parent" ? "parentSubtitle" : "subtitle")}
+        </p>
+      </section>
 
-      {announcements.length === 0 && (
-        <PortalEmpty message={t("announcements.none")} />
+      {announcements.length === 0 ? (
+        <Card className="items-center gap-4 px-6 py-14 text-center text-sm text-muted-foreground">
+          <span
+            aria-hidden
+            className="grid size-14 place-items-center rounded-2xl chip-lavender"
+          >
+            <Megaphone className="size-7" />
+          </span>
+          {t("none")}
+        </Card>
+      ) : (
+        <AnnouncementList announcements={announcements} highlightLatest />
       )}
-
-      <AnnouncementList announcements={announcements} />
     </div>
   );
 }

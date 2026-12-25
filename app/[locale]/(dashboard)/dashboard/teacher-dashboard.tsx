@@ -99,7 +99,6 @@ export async function TeacherDashboard({
           <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
             <LatestAnnouncements
               profile={profile}
-              klass={null}
               href="/announcements"
               take={3}
             />

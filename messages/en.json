@@ -1871,5 +1871,72 @@
       "missing": "No camera was found on this device.",
       "failed": "The camera does not open. Close the other apps that use it, then try again."
     }
+  },
+  "story": {
+    "title": "The term in pictures",
+    "cover": "{name}'s {term}",
+    "invite": "{term} in pictures",
+    "school": "GHS Manengouba",
+    "close": "Close",
+    "pause": "Pause",
+    "play": "Resume",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "{n} / {total}",
+    "average": {
+      "title": "The average",
+      "great": "Very fine work. Well done!",
+      "good": "Good work. Keep it up.",
+      "fair": "The pass mark is reached. There is still room to climb.",
+      "low": "The pass mark is not reached yet. Regular work and good support will make the difference.",
+      "rank": "Ranked {rank} of {size} in the class"
+    },
+    "progress": {
+      "title": "The progress",
+      "term": "{count, plural, one {point} other {points}} since the previous term",
+      "sequence": "{count, plural, one {point} other {points}} since the first sequence",
+      "up": "The effort pays off: it is going up!",
+      "steady": "Steady results.",
+      "down": "A step back: a good time to talk about it together.",
+      "short": "Seq. {n}"
+    },
+    "best": {
+      "title": "Best subject",
+      "others": "Just behind"
+    },
+    "improve": {
+      "title": "To strengthen",
+      "text": "A little work every day on these subjects can change everything."
+    },
+    "attendance": {
+      "title": "Attendance",
+      "hours": "{count, plural, =0 {No absence} other {# h of absence}}",
+      "days": "{count, plural, =0 {No absence} one {# day of absence} other {# days of absence}}",
+      "perfect": "Always there. Well done for being so regular!",
+      "justified": "Every absence is justified.",
+      "unjustified_hours": "{count} h of it unjustified. Every lesson counts.",
+      "unjustified_days": "{count, plural, one {# day} other {# days}} of it unjustified. Every lesson counts.",
+      "since_hours": "During this term",
+      "since_days": "Since the start of the year"
+    },
+    "council": {
+      "title": "A word from the class council"
+    },
+    "end": {
+      "bravo": "Well done, {name}!",
+      "support": "Keep going, {name}: we move forward together!",
+      "text": "The full report card holds every mark and coefficient.",
+      "pdf": "Open the report card",
+      "again": "Watch again"
+    },
+    "share": {
+      "button": "Share the picture",
+      "best": "Best subject: {subject}",
+      "up": "Making progress: +{value}",
+      "footer": "lyceedumanengouba.vercel.app",
+      "file": "my-term",
+      "error": "The picture could not be made. Try again.",
+      "privacy": "The picture shows the first name, the average and the good news, without the photo or the family name."
+    }
   }
 }

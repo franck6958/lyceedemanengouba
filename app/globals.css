@@ -425,6 +425,38 @@
   .preview-ring {
     animation: draw-ring 1.3s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+  /* The term in pictures. White text is readable on every ground. */
+  .story-violet {
+    background-image: linear-gradient(160deg, #6d3fd1 0%, #4a2ba8 55%, #2b3f9e 100%);
+  }
+  .story-teal {
+    background-image: linear-gradient(160deg, #0b6e61 0%, #0f5f7c 60%, #23185a 100%);
+  }
+  .story-gold {
+    background-image: linear-gradient(160deg, #a34a07 0%, #8a2f3d 60%, #4a1d6b 100%);
+  }
+  .story-indigo {
+    background-image: linear-gradient(160deg, #2b3f9e 0%, #34248a 60%, #1a1445 100%);
+  }
+  .story-time {
+    animation: grow-x linear both;
+  }
+  .story-ring {
+    animation: story-ring 1.4s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* Its parts come in one after the other. */
+  .story-page > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .story-page > :nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .story-page > :nth-child(4) {
+    animation-delay: 0.48s;
+  }
+  .story-page > :nth-child(n + 5) {
+    animation-delay: 0.66s;
+  }
   /* Gate: the line that sweeps the camera's frame */
   .gate-beam {
     animation: gate-beam 2.2s ease-in-out infinite alternate;
@@ -502,6 +534,8 @@
     .preview-pop,
     .council-line,
     .gate-beam,
+    .story-time,
+    .story-ring,
     .animate-in-up,
     .page-stage > *,
     .crest-line,
@@ -519,6 +553,12 @@
 @keyframes grow-x {
   from {
     transform: scaleX(0);
+  }
+}
+
+@keyframes story-ring {
+  from {
+    stroke-dasharray: 0 100;
   }
 }
 

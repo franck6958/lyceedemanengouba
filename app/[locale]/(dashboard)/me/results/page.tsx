@@ -8,6 +8,7 @@ import {
 } from "@/lib/grades";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
+import { StoryLink } from "@/components/story-link";
 import { AnnualSummary, getResultLabels, TermResults } from "./results-view";
 import { TermTabs } from "./term-tabs";
 
@@ -77,6 +78,8 @@ export default async function MyResultsPage({
   return (
     <div className="flex flex-col gap-6">
       {header}
+
+      <StoryLink child={active} />
 
       <AnnualSummary
         year={yearReport}

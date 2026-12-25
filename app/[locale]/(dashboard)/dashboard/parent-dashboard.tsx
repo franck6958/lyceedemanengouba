@@ -6,6 +6,7 @@ import { HolidayNotice } from "@/components/holidays";
 import { LinkPending } from "@/components/link-pending";
 import { navIcon } from "@/components/nav-icons";
 import { PortalEmpty } from "@/components/portal-empty";
+import { StoryLink } from "@/components/story-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import type { SessionProfile } from "@/lib/auth/session";
@@ -37,6 +38,16 @@ export async function ParentDashboard({ profile }: { profile: SessionProfile }) 
     <div className="flex flex-col gap-8">
       <HomeHeader name={own.name} />
       <HolidayNotice establishmentId={profile.establishmentId} />
+
+      {children.length > 0 && (
+        <Suspense>
+          <div className="grid gap-4 empty:hidden md:grid-cols-2">
+            {children.map((child, i) => (
+              <StoryLink key={child.id} child={child} tone={i} />
+            ))}
+          </div>
+        </Suspense>
+      )}
 
       <section className="flex flex-col gap-4">
         <SectionTitle

@@ -1871,5 +1871,72 @@
       "missing": "Aucune caméra trouvée sur cet appareil.",
       "failed": "La caméra ne s'ouvre pas. Fermez les autres applications qui l'utilisent, puis réessayez."
     }
+  },
+  "story": {
+    "title": "Le trimestre en images",
+    "cover": "{name} · {term}",
+    "invite": "{term} en images",
+    "school": "Lycée du Manengouba",
+    "close": "Fermer",
+    "pause": "Pause",
+    "play": "Reprendre",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "{n} / {total}",
+    "average": {
+      "title": "La moyenne",
+      "great": "Un très beau travail. Bravo !",
+      "good": "Un bon travail, à poursuivre.",
+      "fair": "La moyenne est atteinte. Il y a encore de la marge pour monter.",
+      "low": "La moyenne n'est pas encore atteinte. Un travail régulier et un bon suivi feront la différence.",
+      "rank": "Rang {rank} sur {size} dans la classe"
+    },
+    "progress": {
+      "title": "L'évolution",
+      "term": "{count, plural, one {point} other {points}} depuis la période précédente",
+      "sequence": "{count, plural, one {point} other {points}} depuis la première séquence",
+      "up": "Les efforts paient : ça monte !",
+      "steady": "Des résultats stables.",
+      "down": "Un recul : c'est le moment d'en parler ensemble.",
+      "short": "Séq. {n}"
+    },
+    "best": {
+      "title": "La meilleure matière",
+      "others": "Juste derrière"
+    },
+    "improve": {
+      "title": "À renforcer",
+      "text": "Un peu de travail chaque jour sur ces matières peut tout changer."
+    },
+    "attendance": {
+      "title": "L'assiduité",
+      "hours": "{count, plural, =0 {Aucune absence} other {# h d''absence}}",
+      "days": "{count, plural, =0 {Aucune absence} one {# jour d''absence} other {# jours d''absence}}",
+      "perfect": "Toujours là. Bravo pour cette régularité !",
+      "justified": "Toutes les absences sont justifiées.",
+      "unjustified_hours": "Dont {count} h non justifiées. Chaque cours compte.",
+      "unjustified_days": "Dont {count, plural, one {# jour non justifié} other {# jours non justifiés}}. Chaque cours compte.",
+      "since_hours": "Pendant cette période",
+      "since_days": "Depuis le début de l'année"
+    },
+    "council": {
+      "title": "Le mot du conseil de classe"
+    },
+    "end": {
+      "bravo": "Bravo {name} !",
+      "support": "Courage {name}, on avance ensemble !",
+      "text": "Le bulletin complet contient toutes les notes et les coefficients.",
+      "pdf": "Ouvrir le bulletin",
+      "again": "Revoir"
+    },
+    "share": {
+      "button": "Partager l'image",
+      "best": "Meilleure matière : {subject}",
+      "up": "En progrès : +{value}",
+      "footer": "lyceedumanengouba.vercel.app",
+      "file": "mon-trimestre",
+      "error": "L'image n'a pas pu être créée. Réessayez.",
+      "privacy": "L'image montre le prénom, la moyenne et les bonnes nouvelles, sans la photo ni le nom de famille."
+    }
   }
 }

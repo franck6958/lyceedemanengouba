@@ -782,7 +782,8 @@
       "notAssigned": "You are not assigned to this class.",
       "studentsChanged": "The list of students has changed. Reload the page.",
       "unknown": "The roll call could not be saved. Please try again."
-    }
+    },
+    "sanctionPages": "Pages of sanctions"
   },
   "holidays": {
     "title": "Holidays",

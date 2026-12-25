@@ -1,13 +1,14 @@
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { CalendarOff, ShieldCheck } from "lucide-react";
 import { z } from "zod";
-import { Link } from "@/i18n/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { rollCallClassFilter, schoolToday } from "@/lib/attendance";
 import { requireRole } from "@/lib/auth/session";
 import { holidayName } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
+import { canViewClassCards } from "@/lib/school-cards";
+import { studentPhotoUrl } from "@/lib/student-photo";
+import { RecentSanctions } from "./recent-sanctions";
 import { RollCallBoard } from "./roll-call-board";
 
 export default async function DisciplinePage({
@@ -28,12 +29,11 @@ export default async function DisciplinePage({
   const date = requested.success ? requested.data : today;
   const day = new Date(date);
 
-  const [t, tHolidays, tSections, format, locale, holiday, classes, sanctions] =
+  const [t, tHolidays, tSections, locale, holiday, classes, sanctions] =
     await Promise.all([
       getTranslations("discipline"),
       getTranslations("holidays"),
       getTranslations("sections"),
-      getFormatter(),
       getLocale(),
       prisma.holiday.findFirst({
         where: {
@@ -68,10 +68,22 @@ export default async function DisciplinePage({
           type: true,
           reason: true,
           date: true,
-          student: { select: { id: true, firstName: true, lastName: true } },
+          student: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              gender: true,
+              photo: { select: { updatedAt: true } },
+              enrollments: {
+                where: { schoolYear: { isCurrent: true } },
+                select: { class: { select: { name: true, mainTeacherId: true } } },
+              },
+            },
+          },
         },
-        orderBy: { date: "desc" },
-        take: 20,
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+        take: 24,
       }),
     ]);
 
@@ -133,42 +145,27 @@ export default async function DisciplinePage({
             {t("noSanction")}
           </div>
         ) : (
-          <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
-            {sanctions.map((s) => (
-              <li key={s.id}>
-                <Link
-                  href={`/students/${s.student.id}?tab=life`}
-                  className="flex flex-col gap-1.5 px-5 py-4 transition-colors hover:bg-table-row-hover sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-semibold wrap-break-word">
-                      {s.student.lastName} {s.student.firstName}
-                    </span>
-                    <span className="block text-sm wrap-break-word text-muted-foreground">
-                      {s.reason}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 sm:max-w-[45%] sm:justify-end">
-                    <Badge
-                      variant="destructive"
-                      className="max-w-full shrink px-3 py-1 whitespace-normal"
-                    >
-                      {s.type}
-                    </Badge>
-                    <time
-                      dateTime={s.date.toISOString().slice(0, 10)}
-                      className="text-xs text-muted-foreground"
-                    >
-                      {format.dateTime(s.date, {
-                        dateStyle: "medium",
-                        timeZone: "UTC",
-                      })}
-                    </time>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <RecentSanctions
+            sanctions={sanctions.map(({ student, ...sanction }) => {
+              const { enrollments, photo, ...person } = student;
+              const klass = enrollments[0]?.class ?? null;
+              const photoVersion = photo?.updatedAt.getTime() ?? null;
+              return {
+                ...sanction,
+                student: {
+                  id: person.id,
+                  firstName: person.firstName,
+                  lastName: person.lastName,
+                  className: klass?.name ?? null,
+                  photoUrl:
+                    photoVersion === null ||
+                    canViewClassCards(profile, klass ?? { mainTeacherId: null })
+                      ? studentPhotoUrl({ ...person, photoVersion })
+                      : null,
+                },
+              };
+            })}
+          />
         )}
       </section>
     </div>

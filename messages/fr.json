@@ -782,7 +782,8 @@
       "notAssigned": "Vous n'êtes pas affecté à cette classe.",
       "studentsChanged": "La liste des élèves a changé. Rechargez la page.",
       "unknown": "L'appel n'a pas pu être enregistré. Veuillez réessayer."
-    }
+    },
+    "sanctionPages": "Pages des sanctions"
   },
   "holidays": {
     "title": "Congés et jours fériés",

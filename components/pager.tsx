@@ -9,20 +9,21 @@ import { PAGE_SIZE } from "@/lib/page-size";
 import { cn } from "@/lib/utils";
 
 /** The rows of one page of a list, and what <Pager> needs to change page. */
-export function usePaged<T>(items: T[]) {
+export function usePaged<T>(items: T[], pageSize = PAGE_SIZE) {
   const [page, setPage] = useState(1);
   // Deleting the last row of the last page must not leave an empty page.
-  const current = Math.min(page, pageCount(items.length));
-  const start = (current - 1) * PAGE_SIZE;
+  const current = Math.min(page, pageCount(items.length, pageSize));
+  const start = (current - 1) * pageSize;
   return {
-    rows: items.slice(start, start + PAGE_SIZE),
+    rows: items.slice(start, start + pageSize),
     /** To call when a search or a filter changes the list. */
     toFirstPage: () => setPage(1),
-    pager: { page: current, total: items.length, onChange: setPage },
+    pager: { page: current, total: items.length, pageSize, onChange: setPage },
   };
 }
 
-const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
+const pageCount = (total: number, pageSize: number) =>
+  Math.max(1, Math.ceil(total / pageSize));
 
 /** First, last and nearby pages; null marks a gap. Always 7 slots at most. */
 function pageSlots(page: number, total: number): (number | null)[] {
@@ -38,16 +39,21 @@ function pageSlots(page: number, total: number): (number | null)[] {
 export function Pager({
   page,
   total,
+  pageSize = PAGE_SIZE,
+  label,
   onChange,
 }: {
   page: number;
   /** Rows on all the pages together. */
   total: number;
+  pageSize?: number;
+  /** Tells apart the pages of two lists on the same screen. */
+  label?: string;
   onChange: (page: number) => void;
 }) {
   const tCommon = useTranslations("common");
-  const totalPages = pageCount(total);
-  const start = (page - 1) * PAGE_SIZE;
+  const totalPages = pageCount(total, pageSize);
+  const start = (page - 1) * pageSize;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -55,14 +61,14 @@ export function Pager({
         {total > 0
           ? tCommon("range", {
               from: start + 1,
-              to: Math.min(start + PAGE_SIZE, total),
+              to: Math.min(start + pageSize, total),
               total,
             })
           : tCommon("results", { count: 0 })}
       </p>
       {totalPages > 1 && (
         <nav
-          aria-label={tCommon("pages")}
+          aria-label={label ?? tCommon("pages")}
           className="flex items-center gap-2 max-sm:w-full max-sm:justify-between"
         >
           <Button

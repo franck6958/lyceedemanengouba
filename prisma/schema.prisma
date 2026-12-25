@@ -58,6 +58,7 @@ enum NotificationEvent {
   absence_recorded
   presence_recorded
   results_published
+  honour_roll
   fee_payment_recorded
   fee_due_reminder
   announcement_published
@@ -105,6 +106,7 @@ model Establishment {
   momoTransactions MobileMoneyTransaction[]
   accountRequests  AccountRequest[]
   lessonNotes      LessonNote[]
+  stamps           SchoolStamp[]
 }
 
 model SchoolYear {
@@ -213,6 +215,8 @@ model Class {
   events           SchoolEvent[]
   lessonNotes      LessonNote[]
   alerts           StudentAlert[]
+  gradeValidations GradeValidation[]
+  honours          HonourCertificate[]
 
   @@unique([schoolYearId, sectionId, name])
 }
@@ -285,6 +289,7 @@ model Student {
   momoTransactions MobileMoneyTransaction[]
   alerts           StudentAlert[]
   excuses          AbsenceExcuse[]
+  honours          HonourCertificate[]
 
   @@unique([establishmentId, matricule])
 }
@@ -523,8 +528,10 @@ model Term {
   /// with the school year when it is not given.
   startsOn     DateTime?  @db.Date
 
-  sequences Sequence[]
-  remarks   ReportCardRemark[]
+  sequences        Sequence[]
+  remarks          ReportCardRemark[]
+  gradeValidations GradeValidation[]
+  honours          HonourCertificate[]
 
   @@unique([schoolYearId, sectionId, order])
 }
@@ -975,4 +982,59 @@ model Lesson {
 
   @@index([classId])
   @@index([staffId])
+}
+
+// ---------------------------------------------------------------------------
+// Individual rolls of honour
+// ---------------------------------------------------------------------------
+
+enum StampKind {
+  signature
+  seal
+}
+
+/// The principal's signature and the school's seal, as transparent PNGs. They
+/// are only ever served inside an official document, or to the administration.
+model SchoolStamp {
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  kind            StampKind
+  data            Bytes
+  updatedAt       DateTime      @updatedAt
+
+  @@id([establishmentId, kind])
+}
+
+/// The grades of a class are final for a term. Corrections stay possible, and
+/// the rolls of honour then follow.
+model GradeValidation {
+  classId       String
+  class         Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  termId        String
+  term          Term     @relation(fields: [termId], references: [id], onDelete: Cascade)
+  /// Account that validated them. Not a relation, as in the audit log.
+  validatedById String?
+  validatedAt   DateTime @default(now())
+
+  @@id([classId, termId])
+}
+
+/// Given to a student whose average for the term is high enough.
+model HonourCertificate {
+  id        String    @id @default(cuid())
+  studentId String
+  student   Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId   String
+  class     Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  termId    String
+  term      Term      @relation(fields: [termId], references: [id], onDelete: Cascade)
+  average   Decimal   @db.Decimal(4, 2)
+  issuedAt  DateTime  @default(now())
+  /// Set when a corrected average no longer allows it.
+  revokedAt DateTime?
+  /// When the parents were told of its present state; null = not yet.
+  sentAt    DateTime?
+
+  @@unique([studentId, termId])
+  @@index([classId, termId])
 }

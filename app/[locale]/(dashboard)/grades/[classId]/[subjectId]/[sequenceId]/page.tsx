@@ -8,6 +8,9 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { GradeEntryGrid } from "./grade-entry-grid";
 
+// Corrections to validated grades write to the parents after the answer.
+export const maxDuration = 60;
+
 export default async function GradeEntryPage({
   params,
 }: {

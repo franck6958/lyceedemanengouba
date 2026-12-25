@@ -9,6 +9,7 @@ import {
 import { getPublishedTerms } from "@/lib/story";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
+import { HonourLink } from "@/components/honour-link";
 import { StoryLink } from "@/components/story-link";
 import { AnnualSummary, getResultLabels, TermResults } from "./results-view";
 import { TermTabs } from "./term-tabs";
@@ -82,6 +83,7 @@ export default async function MyResultsPage({
       {header}
 
       <StoryLink child={active} />
+      <HonourLink studentId={active.id} />
 
       <AnnualSummary
         year={yearReport}

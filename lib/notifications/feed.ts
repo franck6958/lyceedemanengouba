@@ -231,6 +231,7 @@ async function excuseFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> 
 
 const FAMILY_PAGES: Partial<Record<NotificationEvent, string>> = {
   results_published: "/me/results",
+  honour_roll: "/me/honour-roll",
   absence_recorded: "/me/attendance",
   presence_recorded: "/me/attendance",
   fee_payment_recorded: "/me/fees",
@@ -264,7 +265,7 @@ async function familyFeed(profile: SessionProfile): Promise<Feed> {
   };
 }
 
-/** Pupils hear about their own report cards. The rows are written once per
+/** Pupils hear about their own report cards and rolls of honour. The rows are written once per
  *  guardian, hence the "distinct". */
 async function resultFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> {
   if (!profile.studentId) return NONE;
@@ -272,22 +273,22 @@ async function resultFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> 
     where: {
       establishmentId: profile.establishmentId,
       studentId: profile.studentId,
-      event: "results_published",
+      event: { in: ["results_published", "honour_roll"] },
       channel: "app",
     },
     distinct: ["subject"],
     orderBy: { createdAt: "desc" },
     take: MAX_ITEMS,
-    select: { id: true, subject: true, createdAt: true },
+    select: { id: true, event: true, subject: true, createdAt: true },
   });
   const items = rows.map(
     (n): FeedItem => ({
       key: `result:${n.id}`,
-      kind: "results_published",
+      kind: n.event,
       title: n.subject ?? "",
       text: "",
       at: n.createdAt.toISOString(),
-      href: "/me/results",
+      href: FAMILY_PAGES[n.event] ?? "/me/results",
       unread: n.createdAt > seenAt,
     })
   );

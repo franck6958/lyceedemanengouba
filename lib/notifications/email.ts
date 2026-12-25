@@ -1,5 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
+import type { NotificationFile } from "./templates";
 import { renderMail, type MailContent } from "@/lib/mail/layout";
 
 export type SendResult = { ok: true } | { ok: false; error: string };
@@ -15,8 +16,9 @@ function getClient(): Resend | null {
 
 export async function sendEmail({
   to,
+  file,
   ...mail
-}: MailContent & { to: string }): Promise<SendResult> {
+}: MailContent & { to: string; file?: NotificationFile | null }): Promise<SendResult> {
   const resend = getClient();
   const from = process.env.NOTIFICATIONS_EMAIL_FROM;
   if (!resend || !from) {
@@ -36,6 +38,7 @@ export async function sendEmail({
           contentType: logo.contentType,
           contentId: logo.cid,
         },
+        ...(file ? [file] : []),
       ],
     });
     if (result.error) {

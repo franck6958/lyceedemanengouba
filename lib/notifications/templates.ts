@@ -1,8 +1,12 @@
 import type { UserRole } from "@/lib/generated/prisma/client";
+import type { HonourChange } from "@/lib/honour-rules";
 
 export type NotificationLocale = "fr" | "en";
 
 export type NotificationContent = { subject: string; body: string };
+
+/** Joined to the e-mails only. */
+export type NotificationFile = { filename: string; content: Buffer };
 
 type RollCallContext = {
   studentName: string;
@@ -219,6 +223,54 @@ export function resultsTemplate(
   return {
     subject: `Bulletin disponible — ${p.studentName} (${p.termName})`,
     body: `Bonjour,\n\nLe bulletin de ${p.studentName} — ${p.termName} est disponible.\nMoyenne : ${average}/20 — Rang : ${rank}.\n\n— LYMANKONG`,
+  };
+}
+
+export function honourTemplate(
+  locale: NotificationLocale,
+  change: HonourChange,
+  p: { studentName: string; termName: string; average: number }
+): NotificationContent {
+  const about = `${p.studentName} (${p.termName})`;
+  if (locale === "en") {
+    const average = p.average.toFixed(2);
+    const [title, text] = {
+      issued: [
+        "Roll of honour",
+        `Congratulations! ${p.studentName} is on the roll of honour for ${p.termName}, with an average of ${average}/20.\nThe document can be viewed and printed from your parent space.`,
+      ],
+      corrected: [
+        "Roll of honour updated",
+        `The average of ${p.studentName} for ${p.termName} was corrected: it is now ${average}/20.\nThe new roll of honour in your parent space replaces the previous one.`,
+      ],
+      withdrawn: [
+        "Roll of honour withdrawn",
+        `After a correction of grades, the average of ${p.studentName} for ${p.termName} is below 12/20.\nThe roll of honour already sent is no longer valid. The school remains available for any question.`,
+      ],
+    }[change];
+    return {
+      subject: `${title} — ${about}`,
+      body: `Dear parent,\n\n${text}\n\n— LYMANKONG`,
+    };
+  }
+  const average = p.average.toFixed(2).replace(".", ",");
+  const [title, text] = {
+    issued: [
+      "Tableau d'honneur",
+      `Félicitations ! ${p.studentName} est au tableau d'honneur — ${p.termName}, avec une moyenne de ${average}/20.\nLe document est à consulter et à imprimer depuis votre espace parent.`,
+    ],
+    corrected: [
+      "Tableau d'honneur mis à jour",
+      `La moyenne de ${p.studentName} — ${p.termName} a été corrigée : elle est maintenant de ${average}/20.\nLe nouveau tableau d'honneur, dans votre espace parent, remplace le précédent.`,
+    ],
+    withdrawn: [
+      "Tableau d'honneur retiré",
+      `Après une correction de notes, la moyenne de ${p.studentName} — ${p.termName} est inférieure à 12/20.\nLe tableau d'honneur déjà envoyé n'est plus valable. Le lycée reste à votre disposition pour toute question.`,
+    ],
+  }[change];
+  return {
+    subject: `${title} — ${about}`,
+    body: `Bonjour,\n\n${text}\n\n— LYMANKONG`,
   };
 }
 

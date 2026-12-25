@@ -8,6 +8,7 @@ import {
   FileText,
   type LucideIcon,
   Megaphone,
+  Trophy,
   Wallet,
 } from "lucide-react";
 import { LinkPending } from "@/components/link-pending";
@@ -33,6 +34,7 @@ const LOOKS: Record<Item["event"], { icon: LucideIcon; tone: string }> = {
   },
   presence_recorded: { icon: CircleCheck, tone: "chip-mint" },
   results_published: { icon: FileText, tone: "chip-lavender" },
+  honour_roll: { icon: Trophy, tone: "bg-gold/10 text-gold" },
   fee_payment_recorded: { icon: Wallet, tone: "chip-mint" },
   fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
   announcement_published: { icon: Megaphone, tone: "chip-periwinkle" },
@@ -112,6 +114,11 @@ export default async function NotificationsPage() {
         return {
           href: `/me/results${query}`,
           label: t("notifications.openReportCard"),
+        };
+      case "honour_roll":
+        return {
+          href: `/me/honour-roll${query}`,
+          label: t("honourCertificates.title"),
         };
       case "absence_recorded":
         return {

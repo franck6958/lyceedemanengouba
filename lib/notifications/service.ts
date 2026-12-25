@@ -3,7 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "./email";
 import { sendSms } from "./sms";
 import { pushEnabled, sendPush } from "./push";
-import type { NotificationLocale, NotificationContent } from "./templates";
+import type {
+  NotificationLocale,
+  NotificationContent,
+  NotificationFile,
+} from "./templates";
 import type { NotificationEvent, Prisma } from "@/lib/generated/prisma/client";
 
 /**
@@ -75,6 +79,7 @@ async function dispatchOne(params: {
   channel: "email" | "sms";
   to: string;
   content: NotificationContent;
+  file?: () => Promise<NotificationFile>;
 }) {
   try {
     const record = await prisma.notification.create({
@@ -97,6 +102,7 @@ async function dispatchOne(params: {
             to: params.to,
             subject: params.content.subject,
             body: params.content.body,
+            file: await params.file?.(),
           })
         : await sendSms({ to: params.to, body: params.content.body });
 
@@ -116,7 +122,8 @@ async function dispatchOne(params: {
  * Sends a notification to every guardian linked to any of the given
  * students (deduplicated — a guardian with several children in scope is
  * notified once per available channel), on every channel they have contact
- * info for (email and/or SMS).
+ * info for (email and/or SMS). `attachment` is only made when an e-mail
+ * leaves, and once for all of them.
  */
 export async function notifyGuardiansOfStudents(
   establishmentId: string,
@@ -124,7 +131,12 @@ export async function notifyGuardiansOfStudents(
   event: NotificationEvent,
   build: (locale: NotificationLocale) => NotificationContent,
   studentId?: string | null,
-  options: { pushOnly?: boolean; inBell?: boolean; url?: string } = {}
+  options: {
+    pushOnly?: boolean;
+    inBell?: boolean;
+    url?: string;
+    attachment?: () => Promise<NotificationFile>;
+  } = {}
 ): Promise<void> {
   if (studentIds.length === 0) return;
 
@@ -132,6 +144,10 @@ export async function notifyGuardiansOfStudents(
     where: { studentId: { in: studentIds } },
     include: { guardian: true },
   });
+
+  const { attachment } = options;
+  let made: Promise<NotificationFile> | undefined;
+  const file = attachment && (() => (made ??= attachment()));
 
   const guardians = new Map(links.map((l) => [l.guardianId, l.guardian]));
 
@@ -178,6 +194,7 @@ export async function notifyGuardiansOfStudents(
             channel: "email",
             to: guardian.email,
             content,
+            file,
           })
         );
       }

@@ -364,6 +364,7 @@
       "absence_recorded": "Absence",
       "presence_recorded": "Attendance",
       "results_published": "Report card",
+      "honour_roll": "Roll of honour",
       "fee_payment_recorded": "Payment",
       "fee_due_reminder": "Payment reminder",
       "student_alert": "Student in difficulty",
@@ -1414,6 +1415,17 @@
       "loadErrorText": "Check your connection, then try again.",
       "retry": "Try again",
       "deleteTitle": "Delete the account of {name}?"
+    },
+    "stamps": {
+      "title": "Signature and seal",
+      "text": "They appear on every roll of honour. Sign and stamp a white sheet, then photograph each one closely, separately: the white of the paper is removed automatically.",
+      "signature": "Principal's signature",
+      "seal": "School seal",
+      "empty": "No picture yet",
+      "choose": "Choose a picture",
+      "replace": "Replace",
+      "saved": "Picture saved.",
+      "invalid": "This picture cannot be used. Try a sharper photo, on white paper."
     }
   },
   "portal": {
@@ -2196,7 +2208,8 @@
     "withdraw": "Withdraw my agreement",
     "accepted": "Agreement recorded.",
     "refused": "Noted: nothing will be posted.",
-    "error": "This could not be done. Please try again."
+    "error": "This could not be done. Please try again.",
+    "posterTitle": "Class poster"
   },
   "receipts": {
     "open": "Receipt"
@@ -2331,5 +2344,29 @@
       "noVoice": "Your device has no {lang, select, en {English} other {French}} voice: the pronunciation may sound odd. You can install one in the text-to-speech settings.",
       "failed": "Reading stopped. Tap Listen to try again."
     }
+  },
+  "honourCertificates": {
+    "title": "Roll of honour",
+    "none": "No roll of honour yet. It is given from a term average of 12/20.",
+    "download": "Open the PDF",
+    "panelTitle": "Individual documents",
+    "panelText": "Once the grades are validated, each student with at least 12/20 gets a roll of honour, sent to their parents at once.",
+    "validatedOn": "{count, plural, =0 {Grades validated on {date}: no student has 12/20.} one {Grades validated on {date}: # roll of honour.} other {Grades validated on {date}: # rolls of honour.}} Correcting a grade updates them.",
+    "validate": "Validate grades",
+    "validateTitle": "Validate the grades of {name}, {term}?",
+    "validateText": "The rolls of honour go to the parents right away. This cannot be undone; the grades themselves can still be corrected.",
+    "validateConfirm": "Validate and send",
+    "validated": "{count, plural, =0 {Grades validated. No student has 12/20.} one {Grades validated. # roll of honour is on its way to the parents.} other {Grades validated. # rolls of honour are on their way to the parents.}}",
+    "missingGrades": "Please note, no grades this term in: {subjects}.",
+    "noStamps": "Before grades can be validated, the principal's signature and the school's seal are needed.",
+    "addStamps": "Add them",
+    "printAll": "Print all",
+    "sent": "Sent",
+    "notSent": "Not sent yet",
+    "noParent": "No parent on record",
+    "open": "Roll of honour of {name} (PDF)",
+    "sendPending": "{count, plural, one {Send # waiting document} other {Send # waiting documents}}",
+    "resent": "{count, plural, one {# document sent.} other {# documents sent.}}",
+    "error": "This could not be done. Please try again."
   }
 }

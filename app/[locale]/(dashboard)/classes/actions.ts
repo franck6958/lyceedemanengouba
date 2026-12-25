@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
+import { refreshHonourCertificates } from "@/lib/honour-certificates";
 import {
   subjectSchema,
   classSchema,
@@ -94,6 +96,8 @@ export async function addClassSubject(values: ClassSubjectValues) {
   await logAudit(profile, "create", "class_subject", parsed.data.class_id, {
     subject_id: parsed.data.subject_id,
   });
+  // Coefficients weigh in the averages.
+  after(() => refreshHonourCertificates(parsed.data.class_id));
   revalidatePath("/", "layout");
   return { success: true as const };
 }
@@ -111,6 +115,7 @@ export async function removeClassSubject(classId: string, subjectId: string) {
   await logAudit(profile, "delete", "class_subject", classId, {
     subject_id: subjectId,
   });
+  after(() => refreshHonourCertificates(classId));
   revalidatePath("/", "layout");
   return { success: true as const };
 }

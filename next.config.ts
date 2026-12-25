@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // Read from the disk when a roll of honour is drawn.
+  outputFileTracingIncludes: { "/**": ["./assets/fonts/*.ttf"] },
   experimental: {
     // Going back to a page seen in the last 30 seconds is immediate. Any change
     // made by the user clears this cache (revalidatePath).

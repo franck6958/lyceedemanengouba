@@ -12,6 +12,7 @@ import {
   LifeBuoy,
   type LucideIcon,
   Megaphone,
+  Trophy,
   MessageCircle,
   UserPlus,
   Volume2,
@@ -66,6 +67,7 @@ const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   },
   presence_recorded: { icon: CircleCheck, tone: "chip-mint" },
   results_published: { icon: FileText, tone: "chip-lavender" },
+  honour_roll: { icon: Trophy, tone: "bg-gold/10 text-gold" },
   fee_payment_recorded: { icon: Wallet, tone: "chip-mint" },
   fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
 };

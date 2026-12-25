@@ -15,11 +15,14 @@ import { getPublicHolidays } from "@/lib/public-holidays";
 import { EstablishmentForm } from "./establishment-form";
 import { HolidaysManager } from "./holidays-manager";
 import { SchoolYears } from "./school-years";
+import { getStamps } from "@/lib/school-stamps";
 import { SectionsManager } from "./sections-manager";
+import { StampsManager } from "./stamps-manager";
 
 export default async function EstablishmentSettingsPage() {
   const profile = await requireRole(...ADMIN_ROLES);
   const t = await getTranslations("settings.establishment");
+  const tStamps = await getTranslations("settings.stamps");
   const locale = await getLocale();
   // Holidays are recorded in both languages whatever the reader's own.
   const [tFr, tEn] = await Promise.all([
@@ -27,7 +30,7 @@ export default async function EstablishmentSettingsPage() {
     getTranslations({ locale: "en", namespace: "holidays.public" }),
   ]);
 
-  const [establishment, schoolYears, sections] = await Promise.all([
+  const [establishment, schoolYears, sections, stamps] = await Promise.all([
     prisma.establishment.findUnique({
       where: { id: profile.establishmentId },
     }),
@@ -39,7 +42,10 @@ export default async function EstablishmentSettingsPage() {
       where: { establishmentId: profile.establishmentId },
       orderBy: { code: "asc" },
     }),
+    getStamps(profile.establishmentId),
   ]);
+  const dataUrl = (png?: Buffer) =>
+    png ? `data:image/png;base64,${png.toString("base64")}` : null;
 
   // Holidays of past years are of no use here any more.
   const currentYear = schoolYears.find((y) => y.isCurrent);
@@ -90,6 +96,20 @@ export default async function EstablishmentSettingsPage() {
               email: establishment?.email ?? "",
               bulletinHeader: establishment?.bulletinHeader ?? "",
               bulletinFooter: establishment?.bulletinFooter ?? "",
+            }}
+          />
+        </CardContent>
+      </Card>
+
+      <Card id="stamps" className="scroll-mt-24">
+        <CardHeader>
+          <CardTitle>{tStamps("title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <StampsManager
+            images={{
+              signature: dataUrl(stamps.signature),
+              seal: dataUrl(stamps.seal),
             }}
           />
         </CardContent>

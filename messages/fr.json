@@ -364,6 +364,7 @@
       "absence_recorded": "Absence",
       "presence_recorded": "Présence",
       "results_published": "Bulletin",
+      "honour_roll": "Tableau d'honneur",
       "fee_payment_recorded": "Paiement",
       "fee_due_reminder": "Rappel de paiement",
       "student_alert": "Élève en difficulté",
@@ -1414,6 +1415,17 @@
       "loadErrorText": "Vérifiez votre connexion, puis réessayez.",
       "retry": "Réessayer",
       "deleteTitle": "Supprimer le compte de {name} ?"
+    },
+    "stamps": {
+      "title": "Signature et cachet",
+      "text": "Ils figurent sur chaque tableau d'honneur. Signez et tamponnez une feuille blanche, puis photographiez-les de près, séparément : le blanc du papier est retiré automatiquement.",
+      "signature": "Signature du proviseur",
+      "seal": "Cachet du lycée",
+      "empty": "Pas encore d'image",
+      "choose": "Choisir une image",
+      "replace": "Remplacer",
+      "saved": "Image enregistrée.",
+      "invalid": "Image inutilisable. Essayez une photo plus nette, sur papier blanc."
     }
   },
   "portal": {
@@ -2196,7 +2208,8 @@
     "withdraw": "Retirer mon accord",
     "accepted": "Accord enregistré.",
     "refused": "C'est noté : rien ne sera affiché.",
-    "error": "Action impossible. Veuillez réessayer."
+    "error": "Action impossible. Veuillez réessayer.",
+    "posterTitle": "Affiche de la classe"
   },
   "receipts": {
     "open": "Reçu"
@@ -2331,5 +2344,29 @@
       "noVoice": "Votre appareil n'a pas de voix {lang, select, en {anglaise} other {française}} : la prononciation peut être étrange. Vous pouvez en installer une dans les réglages de synthèse vocale.",
       "failed": "La lecture s'est arrêtée. Touchez Écouter pour réessayer."
     }
+  },
+  "honourCertificates": {
+    "title": "Tableau d'honneur",
+    "none": "Pas encore de tableau d'honneur. Il est remis à partir de 12/20 de moyenne au trimestre.",
+    "download": "Ouvrir le PDF",
+    "panelTitle": "Documents individuels",
+    "panelText": "Une fois les notes validées, chaque élève ayant au moins 12/20 reçoit son tableau d'honneur, envoyé aussitôt à ses parents.",
+    "validatedOn": "{count, plural, =0 {Notes validées le {date} : aucun élève n''a 12/20.} one {Notes validées le {date} : # tableau d''honneur.} other {Notes validées le {date} : # tableaux d''honneur.}} Une correction de note les met à jour.",
+    "validate": "Valider les notes",
+    "validateTitle": "Valider les notes de {name}, {term} ?",
+    "validateText": "Les tableaux d'honneur partent tout de suite aux parents. Cette validation ne s'annule pas ; les notes, elles, restent corrigeables.",
+    "validateConfirm": "Valider et envoyer",
+    "validated": "{count, plural, =0 {Notes validées. Aucun élève n''a 12/20.} one {Notes validées. # tableau d''honneur part aux parents.} other {Notes validées. # tableaux d''honneur partent aux parents.}}",
+    "missingGrades": "Attention, aucune note ce trimestre en : {subjects}.",
+    "noStamps": "Avant de valider les notes, il faut la signature du proviseur et le cachet du lycée.",
+    "addStamps": "Les ajouter",
+    "printAll": "Tout imprimer",
+    "sent": "Envoyé",
+    "notSent": "Pas encore envoyé",
+    "noParent": "Aucun parent enregistré",
+    "open": "Tableau d'honneur de {name} (PDF)",
+    "sendPending": "{count, plural, one {Envoyer # document en attente} other {Envoyer # documents en attente}}",
+    "resent": "{count, plural, one {# document envoyé.} other {# documents envoyés.}}",
+    "error": "Action impossible. Veuillez réessayer."
   }
 }

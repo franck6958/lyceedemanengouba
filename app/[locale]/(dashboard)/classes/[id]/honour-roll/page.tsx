@@ -14,7 +14,11 @@ import {
 import { getHonourRoll } from "@/lib/honour-roll";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
+import { CertificatesPanel } from "./certificates-panel";
 import { PaperConsent } from "./paper-consent";
+
+// Validating the grades writes to the parents after the answer.
+export const maxDuration = 60;
 
 /** The students a class council distinguished, and who may be on the poster. */
 export default async function HonourRollPage({
@@ -96,6 +100,9 @@ export default async function HonourRollPage({
         </nav>
       )}
 
+      <CertificatesPanel profile={profile} klass={klass} term={term} />
+
+      <h2 className="text-lg font-bold">{t("posterTitle")}</h2>
       {students.length === 0 ? (
         <EmptyState
           icon={Trophy}

@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import {
   BookOpen,
   ClipboardCheck,
+  Eye,
   FolderOpen,
   GraduationCap,
   Landmark,
@@ -32,6 +33,10 @@ const ROLE_LOOKS: Record<UserRole, { icon: LucideIcon; tone: string }> = {
     icon: BookOpen,
     tone: "bg-cyan-100 text-cyan-900 dark:bg-cyan-400/15 dark:text-cyan-200",
   },
+  inspecteur: {
+    icon: Eye,
+    tone: "bg-violet-100 text-violet-900 dark:bg-violet-400/15 dark:text-violet-200",
+  },
   eleve: {
     icon: GraduationCap,
     tone: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200",
@@ -44,13 +49,17 @@ const ROLE_LOOKS: Record<UserRole, { icon: LucideIcon; tone: string }> = {
 
 export const ROLES = Object.keys(ROLE_LOOKS) as UserRole[];
 
-/** Only a super administrator gives or changes that role. */
+/** Only a super administrator gives or changes that role. Inspectors are
+ *  invited from the settings of the lesson book, with an end date. */
 export const manageableRoles = (canManageSuperAdmins: boolean) =>
-  ROLES.filter((role) => canManageSuperAdmins || role !== "super_admin");
+  ROLES.filter(
+    (role): role is Exclude<UserRole, "inspecteur"> =>
+      role !== "inspecteur" && (canManageSuperAdmins || role !== "super_admin")
+  );
 
 /** Roles linked to a staff record, not to a pupil or a guardian. */
 export const isStaffRole = (role: UserRole) =>
-  role !== "parent" && role !== "eleve";
+  role !== "parent" && role !== "eleve" && role !== "inspecteur";
 
 export function RoleBadge({ role }: { role: UserRole }) {
   const t = useTranslations("roles");

@@ -1,80 +1,141 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { CalendarOff, ChevronLeft, ChevronRight, Plus, UserX } from "lucide-react";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { EmptyState } from "@/components/empty-state";
+import { SessionList } from "@/components/lesson-book/session-list";
+import { Notice } from "@/components/lesson-book/ui";
+import { Button } from "@/components/ui/button";
+import { Link, redirect } from "@/i18n/navigation";
 import { schoolToday } from "@/lib/attendance";
 import { requireRole } from "@/lib/auth/session";
-import {
-  getLessonEntries,
-  getTeachingPairs,
-  LESSON_BOOK_ROLES,
-} from "@/lib/lesson-book";
+import { dayOf, hrefOf } from "@/lib/lesson-book/page";
+import { getLateSessions, getSessions } from "@/lib/lesson-book/queries";
+import { addDays, LESSON_BOOK_ROLES } from "@/lib/lesson-book/rules";
 import { prisma } from "@/lib/prisma";
-import { LessonBook } from "./lesson-book";
 
-const DAY = 86_400_000;
-const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
-
-/** What was taught, week by week. Teachers write; the direction reads. */
-export default async function LessonBookPage({
+/** The teacher's day. Each other role starts where its work is. */
+export default async function DayPage({
   searchParams,
-}: {
-  searchParams: Promise<{ week?: string; class?: string }>;
-}) {
+}: PageProps<"/[locale]/lesson-book">) {
   const profile = await requireRole(...LESSON_BOOK_ROLES);
-  const [{ week, class: classId }, t, locale] = await Promise.all([
+  const [query, t, locale, format] = await Promise.all([
     searchParams,
     getTranslations("lessonBook"),
     getLocale(),
+    getFormatter(),
   ]);
+  if (profile.role !== "enseignant") {
+    return redirect({
+      href:
+        profile.role === "censeur" ? "/lesson-book/visas" : "/lesson-book/week",
+      locale,
+    });
+  }
+  if (!profile.staffId) {
+    return (
+      <EmptyState icon={UserX} title={t("noRecordTitle")} text={t("noRecord")} />
+    );
+  }
+  const own = { staffId: profile.staffId };
+  const date = dayOf(query.date);
   const today = schoolToday();
-  const asked =
-    week && /^20\d\d-\d\d-\d\d$/.test(week) && !isNaN(Date.parse(week))
-      ? week
-      : today;
-  const time = Date.parse(asked);
-  const monday = time - ((new Date(time).getUTCDay() + 6) % 7) * DAY;
-  const from = iso(monday);
-  const to = iso(monday + 6 * DAY);
-  const isTeacher = profile.role === "enseignant";
-
-  const [entries, pairs, classes] = await Promise.all([
-    getLessonEntries(profile, locale, from, to, classId),
-    isTeacher && profile.staffId
-      ? getTeachingPairs(profile.staffId, locale)
-      : [],
-    prisma.class.findMany({
+  const [rows, { late }, returned] = await Promise.all([
+    getSessions(profile, locale, { from: date, to: date }, own),
+    getLateSessions(profile, locale, own),
+    prisma.lessonNote.findMany({
       where: {
-        establishmentId: profile.establishmentId,
-        schoolYear: { isCurrent: true },
-        ...(isTeacher
-          ? { staffAssignments: { some: { staffId: profile.staffId ?? "" } } }
-          : {}),
+        staffId: profile.staffId,
+        status: "draft",
+        reviews: { some: { decision: "returned" } },
       },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        date: true,
+        class: { select: { name: true } },
+        reviews: { orderBy: { createdAt: "desc" }, take: 1 },
+      },
+      orderBy: { date: "asc" },
     }),
   ]);
+  const label = format.dateTime(new Date(date), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="rounded-2xl border bg-grad-soft p-6">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {t("title")}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t(isTeacher ? "subtitleTeacher" : "subtitleStaff")}
-        </p>
-      </section>
-      <LessonBook
-        entries={entries}
-        pairs={pairs}
-        classes={classes}
-        classId={classId ?? null}
-        today={today}
-        from={from}
-        to={to}
-        previous={iso(monday - 7 * DAY)}
-        next={iso(monday + 7 * DAY)}
-        canWrite={isTeacher}
-      />
-    </div>
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild variant="outline" size="icon" className="size-11">
+          <Link href={`/lesson-book?date=${addDays(date, -1)}`} aria-label={t("previousDay")}>
+            <ChevronLeft />
+          </Link>
+        </Button>
+        <h2 className="flex-1 text-center text-lg font-bold first-letter:uppercase sm:flex-none sm:px-2">
+          {label}
+        </h2>
+        <Button asChild variant="outline" size="icon" className="size-11">
+          <Link href={`/lesson-book?date=${addDays(date, 1)}`} aria-label={t("nextDay")}>
+            <ChevronRight />
+          </Link>
+        </Button>
+        {date !== today && (
+          <Button asChild variant="ghost">
+            <Link href="/lesson-book">{t("today")}</Link>
+          </Button>
+        )}
+        <Button asChild variant="outline" className="w-full sm:ml-auto sm:w-auto">
+          <Link href={`/lesson-book/session/new?date=${date}`}>
+            <Plus />
+            {t("outside")}
+          </Link>
+        </Button>
+      </div>
+
+      {returned.map((r) => (
+        <Notice key={r.id} tone="late">
+          <p>
+            <strong>
+              {t("returnedTitle", {
+                class: r.class.name,
+                date: format.dateTime(r.date, {
+                  day: "numeric",
+                  month: "long",
+                  timeZone: "UTC",
+                }),
+              })}
+            </strong>{" "}
+            {r.reviews[0]?.remark}
+          </p>
+          <Link
+            href={`/lesson-book/session/${r.id}`}
+            className="inline-flex min-h-11 items-center font-semibold underline"
+          >
+            {t("fix")}
+          </Link>
+        </Notice>
+      ))}
+      {late.length > 0 && (
+        <Notice tone="late">
+          <p className="font-semibold">{t("lateCount", { count: late.length })}</p>
+          <Link
+            href="/lesson-book/overdue"
+            className="inline-flex min-h-11 items-center font-semibold underline"
+          >
+            {t("seeLate")}
+          </Link>
+        </Notice>
+      )}
+
+      {rows.length > 0 ? (
+        <SessionList rows={rows} hrefs={rows.map(hrefOf)} />
+      ) : (
+        <EmptyState
+          icon={CalendarOff}
+          title={t("emptyDayTitle")}
+          text={t("emptyDay")}
+        />
+      )}
+    </>
   );
 }

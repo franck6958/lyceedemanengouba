@@ -6,6 +6,7 @@ import { LoaderCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { logout } from "@/lib/auth/actions";
+import { clearDevice, waitingCount } from "@/lib/lesson-book/device";
 
 export function LogoutButton() {
   const t = useTranslations("auth");
@@ -13,14 +14,21 @@ export function LogoutButton() {
   const [isPending, startTransition] = useTransition();
 
   const handleClick = async () => {
+    const waiting = waitingCount();
     const confirmed = await confirm({
       title: t("logoutConfirm.title"),
-      description: t("logoutConfirm.description"),
+      description:
+        waiting > 0
+          ? t("logoutConfirm.waiting", { count: waiting })
+          : t("logoutConfirm.description"),
       confirmLabel: t("logoutConfirm.confirm"),
       cancelLabel: t("logoutConfirm.cancel"),
       destructive: true,
     });
-    if (confirmed) startTransition(() => logout());
+    if (!confirmed) return;
+    // Nothing of the lesson book stays for the next person.
+    clearDevice();
+    startTransition(() => logout());
   };
 
   return (

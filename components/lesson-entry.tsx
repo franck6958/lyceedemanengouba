@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { NotebookPen } from "lucide-react";
-import type { LessonEntry } from "@/lib/lesson-book";
+import type { LessonEntry } from "@/lib/lesson-book/portal";
 
 /** One lesson of the lesson book, with the work it gives. */
 export function LessonCard({
@@ -25,6 +25,7 @@ export function LessonCard({
         {e.teacher && (
           <p className="text-xs text-muted-foreground">{e.teacher}</p>
         )}
+        {e.title && <p className="mt-2 text-sm font-semibold">{e.title}</p>}
         <p className="mt-2 text-sm whitespace-pre-line wrap-anywhere">
           {e.lesson}
         </p>

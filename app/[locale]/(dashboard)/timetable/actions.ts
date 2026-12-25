@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { schoolToday } from "@/lib/attendance";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
@@ -43,6 +44,8 @@ export async function createLesson(values: LessonValues) {
         startTime: parsed.data.start_time,
         endTime: parsed.data.end_time,
         room: parsed.data.room || null,
+        // Past weeks keep the hours they had.
+        validFrom: new Date(schoolToday()),
       },
     });
     lessonId = lesson.id;
@@ -59,11 +62,27 @@ export async function deleteLesson(lessonId: string) {
   const profile = await requireActionProfile(...REGISTRAR_ROLES);
   const lesson = await prisma.lesson.findFirst({
     where: { id: lessonId, establishmentId: profile.establishmentId },
-    select: { id: true, classId: true },
   });
   if (!lesson) return { error: "not_found" as const };
 
-  await prisma.lesson.delete({ where: { id: lessonId } });
+  // The lesson book still counts the hours of the weeks it was given in.
+  const yesterday = new Date(Date.parse(schoolToday()) - 86_400_000);
+  const past = {
+    establishmentId: lesson.establishmentId,
+    classId: lesson.classId,
+    subjectId: lesson.subjectId,
+    staffId: lesson.staffId,
+    dayOfWeek: lesson.dayOfWeek,
+    startTime: lesson.startTime,
+    endTime: lesson.endTime,
+    validFrom: lesson.validFrom,
+  };
+  await prisma.$transaction([
+    ...(!lesson.validFrom || lesson.validFrom <= yesterday
+      ? [prisma.pastLesson.create({ data: { ...past, validTo: yesterday } })]
+      : []),
+    prisma.lesson.delete({ where: { id: lessonId } }),
+  ]);
   await logAudit(profile, "delete", "lesson", lessonId);
   revalidatePath(`/timetable/class/${lesson.classId}`);
   return { success: true as const };

@@ -58,7 +58,7 @@ export function RoleDialog({
   const submit = () =>
     startTransition(async () => {
       const result = await changeUserRole(user.id, {
-        role,
+        role: role as ChangeRoleValues["role"],
         section_scope: scope,
       });
       if ("error" in result && result.error) {

@@ -2,7 +2,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight, NotebookText } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { SessionProfile } from "@/lib/auth/session";
-import { getHomeworkDue } from "@/lib/lesson-book";
+import { getHomeworkDue } from "@/lib/lesson-book/portal";
 import { getPortalStudents } from "@/lib/portal";
 
 /** The next homework on a family's home page; nothing when there is none. */

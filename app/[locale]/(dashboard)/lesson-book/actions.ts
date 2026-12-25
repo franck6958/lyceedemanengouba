@@ -1,75 +1,105 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { logAudit } from "@/lib/audit";
 import { requireActionProfile } from "@/lib/auth/session";
+import { getActor } from "@/lib/lesson-book/actor";
+import { LESSON_BOOK_ROLES } from "@/lib/lesson-book/rules";
+import * as service from "@/lib/lesson-book/service";
 import { prisma } from "@/lib/prisma";
-import {
-  lessonNoteSchema,
-  type LessonNoteValues,
-} from "@/lib/validation/lesson-book";
+import { logAudit } from "@/lib/audit";
 
-/** Writes a lesson, or changes one of the teacher's own when an id is given. */
-export async function saveLessonNote(
-  id: string | null,
-  values: LessonNoteValues
+/** The service decides who may do what; these only open the session. */
+async function run<T extends object>(
+  action: (
+    profile: Awaited<ReturnType<typeof requireActionProfile>>
+  ) => Promise<T>
 ) {
-  const profile = await requireActionProfile("enseignant");
-  const parsed = lessonNoteSchema.safeParse(values);
-  if (!parsed.success) return { error: "invalid" as const };
-  const { staffId, establishmentId } = profile;
-  const v = parsed.data;
-
-  // Only what they teach, this year.
-  const assignment = staffId
-    ? await prisma.staffAssignment.findFirst({
-        where: {
-          staffId,
-          classId: v.class_id,
-          subjectId: v.subject_id,
-          class: { establishmentId, schoolYear: { isCurrent: true } },
-        },
-      })
-    : null;
-  if (!staffId || !assignment) return { error: "forbidden" as const };
-
-  const data = {
-    classId: v.class_id,
-    subjectId: v.subject_id,
-    date: new Date(v.date),
-    lesson: v.lesson,
-    homework: v.homework || null,
-    dueDate: v.homework ? new Date(v.due_date) : null,
-  };
-  let entityId = id;
-  if (id) {
-    const { count } = await prisma.lessonNote.updateMany({
-      where: { id, staffId, establishmentId },
-      data,
-    });
-    if (count === 0) return { error: "not_found" as const };
-  } else {
-    const note = await prisma.lessonNote.create({
-      data: { ...data, staffId, establishmentId },
-    });
-    entityId = note.id;
-  }
-  await logAudit(profile, id ? "update" : "create", "lesson_note", entityId!);
-  revalidatePath("/", "layout");
-  return { success: true as const };
+  const result = await action(await requireActionProfile(...LESSON_BOOK_ROLES));
+  if ("ok" in result) revalidatePath("/", "layout");
+  return result;
 }
 
-export async function deleteLessonNote(id: string) {
-  const profile = await requireActionProfile("enseignant");
-  const { count } = await prisma.lessonNote.deleteMany({
-    where: {
-      id,
-      staffId: profile.staffId ?? "",
-      establishmentId: profile.establishmentId,
-    },
+export async function deleteDraft(id: string) {
+  return run((p) => service.deleteDraft(p, id));
+}
+export async function reviewSessions(
+  items: { id: string; version: number }[],
+  decision: "visaed" | "returned",
+  remark?: string
+) {
+  return run((p) => service.reviewSessions(p, items, decision, remark));
+}
+export async function addComment(id: string, text: string) {
+  return run((p) => service.addComment(p, id, text));
+}
+export async function askCorrection(
+  id: string,
+  reason: string,
+  values: unknown
+) {
+  return run((p) => service.askCorrection(p, id, reason, values));
+}
+export async function decideCorrection(id: string, accept: boolean) {
+  return run((p) => service.decideCorrection(p, id, accept));
+}
+
+/** The date a class plans a lesson for; empty = the syllabus's own. Theirs to
+ *  set: the teacher of the class, and the lead of the subject. */
+export async function planLesson(
+  classId: string,
+  syllabusLessonId: string,
+  date: string
+) {
+  return run(async (profile) => {
+    if (date && !/^20\d\d-\d\d-\d\d$/.test(date)) {
+      return { error: "invalid" as const };
+    }
+    const actor = await getActor(profile);
+    const [klass, lesson] = await Promise.all([
+      prisma.class.findFirst({
+        where: { id: classId, establishmentId: profile.establishmentId },
+        select: { level: true, schoolYearId: true },
+      }),
+      prisma.syllabusLesson.findUnique({
+        where: { id: syllabusLessonId },
+        select: { module: { select: { syllabus: true } } },
+      }),
+    ]);
+    const syllabus = lesson?.module.syllabus;
+    if (
+      !klass ||
+      !syllabus ||
+      syllabus.level !== klass.level ||
+      syllabus.schoolYearId !== klass.schoolYearId
+    ) {
+      return { error: "invalid" as const };
+    }
+    const teaches = await prisma.staffAssignment.count({
+      where: {
+        staffId: actor.staffId ?? "",
+        classId,
+        subjectId: syllabus.subjectId,
+      },
+    });
+    if (
+      actor.role !== "enseignant" ||
+      (!teaches && !actor.leads.includes(syllabus.subjectId))
+    ) {
+      return { error: "forbidden" as const };
+    }
+    const key = { classId, syllabusLessonId };
+    if (date) {
+      const plannedOn = new Date(date);
+      await prisma.progressionItem.upsert({
+        where: { classId_syllabusLessonId: key },
+        create: { ...key, plannedOn },
+        update: { plannedOn },
+      });
+    } else await prisma.progressionItem.deleteMany({ where: key });
+    await logAudit(profile, "plan", "syllabus_lesson", syllabusLessonId, {
+      classId,
+      date,
+    });
+    return { ok: true as const };
   });
-  if (count === 0) return { error: "not_found" as const };
-  await logAudit(profile, "delete", "lesson_note", id);
-  revalidatePath("/", "layout");
-  return { success: true as const };
 }

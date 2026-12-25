@@ -1,6 +1,6 @@
 # Cahier de textes : cadrage
 
-État au 25 décembre 2026. Livrables 1 et 2. Rien n'est encore codé : le livrable 4 attend la validation des maquettes.
+État au 25 décembre 2026. Maquettes validées, module codé sur la branche `fonctionnalite/cahier-de-textes`. Mode d'emploi : [guide de l'enseignant](guide-enseignant-cahier-de-textes.md).
 
 **À VALIDER** signale un point à confirmer auprès du MINESEC ou de l'établissement.
 
@@ -26,7 +26,9 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 | Signature | Acte daté, lié au compte connecté. Sa valeur administrative est **À VALIDER**. |
 | Effectif et absents | Copiés dans la séance au moment de la signature, pour rester exacts si la classe change ensuite. |
 
-### Questions bloquantes
+### Questions posées au départ
+
+L'extension de l'application est confirmée. Pour les deux autres, le code suit la règle proposée, qui reste **À VALIDER** par l'établissement.
 
 1. **Technique** : confirmez-vous l'extension de l'application Next.js existante ?
 2. **Correction d'une séance visée** : l'enseignant propose, le censeur accepte. L'ancienne version reste affichée jusqu'à l'accord. Est-ce la règle de l'établissement ?
@@ -39,7 +41,7 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 | Délai avant « En retard » | 24 h après la fin du cours. **À VALIDER** |
 | Calcul d'une heure de cours | Durée réelle, début à fin. **À VALIDER** si une période de 50 ou 55 min compte pour 1 h |
 | Durée d'accès d'un inspecteur | Date de fin obligatoire, 7 jours proposés. **À VALIDER** |
-| Programmes, modules, familles de situations, volumes horaires | Vides, importés par fichier Excel ou CSV. **À VALIDER** par les animateurs pédagogiques |
+| Programmes, modules, familles de situations, volumes horaires | Vides, importés par fichier CSV, dont le modèle s'ouvre dans Excel. **À VALIDER** par les animateurs pédagogiques |
 | Mentions de l'en-tête officiel bilingue | Reprises du bulletin existant. **À VALIDER** pour ce document |
 | Enseignement technique | Prévu dans le modèle (situations de travail), désactivé tant qu'aucune section technique n'existe |
 
@@ -54,7 +56,7 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 | Table | Ajout |
 |---|---|
 | `Sequence` | `startsOn`, `endsOn`. Le nombre de séquences reste libre, six étant proposées. |
-| `ClassSubject` | `weeklyHours` : volume horaire hebdomadaire, facultatif |
+| `Lesson` | `validFrom` : premier jour du créneau |
 | `UserRole` | `inspecteur` |
 | `LessonNote` | Devient la séance complète, voir ci-dessous |
 
@@ -62,13 +64,13 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 
 | Groupe | Champs |
 |---|---|
-| Identification | `date`, `startTime`, `endTime`, `classId`, `subjectId`, `staffId`, `timetableLessonId?`, `enrolledCount`, `absentCount` |
-| Repérage | `sequenceId`, `syllabusLessonId?`, `kind` (cours, TD, TP, évaluation, correction, remédiation), `lessonCompleted` |
+| Identification | `date`, `startTime`, `endTime`, `classId`, `subjectId`, `staffId`, `enrolledCount`, `absentCount` |
+| Repérage | `sequenceId`, `syllabusLessonId?`, `kind` (cours, TD, TP, évaluation, correction, remédiation), `completed` |
 | Compétence | `context`, `expectedAction`, `resources` |
-| Contenu | `lesson` (existant), `materials`, `homework`, `dueDate` |
+| Contenu | `lesson` (existant), `steps` (les six étapes facultatives du déroulement, en JSON), `materials`, `homework`, `dueDate` |
 | Suivi | `observations`, `remediation` |
-| Cycle de vie | `status` (draft, signed, visaed), `signedAt`, `visaedAt`, `visaedById` |
-| Synchronisation | `clientId` unique, `version` |
+| Cycle de vie | `status` (draft, signed, visaed), `signedAt`, `visaedAt`. L'auteur du visa est dans `LessonReview`. |
+| Synchronisation | `clientId` unique, `lastMutationId`, `version`, `deviceSignedAt` |
 
 « En retard » n'est pas enregistré : c'est un état calculé, pour un créneau passé sans séance signée après le délai.
 
@@ -78,21 +80,22 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 |---|---|---|
 | `Syllabus` | Programme d'une discipline pour un niveau et une année | `subjectId`, `level`, `schoolYearId`, `entry` (situations de vie ou de travail), `source`, `validatedAt?` |
 | `SyllabusModule` | Module | `syllabusId`, `order`, `title`, `situationFamily?` |
-| `SyllabusLesson` | Leçon ou TP prévu | `moduleId`, `number`, `title`, `isPractical`, `plannedHours`, compétence type |
-| `ProgressionItem` | Date prévue d'une leçon dans une classe | `classId`, `syllabusLessonId`, `sequenceId`, `plannedOn` |
-| `SessionStep` | Étape du déroulement, facultative | `sessionId`, `kind`, `order`, `text` |
-| `SessionReview` | Visa ou renvoi | `sessionId`, `reviewerId`, `decision`, `remark?`, `createdAt` |
-| `SessionCorrection` | Correction après visa | `sessionId`, `authorId`, `reason`, `before`, `after`, `status`, `decidedById?`, `decidedAt?`, `createdAt` |
-| `SessionComment` | Commentaire de l'animateur | `sessionId`, `authorId`, `text`, `createdAt` |
+| `SyllabusLesson` | Leçon ou TP prévu | `moduleId`, `number`, `title`, `isPractical`, `plannedHours`, `sequenceRank`, `plannedOn?`, compétence type |
+| `ProgressionItem` | Date propre à une classe, à la place de celle du programme | `classId`, `syllabusLessonId`, `plannedOn` |
+| `LessonReview` | Visa ou renvoi | `noteId`, `reviewerId`, `decision`, `remark?`, `createdAt` |
+| `LessonCorrection` | Correction après visa | `noteId`, `authorId`, `reason`, `before`, `after`, `status`, `decidedById?`, `decidedAt?`, `createdAt` |
+| `LessonComment` | Commentaire de l'animateur | `noteId`, `authorId`, `text`, `createdAt` |
+| `LessonRevision` | Version remplacée d'une séance signée, ou écartée après un conflit | `noteId`, `authorId`, `reason`, `content`, `createdAt` |
+| `PastLesson` | Créneau retiré de l'emploi du temps, gardé pour compter les heures des semaines passées | créneau, `validFrom?`, `validTo` |
 | `SubjectLead` | Discipline suivie par un animateur | `staffId`, `subjectId` |
-| `InspectorAccess` | Accès temporaire | `userId`, `startsAt`, `endsAt`, `grantedById`, `subjectId?` |
-| `LessonBookSettings` | Réglages de l'établissement | `signatureDelayHours`, `periodMinutes?`, `lateLessonThreshold` |
+| `InspectorAccess` | Accès temporaire | `userId`, `startsOn`, `endsOn`, `grantedById` |
+| `LessonBookSettings` | Réglages de l'établissement | `trackedFrom` (début du suivi), `signatureDelayHours`, `periodMinutes?`, `lateLessonThreshold` |
 
 ### Cycle de vie
 
 1. **Brouillon** : visible de son auteur seul, modifiable et supprimable.
 2. **Signé** : visible du censeur et, pour la leçon et le travail à faire, des familles. L'auteur peut encore modifier ; chaque modification repart avec une nouvelle date de signature.
-3. **Visé** : verrouillé côté serveur. Seule une `SessionCorrection` acceptée change le contenu ; l'auteur, la date, le motif et les valeurs avant et après sont conservés.
+3. **Visé** : verrouillé côté serveur. Seule une `LessonCorrection` acceptée change le contenu ; l'auteur, la date, le motif et les valeurs avant et après sont conservés.
 4. **Renvoyé** : le censeur refuse le visa avec une remarque obligatoire ; la séance redevient un brouillon chez l'enseignant, et disparaît du portail des familles jusqu'à la nouvelle signature.
 
 ### Calcul des taux
@@ -106,11 +109,11 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 
 Un dénominateur nul affiche « — », jamais 0 %. Le retard est le nombre de leçons prévues à ce jour et non terminées.
 
-L'emploi du temps n'est pas historisé : si un créneau change en cours d'année, les heures prévues des semaines passées changeraient aussi. Il faut donc ajouter des dates de validité (`validFrom`, `validTo`) aux créneaux.
+Les heures prévues viennent de l'emploi du temps, à partir de la date de début du suivi. Un créneau ajouté compte à partir du jour de son ajout ; un créneau retiré est archivé dans `PastLesson`, et les semaines passées gardent leurs heures.
 
 ### Hors connexion
 
-Les brouillons et les signatures sont gardés sur l'appareil, puis envoyés au retour du réseau. `clientId` évite les doublons et `version` détecte les conflits : l'enseignant compare les deux textes et choisit. Si la séance a été visée entre-temps, sa version devient une proposition de correction.
+Les brouillons et les signatures sont gardés sur l'appareil, puis envoyés au retour du réseau. L'appareil prépare les séances de trois jours avant à quatorze jours après, à chaque ouverture avec du réseau. `clientId` évite les doublons et `version` détecte les conflits : l'enseignant compare les deux textes et choisit. Si la séance a été visée entre-temps, sa version devient une proposition de correction.
 
 La signature prend la date de réception par le serveur ; l'heure de l'appareil est notée à côté. Les données locales sont effacées à la déconnexion, après avertissement s'il reste des séances à envoyer.
 
@@ -145,3 +148,11 @@ Cinq vues, sur téléphone et sur ordinateur, plus les états vide, chargement, 
 https://claude.ai/artifact/8D6DJ2pC7ysH9LGbB3WY1a
 
 Toutes les personnes, leçons et dates y sont fictives.
+
+## 5. Mise en service
+
+1. Sauvegarder la base, puis lancer `npx prisma migrate deploy`. Les leçons déjà saisies passent à l'état « signé ». Sur Vercel, la construction de production lance cette commande elle-même.
+2. Dans **Réglages** : début du suivi, délai de signature, dates des séquences, animateurs pédagogiques.
+3. Dans **Programmes** : importer un fichier CSV par matière et par niveau, puis le marquer comme validé. D'ici là, l'application affiche **À VALIDER**.
+
+Tests : `npm test` pour les règles et les taux ; `npm run test:db` pour les droits, le verrouillage et la synchronisation, sur une base dont le nom finit par `_test`.

@@ -5,7 +5,7 @@ import { PortalEmpty } from "@/components/portal-empty";
 import { PortalHeader } from "@/components/portal-header";
 import { schoolDay, schoolToday } from "@/lib/attendance";
 import { requireRole } from "@/lib/auth/session";
-import { getClassLessons, getHomeworkDue } from "@/lib/lesson-book";
+import { getClassLessons, getHomeworkDue } from "@/lib/lesson-book/portal";
 import { resolvePortalContext } from "@/lib/portal";
 
 const MAX_LESSONS = 30;

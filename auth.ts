@@ -40,6 +40,20 @@ function sessionUser(user: Account) {
   };
 }
 
+/** An inspector has an account for a few days: outside them, it is closed. */
+export const inspectorMayEnter = (
+  access: { startsOn: Date; endsOn: Date } | null
+) => {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Douala",
+  }).format(new Date());
+  return (
+    !!access &&
+    access.startsOn.toISOString().slice(0, 10) <= today &&
+    today <= access.endsOn.toISOString().slice(0, 10)
+  );
+};
+
 class CaptchaError extends CredentialsSignin {
   code = "captcha";
 }
@@ -113,6 +127,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
+        if (user.role === "inspecteur") {
+          const access = await prisma.inspectorAccess.findUnique({
+            where: { userId: user.id },
+          });
+          if (!inspectorMayEnter(access)) return null;
+        }
+
         // Successful sign-in: clear any failure counters.
         if (user.failedLoginAttempts > 0 || user.lockedUntil) {
           await prisma.user.update({
@@ -184,10 +205,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           studentId: true,
           guardianId: true,
           preferredLocale: true,
+          inspectorAccess: { select: { startsOn: true, endsOn: true } },
         },
       });
       if (
         !account ||
+        (account.role === "inspecteur" &&
+          !inspectorMayEnter(account.inspectorAccess)) ||
         token.credentialVersion !== credentialVersion(account.passwordHash)
       ) {
         return null;

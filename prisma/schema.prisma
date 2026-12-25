@@ -15,6 +15,8 @@ enum UserRole {
   enseignant
   eleve
   parent
+  /// Reads the lesson books only, between two dates (InspectorAccess).
+  inspecteur
 }
 
 enum SectionCode {
@@ -107,6 +109,9 @@ model Establishment {
   accountRequests  AccountRequest[]
   lessonNotes      LessonNote[]
   stamps           SchoolStamp[]
+  pastLessons      PastLesson[]
+  syllabuses       Syllabus[]
+  lessonBook       LessonBookSettings?
 }
 
 model SchoolYear {
@@ -125,6 +130,7 @@ model SchoolYear {
   feeSchedules    FeeSchedule[]
   payments        Payment[]
   feeInstallments FeeInstallment[]
+  syllabuses      Syllabus[]
 
   @@unique([establishmentId, label])
 }
@@ -217,6 +223,8 @@ model Class {
   alerts           StudentAlert[]
   gradeValidations GradeValidation[]
   honours          HonourCertificate[]
+  pastLessons      PastLesson[]
+  progression      ProgressionItem[]
 
   @@unique([schoolYearId, sectionId, name])
 }
@@ -238,6 +246,9 @@ model Subject {
   lessons          Lesson[]
   rollCalls        AttendanceRecord[]
   lessonNotes      LessonNote[]
+  pastLessons      PastLesson[]
+  syllabuses       Syllabus[]
+  leads            SubjectLead[]
 
   @@unique([sectionId, nameFr])
 }
@@ -362,6 +373,8 @@ model Staff {
   lessons          Lesson[]           @relation("StaffLessons")
   mainClasses      Class[]            @relation("ClassMainTeacher")
   lessonNotes      LessonNote[]
+  pastLessons      PastLesson[]
+  leads            SubjectLead[]
 }
 
 model StaffAssignment {
@@ -412,6 +425,12 @@ model User {
   photo                UserPhoto?
   passwordResets       PasswordReset[]
   excusesSent          AbsenceExcuse[]     @relation("ExcuseSentBy")
+  inspectorAccess      InspectorAccess?
+  lessonReviews        LessonReview[]
+  lessonComments       LessonComment[]
+  lessonRevisions      LessonRevision[]
+  correctionsAsked     LessonCorrection[]  @relation("CorrectionAuthor")
+  correctionsDecided   LessonCorrection[]  @relation("CorrectionDecider")
 }
 
 /// One "forgotten password" request: a 6-digit code sent by e-mail, then a
@@ -537,13 +556,17 @@ model Term {
 }
 
 model Sequence {
-  id     String @id @default(cuid())
-  termId String
-  term   Term   @relation(fields: [termId], references: [id], onDelete: Cascade)
-  name   String
-  order  Int
+  id       String    @id @default(cuid())
+  termId   String
+  term     Term      @relation(fields: [termId], references: [id], onDelete: Cascade)
+  name     String
+  order    Int
+  /// First and last day, for the lesson book.
+  startsOn DateTime? @db.Date
+  endsOn   DateTime? @db.Date
 
-  grades Grade[]
+  grades      Grade[]
+  lessonNotes LessonNote[]
 
   @@unique([termId, order])
 }
@@ -800,6 +823,23 @@ model StudentAlert {
   @@index([classId, handledAt])
 }
 
+enum LessonKind {
+  course
+  tutorial
+  practical
+  assessment
+  correction
+  remediation
+}
+
+/// draft: seen by its author only. signed: handed over, seen by families.
+/// visaed: locked, changed only through an accepted LessonCorrection.
+enum LessonStatus {
+  draft
+  signed
+  visaed
+}
+
 /// Lesson book: what a teacher taught in a class, and the work to do.
 model LessonNote {
   id              String        @id @default(cuid())
@@ -812,16 +852,239 @@ model LessonNote {
   staffId         String?
   staff           Staff?        @relation(fields: [staffId], references: [id], onDelete: SetNull)
   date            DateTime      @db.Date
-  lesson          String
-  homework        String?
-  /// Set whenever there is homework.
-  dueDate         DateTime?     @db.Date
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  /// "HH:MM" (24h). Null for lessons noted before signatures existed: they
+  /// don't count in the hours.
+  startTime       String?
+  endTime         String?
+  /// As they were that day.
+  enrolledCount   Int?
+  absentCount     Int?
 
+  sequenceId       String?
+  sequence         Sequence?       @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
+  syllabusLessonId String?
+  syllabusLesson   SyllabusLesson? @relation(fields: [syllabusLessonId], references: [id], onDelete: SetNull)
+  kind             LessonKind      @default(course)
+  /// The syllabus lesson ends with this session.
+  completed        Boolean         @default(false)
+
+  context        String?
+  expectedAction String?
+  resources      String?
+  /// What was done, in a few words; empty only in a draft.
+  lesson         String
+  /// Optional stages, by key: see STEP_KINDS.
+  steps          Json      @default("{}")
+  materials      String?
+  homework       String?
+  /// Set whenever there is homework.
+  dueDate        DateTime? @db.Date
+  observations   String?
+  remediation    String?
+
+  status         LessonStatus @default(draft)
+  signedAt       DateTime?
+  /// The device's clock when it was signed offline; signedAt is the server's.
+  deviceSignedAt DateTime?
+  visaedAt       DateTime?
+
+  /// Given by the device that wrote it, so that sending twice creates one.
+  clientId       String?  @unique
+  lastMutationId String?
+  version        Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  reviews     LessonReview[]
+  comments    LessonComment[]
+  revisions   LessonRevision[]
+  corrections LessonCorrection[]
+
+  @@unique([staffId, classId, subjectId, date, startTime])
   @@index([classId, date])
   @@index([classId, dueDate])
   @@index([staffId, date])
+  @@index([establishmentId, status, date])
+}
+
+enum ReviewDecision {
+  visaed
+  returned
+}
+
+/// The visa of a session, or its return to the teacher with a remark.
+model LessonReview {
+  id         String         @id @default(cuid())
+  noteId     String
+  note       LessonNote     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  reviewerId String?
+  reviewer   User?          @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+  decision   ReviewDecision
+  remark     String?
+  createdAt  DateTime       @default(now())
+
+  @@index([noteId, createdAt])
+}
+
+model LessonComment {
+  id        String     @id @default(cuid())
+  noteId    String
+  note      LessonNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  text      String
+  createdAt DateTime   @default(now())
+
+  @@index([noteId, createdAt])
+}
+
+/// Content replaced before the visa, or set aside after a sync conflict.
+model LessonRevision {
+  id        String     @id @default(cuid())
+  noteId    String
+  note      LessonNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  /// "edited" or "conflict"
+  reason    String
+  content   Json
+  createdAt DateTime   @default(now())
+
+  @@index([noteId, createdAt])
+}
+
+enum CorrectionStatus {
+  pending
+  accepted
+  refused
+}
+
+/// Change of a visaed session: who, when, why, and both contents.
+model LessonCorrection {
+  id          String           @id @default(cuid())
+  noteId      String
+  note        LessonNote       @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  authorId    String?
+  author      User?            @relation("CorrectionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  reason      String
+  before      Json
+  after       Json
+  status      CorrectionStatus @default(pending)
+  decidedById String?
+  decidedBy   User?            @relation("CorrectionDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt   DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([noteId, status])
+}
+
+/// Way into the competency-based approach.
+enum SyllabusEntry {
+  life
+  work
+}
+
+/// What is to be taught in a subject at a level this year. Always given by the
+/// school, never built in.
+model Syllabus {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  schoolYearId    String
+  schoolYear      SchoolYear    @relation(fields: [schoolYearId], references: [id], onDelete: Cascade)
+  subjectId       String
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  /// Same text as Class.level.
+  level           String
+  entry           SyllabusEntry @default(life)
+  /// Where it comes from, in the school's words.
+  source          String?
+  /// Null = still to be confirmed.
+  validatedAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  modules SyllabusModule[]
+
+  @@unique([schoolYearId, subjectId, level])
+}
+
+model SyllabusModule {
+  id              String   @id @default(cuid())
+  syllabusId      String
+  syllabus        Syllabus @relation(fields: [syllabusId], references: [id], onDelete: Cascade)
+  order           Int
+  title           String
+  situationFamily String?
+
+  lessons SyllabusLesson[]
+
+  @@unique([syllabusId, order])
+}
+
+model SyllabusLesson {
+  id             String         @id @default(cuid())
+  moduleId       String
+  module         SyllabusModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  number         Int
+  title          String
+  isPractical    Boolean        @default(false)
+  plannedHours   Decimal?       @db.Decimal(5, 2)
+  /// Place of its sequence in the year, from 1.
+  sequenceRank   Int?
+  plannedOn      DateTime?      @db.Date
+  context        String?
+  expectedAction String?
+  resources      String?
+
+  notes       LessonNote[]
+  progression ProgressionItem[]
+
+  @@index([moduleId, number])
+}
+
+/// Date a class moves a lesson to, instead of the one in the syllabus.
+model ProgressionItem {
+  classId          String
+  class            Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  syllabusLessonId String
+  syllabusLesson   SyllabusLesson @relation(fields: [syllabusLessonId], references: [id], onDelete: Cascade)
+  plannedOn        DateTime       @db.Date
+
+  @@id([classId, syllabusLessonId])
+}
+
+/// "Animateur pédagogique": follows a subject on top of their own classes.
+model SubjectLead {
+  staffId   String
+  staff     Staff   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, subjectId])
+}
+
+/// Both days included. Checked each time the session is read.
+model InspectorAccess {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startsOn    DateTime @db.Date
+  endsOn      DateTime @db.Date
+  grantedById String?
+  createdAt   DateTime @default(now())
+}
+
+model LessonBookSettings {
+  establishmentId     String        @id
+  establishment       Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  /// Lessons before this day are not expected in the book.
+  trackedFrom         DateTime      @default(dbgenerated("CURRENT_DATE")) @db.Date
+  /// Hours after the lesson before a missing signature is late.
+  signatureDelayHours Int           @default(24)
+  /// Lessons behind the progression before the alert shows.
+  lateLessonThreshold Int           @default(1)
+  /// Minutes that count as one hour; null = real hours.
+  periodMinutes       Int?
 }
 
 model AttendanceRecord {
@@ -978,10 +1241,33 @@ model Lesson {
   startTime       String // "HH:MM" (24h)
   endTime         String // "HH:MM" (24h)
   room            String?
+  /// First day it applies; null = since the start of the year.
+  validFrom       DateTime?     @db.Date
   createdAt       DateTime      @default(now())
 
   @@index([classId])
   @@index([staffId])
+}
+
+/// A lesson taken off the timetable, kept so that past hours stay right.
+model PastLesson {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  classId         String
+  class           Class         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId       String
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  staffId         String?
+  staff           Staff?        @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  dayOfWeek       Int
+  startTime       String
+  endTime         String
+  validFrom       DateTime?     @db.Date
+  /// Last day it applied.
+  validTo         DateTime      @db.Date
+
+  @@index([establishmentId, validTo])
 }
 
 // ---------------------------------------------------------------------------

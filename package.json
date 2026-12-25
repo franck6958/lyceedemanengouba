@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts",
+    "test": "tsx --test lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts",
     "postinstall": "prisma generate",
     "seed:admin": "tsx --env-file=.env.local scripts/bootstrap-admin.ts",
     "seed:classes": "tsx --env-file=.env.local scripts/seed-classes.ts",
@@ -16,7 +16,8 @@
     "seed:demo-sections": "tsx --env-file=.env.local scripts/seed-demo-sections.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:seed": "prisma db seed"
+    "prisma:seed": "prisma db seed",
+    "test:db": "tsx --conditions=react-server --test lib/lesson-book/service.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

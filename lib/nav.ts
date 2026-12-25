@@ -238,7 +238,13 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: "lessonBook",
     icon: "lessonBook",
     group: "academic",
-    roles: ["super_admin", "direction", "censeur", "enseignant"],
+    roles: [
+      "super_admin",
+      "direction",
+      "censeur",
+      "enseignant",
+      "inspecteur",
+    ],
   },
   {
     href: "/calendar",

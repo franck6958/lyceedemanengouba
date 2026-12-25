@@ -42,6 +42,18 @@ const guard = auth((req) => {
     return NextResponse.redirect(dashboardUrl);
   }
 
+  // An inspector is a visitor: the lesson books, and their own account.
+  if (
+    req.auth?.user.role === "inspecteur" &&
+    !isPublicPath &&
+    !/^\/(lesson-book|account)(\/|$)/.test(path)
+  ) {
+    const bookUrl = req.nextUrl.clone();
+    bookUrl.pathname = `/${locale}/lesson-book`;
+    bookUrl.search = "";
+    return NextResponse.redirect(bookUrl);
+  }
+
   return response;
 });
 

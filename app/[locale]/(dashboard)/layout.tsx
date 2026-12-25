@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
+import { LessonSync } from "@/components/lesson-book/sync";
 import { NotificationBell } from "@/components/notification-bell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { ADMIN_ROLES, INTERNAL_ROLES, requireSession } from "@/lib/auth/session";
@@ -55,6 +56,9 @@ export default async function DashboardLayout({
           <NotificationBell showAll={profile.role === "parent"} />
         }
       >
+        {profile.role === "enseignant" && profile.staffId && (
+          <LessonSync user={profile.id} />
+        )}
         {children}
       </DashboardShell>
     </ConfirmProvider>

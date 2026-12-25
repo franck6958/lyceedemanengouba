@@ -32,14 +32,13 @@ export function LogoutButton() {
       title={t("logout")}
       disabled={isPending}
       onClick={handleClick}
-      className="border bg-card text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive md:w-auto md:px-3.5"
+      className="border bg-card text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
     >
       {isPending ? (
-        <LoaderCircle className="size-4 animate-spin" />
+        <LoaderCircle className="size-[1.15rem] animate-spin" />
       ) : (
-        <LogOut className="size-4" />
+        <LogOut className="size-[1.15rem]" />
       )}
-      <span className="hidden md:inline">{t("logout")}</span>
     </Button>
   );
 }

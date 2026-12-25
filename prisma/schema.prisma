@@ -29,6 +29,13 @@ enum EnrollmentStatus {
   repeating
 }
 
+/// What becomes of a student at the end of the year.
+enum YearOutcome {
+  promoted
+  repeating
+  leaving
+}
+
 enum MomoStatus {
   pending
   success
@@ -271,6 +278,8 @@ model Enrollment {
   schoolYearId String
   schoolYear   SchoolYear       @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
   status       EnrollmentStatus @default(active)
+  /// Decided when the next year is prepared; null until then.
+  outcome      YearOutcome?
   enrolledAt   DateTime         @default(now())
 
   @@unique([studentId, schoolYearId])

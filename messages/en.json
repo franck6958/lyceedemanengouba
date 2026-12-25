@@ -1663,5 +1663,29 @@
     "downloadAll": "{count, plural, one {Download the card anyway} other {Download all # cards anyway}}",
     "downloadComplete": "{count, plural, one {Only the complete card} other {Only the # complete ones}}",
     "testPhotos": "Test site: students without a photo are shown with a sample one, on the card and in the PDF."
+  },
+  "cardCheck": {
+    "title": "School ID card check",
+    "school": "Lycée du Manengouba",
+    "series": "Series",
+    "testPhoto": "Test photo",
+    "valid": {
+      "title": "Genuine card",
+      "text": "This student is enrolled at the school for {year}."
+    },
+    "expired": {
+      "title": "Expired card",
+      "text": "This card was issued for {year}. It is no longer valid."
+    },
+    "left": {
+      "title": "Card not valid",
+      "text": "This student is no longer enrolled at the school."
+    },
+    "unknown": {
+      "title": "Card not recognised",
+      "text": "This code was not issued by the school, or it was misread."
+    },
+    "compare": "Compare the photo and the details with the card and the person. They come straight from the school's records.",
+    "ask": "If in doubt, call the school on {phone}."
   }
 }

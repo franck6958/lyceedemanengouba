@@ -1663,5 +1663,29 @@
     "downloadAll": "{count, plural, one {Télécharger quand même la carte} other {Télécharger les # cartes quand même}}",
     "downloadComplete": "{count, plural, one {Seulement la carte complète} other {Seulement les # complètes}}",
     "testPhotos": "Site en test : les élèves sans photo portent une photo d'exemple, sur la carte comme sur le PDF."
+  },
+  "cardCheck": {
+    "title": "Vérification d'une carte scolaire",
+    "school": "Lycée du Manengouba",
+    "series": "Série",
+    "testPhoto": "Photo de test",
+    "valid": {
+      "title": "Carte authentique",
+      "text": "Cet élève est inscrit au lycée pour l'année {year}."
+    },
+    "expired": {
+      "title": "Carte périmée",
+      "text": "Cette carte a été délivrée pour l'année {year}. Elle n'est plus valable."
+    },
+    "left": {
+      "title": "Carte non valable",
+      "text": "Cet élève n'est plus inscrit au lycée."
+    },
+    "unknown": {
+      "title": "Carte non reconnue",
+      "text": "Ce code n'a pas été délivré par le lycée, ou il a été mal lu."
+    },
+    "compare": "Comparez la photo et les informations avec la carte et la personne. Elles viennent directement du registre du lycée.",
+    "ask": "En cas de doute, appelez le lycée au {phone}."
   }
 }

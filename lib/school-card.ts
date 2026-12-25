@@ -21,6 +21,8 @@ export type SchoolCard = {
   className: string;
   /** Null for classes without one (6ème to 3ème, Form 1 to Form 5). */
   series: string | null;
+  /** In the QR code: the school's page that confirms the card. */
+  checkUrl: string;
   photoUrl: string | null;
   /** Shown with a photo that is not theirs (see TEST_PHOTOS). */
   testPhoto: boolean;
@@ -57,6 +59,7 @@ const LABELS = {
     class: "Classe",
     series: "Série",
     matricule: "Matricule",
+    qr: "QR code de vérification",
   },
   en: {
     title: "SCHOOL ID CARD",
@@ -73,6 +76,7 @@ const LABELS = {
     class: "Class",
     series: "Series",
     matricule: "Student ID",
+    qr: "Verification QR code",
   },
 } as const;
 
@@ -87,7 +91,9 @@ export function cardTexts(card: SchoolCard) {
   const born = [card.dob, card.pob && `${t.at} ${card.pob}`]
     .filter(Boolean)
     .join(" ");
-  const half = (CARD.info - CARD.gap) / 2;
+  /** The lower rows leave room for the QR code. */
+  const beside = CARD.info - CARD.gap - CARD.qr.size;
+  const series = card.series ? 112 : 0;
   const rows: CardRow[] = [
     [
       {
@@ -101,12 +107,16 @@ export function cardTexts(card: SchoolCard) {
         width: CARD.info - CARD.gap - 130,
       },
     ],
-    [{ label: t.father, value: card.father ?? BLANK, width: CARD.info }],
-    [{ label: t.mother, value: card.mother ?? BLANK, width: CARD.info }],
+    [{ label: t.father, value: card.father ?? BLANK, width: beside }],
+    [{ label: t.mother, value: card.mother ?? BLANK, width: beside }],
     [
-      { label: t.class, value: card.className, width: half },
+      {
+        label: t.class,
+        value: card.className,
+        width: series ? beside - CARD.gap - series : beside,
+      },
       ...(card.series
-        ? [{ label: t.series, value: card.series, width: half }]
+        ? [{ label: t.series, value: card.series, width: series }]
         : []),
     ],
   ];
@@ -116,6 +126,7 @@ export function cardTexts(card: SchoolCard) {
     year: `${t.year} ${card.year}`,
     name: t.name,
     matricule: t.matricule,
+    qr: t.qr,
     rows,
   };
 }
@@ -133,6 +144,8 @@ export const CARD = {
   left: 284,
   info: 540,
   gap: 20,
+  /** Under the date of birth, against the right edge of the information. */
+  qr: { size: 164, top: 334 },
 } as const;
 
 export const CARD_COLORS = {

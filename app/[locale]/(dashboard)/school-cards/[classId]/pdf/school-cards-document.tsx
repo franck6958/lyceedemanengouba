@@ -20,6 +20,7 @@ import {
   fitSize,
   type SchoolCard,
 } from "@/lib/school-card";
+import { qrCode } from "@/lib/qr";
 import { SCHOOL } from "@/lib/school";
 import { SchoolEmblem } from "../../../students/[id]/report-card/school-emblem";
 
@@ -78,6 +79,7 @@ export function SchoolCardsDocument({
 
 function Card({ card }: { card: PrintedCard }) {
   const text = cardTexts(card);
+  const qr = qrCode(card.checkUrl);
   const school = card.school.toUpperCase();
   const lastName = card.lastName.toUpperCase();
   const matricule = `${text.matricule} ${card.matricule}`;
@@ -222,7 +224,7 @@ function Card({ card }: { card: PrintedCard }) {
           left: u(CARD.left),
           top: u(CARD.photo.top - 4),
           width: u(CARD.info),
-          gap: u(9),
+          gap: u(7),
         }}
       >
         <View>
@@ -271,6 +273,20 @@ function Card({ card }: { card: PrintedCard }) {
           </View>
         ))}
       </View>
+
+      <Svg
+        viewBox={`0 0 ${qr.size} ${qr.size}`}
+        style={{
+          position: "absolute",
+          left: u(CARD.left + CARD.info - CARD.qr.size),
+          top: u(CARD.qr.top),
+          width: u(CARD.qr.size),
+          height: u(CARD.qr.size),
+        }}
+      >
+        <Rect x={0} y={0} width={qr.size} height={qr.size} fill="#ffffff" />
+        <Path d={qr.path} fill={C.ink} />
+      </Svg>
 
       <View
         style={{

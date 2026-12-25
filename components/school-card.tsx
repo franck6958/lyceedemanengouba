@@ -8,6 +8,7 @@ import {
   fitSize,
   type SchoolCard as Card,
 } from "@/lib/school-card";
+import { qrCode } from "@/lib/qr";
 import { SCHOOL } from "@/lib/school";
 
 /** Tenths of a millimetre on the card, whatever its width on screen. */
@@ -16,6 +17,7 @@ const u = (n: number) => `${(n / CARD.width) * 100}cqw`;
 /** The school card on screen; school-cards-document.tsx draws the printed one. */
 export function SchoolCard({ card }: { card: Card }) {
   const text = cardTexts(card);
+  const qr = qrCode(card.checkUrl);
   const value = (content: string, width: number, size = 26) => (
     <dd
       className="font-bold wrap-break-word"
@@ -174,7 +176,7 @@ export function SchoolCard({ card }: { card: Card }) {
             left: u(CARD.left),
             top: u(CARD.photo.top - 4),
             width: u(CARD.info),
-            gap: u(9),
+            gap: u(7),
           }}
         >
           <div>
@@ -212,6 +214,23 @@ export function SchoolCard({ card }: { card: Card }) {
             </div>
           ))}
         </dl>
+
+        <svg
+          role="img"
+          aria-label={text.qr}
+          viewBox={`0 0 ${qr.size} ${qr.size}`}
+          shapeRendering="crispEdges"
+          className="absolute bg-white"
+          style={{
+            left: u(CARD.left + CARD.info - CARD.qr.size),
+            top: u(CARD.qr.top),
+            width: u(CARD.qr.size),
+            height: u(CARD.qr.size),
+            borderRadius: u(8),
+          }}
+        >
+          <path d={qr.path} fill={C.ink} />
+        </svg>
 
         <p
           className="absolute inset-x-0 bottom-0 grid place-items-center text-white"

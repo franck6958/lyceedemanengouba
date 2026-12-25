@@ -1,5 +1,6 @@
 import "server-only";
 import { REGISTRAR_ROLES, type SessionProfile } from "@/lib/auth/session";
+import { cardUrl } from "@/lib/card-token";
 import { fold } from "@/lib/fold";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { canPortalViewStudent } from "@/lib/portal";
@@ -92,7 +93,7 @@ async function findCards(where: Prisma.EnrollmentWhereInput) {
       status: { in: ["active", "repeating"] },
     },
     select: {
-      schoolYear: { select: { label: true } },
+      schoolYear: { select: { id: true, label: true } },
       class: { select: { name: true, section: { select: { code: true } } } },
       student: {
         select: {
@@ -164,6 +165,7 @@ async function findCards(where: Prisma.EnrollmentWhereInput) {
       firstName: s.firstName,
       className: klass.name,
       series: classSeries(klass.name),
+      checkUrl: cardUrl(s.id, schoolYear.id),
       photoUrl,
       testPhoto: isTestPhoto(s.gender, photoVersion),
       missing: photoUrl ? missing : ["photo", ...missing],

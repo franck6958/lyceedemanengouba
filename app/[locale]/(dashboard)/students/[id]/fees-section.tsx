@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Banknote, CircleCheck, Plus, Smartphone } from "lucide-react";
+import { ReceiptLink } from "@/components/receipt-link";
 import { RingGauge } from "@/components/ring-gauge";
 import { Button } from "@/components/ui/button";
 import {
@@ -141,9 +142,12 @@ export function PaymentsSection({
                       {p.reference && ` · ${p.reference}`}
                     </p>
                   </div>
-                  <p className="shrink-0 font-bold tracking-tight tabular-nums">
-                    {format.number(p.amount)}&nbsp;FCFA
-                  </p>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <p className="font-bold tracking-tight tabular-nums">
+                      {format.number(p.amount)}&nbsp;FCFA
+                    </p>
+                    <ReceiptLink paymentId={p.id} number={p.receiptNumber} />
+                  </div>
                 </div>
               </li>
             );

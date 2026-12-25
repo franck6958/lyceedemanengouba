@@ -5,6 +5,7 @@ import {
   ReportCardDocument,
   type ReportCardDocumentProps,
 } from "@/app/[locale]/(dashboard)/students/[id]/report-card/report-card-document";
+import { reportCardUrl } from "@/lib/document-token";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { computeReportCards } from "@/lib/report-card";
@@ -74,7 +75,7 @@ export async function renderReportCards(
   const { mainTeacher, establishment } = cls;
   const issuedAt = printDate(new Date());
 
-  const cards = enrollments.map(({ student, status }): ReportCardDocumentProps => {
+  const cards = enrollments.map(({ id, student, status }): ReportCardDocumentProps => {
     const remark = remarks.find((r) => r.studentId === student.id);
     const own = absences.filter((a) => a.studentId === student.id);
     const countSanctions = (pattern: RegExp) =>
@@ -114,6 +115,7 @@ export async function renderReportCards(
         student.gender
       ),
       issuedAt,
+      checkUrl: reportCardUrl(id, termId),
       bulletinHeader: establishment.bulletinHeader,
       bulletinFooter: establishment.bulletinFooter,
     };

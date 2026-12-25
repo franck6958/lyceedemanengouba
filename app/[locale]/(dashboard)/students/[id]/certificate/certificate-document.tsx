@@ -1,3 +1,4 @@
+import { PdfQr } from "@/components/pdf-qr";
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 
 const styles = StyleSheet.create({
@@ -14,7 +15,11 @@ const styles = StyleSheet.create({
     textDecoration: "underline",
   },
   body: { textAlign: "justify" },
-  footer: { marginTop: 48, alignItems: "flex-end" },
+  footer: {
+    marginTop: 48,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
   sign: { marginTop: 40, fontWeight: 700 },
 });
 
@@ -31,6 +36,7 @@ export type CertificateDocumentProps = {
   className: string;
   schoolYearLabel: string;
   issuedAt: string;
+  checkUrl: string;
 };
 
 export function CertificateDocument(p: CertificateDocumentProps) {
@@ -70,8 +76,19 @@ export function CertificateDocument(p: CertificateDocumentProps) {
         <Text style={styles.body}>{body}</Text>
 
         <View style={styles.footer}>
-          <Text>{issued}</Text>
-          <Text style={styles.sign}>{signer}</Text>
+          <PdfQr
+            url={p.checkUrl}
+            caption={
+              p.lang === "en"
+                ? "Scan to check"
+                : "Scannez pour vérifier"
+            }
+            size={84}
+          />
+          <View style={{ alignItems: "flex-end" }}>
+            <Text>{issued}</Text>
+            <Text style={styles.sign}>{signer}</Text>
+          </View>
         </View>
       </Page>
     </Document>

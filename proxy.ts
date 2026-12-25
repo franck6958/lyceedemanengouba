@@ -7,8 +7,9 @@ import { routing } from "./i18n/routing";
 const { auth } = NextAuth(authConfig);
 const handleI18nRouting = createMiddleware(routing);
 
-/** "/c/" is what the QR code of a school card opens: its address is signed. */
-const PUBLIC_PATH_PREFIXES = ["/login", "/c/"];
+/** "/c/" and "/v/" are what the QR codes of school cards and of official
+ *  documents open: their addresses are signed. */
+const PUBLIC_PATH_PREFIXES = ["/login", "/c/", "/v/"];
 
 function localeAndPath(pathname: string) {
   const match = pathname.match(/^\/(fr|en)(\/.*)?$/);

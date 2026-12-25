@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { CircleCheck, CircleX, ShieldCheck } from "lucide-react";
-import { BrandMark } from "@/components/brand-mark";
+import { CheckPage } from "@/components/check-page";
 import { readCardToken } from "@/lib/card-token";
 import { prisma } from "@/lib/prisma";
 import { SCHOOL } from "@/lib/school";
 import { BLANK, type SchoolCard } from "@/lib/school-card";
 import { getStudentCards } from "@/lib/school-cards";
 import { TEST_PHOTO_DATA } from "@/lib/test-photos";
-import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("cardCheck");
@@ -76,40 +74,22 @@ export default async function CardCheckPage({
     checkCard(token),
   ]);
   const valid = check.status === "valid";
-  const Icon = valid ? CircleCheck : CircleX;
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col gap-5 px-4 py-6">
-      <header className="flex items-center gap-3">
-        <BrandMark className="h-12" />
-        <div className="min-w-0">
-          <p className="font-bold tracking-tight">{t("school")}</p>
-          <p className="text-sm text-muted-foreground">{t("title")}</p>
-        </div>
-      </header>
-
-      <section
-        role="status"
-        className={cn(
-          "flex items-start gap-3 rounded-2xl p-5 text-white shadow-sm",
-          valid ? "bg-[#0b7a5c]" : "bg-[#b91c1c]"
-        )}
-      >
-        <Icon aria-hidden className="mt-0.5 size-7 shrink-0" />
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight">
-            {t(`${check.status}.title`)}
-          </h1>
-          <p className="mt-1 text-sm">
-            {check.status === "expired"
-              ? t("expired.text", { year: check.year })
-              : check.status === "valid"
-                ? t("valid.text", { year: check.card.year })
-                : t(`${check.status}.text`)}
-          </p>
-        </div>
-      </section>
-
+    <CheckPage
+      school={t("school")}
+      title={t("title")}
+      valid={valid}
+      heading={t(`${check.status}.title`)}
+      text={
+        check.status === "expired"
+          ? t("expired.text", { year: check.year })
+          : check.status === "valid"
+            ? t("valid.text", { year: check.card.year })
+            : t(`${check.status}.text`)
+      }
+      note={valid ? t("compare") : t("ask", { phone: SCHOOL.phone })}
+    >
       {check.status === "valid" && (
         <Identity
           card={check.card}
@@ -134,12 +114,7 @@ export default async function CardCheckPage({
           }}
         />
       )}
-
-      <p className="flex items-start gap-2.5 text-sm text-muted-foreground">
-        <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
-        {valid ? t("compare") : t("ask", { phone: SCHOOL.phone })}
-      </p>
-    </main>
+    </CheckPage>
   );
 }
 

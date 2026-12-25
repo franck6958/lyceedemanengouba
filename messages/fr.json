@@ -2124,5 +2124,45 @@
     "accepted": "Accord enregistré.",
     "refused": "C'est noté : rien ne sera affiché.",
     "error": "Action impossible. Veuillez réessayer."
+  },
+  "receipts": {
+    "open": "Reçu"
+  },
+  "documentCheck": {
+    "title": "Vérification d'un document",
+    "school": "Lycée du Manengouba",
+    "number": "Numéro",
+    "amount": "Montant versé",
+    "paidOn": "Date du versement",
+    "method": "Mode de paiement",
+    "cash": "Espèces",
+    "mobileMoney": "Mobile Money",
+    "matricule": "Matricule",
+    "class": "Classe",
+    "year": "Année scolaire",
+    "issuedOn": "Délivré le",
+    "dob": "Date de naissance",
+    "term": "Période",
+    "average": "Moyenne",
+    "rank": "Rang",
+    "marks": "Notes sur 20",
+    "receipt": {
+      "title": "Reçu authentique",
+      "text": "Ce versement est bien enregistré au lycée."
+    },
+    "reportCard": {
+      "title": "Bulletin authentique",
+      "text": "Ce bulletin a été délivré par le lycée."
+    },
+    "certificate": {
+      "title": "Certificat authentique",
+      "text": "Ce certificat de scolarité a été délivré par le lycée."
+    },
+    "unknown": {
+      "title": "Document non reconnu",
+      "text": "Ce code n'a pas été délivré par le lycée, ou il a été mal lu."
+    },
+    "compare": "Comparez chaque ligne avec le papier. Si un nom, une note ou un montant est différent, demandez au lycée : le papier a pu être modifié, ou une note corrigée depuis.",
+    "ask": "En cas de doute, appelez le lycée au {phone}."
   }
 }

@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Banknote, CalendarClock, CircleCheck, Smartphone } from "lucide-react";
+import { ReceiptLink } from "@/components/receipt-link";
 import { RingGauge } from "@/components/ring-gauge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,7 +43,7 @@ export async function FeesView({
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="flex items-center gap-5 rounded-2xl bg-hero p-5 text-white shadow-sm sm:gap-8 sm:p-6">
+        <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-hero p-5 text-white shadow-sm sm:gap-8 sm:p-6">
           <RingGauge percent={percent}>
             <span className="text-3xl font-bold tracking-tight tabular-nums">
               {percent}&nbsp;%
@@ -219,9 +220,15 @@ export async function FeesView({
                               {p.receiptNumber}
                             </p>
                           </div>
-                          <p className="font-bold tracking-tight tabular-nums">
-                            {money(p.amount)}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:flex-col sm:items-end">
+                            <p className="font-bold tracking-tight tabular-nums">
+                              {money(p.amount)}
+                            </p>
+                            <ReceiptLink
+                              paymentId={p.id}
+                              number={p.receiptNumber}
+                            />
+                          </div>
                         </div>
                       </li>
                     );

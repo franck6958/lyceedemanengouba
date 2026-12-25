@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { prisma } from "@/lib/prisma";
 import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { certificateUrl } from "@/lib/document-token";
 import { formatDate } from "@/lib/format";
 import { CertificateDocument } from "./certificate-document";
 
@@ -23,7 +24,8 @@ export async function GET(
 
   const enrollment = await prisma.enrollment.findFirst({
     where: { studentId: id },
-    orderBy: { enrolledAt: "desc" },
+    // The current year first: a place for next year may already be made.
+    orderBy: [{ schoolYear: { isCurrent: "desc" } }, { enrolledAt: "desc" }],
     include: { class: { include: { section: true } }, schoolYear: true },
   });
   if (!enrollment) {
@@ -31,11 +33,13 @@ export async function GET(
   }
 
   const lang = enrollment.class.section.code === "EN" ? "en" : "fr";
+  const now = new Date();
   const issuedAt = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "fr-FR", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(new Date());
+    timeZone: "Africa/Douala",
+  }).format(now);
 
   const buffer = await renderToBuffer(
     createElement(CertificateDocument, {
@@ -49,6 +53,12 @@ export async function GET(
       className: enrollment.class.name,
       schoolYearLabel: enrollment.schoolYear.label,
       issuedAt,
+      checkUrl: certificateUrl(
+        enrollment.id,
+        new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Douala" }).format(
+          now
+        )
+      ),
     }) as unknown as ReactElement<DocumentProps>
   );
 

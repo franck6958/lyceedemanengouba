@@ -2124,5 +2124,45 @@
     "accepted": "Agreement recorded.",
     "refused": "Noted: nothing will be posted.",
     "error": "This could not be done. Please try again."
+  },
+  "receipts": {
+    "open": "Receipt"
+  },
+  "documentCheck": {
+    "title": "Document check",
+    "school": "Lycée du Manengouba",
+    "number": "Number",
+    "amount": "Amount paid",
+    "paidOn": "Payment date",
+    "method": "Payment method",
+    "cash": "Cash",
+    "mobileMoney": "Mobile Money",
+    "matricule": "Student ID",
+    "class": "Class",
+    "year": "School year",
+    "issuedOn": "Issued on",
+    "dob": "Date of birth",
+    "term": "Term",
+    "average": "Average",
+    "rank": "Rank",
+    "marks": "Marks out of 20",
+    "receipt": {
+      "title": "Genuine receipt",
+      "text": "This payment is recorded at the school."
+    },
+    "reportCard": {
+      "title": "Genuine report card",
+      "text": "This report card was issued by the school."
+    },
+    "certificate": {
+      "title": "Genuine certificate",
+      "text": "This enrolment certificate was issued by the school."
+    },
+    "unknown": {
+      "title": "Document not recognised",
+      "text": "This code was not issued by the school, or it was misread."
+    },
+    "compare": "Compare each line with the paper. If a name, a mark or an amount differs, ask the school: the paper may have been altered, or a mark corrected since.",
+    "ask": "If in doubt, call the school on {phone}."
   }
 }

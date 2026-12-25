@@ -5,6 +5,7 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
+import { PdfQr } from "@/components/pdf-qr";
 import type { ReportCardData, ReportCardGroup } from "@/lib/report-card";
 import { mentionForAverage } from "@/lib/mentions";
 import { SCHOOL } from "@/lib/school";
@@ -76,6 +77,7 @@ const LABELS = {
     visa: "VISA DU CHEF D'ETABLISSEMENT",
     head: "LE PROVISEUR",
     on: "le",
+    scan: "Scannez pour vérifier",
     parents: "SIGNATURE DES PARENTS:",
     claims:
       "Les requêtes sont recevables une (01) semaine au plus tard après la remise des bulletins",
@@ -145,6 +147,7 @@ const LABELS = {
     visa: "PRINCIPAL'S VISA",
     head: "THE PRINCIPAL",
     on: "",
+    scan: "Scan to check",
     parents: "PARENTS' SIGNATURE:",
     claims:
       "Complaints are accepted no later than one (01) week after report cards are issued.",
@@ -250,6 +253,8 @@ export type ReportCardDocumentProps = {
   remark: string | null;
   decision: string | null;
   issuedAt: string;
+  /** What the QR code opens, to check the report card against the records. */
+  checkUrl: string;
   bulletinHeader: string | null;
   bulletinFooter: string | null;
 };
@@ -662,12 +667,17 @@ function ReportCardPage(props: ReportCardDocumentProps) {
                   {t.visa}
                 </Text>
               </View>
-              <Text style={[s.center, { marginTop: 5 }]}>
-                {[SCHOOL.city + ",", t.on, props.issuedAt]
-                  .filter(Boolean)
-                  .join(" ")}
-              </Text>
-              <Text style={[s.center, { marginTop: 5 }]}>{t.head}</Text>
+              <View style={[s.row, { justifyContent: "space-between" }]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[s.center, { marginTop: 5 }]}>
+                    {[SCHOOL.city + ",", t.on, props.issuedAt]
+                      .filter(Boolean)
+                      .join(" ")}
+                  </Text>
+                  <Text style={[s.center, { marginTop: 5 }]}>{t.head}</Text>
+                </View>
+                <PdfQr url={props.checkUrl} caption={t.scan} size={58} />
+              </View>
             </View>
           </View>
           <View

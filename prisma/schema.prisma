@@ -212,8 +212,12 @@ model Student {
   gender          String?
   photoUrl        String?
   address         String?
+  /// As printed on the school card.
+  fatherName      String?
+  motherName      String?
   createdAt       DateTime      @default(now())
 
+  photo            StudentPhoto?
   guardians        StudentGuardian[]
   enrollments      Enrollment[]
   userLink         User?
@@ -368,6 +372,16 @@ model PasswordReset {
 model UserPhoto {
   userId    String   @id
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// JPEG
+  data      Bytes
+  updatedAt DateTime @updatedAt
+}
+
+/// Identity photo for the school card, chosen by the school at registration:
+/// not the one an account's owner picks for themselves (UserPhoto).
+model StudentPhoto {
+  studentId String   @id
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   /// JPEG
   data      Bytes
   updatedAt DateTime @updatedAt

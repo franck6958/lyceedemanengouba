@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
+import { isJpeg } from "@/lib/jpeg";
 import {
   studentSchema,
   updateStudentSchema,
@@ -44,6 +45,8 @@ export async function createStudent(values: StudentValues) {
           pob: parsed.data.pob || null,
           gender: parsed.data.gender || null,
           address: parsed.data.address || null,
+          fatherName: parsed.data.father_name || null,
+          motherName: parsed.data.mother_name || null,
         },
       });
 
@@ -93,6 +96,8 @@ export async function updateStudent(values: UpdateStudentValues) {
           pob: parsed.data.pob || null,
           gender: parsed.data.gender || null,
           address: parsed.data.address || null,
+          fatherName: parsed.data.father_name || null,
+          motherName: parsed.data.mother_name || null,
         },
       });
 
@@ -114,6 +119,44 @@ export async function updateStudent(values: UpdateStudentValues) {
   }
 
   await logAudit(profile, "update", "student", parsed.data.id);
+  revalidatePath("/", "layout");
+  return { success: true as const, studentId: parsed.data.id };
+}
+
+/** The browser sends about 40 KB. A whole class of them goes in one PDF. */
+const MAX_PHOTO_BYTES = 200_000;
+
+/** Sets the photo of the student's school card; without one, removes it. */
+export async function saveStudentPhoto(studentId: string, formData: FormData) {
+  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const student = await prisma.student.findFirst({
+    where: { id: studentId, establishmentId: profile.establishmentId },
+    select: { id: true },
+  });
+  if (!student) return { error: "not_found" as const };
+
+  const file = formData.get("photo");
+  if (file === null) {
+    await prisma.studentPhoto.deleteMany({ where: { studentId } });
+  } else {
+    if (!(file instanceof File) || file.size > MAX_PHOTO_BYTES) {
+      return { error: "invalid" as const };
+    }
+    const data = new Uint8Array(await file.arrayBuffer());
+    if (!isJpeg(data)) return { error: "invalid" as const };
+    await prisma.studentPhoto.upsert({
+      where: { studentId },
+      create: { studentId, data },
+      update: { data },
+    });
+  }
+
+  await logAudit(
+    profile,
+    file === null ? "delete" : "update",
+    "student_photo",
+    studentId
+  );
   revalidatePath("/", "layout");
   return { success: true as const };
 }

@@ -3,14 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { logAudit } from "@/lib/audit";
 import { getSessionProfile } from "@/lib/auth/session";
+import { isJpeg } from "@/lib/jpeg";
 import { prisma } from "@/lib/prisma";
 
 /** The browser sends about 50 KB; anything much larger did not come from it. */
 const MAX_BYTES = 400_000;
-
-function isJpeg(bytes: Uint8Array) {
-  return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-}
 
 export async function savePhoto(formData: FormData) {
   const profile = await getSessionProfile();

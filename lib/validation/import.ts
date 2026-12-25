@@ -27,6 +27,8 @@ export const importStudentRowSchema = z.object({
   dob: dobField,
   pob: opt(120),
   address: opt(200),
+  fatherName: opt(120),
+  motherName: opt(120),
   className: opt(100),
   guardianName: opt(120),
   guardianPhone: opt(40),

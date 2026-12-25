@@ -8,6 +8,8 @@ export const studentSchema = z.object({
   pob: z.string().optional(),
   gender: z.enum(["M", "F"]).optional(),
   address: z.string().optional(),
+  father_name: z.string().trim().max(120).optional(),
+  mother_name: z.string().trim().max(120).optional(),
   class_id: z.string().min(1),
 });
 export type StudentValues = z.infer<typeof studentSchema>;

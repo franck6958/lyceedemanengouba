@@ -42,6 +42,10 @@ export type StudentRow = {
   pob: string | null;
   gender: string | null;
   address: string | null;
+  fatherName: string | null;
+  motherName: string | null;
+  /** Changes with every new photo; null without one. */
+  photoVersion: number | null;
   /** Null when the student is not enrolled this year. */
   classId: string | null;
 };

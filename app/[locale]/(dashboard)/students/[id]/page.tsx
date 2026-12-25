@@ -64,7 +64,10 @@ export default async function StudentDetailPage({
   const canManageCouncil = COUNCIL_ROLES.includes(profile.role);
 
   const [student, currentYear] = await Promise.all([
-    prisma.student.findFirst({ where: { id, establishmentId } }),
+    prisma.student.findFirst({
+      where: { id, establishmentId },
+      include: { photo: { select: { updatedAt: true } } },
+    }),
     prisma.schoolYear.findFirst({
       where: { establishmentId, isCurrent: true },
       select: { id: true },
@@ -258,6 +261,9 @@ export default async function StudentDetailPage({
                     pob: student.pob,
                     gender: student.gender,
                     address: student.address,
+                    fatherName: student.fatherName,
+                    motherName: student.motherName,
+                    photoVersion: student.photo?.updatedAt.getTime() ?? null,
                     classId: thisYear?.classId ?? null,
                   }}
                   classes={classes.map(({ section, ...c }) => ({

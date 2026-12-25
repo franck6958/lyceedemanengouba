@@ -140,6 +140,8 @@ export async function importStudents(rows: unknown[]): Promise<ImportResult> {
             dob: d.dob ? new Date(d.dob) : null,
             pob: d.pob || null,
             address: d.address || null,
+            fatherName: d.fatherName || null,
+            motherName: d.motherName || null,
           },
         });
 

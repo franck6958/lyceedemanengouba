@@ -74,6 +74,13 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["eleve"],
   },
   {
+    href: "/school-cards",
+    labelKey: "schoolCards",
+    icon: "schoolCards",
+    group: "portal",
+    roles: ["eleve"],
+  },
+  {
     href: "/me/announcements",
     labelKey: "myAnnouncements",
     icon: "announcements",
@@ -120,6 +127,13 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/me/fees",
     labelKey: "childrenFees",
     icon: "fees",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
+    href: "/school-cards",
+    labelKey: "schoolCards",
+    icon: "schoolCards",
     group: "family",
     roles: ["parent"],
   },
@@ -182,6 +196,19 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/discipline",
     labelKey: "discipline",
     icon: "discipline",
+    group: "academic",
+    roles: [
+      "super_admin",
+      "direction",
+      "censeur",
+      "secretariat",
+      "enseignant",
+    ],
+  },
+  {
+    href: "/school-cards",
+    labelKey: "schoolCards",
+    icon: "schoolCards",
     group: "academic",
     roles: [
       "super_admin",

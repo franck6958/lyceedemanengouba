@@ -292,7 +292,8 @@
       "childrenAttendance": "Your children's absences and sanctions",
       "childrenFees": "What is paid and what is still owed",
       "schoolAnnouncements": "News from the school",
-      "schoolMessages": "Your conversations with the school staff"
+      "schoolMessages": "Your conversations with the school staff",
+      "schoolCards": "Students' school ID cards"
     },
     "short": {
       "dashboard": "Home",
@@ -306,8 +307,10 @@
       "children": "Children",
       "childrenResults": "Grades",
       "childrenTimetable": "Lessons",
-      "childrenAttendance": "Absences"
-    }
+      "childrenAttendance": "Absences",
+      "schoolCards": "Card"
+    },
+    "schoolCards": "School ID card"
   },
   "momo": {
     "title": "Mobile Money payment",
@@ -478,7 +481,9 @@
       "guardianRelationship": "Relationship",
       "position": "Position",
       "phone": "Phone",
-      "email": "Email"
+      "email": "Email",
+      "fatherName": "Father's name",
+      "motherName": "Mother's name"
     }
   },
   "pwa": {
@@ -993,6 +998,17 @@
       "transferred": "Transferred",
       "withdrawn": "Withdrawn",
       "repeating": "Repeating"
+    },
+    "fatherName": "Father's name",
+    "motherName": "Mother's name",
+    "photo": {
+      "label": "Identity photo",
+      "hint": "Facing the camera, head and shoulders. It appears on the school ID card.",
+      "choose": "Choose a photo",
+      "change": "Change",
+      "remove": "Remove",
+      "unreadable": "This image cannot be read. Try a JPEG or PNG photo.",
+      "notSaved": "The record is saved, but not the photo. Add it from “Edit”."
     }
   },
   "studentRecord": {
@@ -1568,5 +1584,35 @@
       "repeats": "To repeat the class",
       "excluded": "Dismissed"
     }
+  },
+  "schoolCards": {
+    "title": "School ID card",
+    "subtitle": "The card of every enrolled student, always up to date with their record.",
+    "ownSubtitle": "Your card for this year, prepared by the school.",
+    "childrenSubtitle": "Each of your children's cards for this school year.",
+    "noOwnCard": "Your card will appear here once you are enrolled in a class this year.",
+    "noChildCard": "Your child's card will appear here once they are enrolled in a class this year.",
+    "notMainTeacher": "The cards of a class are only for its main teacher. You are not the main teacher of any class this year.",
+    "noClass": "No class this year.",
+    "emptyClass": "No student enrolled in this class.",
+    "count": "{count, plural, one {# card} other {# cards}}",
+    "allComplete": "all complete",
+    "incomplete": "{count, plural, one {# incomplete card} other {# incomplete cards}}",
+    "showIncomplete": "Show incomplete cards",
+    "showAll": "Show all cards",
+    "missing": "Missing: {fields}",
+    "fields": {
+      "photo": "photo",
+      "gender": "sex",
+      "dob": "date of birth",
+      "pob": "place of birth",
+      "father": "father's name",
+      "mother": "mother's name"
+    },
+    "completeCard": "Complete",
+    "download": "Download PDF",
+    "checkText": "The registrar or the principal can complete them in the student's record. Printed now, they will show a dash or an empty photo frame.",
+    "downloadAll": "{count, plural, one {Download the card anyway} other {Download all # cards anyway}}",
+    "downloadComplete": "{count, plural, one {Only the complete card} other {Only the # complete ones}}"
   }
 }

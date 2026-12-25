@@ -28,6 +28,9 @@ export default async function StudentsPage() {
           pob: true,
           gender: true,
           address: true,
+          fatherName: true,
+          motherName: true,
+          photo: { select: { updatedAt: true } },
           enrollments: {
             where: { schoolYear: { isCurrent: true } },
             select: { classId: true },
@@ -43,8 +46,9 @@ export default async function StudentsPage() {
     ]
   );
 
-  const students = studentsRaw.map(({ enrollments, ...student }) => ({
+  const students = studentsRaw.map(({ enrollments, photo, ...student }) => ({
     ...student,
+    photoVersion: photo?.updatedAt.getTime() ?? null,
     classId: enrollments[0]?.classId ?? null,
   }));
   const classes = classesRaw.map(({ section, ...c }) => ({

@@ -26,7 +26,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { studentSchema, type StudentValues } from "@/lib/validation/students";
-import { createStudent, updateStudent } from "./actions";
+import { createStudent, saveStudentPhoto, updateStudent } from "./actions";
+import { StudentPhotoField } from "./student-photo-field";
 import type { ClassOption, StudentRow } from "./students-browser";
 
 /** The classes of a list, under the name of their section. */
@@ -84,6 +85,8 @@ export function StudentDialog({
   const t = useTranslations("students");
   const tCommon = useTranslations("common");
   const [isPending, startTransition] = useTransition();
+  /** Undefined until changed; null to remove the current one. */
+  const [photo, setPhoto] = useState<Blob | null>();
   const gender =
     student?.gender === "M" || student?.gender === "F"
       ? student.gender
@@ -104,6 +107,8 @@ export function StudentDialog({
       pob: student?.pob ?? "",
       gender,
       address: student?.address ?? "",
+      father_name: student?.fatherName ?? "",
+      mother_name: student?.motherName ?? "",
       class_id: student?.classId ?? "",
     },
   });
@@ -119,13 +124,33 @@ export function StudentDialog({
         );
         return;
       }
+      if (photo !== undefined) {
+        // The details are saved by now: say so if only the photo fails.
+        const formData = new FormData();
+        if (photo) formData.set("photo", photo, "photo.jpg");
+        const saved = await saveStudentPhoto(result.studentId, formData).catch(
+          () => ({ error: "failed" })
+        );
+        if ("error" in saved) {
+          toast.error(t("photo.notSaved"));
+          onClose();
+          return;
+        }
+      }
       toast.success(t(student ? "updated" : "created"));
       onClose();
     });
   };
 
   const field = (
-    name: "matricule" | "last_name" | "first_name" | "dob" | "pob",
+    name:
+      | "matricule"
+      | "last_name"
+      | "first_name"
+      | "dob"
+      | "pob"
+      | "father_name"
+      | "mother_name",
     label: string,
     type = "text"
   ) => (
@@ -145,11 +170,20 @@ export function StudentDialog({
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t(student ? "edit" : "new")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <StudentPhotoField
+            current={
+              student?.photoVersion
+                ? `/api/student-photo/${student.id}?v=${student.photoVersion}`
+                : null
+            }
+            photo={photo}
+            onChange={setPhoto}
+          />
           {field("matricule", t("matricule"))}
           <div className="grid grid-cols-2 gap-4">
             {field("last_name", t("lastName"))}
@@ -158,6 +192,10 @@ export function StudentDialog({
           <div className="grid grid-cols-2 gap-4">
             {field("dob", t("dob"), "date")}
             {field("pob", t("pob"))}
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            {field("father_name", t("fatherName"))}
+            {field("mother_name", t("motherName"))}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex min-w-0 flex-col gap-1.5">

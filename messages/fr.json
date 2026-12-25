@@ -292,7 +292,8 @@
       "childrenAttendance": "Les absences et sanctions de vos enfants",
       "childrenFees": "Ce qui est payé et ce qui reste à payer",
       "schoolAnnouncements": "Les informations de l'établissement",
-      "schoolMessages": "Vos échanges avec l'équipe du lycée"
+      "schoolMessages": "Vos échanges avec l'équipe du lycée",
+      "schoolCards": "Cartes scolaires des élèves"
     },
     "short": {
       "dashboard": "Accueil",
@@ -306,8 +307,10 @@
       "children": "Enfants",
       "childrenResults": "Notes",
       "childrenTimetable": "Cours",
-      "childrenAttendance": "Absences"
-    }
+      "childrenAttendance": "Absences",
+      "schoolCards": "Carte"
+    },
+    "schoolCards": "Carte scolaire"
   },
   "momo": {
     "title": "Paiement Mobile Money",
@@ -478,7 +481,9 @@
       "guardianRelationship": "Lien",
       "position": "Fonction",
       "phone": "Téléphone",
-      "email": "E-mail"
+      "email": "E-mail",
+      "fatherName": "Nom du père",
+      "motherName": "Nom de la mère"
     }
   },
   "pwa": {
@@ -993,6 +998,17 @@
       "transferred": "Transféré",
       "withdrawn": "Abandon",
       "repeating": "Redoublant"
+    },
+    "fatherName": "Nom du père",
+    "motherName": "Nom de la mère",
+    "photo": {
+      "label": "Photo d'identité",
+      "hint": "De face, tête et épaules. Elle figure sur la carte scolaire.",
+      "choose": "Choisir une photo",
+      "change": "Changer",
+      "remove": "Retirer",
+      "unreadable": "Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG.",
+      "notSaved": "La fiche est enregistrée, mais pas la photo. Ajoutez-la depuis « Modifier »."
     }
   },
   "studentRecord": {
@@ -1568,5 +1584,35 @@
       "repeats": "Redouble la classe",
       "excluded": "Exclu(e)"
     }
+  },
+  "schoolCards": {
+    "title": "Carte scolaire",
+    "subtitle": "La carte de chaque élève inscrit, toujours à jour avec sa fiche.",
+    "ownSubtitle": "Votre carte de l'année, préparée par le lycée.",
+    "childrenSubtitle": "La carte de chacun de vos enfants pour cette année scolaire.",
+    "noOwnCard": "Votre carte apparaîtra ici dès que vous serez inscrit dans une classe cette année.",
+    "noChildCard": "La carte de votre enfant apparaîtra ici dès son inscription dans une classe cette année.",
+    "notMainTeacher": "Les cartes d'une classe sont réservées à son professeur principal. Vous ne l'êtes d'aucune classe cette année.",
+    "noClass": "Aucune classe cette année.",
+    "emptyClass": "Aucun élève inscrit dans cette classe.",
+    "count": "{count, plural, one {# carte} other {# cartes}}",
+    "allComplete": "toutes sont complètes",
+    "incomplete": "{count, plural, one {# carte incomplète} other {# cartes incomplètes}}",
+    "showIncomplete": "Voir les cartes incomplètes",
+    "showAll": "Voir toutes les cartes",
+    "missing": "Il manque : {fields}",
+    "fields": {
+      "photo": "photo",
+      "gender": "sexe",
+      "dob": "date de naissance",
+      "pob": "lieu de naissance",
+      "father": "nom du père",
+      "mother": "nom de la mère"
+    },
+    "completeCard": "Compléter",
+    "download": "Télécharger en PDF",
+    "checkText": "Le secrétariat ou la direction peut les compléter dans la fiche de l'élève. Imprimées maintenant, elles porteront un tiret ou un cadre photo vide.",
+    "downloadAll": "{count, plural, one {Télécharger quand même la carte} other {Télécharger les # cartes quand même}}",
+    "downloadComplete": "{count, plural, one {Seulement la carte complète} other {Seulement les # complètes}}"
   }
 }

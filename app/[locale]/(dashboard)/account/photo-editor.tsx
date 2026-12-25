@@ -11,46 +11,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/user-avatar";
+import { toJpeg } from "@/lib/jpeg";
 import { removePhoto, savePhoto } from "./photo-actions";
 
 const SIZE = 400;
-
-/** Centre square of the picture, as a small JPEG: phone photos weigh several MB. */
-async function toSquareJpeg(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const side = Math.min(image.naturalWidth, image.naturalHeight);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = SIZE;
-    const context = canvas.getContext("2d")!;
-    // JPEG has no transparency: without this, it would turn black.
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, SIZE, SIZE);
-    context.drawImage(
-      image,
-      (image.naturalWidth - side) / 2,
-      (image.naturalHeight - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      SIZE,
-      SIZE
-    );
-    return await new Promise((resolve, reject) =>
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error("encode"))),
-        "image/jpeg",
-        0.85
-      )
-    );
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 export function PhotoEditor({
   photoUrl,
@@ -67,7 +31,7 @@ export function PhotoEditor({
     startTransition(async () => {
       let photo: Blob;
       try {
-        photo = await toSquareJpeg(file);
+        photo = await toJpeg(file, SIZE, SIZE);
       } catch {
         toast.error(t("unreadable"));
         return;

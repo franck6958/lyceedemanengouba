@@ -113,25 +113,26 @@ async function announcementFeed(
     ],
   };
   const [unread, rows] = await Promise.all([
-    prisma.announcement.count({ where: { ...where, createdAt: { gt: seenAt } } }),
+    prisma.announcement.count({ where: { ...where, alertedAt: { gt: seenAt } } }),
     prisma.announcement.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: { alertedAt: "desc" },
       take: MAX_ITEMS,
-      select: { id: true, title: true, body: true, createdAt: true },
+      select: { id: true, title: true, body: true, alertedAt: true },
     }),
   ]);
   const isPortal = profile.role === "eleve" || profile.role === "parent";
   return {
     unread,
     items: rows.map((a) => ({
-      key: `announcement:${a.id}`,
+      // An announced correction is a new arrival.
+      key: `announcement:${a.id}:${a.alertedAt.getTime()}`,
       kind: "announcement_published",
       title: a.title,
       text: a.body.slice(0, EXCERPT),
-      at: a.createdAt.toISOString(),
+      at: a.alertedAt.toISOString(),
       href: isPortal ? "/me/announcements" : "/announcements",
-      unread: a.createdAt > seenAt,
+      unread: a.alertedAt > seenAt,
     })),
   };
 }

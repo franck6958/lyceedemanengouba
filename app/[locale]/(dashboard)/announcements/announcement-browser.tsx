@@ -9,14 +9,18 @@ import {
 } from "@/components/announcement-list";
 import { Input } from "@/components/ui/input";
 import { fold } from "@/lib/fold";
+import { AnnouncementActions } from "./announcement-actions";
 
 /** Below this, everything is in view and a search field is only clutter. */
 const SEARCH_FROM = 5;
 
 export function AnnouncementBrowser({
   announcements,
+  manageable,
 }: {
   announcements: AnnouncementItem[];
+  /** Ids of those this account may edit or delete. */
+  manageable: string[];
 }) {
   const t = useTranslations("announcements");
   const [query, setQuery] = useState("");
@@ -71,6 +75,9 @@ export function AnnouncementBrowser({
         <AnnouncementList
           announcements={matches}
           highlightLatest={words.length === 0}
+          actions={(a) =>
+            manageable.includes(a.id) && <AnnouncementActions announcement={a} />
+          }
         />
       )}
     </>

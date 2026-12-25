@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   type DateTimeFormatOptions,
   useFormatter,
@@ -20,6 +21,7 @@ export type AnnouncementItem = {
   title: string;
   body: string;
   createdAt: Date;
+  editedAt: Date | null;
   author: { firstName: string; lastName: string } | null;
   section: { code: SectionCode } | null;
   class: { name: string } | null;
@@ -33,10 +35,12 @@ type Audience = { label: string; icon: LucideIcon; tone: string };
 export function AnnouncementList({
   announcements,
   highlightLatest = false,
+  actions,
 }: {
   announcements: AnnouncementItem[];
   /** The first card stands out as the latest announcement. */
   highlightLatest?: boolean;
+  actions?: (announcement: AnnouncementItem) => ReactNode;
 }) {
   const t = useTranslations("portal");
   const tRoles = useTranslations("roles");
@@ -161,11 +165,23 @@ export function AnnouncementList({
               <p className="max-w-prose leading-relaxed break-words whitespace-pre-line">
                 {a.body}
               </p>
-              <p className="border-t pt-3 text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">{author}</span>
-                {" · "}
-                {part(a.createdAt, { hour: "2-digit", minute: "2-digit" })}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3">
+                <p className="text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    {author}
+                  </span>
+                  {" · "}
+                  {part(a.createdAt, { hour: "2-digit", minute: "2-digit" })}
+                  {a.editedAt &&
+                    ` · ${t("announcements.edited", {
+                      date: part(a.editedAt, {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      }),
+                    })}`}
+                </p>
+                {actions?.(a)}
+              </div>
             </div>
           </article>
         );

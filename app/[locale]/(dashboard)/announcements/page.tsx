@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { manageableAnnouncements } from "@/lib/announcements";
 import { requireRole, INTERNAL_ROLES } from "@/lib/auth/session";
 import { AnnouncementBrowser } from "./announcement-browser";
 import { NewAnnouncementDialog } from "./new-announcement-dialog";
@@ -20,6 +21,8 @@ export default async function AnnouncementsPage() {
         title: true,
         body: true,
         createdAt: true,
+        editedAt: true,
+        authorId: true,
         role: true,
         author: { select: { firstName: true, lastName: true } },
         section: { select: { code: true } },
@@ -41,6 +44,8 @@ export default async function AnnouncementsPage() {
     }),
   ]);
 
+  const manageable = await manageableAnnouncements(profile, announcements);
+
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-grad-soft p-6">
@@ -55,7 +60,10 @@ export default async function AnnouncementsPage() {
         </div>
         <NewAnnouncementDialog sections={sections} classes={classes} />
       </section>
-      <AnnouncementBrowser announcements={announcements} />
+      <AnnouncementBrowser
+        announcements={announcements}
+        manageable={[...manageable]}
+      />
     </div>
   );
 }

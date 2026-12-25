@@ -629,6 +629,9 @@ model Announcement {
   class           Class?        @relation(fields: [classId], references: [id], onDelete: SetNull)
   role            UserRole?
   createdAt       DateTime      @default(now())
+  /// Last time readers were told: publication, or an announced correction.
+  alertedAt       DateTime      @default(now())
+  editedAt        DateTime?
 
   @@index([establishmentId])
 }

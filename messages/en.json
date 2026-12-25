@@ -637,7 +637,20 @@
     "parentsNotNotified": "Parents will not be notified.",
     "publish": "Publish",
     "published": "Announcement published.",
-    "error": "The announcement could not be published. Please try again."
+    "error": "The announcement could not be published. Please try again.",
+    "editTitle": "Edit announcement",
+    "notifyAgain": "Tell the readers again",
+    "notifyAgainHint": "They will get “Correction: …” the same way as the announcement. Tick this for an important mistake, such as a date.",
+    "updated": "Announcement updated.",
+    "updatedNotified": "Announcement updated. The readers are being told.",
+    "deleteTitle": "Delete this announcement?",
+    "deleteText": "“{title}” will disappear for everyone. E-mails and text messages already sent cannot be taken back.",
+    "deleted": "Announcement deleted.",
+    "manageErrors": {
+      "invalid": "The title and the message are required.",
+      "gone": "This announcement no longer exists.",
+      "forbidden": "You can only edit your own announcements."
+    }
   },
   "roles": {
     "super_admin": "Super Administrator",
@@ -1322,6 +1335,7 @@
       "subtitle": "News sent by the school.",
       "parentSubtitle": "News sent by the school, for you and all your children.",
       "latest": "Latest announcement",
+      "edited": "Edited {date}",
       "school": "School administration"
     },
     "children": {

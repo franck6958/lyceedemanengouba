@@ -17,4 +17,13 @@ export const announcementSchema = z.object({
     ])
     .optional(),
 });
+/** Who it is for cannot change: those already told would not know. */
+export const announcementEditSchema = z.object({
+  title: z.string().trim().min(1),
+  body: z.string().trim().min(1),
+  /** Tells the readers again. */
+  notify: z.boolean(),
+});
+export type AnnouncementEditValues = z.infer<typeof announcementEditSchema>;
+
 export type AnnouncementValues = z.infer<typeof announcementSchema>;

@@ -637,7 +637,20 @@
     "parentsNotNotified": "Les parents ne recevront pas de notification.",
     "publish": "Publier",
     "published": "Annonce publiée.",
-    "error": "L'annonce n'a pas pu être publiée. Veuillez réessayer."
+    "error": "L'annonce n'a pas pu être publiée. Veuillez réessayer.",
+    "editTitle": "Modifier l'annonce",
+    "notifyAgain": "Prévenir à nouveau les destinataires",
+    "notifyAgainHint": "Ils recevront « Correction : … » par les mêmes moyens que l'annonce. À cocher pour une erreur importante, comme une date.",
+    "updated": "Annonce modifiée.",
+    "updatedNotified": "Annonce modifiée. Les destinataires sont prévenus.",
+    "deleteTitle": "Supprimer cette annonce ?",
+    "deleteText": "« {title} » disparaîtra pour tout le monde. Les e-mails et SMS déjà envoyés ne peuvent pas être repris.",
+    "deleted": "Annonce supprimée.",
+    "manageErrors": {
+      "invalid": "Le titre et le message sont obligatoires.",
+      "gone": "Cette annonce n'existe plus.",
+      "forbidden": "Vous ne pouvez modifier que vos propres annonces."
+    }
   },
   "roles": {
     "super_admin": "Super Administrateur",
@@ -1322,6 +1335,7 @@
       "subtitle": "Les informations envoyées par le lycée.",
       "parentSubtitle": "Les informations envoyées par le lycée, pour vous et tous vos enfants.",
       "latest": "Dernière annonce",
+      "edited": "Modifiée le {date}",
       "school": "Administration du lycée"
     },
     "children": {

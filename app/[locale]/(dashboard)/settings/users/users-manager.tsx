@@ -11,6 +11,7 @@ import {
   LockOpen,
   MoreHorizontal,
   Plus,
+  ShieldUser,
   Trash2,
   UserCog,
 } from "lucide-react";
@@ -66,6 +67,7 @@ import {
   unlockUserAccount,
 } from "./actions";
 import { RelinkDialog } from "./relink-dialog";
+import { RoleDialog } from "./role-dialog";
 
 export type UserRow = {
   id: string;
@@ -152,6 +154,28 @@ export function UsersManager({
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>(ALL);
   const [isPending, startTransition] = useTransition();
+  // Kept here, not in the row: a new role can move the row out of the filter.
+  const [relink, setRelink] = useState<{ userId: string; role: UserRole } | null>(
+    null
+  );
+
+  const linkOptions = (role: UserRole): { id: string; label: string }[] => {
+    if (role === "parent") {
+      return guardians.map((g) => ({
+        id: g.id,
+        label: `${g.lastName} ${g.firstName}${
+          g.children.length > 0 ? ` — ${g.children.join(", ")}` : ""
+        }`,
+      }));
+    }
+    if (role === "eleve") {
+      return students.map((s) => ({
+        id: s.id,
+        label: `${s.lastName} ${s.firstName} (${s.matricule})`,
+      }));
+    }
+    return staff.map((s) => ({ id: s.id, label: `${s.lastName} ${s.firstName}` }));
+  };
 
   const matches = useMemo(() => {
     const words = fold(query).split(/\s+/).filter(Boolean);
@@ -161,6 +185,9 @@ export function UsersManager({
       return words.every((w) => text.includes(w));
     });
   }, [users, query, roleFilter]);
+  const manageableRoles = CREATABLE_ROLES.filter(
+    (r) => canManageSuperAdmins || r !== "super_admin"
+  );
   const { rows, toFirstPage, pager } = usePaged(matches);
 
   const errorMessage = (code: string) => {
@@ -177,6 +204,8 @@ export function UsersManager({
         return t("errors.weak_password");
       case "self_delete":
         return t("errors.self_delete");
+      case "self_role":
+        return t("errors.self_role");
       case "last_admin":
         return t("errors.last_admin");
       case "forbidden":
@@ -305,9 +334,7 @@ export function UsersManager({
                     <SelectValue placeholder="—" />
                   </SelectTrigger>
                   <SelectContent>
-                    {CREATABLE_ROLES.filter(
-                      (r) => canManageSuperAdmins || r !== "super_admin"
-                    ).map((r) => (
+                    {manageableRoles.map((r) => (
                       <SelectItem key={r} value={r}>
                         {tRoles(r)}
                       </SelectItem>
@@ -560,9 +587,8 @@ export function UsersManager({
                     <UserRowActions
                       user={u}
                       isSelf={u.id === currentUserId}
-                      staff={staff}
-                      students={students}
-                      guardians={guardians}
+                      roles={manageableRoles}
+                      onRelink={(role) => setRelink({ userId: u.id, role })}
                       errorMessage={errorMessage}
                     />
                   )}
@@ -574,6 +600,16 @@ export function UsersManager({
       </Table>
 
       <Pager {...pager} />
+
+      {relink && (
+        <RelinkDialog
+          userId={relink.userId}
+          role={relink.role}
+          options={linkOptions(relink.role)}
+          onClose={() => setRelink(null)}
+          errorMessage={errorMessage}
+        />
+      )}
     </div>
   );
 }
@@ -581,22 +617,20 @@ export function UsersManager({
 function UserRowActions({
   user,
   isSelf,
-  staff,
-  students,
-  guardians,
+  roles,
+  onRelink,
   errorMessage,
 }: {
   user: UserRow;
   isSelf: boolean;
-  staff: StaffOption[];
-  students: StudentOption[];
-  guardians: GuardianOption[];
+  roles: UserRole[];
+  onRelink: (role: UserRole) => void;
   errorMessage: (code: string) => string;
 }) {
   const t = useTranslations("settings.users");
   const tCommon = useTranslations("common");
   const confirm = useConfirm();
-  const [dialog, setDialog] = useState<"relink" | "password" | null>(null);
+  const [dialog, setDialog] = useState<"role" | "password" | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const run = (
@@ -612,24 +646,6 @@ function UserRowActions({
         onDone?.();
       }
     });
-
-  const linkOptions = (): { id: string; label: string }[] => {
-    if (user.role === "parent") {
-      return guardians.map((g) => ({
-        id: g.id,
-        label: `${g.lastName} ${g.firstName}${
-          g.children.length > 0 ? ` — ${g.children.join(", ")}` : ""
-        }`,
-      }));
-    }
-    if (user.role === "eleve") {
-      return students.map((s) => ({
-        id: s.id,
-        label: `${s.lastName} ${s.firstName} (${s.matricule})`,
-      }));
-    }
-    return staff.map((s) => ({ id: s.id, label: `${s.lastName} ${s.firstName}` }));
-  };
 
   const handleDelete = async () => {
     const ok = await confirm({
@@ -656,9 +672,16 @@ function UserRowActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setDialog("relink")}>
+          <DropdownMenuItem onSelect={() => onRelink(user.role)}>
             <Link2 className="size-4" />
             {t("actionRelink")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={isSelf}
+            onSelect={() => setDialog("role")}
+          >
+            <ShieldUser className="size-4" />
+            {t("actionChangeRole")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setDialog("password")}>
             <KeyRound className="size-4" />
@@ -684,12 +707,12 @@ function UserRowActions({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {dialog === "relink" && (
-        <RelinkDialog
-          userId={user.id}
-          role={user.role}
-          options={linkOptions()}
+      {dialog === "role" && (
+        <RoleDialog
+          user={user}
+          roles={roles}
           onClose={() => setDialog(null)}
+          onNeedsLink={onRelink}
           errorMessage={errorMessage}
         />
       )}

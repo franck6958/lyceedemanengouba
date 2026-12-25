@@ -14,9 +14,11 @@ import {
 import { logAudit } from "@/lib/audit";
 import { passwordSchema } from "@/lib/validation/auth";
 import {
+  changeRoleSchema,
   createUserAccountSchema,
   NEW_STAFF,
   newLinkedRecordSchema,
+  type ChangeRoleValues,
   type CreateUserAccountValues,
   type NewLinkedRecordValues,
 } from "@/lib/validation/users";
@@ -136,6 +138,79 @@ export async function unlockUserAccount(userId: string) {
   await logAudit(profile, "unlock", "user_account", userId);
   revalidatePath("/", "layout");
   return { success: true as const };
+}
+
+/** Gives an account another role. The record behind it is kept when the new
+ *  role uses the same kind (staff to staff); otherwise it is unlinked, and
+ *  "needsLink" asks for a new one. */
+export async function changeUserRole(userId: string, values: ChangeRoleValues) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = changeRoleSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+  // Also keeps at least one super_admin: only another one can demote them.
+  if (userId === profile.id) return { error: "self_role" as const };
+
+  const { role, section_scope } = parsed.data;
+  const user = await prisma.user.findFirst({
+    where: { id: userId, establishmentId: profile.establishmentId },
+    select: {
+      role: true,
+      staffId: true,
+      staff: { select: { position: true } },
+    },
+  });
+  if (!user) return { error: "not_found" as const };
+  if (!canManageRole(profile, user.role) || !canManageRole(profile, role)) {
+    return { error: "forbidden" as const };
+  }
+
+  const sameRecord = linkFieldForRole(user.role) === linkFieldForRole(role);
+  // Parents read the position on roll calls: one that only named the old role,
+  // with or without a subject, follows the new one. A custom one is kept.
+  const position = user.staff?.position;
+  const oldPosition = STAFF_POSITIONS[user.role] ?? user.role;
+  const followsRole =
+    position === oldPosition || !!position?.startsWith(`${oldPosition} (`);
+
+  try {
+    const changed = await prisma.$transaction(async (db) => {
+      const { count } = await db.user.updateMany({
+        where: { id: userId, role: user.role },
+        data: {
+          role,
+          sectionScope:
+            role === "censeur" && section_scope !== "BOTH"
+              ? section_scope
+              : null,
+          ...(sameRecord
+            ? {}
+            : { staffId: null, studentId: null, guardianId: null }),
+        },
+      });
+      if (count === 0) return false;
+      if (sameRecord && user.staffId && followsRole && role !== user.role) {
+        await db.staff.update({
+          where: { id: user.staffId },
+          data: { position: STAFF_POSITIONS[role] ?? role },
+        });
+      }
+      return true;
+    });
+    if (!changed) return { error: "not_found" as const };
+  } catch (error) {
+    console.error("change_role_failed", error);
+    return { error: "unknown" as const };
+  }
+
+  await logAudit(profile, "change_role", "user_account", userId, {
+    from: user.role,
+    to: role,
+  });
+  revalidatePath("/", "layout");
+  return {
+    success: true as const,
+    needsLink: !sameRecord || (role === "enseignant" && !user.staffId),
+  };
 }
 
 export async function relinkUserAccount(userId: string, linkId: string) {

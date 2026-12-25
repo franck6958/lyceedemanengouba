@@ -5,20 +5,29 @@ import { passwordSchema } from "@/lib/validation/auth";
 /** staff_id value asking for a new staff record instead of an existing one. */
 export const NEW_STAFF = "new";
 
+const roleSchema = z.enum([
+  "super_admin",
+  "direction",
+  "censeur",
+  "secretariat",
+  "enseignant",
+  "eleve",
+  "parent",
+]);
+const sectionScopeSchema = z.enum(["FR", "EN", "BOTH"]);
+
+export const changeRoleSchema = z.object({
+  role: roleSchema,
+  section_scope: sectionScopeSchema,
+});
+export type ChangeRoleValues = z.infer<typeof changeRoleSchema>;
+
 export const createUserAccountSchema = z
   .object({
     email: z.email(),
     password: passwordSchema,
-    role: z.enum([
-      "super_admin",
-      "direction",
-      "censeur",
-      "secretariat",
-      "enseignant",
-      "eleve",
-      "parent",
-    ]),
-    section_scope: z.enum(["FR", "EN", "BOTH"]).optional(),
+    role: roleSchema,
+    section_scope: sectionScopeSchema.optional(),
     staff_id: z.string().optional(),
     staff_last_name: z.string().trim().max(100).optional(),
     staff_first_name: z.string().trim().max(100).optional(),

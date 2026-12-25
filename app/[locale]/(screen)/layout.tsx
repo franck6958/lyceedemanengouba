@@ -1,7 +1,7 @@
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 
-/** The class council takes the whole screen: no menu, no header. */
-export default function CouncilLayout({
+/** Class council and gate: they take the whole screen, without the menu. */
+export default function ScreenLayout({
   children,
 }: {
   children: React.ReactNode;

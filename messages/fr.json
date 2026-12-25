@@ -795,7 +795,11 @@
       "studentsChanged": "La liste des élèves a changé. Rechargez la page.",
       "unknown": "L'appel n'a pas pu être enregistré. Veuillez réessayer."
     },
-    "sanctionPages": "Pages des sanctions"
+    "sanctionPages": "Pages des sanctions",
+    "gate": "Scanner au portail",
+    "gateArrivals": "{count, plural, one {# élève arrivé} other {# élèves arrivés}}",
+    "gatePassed": "Portail à {time}",
+    "gateMissed": "Pas vu au portail"
   },
   "holidays": {
     "past": "Terminé",
@@ -1412,7 +1416,8 @@
       "reason": "Motif",
       "type": "Type",
       "noAbsences": "Aucun jour d'absence relevé à l'appel.",
-      "noSanctions": "Aucune sanction enregistrée."
+      "noSanctions": "Aucune sanction enregistrée.",
+      "gate": "Arrivées au portail"
     },
     "fees": {
       "paidLabel": "payés",
@@ -1816,5 +1821,50 @@
     "left": "{count, plural, one {# élève à délibérer} other {# élèves à délibérer}}",
     "notSent": "Les parents ne sont pas encore prévenus. Relisez les bulletins sur la page de la classe, puis utilisez « Envoyer aux parents ».",
     "backToClass": "Retour à la classe"
+  },
+  "gate": {
+    "title": "Entrée du lycée",
+    "close": "Quitter",
+    "counter": "{total} / {expected} élèves arrivés",
+    "open": "Ouvrir la caméra",
+    "intro": "Placez le QR Code de la carte dans le cadre. Le parent est prévenu au premier passage de la journée.",
+    "starting": "Ouverture de la caméra…",
+    "aim": "Présentez une carte",
+    "torch": "Lampe",
+    "sound": "Son",
+    "recent": "Derniers passages",
+    "noneYet": "Aucun passage aujourd'hui.",
+    "forgotten": "Carte oubliée ?",
+    "matricule": "Matricule de l'élève",
+    "find": "Chercher",
+    "isThem": "Est-ce bien cet élève ?",
+    "confirm": "Oui, enregistrer",
+    "cancel": "Non",
+    "late": "En retard",
+    "at": "à {time}",
+    "status": {
+      "arrived": "Bienvenue",
+      "already": "Déjà passé à {time}",
+      "expired": "Carte d'une année précédente",
+      "left": "Élève qui n'est plus inscrit",
+      "unknown": "Carte non reconnue",
+      "unknownNumber": "Aucun élève avec ce matricule",
+      "queued": "Pas de réseau : carte gardée dans ce téléphone",
+      "error": "Le passage n'a pas été enregistré. Réessayez.",
+      "signedOut": "Votre session est terminée. Reconnectez-vous."
+    },
+    "signIn": "Se connecter",
+    "hint": {
+      "expired": "Demandez à l'élève sa nouvelle carte.",
+      "left": "Adressez l'élève à l'administration.",
+      "unknown": "Ce code ne vient pas du lycée. Vérifiez la carte.",
+      "queued": "Elle sera vérifiée et enregistrée au retour du réseau. Laissez cette page ouverte."
+    },
+    "waiting": "{count, plural, one {# passage attend le réseau} other {# passages attendent le réseau}}",
+    "camera": {
+      "denied": "La caméra est bloquée. Autorisez-la pour ce site dans les réglages du navigateur, puis réessayez.",
+      "missing": "Aucune caméra trouvée sur cet appareil.",
+      "failed": "La caméra ne s'ouvre pas. Fermez les autres applications qui l'utilisent, puis réessayez."
+    }
   }
 }

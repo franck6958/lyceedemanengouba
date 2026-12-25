@@ -5,6 +5,7 @@ export {
 } from "./service";
 export {
   absenceTemplate,
+  arrivalTemplate,
   absenceHoursTemplate,
   presenceTemplate,
   resultsTemplate,

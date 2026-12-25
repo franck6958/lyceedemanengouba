@@ -79,6 +79,24 @@ export function presenceTemplate(
   };
 }
 
+/** Sent when a student's card is scanned at the gate. */
+export function arrivalTemplate(
+  locale: NotificationLocale,
+  p: { studentName: string; className: string; date: string; time: string }
+): NotificationContent {
+  const date = shortDate(p.date);
+  if (locale === "en") {
+    return {
+      subject: `Your child has arrived — ${p.studentName}`,
+      body: `Dear parent,\n\n${p.studentName} (${p.className}) passed the school gate at ${p.time} on ${date}.\n\n— LYMANKONG`,
+    };
+  }
+  return {
+    subject: `Votre enfant est bien arrivé — ${p.studentName}`,
+    body: `Bonjour,\n\n${p.studentName} (${p.className}) a passé le portail du lycée à ${p.time}, le ${date}.\n\n— LYMANKONG`,
+  };
+}
+
 export function absenceTemplate(
   locale: NotificationLocale,
   p: RollCallContext & { justified: boolean }

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, LoaderCircle, Save, X } from "lucide-react";
+import { Check, LoaderCircle, Save, ScanLine, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,8 @@ type StudentRow = {
   absent: boolean;
   justified: boolean;
   justification: string;
+  /** When the student passed the gate; null when it was not in use. */
+  gate: string | null;
   parents: { id: string; name: string; hasAccount: boolean }[];
 };
 
@@ -142,6 +144,19 @@ export function AttendanceGrid({
                   <p id={`name-${s.id}`} className="font-semibold wrap-break-word">
                     {s.name}
                   </p>
+                  {s.gate && (
+                    <p
+                      className={cn(
+                        "flex items-center gap-1 text-xs font-medium",
+                        s.gate === "missed" ? "text-warning" : "text-success"
+                      )}
+                    >
+                      <ScanLine aria-hidden className="size-3.5" />
+                      {s.gate === "missed"
+                        ? t("gateMissed")
+                        : t("gatePassed", { time: s.gate })}
+                    </p>
+                  )}
                   {s.parents.length === 0 ? (
                     <p className="text-xs font-medium text-destructive">
                       {t("noParent")}

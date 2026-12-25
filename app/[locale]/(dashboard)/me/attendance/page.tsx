@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { schoolDay } from "@/lib/attendance";
+import { schoolDay, schoolTime } from "@/lib/attendance";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { getAbsenceHours, resolvePortalContext } from "@/lib/portal";
@@ -18,6 +18,7 @@ import { PortalEmpty } from "@/components/portal-empty";
 
 /** Latest roll calls listed; absences are all listed apart. */
 const MAX_ROLL_CALLS = 10;
+const MAX_ARRIVALS = 5;
 
 export default async function MyAttendancePage({
   searchParams,
@@ -36,7 +37,7 @@ export default async function MyAttendancePage({
 
   if (!active) return <PortalEmpty message={t("noChildren")} />;
 
-  const [absences, sanctions, hours, rollCalls] = await Promise.all([
+  const [absences, sanctions, hours, rollCalls, arrivals] = await Promise.all([
     prisma.absence.findMany({
       where: { studentId: active.id },
       orderBy: { date: "desc" },
@@ -61,6 +62,12 @@ export default async function MyAttendancePage({
         },
         subject: { select: { nameFr: true, nameEn: true } },
       },
+    }),
+    prisma.gateArrival.findMany({
+      where: { studentId: active.id },
+      orderBy: { date: "desc" },
+      take: MAX_ARRIVALS,
+      select: { id: true, date: true, arrivedAt: true },
     }),
   ]);
   const unjustified = absences.filter((a) => !a.justified).length;
@@ -123,6 +130,30 @@ export default async function MyAttendancePage({
 
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-6">
+          {arrivals.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("attendance.gate")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="flex flex-col divide-y">
+                  {arrivals.map((a) => (
+                    <li
+                      key={a.id}
+                      className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                    >
+                      <p className="text-sm font-semibold first-letter:uppercase">
+                        {longDate(a.date)}
+                      </p>
+                      <p className="shrink-0 font-bold tabular-nums">
+                        {schoolTime(a.arrivedAt)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
           {rollCalls.length > 0 && (
             <Card>
               <CardHeader>

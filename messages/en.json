@@ -795,7 +795,11 @@
       "studentsChanged": "The list of students has changed. Reload the page.",
       "unknown": "The roll call could not be saved. Please try again."
     },
-    "sanctionPages": "Pages of sanctions"
+    "sanctionPages": "Pages of sanctions",
+    "gate": "Scan at the gate",
+    "gateArrivals": "{count, plural, one {# student arrived} other {# students arrived}}",
+    "gatePassed": "Gate at {time}",
+    "gateMissed": "Not seen at the gate"
   },
   "holidays": {
     "past": "Over",
@@ -1412,7 +1416,8 @@
       "reason": "Reason",
       "type": "Type",
       "noAbsences": "No day of absence recorded at roll call.",
-      "noSanctions": "No sanction recorded."
+      "noSanctions": "No sanction recorded.",
+      "gate": "Arrivals at the gate"
     },
     "fees": {
       "paidLabel": "paid",
@@ -1816,5 +1821,50 @@
     "left": "{count, plural, one {# student left to decide} other {# students left to decide}}",
     "notSent": "Parents have not been told yet. Check the report cards on the class page, then use “Send to parents”.",
     "backToClass": "Back to the class"
+  },
+  "gate": {
+    "title": "School gate",
+    "close": "Leave",
+    "counter": "{total} / {expected} students arrived",
+    "open": "Open the camera",
+    "intro": "Place the QR code of the card inside the frame. The parent is told on the first passage of the day.",
+    "starting": "Opening the camera…",
+    "aim": "Show a card",
+    "torch": "Light",
+    "sound": "Sound",
+    "recent": "Latest passages",
+    "noneYet": "Nobody has passed today.",
+    "forgotten": "Card forgotten?",
+    "matricule": "Student's registration number",
+    "find": "Find",
+    "isThem": "Is this the right student?",
+    "confirm": "Yes, record",
+    "cancel": "No",
+    "late": "Late",
+    "at": "at {time}",
+    "status": {
+      "arrived": "Welcome",
+      "already": "Already passed at {time}",
+      "expired": "Card from a previous year",
+      "left": "Student no longer enrolled",
+      "unknown": "Card not recognised",
+      "unknownNumber": "No student has this number",
+      "queued": "No network: card kept on this phone",
+      "error": "The passage was not recorded. Try again.",
+      "signedOut": "Your session has ended. Sign in again."
+    },
+    "signIn": "Sign in",
+    "hint": {
+      "expired": "Ask the student for their new card.",
+      "left": "Send the student to the administration.",
+      "unknown": "This code does not come from the school. Check the card.",
+      "queued": "It will be checked and recorded when the network is back. Keep this page open."
+    },
+    "waiting": "{count, plural, one {# passage is waiting for the network} other {# passages are waiting for the network}}",
+    "camera": {
+      "denied": "The camera is blocked. Allow it for this site in the browser's settings, then try again.",
+      "missing": "No camera was found on this device.",
+      "failed": "The camera does not open. Close the other apps that use it, then try again."
+    }
   }
 }

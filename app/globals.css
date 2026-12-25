@@ -425,6 +425,10 @@
   .preview-ring {
     animation: draw-ring 1.3s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+  /* Gate: the line that sweeps the camera's frame */
+  .gate-beam {
+    animation: gate-beam 2.2s ease-in-out infinite alternate;
+  }
   /* Class council: the student's line draws itself */
   .council-line {
     stroke-dasharray: 1;
@@ -497,6 +501,7 @@
     .preview-ring,
     .preview-pop,
     .council-line,
+    .gate-beam,
     .animate-in-up,
     .page-stage > *,
     .crest-line,
@@ -514,6 +519,15 @@
 @keyframes grow-x {
   from {
     transform: scaleX(0);
+  }
+}
+
+@keyframes gate-beam {
+  from {
+    transform: translateY(-4.5rem);
+  }
+  to {
+    transform: translateY(4.5rem);
   }
 }
 

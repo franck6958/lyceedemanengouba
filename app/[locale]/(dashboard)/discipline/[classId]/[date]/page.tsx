@@ -11,6 +11,7 @@ import { requireRole } from "@/lib/auth/session";
 import {
   findRollCallClass,
   getRollCallSubjects,
+  schoolTime,
   schoolToday,
 } from "@/lib/attendance";
 import { holidayName } from "@/lib/holidays";
@@ -46,6 +47,7 @@ export default async function AttendancePage({
     enrollments,
     absences,
     records,
+    arrivals,
     { subjects, proposedId },
   ] = await Promise.all([
     getTranslations("discipline"),
@@ -78,10 +80,20 @@ export default async function AttendancePage({
       where: { classId, date: dateObj },
       select: { studentId: true },
     }),
+    prisma.gateArrival.findMany({
+      where: {
+        date: dateObj,
+        student: { enrollments: { some: { classId, status: "active" } } },
+      },
+      select: { studentId: true, arrivedAt: true },
+    }),
     getRollCallSubjects(profile, classId, date),
   ]);
 
   const recordedIds = new Set(records.map((r) => r.studentId));
+  const arrivalOf = new Map(
+    arrivals.map((a) => [a.studentId, schoolTime(a.arrivedAt)])
+  );
   const absenceByStudent = new Map(absences.map((a) => [a.studentId, a]));
 
   // Days before roll calls were recorded only have their absences.
@@ -163,6 +175,11 @@ export default async function AttendancePage({
             absent: !!absence,
             justified: absence?.justified ?? false,
             justification: absence?.justification ?? "",
+            // Says nothing on days when nobody was at the gate.
+            gate:
+              arrivals.length > 0
+                ? (arrivalOf.get(e.student.id) ?? "missed")
+                : null,
             parents: e.student.guardians.map(({ guardian }) => ({
               id: guardian.id,
               name: `${guardian.lastName} ${guardian.firstName}`,

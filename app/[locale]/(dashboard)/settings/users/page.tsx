@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { getPendingRequests } from "@/lib/account-requests";
 import { AccountRequests } from "./account-requests";
-import { UsersManager, type UserRow } from "./users-manager";
+import { NewUserDialog } from "./new-user-dialog";
+import type { UserRow } from "./types";
+import { UsersManager } from "./users-manager";
 
 const personName = { firstName: true, lastName: true } as const;
 
@@ -84,32 +86,50 @@ export default async function UsersSettingsPage() {
       role: u.role,
       section_scope: u.sectionScope,
       displayName: linked ? null : u.displayName,
+      linkedTo: u.staff
+        ? "staff"
+        : u.student
+          ? "student"
+          : u.guardian
+            ? "guardian"
+            : null,
       linkedName: linked ? `${linked.lastName} ${linked.firstName}` : null,
       locked: u.lockedUntil ? u.lockedUntil > now : false,
     };
   });
 
+  const isSuperAdmin = profile.role === "super_admin";
+
   return (
     <div className="flex flex-col gap-6">
-      <AccountRequests
-        requests={requests}
-        isSuperAdmin={profile.role === "super_admin"}
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {t("title")}
+            </h1>
+            <Badge className="px-3 py-1 tabular-nums">
+              {t("total", { count: rows.length })}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <NewUserDialog
+          staff={availableStaff}
+          students={availableStudents}
+          guardians={availableGuardians}
+          canManageSuperAdmins={isSuperAdmin}
+        />
+      </header>
+      <AccountRequests requests={requests} isSuperAdmin={isSuperAdmin} />
+      <UsersManager
+        users={rows}
+        staff={availableStaff}
+        students={availableStudents}
+        guardians={availableGuardians}
+        currentUserId={profile.id}
+        canManageSuperAdmins={isSuperAdmin}
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("title")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <UsersManager
-            users={rows}
-            staff={availableStaff}
-            students={availableStudents}
-            guardians={availableGuardians}
-            currentUserId={profile.id}
-            canManageSuperAdmins={profile.role === "super_admin"}
-          />
-        </CardContent>
-      </Card>
     </div>
   );
 }

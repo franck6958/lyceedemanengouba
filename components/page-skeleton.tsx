@@ -40,7 +40,7 @@ function DrawnCrest({ className }: { className?: string }) {
 }
 
 /** Around every loading screen: the light crossing it, and its announcement. */
-function LoadingScreen({ children }: { children: React.ReactNode }) {
+export function LoadingScreen({ children }: { children: React.ReactNode }) {
   const t = useTranslations("common");
   return (
     // data-loading also starts the progress line at the top of the screen.

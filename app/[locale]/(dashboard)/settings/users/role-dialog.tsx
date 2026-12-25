@@ -23,7 +23,7 @@ import {
 import type { UserRole } from "@/lib/generated/prisma/client";
 import type { ChangeRoleValues } from "@/lib/validation/users";
 import { changeUserRole } from "./actions";
-import type { UserRow } from "./users-manager";
+import type { UserRow } from "./types";
 
 const recordKind = (role: UserRole) =>
   role === "parent" || role === "eleve" ? role : "staff";

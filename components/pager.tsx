@@ -5,7 +5,14 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PAGE_SIZE } from "@/lib/page-size";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { PAGE_SIZE, PAGE_SIZES } from "@/lib/page-size";
 import { cn } from "@/lib/utils";
 
 /** The rows of one page of a list, and what <Pager> needs to change page. */
@@ -42,6 +49,7 @@ export function Pager({
   pageSize = PAGE_SIZE,
   label,
   onChange,
+  onPageSizeChange,
 }: {
   page: number;
   /** Rows on all the pages together. */
@@ -50,6 +58,8 @@ export function Pager({
   /** Tells apart the pages of two lists on the same screen. */
   label?: string;
   onChange: (page: number) => void;
+  /** When given, the reader chooses how many rows a page has. */
+  onPageSizeChange?: (pageSize: number) => void;
 }) {
   const tCommon = useTranslations("common");
   const totalPages = pageCount(total, pageSize);
@@ -57,15 +67,40 @@ export function Pager({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <p role="status" className="text-sm text-muted-foreground tabular-nums">
-        {total > 0
-          ? tCommon("range", {
-              from: start + 1,
-              to: Math.min(start + pageSize, total),
-              total,
-            })
-          : tCommon("results", { count: 0 })}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p role="status" className="text-sm text-muted-foreground tabular-nums">
+          {total > 0
+            ? tCommon("range", {
+                from: start + 1,
+                to: Math.min(start + pageSize, total),
+                total,
+              })
+            : tCommon("results", { count: 0 })}
+        </p>
+        {onPageSizeChange && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span aria-hidden>{tCommon("perPage")}</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(value) => onPageSizeChange(Number(value))}
+            >
+              <SelectTrigger
+                aria-label={tCommon("perPage")}
+                className="tabular-nums data-[size=default]:h-9"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PAGE_SIZES.map((size) => (
+                  <SelectItem key={size} value={String(size)}>
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
       {totalPages > 1 && (
         <nav
           aria-label={label ?? tCommon("pages")}

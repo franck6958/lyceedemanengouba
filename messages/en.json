@@ -746,7 +746,8 @@
     "next": "Next",
     "pageOf": "Page {page} of {total}",
     "range": "{from}–{to} of {total, number}",
-    "pages": "List pages"
+    "pages": "List pages",
+    "perPage": "Rows per page"
   },
   "discipline": {
     "title": "Student life",
@@ -1233,7 +1234,6 @@
       "new": "New user",
       "search": "Search for a name or email",
       "allRoles": "All roles",
-      "linkedTo": "Linked to",
       "role": "Role",
       "sectionScope": "Section scope",
       "bothSections": "Both sections",
@@ -1245,7 +1245,7 @@
       "linkedStudent": "Linked student",
       "linkedGuardian": "Linked guardian",
       "noGuardians": "No guardian is available yet. Add a guardian to a student first.",
-      "you": "you",
+      "you": "You",
       "locked": "Locked",
       "unlinked": "Not linked",
       "actionChangeRole": "Change role",
@@ -1322,7 +1322,38 @@
           "action": "View the request",
           "body": "Hello,\n\n{summary}\n\nEmail: {email}\nPhone: {phone}\n\nCheck the details, then accept or refuse the request:\n{url}\n\nLycée du Manengouba"
         }
-      }
+      },
+      "subtitle": "Manage accounts, their roles and the record each one is linked to.",
+      "total": "{count, plural, one {# user} other {# users}}",
+      "email": "Email",
+      "initialPassword": "Initial password",
+      "passwordMin": "At least 8 characters.",
+      "columns": {
+        "user": "User",
+        "role": "Role",
+        "link": "Linked record"
+      },
+      "record": {
+        "staff": "Staff record",
+        "student": "Student record",
+        "guardian": "Guardian record"
+      },
+      "unlinkedFilter": "Not linked",
+      "reset": "Reset",
+      "linkAccount": "Not linked: link the account of {name}",
+      "actionsFor": "Actions for {name}",
+      "sortBy": "Sort by",
+      "sortDefault": "Order of creation",
+      "sortUp": "{column} (A to Z)",
+      "sortDown": "{column} (Z to A)",
+      "emptyTitle": "No users",
+      "emptyText": "Create the first account with the “New user” button.",
+      "noMatchTitle": "No user found",
+      "noMatchText": "No account matches your search or filters.",
+      "loadErrorTitle": "Could not load the users",
+      "loadErrorText": "Check your connection, then try again.",
+      "retry": "Try again",
+      "deleteTitle": "Delete the account of {name}?"
     }
   },
   "portal": {

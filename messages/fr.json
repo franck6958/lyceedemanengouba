@@ -746,7 +746,8 @@
     "next": "Suivant",
     "pageOf": "Page {page} sur {total}",
     "range": "{from}–{to} sur {total, number}",
-    "pages": "Pages de la liste"
+    "pages": "Pages de la liste",
+    "perPage": "Lignes par page"
   },
   "discipline": {
     "title": "Vie scolaire",
@@ -1233,7 +1234,6 @@
       "new": "Nouvel utilisateur",
       "search": "Rechercher un nom ou un e-mail",
       "allRoles": "Tous les rôles",
-      "linkedTo": "Lié à",
       "role": "Rôle",
       "sectionScope": "Section rattachée",
       "bothSections": "Les deux sections",
@@ -1245,7 +1245,7 @@
       "linkedStudent": "Élève lié",
       "linkedGuardian": "Tuteur lié",
       "noGuardians": "Aucun tuteur disponible pour le moment. Ajoutez d'abord un tuteur à un élève.",
-      "you": "vous",
+      "you": "Vous",
       "locked": "Verrouillé",
       "unlinked": "Non rattaché",
       "actionChangeRole": "Changer le rôle",
@@ -1322,7 +1322,38 @@
           "action": "Voir la demande",
           "body": "Bonjour,\n\n{summary}\n\nE-mail : {email}\nTéléphone : {phone}\n\nVérifiez les informations, puis acceptez ou refusez la demande :\n{url}\n\nLycée du Manengouba"
         }
-      }
+      },
+      "subtitle": "Gérez les comptes, leurs rôles et la fiche à laquelle ils sont rattachés.",
+      "total": "{count, plural, one {# utilisateur} other {# utilisateurs}}",
+      "email": "E-mail",
+      "initialPassword": "Mot de passe initial",
+      "passwordMin": "Minimum 8 caractères.",
+      "columns": {
+        "user": "Utilisateur",
+        "role": "Rôle",
+        "link": "Rattachement"
+      },
+      "record": {
+        "staff": "Fiche du personnel",
+        "student": "Fiche d'élève",
+        "guardian": "Fiche de tuteur"
+      },
+      "unlinkedFilter": "Non rattachés",
+      "reset": "Réinitialiser",
+      "linkAccount": "Non rattaché : rattacher le compte de {name}",
+      "actionsFor": "Actions pour {name}",
+      "sortBy": "Trier par",
+      "sortDefault": "Ordre de création",
+      "sortUp": "{column} (A à Z)",
+      "sortDown": "{column} (Z à A)",
+      "emptyTitle": "Aucun utilisateur",
+      "emptyText": "Créez le premier compte avec le bouton « Nouvel utilisateur ».",
+      "noMatchTitle": "Aucun utilisateur trouvé",
+      "noMatchText": "Aucun compte ne correspond à votre recherche ou à vos filtres.",
+      "loadErrorTitle": "Impossible de charger les utilisateurs",
+      "loadErrorText": "Vérifiez votre connexion, puis réessayez.",
+      "retry": "Réessayer",
+      "deleteTitle": "Supprimer le compte de {name} ?"
     }
   },
   "portal": {

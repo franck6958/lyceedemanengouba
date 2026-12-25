@@ -1,40 +1,12 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { toast } from "sonner";
-import {
-  KeyRound,
-  Link2,
-  LockOpen,
-  MoreHorizontal,
-  Plus,
-  ShieldUser,
-  Trash2,
-  UserCog,
-} from "lucide-react";
+import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { RotateCcw, SearchX, Unlink, UsersRound } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { Pager, SearchField, usePaged } from "@/components/pager";
-import { Badge } from "@/components/ui/badge";
+import { SortableHead, type SortState } from "@/components/sortable-head";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -43,95 +15,31 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Table,
   TableBody,
   TableCell,
-  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useConfirm } from "@/components/ui/confirm-dialog";
-import { fold } from "@/lib/fold";
-import { cn } from "@/lib/utils";
 import type { UserRole } from "@/lib/generated/prisma/client";
-import {
-  createUserAccountSchema,
-  NEW_STAFF,
-  type CreateUserAccountValues,
-} from "@/lib/validation/users";
-import {
-  createUserAccount,
-  deleteUserAccount,
-  resetUserPassword,
-  unlockUserAccount,
-} from "./actions";
+import { fold } from "@/lib/fold";
+import { PAGE_SIZE } from "@/lib/page-size";
+import { cn } from "@/lib/utils";
 import { RelinkDialog } from "./relink-dialog";
-import { RoleDialog } from "./role-dialog";
-
-export type UserRow = {
-  id: string;
-  email: string | null;
-  role: UserRole;
-  section_scope: "FR" | "EN" | null;
-  linkedName: string | null;
-  /** Chosen by a staff member without a record. */
-  displayName: string | null;
-  locked: boolean;
-};
-
-export type StaffOption = { id: string; firstName: string; lastName: string };
-export type StudentOption = StaffOption & { matricule: string };
-
-export type GuardianOption = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  children: string[];
-};
-
-/** Roles whose account must be linked to a person to be usable. */
-const PORTAL_ROLES: UserRole[] = ["parent", "eleve"];
+import type {
+  GuardianOption,
+  StaffOption,
+  StudentOption,
+  UserRow,
+} from "./types";
+import { useErrorMessage } from "./use-error-message";
+import { UserActions } from "./user-actions";
+import { accountName, UserBadges, UserIdentity, UserLink } from "./user-parts";
+import { manageableRoles, ROLES } from "./user-roles";
 
 const ALL = "all";
-
-const ROLE_TONES: Record<UserRole, string> = {
-  super_admin: "chip-lavender",
-  direction: "chip-lavender",
-  censeur: "chip-periwinkle",
-  secretariat: "chip-periwinkle",
-  enseignant: "chip-aqua",
-  eleve: "chip-mint",
-  parent: "bg-muted text-muted-foreground",
-};
-
-function initials(user: UserRow) {
-  const words = (user.linkedName ?? user.displayName ?? user.email ?? "").split(/\s+/);
-  return words
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w.charAt(0))
-    .join("")
-    .toUpperCase();
-}
-
-const CREATABLE_ROLES: UserRole[] = [
-  "super_admin",
-  "direction",
-  "censeur",
-  "secretariat",
-  "enseignant",
-  "eleve",
-  "parent",
-];
-
-const STAFF_LINKABLE_ROLES: UserRole[] = [
-  "super_admin",
-  "direction",
-  "censeur",
-  "secretariat",
-  "enseignant",
-];
+const COLUMNS = ["user", "role", "link"] as const;
+type Column = (typeof COLUMNS)[number];
 
 export function UsersManager({
   users,
@@ -150,12 +58,14 @@ export function UsersManager({
 }) {
   const t = useTranslations("settings.users");
   const tRoles = useTranslations("roles");
-  const tSections = useTranslations("sections");
   const tCommon = useTranslations("common");
-  const [open, setOpen] = useState(false);
+  const locale = useLocale();
+  const errorMessage = useErrorMessage();
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>(ALL);
-  const [isPending, startTransition] = useTransition();
+  const [unlinkedOnly, setUnlinkedOnly] = useState(false);
+  const [sort, setSort] = useState<SortState<Column>>(null);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
   // Kept here, not in the row: a new role can move the row out of the filter.
   const [relink, setRelink] = useState<{ userId: string; role: UserRole } | null>(
     null
@@ -179,78 +89,72 @@ export function UsersManager({
     return staff.map((s) => ({ id: s.id, label: `${s.lastName} ${s.firstName}` }));
   };
 
+  // The whole list, before it is cut into pages.
   const matches = useMemo(() => {
     const words = fold(query).split(/\s+/).filter(Boolean);
-    return users.filter((u) => {
+    const found = users.filter((u) => {
       if (roleFilter !== ALL && u.role !== roleFilter) return false;
-      const text = fold(`${u.email ?? ""} ${u.linkedName ?? u.displayName ?? ""}`);
+      if (unlinkedOnly && u.linkedTo) return false;
+      const text = fold(`${u.email ?? ""} ${accountName(u)}`);
       return words.every((w) => text.includes(w));
     });
-  }, [users, query, roleFilter]);
-  const manageableRoles = CREATABLE_ROLES.filter(
-    (r) => canManageSuperAdmins || r !== "super_admin"
-  );
-  const { rows, toFirstPage, pager } = usePaged(matches);
+    if (!sort) return found;
+    const { compare } = new Intl.Collator(locale, { sensitivity: "base" });
+    const keyOf = {
+      user: accountName,
+      role: (u: UserRow) => tRoles(u.role),
+      link: (u: UserRow) => t(u.linkedTo ? `record.${u.linkedTo}` : "unlinked"),
+    }[sort.column];
+    const way = sort.descending ? -1 : 1;
+    return found.sort(
+      (a, b) =>
+        way * compare(keyOf(a), keyOf(b)) ||
+        compare(accountName(a), accountName(b))
+    );
+  }, [users, query, roleFilter, unlinkedOnly, sort, locale, t, tRoles]);
+  const { rows, toFirstPage, pager } = usePaged(matches, pageSize);
 
-  const errorMessage = (code: string) => {
-    switch (code) {
-      case "email_taken":
-        return t("errors.email_taken");
-      case "staff_linked":
-        return t("errors.staff_linked");
-      case "student_linked":
-        return t("errors.student_linked");
-      case "guardian_linked":
-        return t("errors.guardian_linked");
-      case "weak_password":
-        return t("errors.weak_password");
-      case "self_delete":
-        return t("errors.self_delete");
-      case "self_role":
-        return t("errors.self_role");
-      case "last_admin":
-        return t("errors.last_admin");
-      case "forbidden":
-        return t("errors.forbidden");
-      case "not_found":
-        return t("errors.not_found");
-      case "invalid":
-        return t("errors.invalid");
-      default:
-        return t("errors.unknown");
-    }
+  const unlinkedCount = users.filter((u) => !u.linkedTo).length;
+  const untouched =
+    query === "" && roleFilter === ALL && !unlinkedOnly && sort === null;
+  const resetAll = () => {
+    setQuery("");
+    setRoleFilter(ALL);
+    setUnlinkedOnly(false);
+    setSort(null);
+    toFirstPage();
+  };
+  const sortBy = (next: SortState<Column>) => {
+    setSort(next);
+    toFirstPage();
   };
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm<CreateUserAccountValues>({
-    resolver: zodResolver(createUserAccountSchema),
-  });
-
-  const role = useWatch({ control, name: "role" });
-  const staffId = useWatch({ control, name: "staff_id" });
-
-  const onSubmit = (values: CreateUserAccountValues) => {
-    startTransition(async () => {
-      const result = await createUserAccount(values);
-      if (result?.error) {
-        toast.error(errorMessage(result.error));
-      } else {
-        toast.success(tCommon("save"));
-        reset();
-        setOpen(false);
-      }
-    });
+  const roles = manageableRoles(canManageSuperAdmins);
+  const partsOf = (u: UserRow) => {
+    const canManage = canManageSuperAdmins || u.role !== "super_admin";
+    const openLink = (role: UserRole) => setRelink({ userId: u.id, role });
+    return {
+      identity: <UserIdentity user={u} isSelf={u.id === currentUserId} />,
+      link: (
+        <UserLink
+          user={u}
+          onLink={canManage ? () => openLink(u.role) : undefined}
+        />
+      ),
+      actions: canManage && (
+        <UserActions
+          user={u}
+          isSelf={u.id === currentUserId}
+          roles={roles}
+          onRelink={openLink}
+        />
+      ),
+    };
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+    <section aria-label={t("title")} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3 shadow-sm lg:flex-row lg:items-center">
         <SearchField
           label={t("search")}
           value={query}
@@ -258,351 +162,193 @@ export function UsersManager({
             setQuery(value);
             toFirstPage();
           }}
+          className="flex-none md:max-w-none lg:flex-1"
         />
-        <Select
-          value={roleFilter}
-          onValueChange={(value) => {
-            setRoleFilter(value);
-            toFirstPage();
-          }}
-        >
-          <SelectTrigger
-            aria-label={t("role")}
-            className="w-full data-[size=default]:h-11 md:w-56"
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] lg:grid-cols-[14rem_auto_auto]">
+          <Select
+            value={roleFilter}
+            onValueChange={(value) => {
+              setRoleFilter(value);
+              toFirstPage();
+            }}
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t("allRoles")}</SelectItem>
-            {CREATABLE_ROLES.map((r) => (
-              <SelectItem key={r} value={r}>
-                {tRoles(r)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="h-11 md:ml-auto">
-              <Plus className="size-4" />
-              {t("new")}
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t("new")}</DialogTitle>
-            </DialogHeader>
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              className="flex flex-col gap-4"
+            <SelectTrigger
+              aria-label={t("role")}
+              className="w-full data-[size=default]:h-11 max-sm:col-span-full"
             >
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="email">E-mail</Label>
-                <Input id="email" type="email" {...register("email")} />
-                {errors.email && (
-                  <p className="text-sm text-destructive">
-                    {tCommon("requiredField")}
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="password">Mot de passe initial</Label>
-                <Input id="password" type="text" {...register("password")} />
-                {errors.password && (
-                  <p className="text-sm text-destructive">
-                    Minimum 8 caractères.
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>{t("role")}</Label>
-                <Select
-                  onValueChange={(value) => {
-                    setValue(
-                      "role",
-                      value as CreateUserAccountValues["role"]
-                    );
-                    // A teacher needs a staff record: when none is free, go
-                    // straight to creating one.
-                    setValue(
-                      "staff_id",
-                      value === "enseignant" && staff.length === 0
-                        ? NEW_STAFF
-                        : undefined
-                    );
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="—" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {manageableRoles.map((r) => (
-                      <SelectItem key={r} value={r}>
-                        {tRoles(r)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.role && (
-                  <p className="text-sm text-destructive">
-                    {tCommon("requiredField")}
-                  </p>
-                )}
-              </div>
-              {role === "censeur" && (
-                <div className="flex flex-col gap-1.5">
-                  <Label>{t("sectionScope")}</Label>
-                  <Select
-                    onValueChange={(value) =>
-                      setValue(
-                        "section_scope",
-                        value as CreateUserAccountValues["section_scope"]
-                      )
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("allRoles")}</SelectItem>
+              {ROLES.map((r) => (
+                <SelectItem key={r} value={r}>
+                  {tRoles(r)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <button
+            type="button"
+            aria-pressed={unlinkedOnly}
+            onClick={() => {
+              setUnlinkedOnly(!unlinkedOnly);
+              toFirstPage();
+            }}
+            className={cn(
+              "inline-flex h-11 items-center justify-center gap-2 rounded-[0.875rem] border px-3.5 text-sm font-medium whitespace-nowrap shadow-xs transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              unlinkedOnly
+                ? "border-orange-300 bg-orange-100 text-orange-800 dark:border-orange-400/40 dark:bg-orange-400/15 dark:text-orange-200"
+                : "border-input bg-card hover:bg-muted"
+            )}
+          >
+            <Unlink aria-hidden className="size-4" />
+            {t("unlinkedFilter")}
+            <span className="tabular-nums">({unlinkedCount})</span>
+          </button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={untouched}
+            onClick={resetAll}
+            className="h-11 text-brand-ink max-sm:w-11"
+          >
+            <RotateCcw />
+            <span className="max-sm:sr-only">{t("reset")}</span>
+          </Button>
+          {/* On phones there are no column titles to sort with. */}
+          <Select
+            value={sort ? `${sort.column}:${sort.descending}` : ALL}
+            onValueChange={(value) => {
+              const [column, descending] = value.split(":");
+              sortBy(
+                value === ALL
+                  ? null
+                  : {
+                      column: column as Column,
+                      descending: descending === "true",
                     }
+              );
+            }}
+          >
+            <SelectTrigger
+              aria-label={t("sortBy")}
+              className="w-full data-[size=default]:h-11 col-span-full md:hidden"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("sortDefault")}</SelectItem>
+              {COLUMNS.flatMap((column) =>
+                [false, true].map((descending) => (
+                  <SelectItem
+                    key={`${column}:${descending}`}
+                    value={`${column}:${descending}`}
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder={t("bothSections")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="BOTH">{t("bothSections")}</SelectItem>
-                      <SelectItem value="FR">{tSections("FR")}</SelectItem>
-                      <SelectItem value="EN">{tSections("EN")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                    {t(descending ? "sortDown" : "sortUp", {
+                      column: t(`columns.${column}`),
+                    })}
+                  </SelectItem>
+                ))
               )}
-              {role && STAFF_LINKABLE_ROLES.includes(role) && (
-                <div className="flex flex-col gap-1.5">
-                  <Label>{t("linkedStaff")}</Label>
-                  <Select
-                    value={staffId ?? ""}
-                    onValueChange={(value) =>
-                      setValue("staff_id", value, { shouldValidate: true })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="—" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={NEW_STAFF}>{t("newStaff")}</SelectItem>
-                      {staff.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          {s.lastName} {s.firstName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {errors.staff_id && (
-                    <p className="text-sm text-destructive">
-                      {errors.staff_id.message}
-                    </p>
-                  )}
-                  {staffId === NEW_STAFF && (
-                    <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                      <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="staff_last_name">
-                          {t("staffLastName")}
-                        </Label>
-                        <Input
-                          id="staff_last_name"
-                          {...register("staff_last_name")}
-                        />
-                        {errors.staff_last_name && (
-                          <p className="text-sm text-destructive">
-                            {errors.staff_last_name.message}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="staff_first_name">
-                          {t("staffFirstName")}
-                        </Label>
-                        <Input
-                          id="staff_first_name"
-                          {...register("staff_first_name")}
-                        />
-                        {errors.staff_first_name && (
-                          <p className="text-sm text-destructive">
-                            {errors.staff_first_name.message}
-                          </p>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground sm:col-span-2">
-                        {t("newStaffHint")}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-              {role === "eleve" && (
-                <div className="flex flex-col gap-1.5">
-                  <Label>{t("linkedStudent")}</Label>
-                  <Select
-                    onValueChange={(value) => setValue("student_id", value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="—" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {students.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          {s.lastName} {s.firstName} ({s.matricule})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {errors.student_id && (
-                    <p className="text-sm text-destructive">
-                      {errors.student_id.message}
-                    </p>
-                  )}
-                </div>
-              )}
-              {role === "parent" && (
-                <div className="flex flex-col gap-1.5">
-                  <Label>{t("linkedGuardian")}</Label>
-                  <Select
-                    onValueChange={(value) => setValue("guardian_id", value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="—" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {guardians.map((g) => (
-                        <SelectItem key={g.id} value={g.id}>
-                          {g.lastName} {g.firstName}
-                          {g.children.length > 0
-                            ? ` — ${g.children.join(", ")}`
-                            : ""}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {errors.guardian_id && (
-                    <p className="text-sm text-destructive">
-                      {errors.guardian_id.message}
-                    </p>
-                  )}
-                  {guardians.length === 0 && (
-                    <p className="text-xs text-muted-foreground">
-                      {t("noGuardians")}
-                    </p>
-                  )}
-                </div>
-              )}
-              <DialogFooter>
-                <Button type="submit" disabled={isPending}>
-                  {tCommon("save")}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
-      <Table className="table-fixed">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="md:w-[42%]">E-mail</TableHead>
-            <TableHead className="max-md:hidden">{t("role")}</TableHead>
-            <TableHead className="max-md:hidden">{t("linkedTo")}</TableHead>
-            <TableHead className="w-14 text-right max-md:px-2 md:w-24">
-              <span className="max-md:sr-only">{tCommon("actions")}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {matches.length === 0 && (
-            <TableEmpty colSpan={4} icon={<UserCog />}>
-              {tCommon("noResults")}
-            </TableEmpty>
-          )}
-          {rows.map((u) => {
-            const badges = (
-              <>
-                <Badge className={cn(ROLE_TONES[u.role], "text-foreground!")}>
-                  {tRoles(u.role)}
-                </Badge>
-                {u.section_scope && (
-                  <Badge variant="secondary">{tSections(u.section_scope)}</Badge>
-                )}
-                {u.locked && (
-                  <Badge variant="destructive">{t("locked")}</Badge>
-                )}
-              </>
-            );
-            const unlinked = PORTAL_ROLES.includes(u.role) && !u.linkedName && (
-              <Badge
-                variant="outline"
-                className="border-amber-500/40 text-amber-600 dark:text-amber-400"
-              >
-                {t("unlinked")}
-              </Badge>
-            );
-            return (
-              <TableRow key={u.id}>
-                <TableCell className="whitespace-normal max-md:px-3">
-                  <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold",
-                        ROLE_TONES[u.role]
-                      )}
-                    >
-                      {initials(u)}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-medium wrap-anywhere">
-                        {u.email}
-                        {u.id === currentUserId && (
-                          <span className="ml-1.5 inline-block text-xs font-normal text-muted-foreground">
-                            ({t("you")})
-                          </span>
-                        )}
-                      </p>
-                      {/* On a phone, the other columns fold under the e-mail. */}
-                      <div className="md:hidden">
-                        {(u.linkedName ?? u.displayName) && (
-                          <p className="text-xs text-muted-foreground">
-                            {u.linkedName ?? u.displayName}
-                          </p>
-                        )}
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {badges}
-                          {unlinked}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="whitespace-normal max-md:hidden">
-                  <div className="flex flex-wrap gap-1.5">{badges}</div>
-                </TableCell>
-                <TableCell className="whitespace-normal wrap-anywhere max-md:hidden">
-                  {u.linkedName ??
-                    u.displayName ??
-                    (unlinked || (
-                      <span className="text-muted-foreground">—</span>
-                    ))}
-                </TableCell>
-                <TableCell className="text-right max-md:px-2">
-                  {(canManageSuperAdmins || u.role !== "super_admin") && (
-                    <UserRowActions
-                      user={u}
-                      isSelf={u.id === currentUserId}
-                      roles={manageableRoles}
-                      onRelink={(role) => setRelink({ userId: u.id, role })}
-                      errorMessage={errorMessage}
-                    />
-                  )}
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
 
-      <Pager {...pager} />
+      {users.length === 0 ? (
+        <EmptyState
+          icon={UsersRound}
+          title={t("emptyTitle")}
+          text={t("emptyText")}
+        />
+      ) : matches.length === 0 ? (
+        <EmptyState
+          icon={SearchX}
+          title={t("noMatchTitle")}
+          text={t("noMatchText")}
+        >
+          <Button variant="outline" onClick={resetAll}>
+            <RotateCcw />
+            {t("reset")}
+          </Button>
+        </EmptyState>
+      ) : (
+        <>
+          {/* Clipped, not hidden: the titles could not stick otherwise. */}
+          <div className="overflow-clip rounded-2xl border bg-card shadow-sm max-md:hidden">
+            <table className="w-full table-fixed text-sm">
+              <TableHeader>
+                <TableRow>
+                  {COLUMNS.map((column) => (
+                    <SortableHead
+                      key={column}
+                      column={column}
+                      sort={sort}
+                      onSort={sortBy}
+                      className={cn(STICKY, WIDTHS[column])}
+                    >
+                      {t(`columns.${column}`)}
+                    </SortableHead>
+                  ))}
+                  <TableHead className={cn(STICKY, "w-20 text-right xl:w-24")}>
+                    {tCommon("actions")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((u) => {
+                  const parts = partsOf(u);
+                  return (
+                    <TableRow key={u.id} className="h-16">
+                      <TableCell className="py-2 whitespace-normal">
+                        {parts.identity}
+                      </TableCell>
+                      <TableCell className="py-2 whitespace-normal">
+                        <UserBadges user={u} />
+                      </TableCell>
+                      <TableCell className="py-2 whitespace-normal">
+                        {parts.link}
+                      </TableCell>
+                      <TableCell className="py-2 text-right">
+                        {parts.actions}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </table>
+          </div>
+
+          <ul className="flex flex-col gap-3 md:hidden">
+            {rows.map((u) => {
+              const parts = partsOf(u);
+              return (
+                <li
+                  key={u.id}
+                  className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    {parts.identity}
+                    {parts.actions}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3">
+                    <UserBadges user={u} />
+                    {parts.link}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <Pager
+            {...pager}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              toFirstPage();
+            }}
+          />
+        </>
+      )}
 
       {relink && (
         <RelinkDialog
@@ -613,172 +359,17 @@ export function UsersManager({
           errorMessage={errorMessage}
         />
       )}
-    </div>
+    </section>
   );
 }
 
-function UserRowActions({
-  user,
-  isSelf,
-  roles,
-  onRelink,
-  errorMessage,
-}: {
-  user: UserRow;
-  isSelf: boolean;
-  roles: UserRole[];
-  onRelink: (role: UserRole) => void;
-  errorMessage: (code: string) => string;
-}) {
-  const t = useTranslations("settings.users");
-  const tCommon = useTranslations("common");
-  const confirm = useConfirm();
-  const [dialog, setDialog] = useState<"role" | "password" | null>(null);
-  const [isPending, startTransition] = useTransition();
+/** Column titles stay under the top bar (h-20) while the page scrolls. */
+const STICKY =
+  "sticky top-20 z-10 rounded-none! shadow-[0_1px_0_var(--border)]";
 
-  const run = (
-    fn: () => Promise<{ error?: string } | undefined>,
-    onDone?: () => void
-  ) =>
-    startTransition(async () => {
-      const result = await fn();
-      if (result?.error) {
-        toast.error(errorMessage(result.error));
-      } else {
-        toast.success(tCommon("save"));
-        onDone?.();
-      }
-    });
-
-  const handleDelete = async () => {
-    const ok = await confirm({
-      title: tCommon("deleteTitle"),
-      description: tCommon("deleteDescription"),
-      confirmLabel: tCommon("delete"),
-      destructive: true,
-    });
-    if (!ok) return;
-    run(() => deleteUserAccount(user.id));
-  };
-
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tCommon("actions")}
-            disabled={isPending}
-          >
-            <MoreHorizontal className="size-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => onRelink(user.role)}>
-            <Link2 className="size-4" />
-            {t("actionRelink")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={isSelf}
-            onSelect={() => setDialog("role")}
-          >
-            <ShieldUser className="size-4" />
-            {t("actionChangeRole")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setDialog("password")}>
-            <KeyRound className="size-4" />
-            {t("actionResetPassword")}
-          </DropdownMenuItem>
-          {user.locked && (
-            <DropdownMenuItem
-              onSelect={() => run(() => unlockUserAccount(user.id))}
-            >
-              <LockOpen className="size-4" />
-              {t("actionUnlock")}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            disabled={isSelf}
-            onSelect={handleDelete}
-          >
-            <Trash2 className="size-4" />
-            {tCommon("delete")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      {dialog === "role" && (
-        <RoleDialog
-          user={user}
-          roles={roles}
-          onClose={() => setDialog(null)}
-          onNeedsLink={onRelink}
-          errorMessage={errorMessage}
-        />
-      )}
-      {dialog === "password" && (
-        <ResetPasswordDialog
-          user={user}
-          onClose={() => setDialog(null)}
-          errorMessage={errorMessage}
-        />
-      )}
-    </>
-  );
-}
-
-function ResetPasswordDialog({
-  user,
-  onClose,
-  errorMessage,
-}: {
-  user: UserRow;
-  onClose: () => void;
-  errorMessage: (code: string) => string;
-}) {
-  const t = useTranslations("settings.users");
-  const tCommon = useTranslations("common");
-  const [password, setPassword] = useState("");
-  const [isPending, startTransition] = useTransition();
-
-  const submit = () => {
-    startTransition(async () => {
-      const result = await resetUserPassword(user.id, password);
-      if (result?.error) {
-        toast.error(errorMessage(result.error));
-      } else {
-        toast.success(t("passwordReset"));
-        onClose();
-      }
-    });
-  };
-
-  return (
-    <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("resetPasswordTitle")}</DialogTitle>
-        </DialogHeader>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="reset-password">{t("newPassword")}</Label>
-          <Input
-            id="reset-password"
-            type="text"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <p className="text-xs text-muted-foreground">{t("passwordHint")}</p>
-        </div>
-        <DialogFooter>
-          <Button onClick={submit} disabled={isPending || password.length < 8}>
-            {tCommon("save")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
+const WIDTHS: Record<Column, string> = {
+  user: "w-[34%] xl:w-[42%]",
+  // Room for the longest role on a tablet.
+  role: "w-[34%] xl:w-auto",
+  link: "",
+};

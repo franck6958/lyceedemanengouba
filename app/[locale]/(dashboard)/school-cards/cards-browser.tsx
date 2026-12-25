@@ -32,14 +32,11 @@ export function CardsBrowser({
   classId,
   cards,
   canDownload,
-  canComplete,
 }: {
   classes: ClassOption[];
   classId: string;
   cards: Card[];
   canDownload: boolean;
-  /** May open the student's record and fill in what is missing. */
-  canComplete: boolean;
 }) {
   const t = useTranslations("schoolCards");
   const tStudents = useTranslations("students");
@@ -178,14 +175,12 @@ export function CardsBrowser({
                       className="mt-0.5 size-4 shrink-0 text-warning"
                     />
                     <span className="min-w-0 flex-1">{missingText(card)}</span>
-                    {canComplete && (
-                      <Link
-                        href={`/students/${card.studentId}`}
-                        className="shrink-0 font-semibold text-brand-ink underline-offset-4 hover:underline"
-                      >
-                        {t("completeCard")}
-                      </Link>
-                    )}
+                    <Link
+                      href={`/students/${card.studentId}`}
+                      className="shrink-0 font-semibold text-brand-ink underline-offset-4 hover:underline"
+                    >
+                      {t("completeCard")}
+                    </Link>
                   </p>
                 )}
               </li>

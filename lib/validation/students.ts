@@ -19,6 +19,18 @@ export const updateStudentSchema = studentSchema.extend({
 });
 export type UpdateStudentValues = z.infer<typeof updateStudentSchema>;
 
+/** What the main teacher and the "surveillant" may correct too. */
+export const studentDetailsSchema = updateStudentSchema.pick({
+  id: true,
+  dob: true,
+  pob: true,
+  gender: true,
+  address: true,
+  father_name: true,
+  mother_name: true,
+});
+export type StudentDetailsValues = z.infer<typeof studentDetailsSchema>;
+
 export const guardianSchema = z.object({
   student_id: z.string().min(1),
   first_name: z.string().min(1),
@@ -29,6 +41,11 @@ export const guardianSchema = z.object({
   is_primary: z.boolean().optional(),
 });
 export type GuardianValues = z.infer<typeof guardianSchema>;
+
+export const updateGuardianSchema = guardianSchema.extend({
+  guardian_id: z.string().min(1),
+});
+export type UpdateGuardianValues = z.infer<typeof updateGuardianSchema>;
 
 export const enrollmentStatusSchema = z.object({
   enrollment_id: z.string().min(1),

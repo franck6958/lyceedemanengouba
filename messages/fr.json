@@ -1040,7 +1040,11 @@
     "newPayment": "Nouveau versement",
     "invalidAmount": "Saisissez un montant entier, supérieur à 0.",
     "paymentReference": "Référence (facultatif)",
-    "paymentAdded": "Versement enregistré (reçu {receipt})."
+    "paymentAdded": "Versement enregistré (reçu {receipt}).",
+    "editDetails": "Modifier les informations",
+    "editGuardian": "Modifier le parent",
+    "guardianUpdated": "Parent mis à jour.",
+    "makePrimary": "En faire le contact principal"
   },
   "staff": {
     "name": "Nom",
@@ -1611,7 +1615,7 @@
     },
     "completeCard": "Compléter",
     "download": "Télécharger en PDF",
-    "checkText": "Le secrétariat ou la direction peut les compléter dans la fiche de l'élève. Imprimées maintenant, elles porteront un tiret ou un cadre photo vide.",
+    "checkText": "Complétez-les dans la fiche de l'élève ; la photo est ajoutée par le secrétariat ou la direction. Imprimées maintenant, elles porteront un tiret ou un cadre photo vide.",
     "downloadAll": "{count, plural, one {Télécharger quand même la carte} other {Télécharger les # cartes quand même}}",
     "downloadComplete": "{count, plural, one {Seulement la carte complète} other {Seulement les # complètes}}",
     "testPhotos": "Site en test : les élèves sans photo portent une photo d'exemple, sur la carte comme sur le PDF."

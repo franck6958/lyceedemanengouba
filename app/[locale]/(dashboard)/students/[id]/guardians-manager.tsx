@@ -5,16 +5,16 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Mail, Phone, Plus } from "lucide-react";
+import { Mail, Pencil, Phone, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { guardianSchema, type GuardianValues } from "@/lib/validation/students";
 import { addGuardian } from "../actions";
 import { Panel, PanelEmpty } from "./panel";
+import { updateGuardian } from "./record-actions";
 
 export type GuardianItem = {
   id: string;
@@ -40,18 +41,20 @@ const contact =
 export function GuardiansManager({
   studentId,
   guardians,
-  canManage,
+  canAdd,
+  canEdit,
 }: {
   studentId: string;
   guardians: GuardianItem[];
-  canManage: boolean;
+  canAdd: boolean;
+  canEdit: boolean;
 }) {
   const t = useTranslations("studentRecord");
 
   return (
     <Panel
       title={t("guardians")}
-      action={canManage && <AddGuardian studentId={studentId} />}
+      action={canAdd && <AddGuardian studentId={studentId} />}
     >
       {guardians.length === 0 ? (
         <PanelEmpty>{t("noGuardians")}</PanelEmpty>
@@ -69,12 +72,17 @@ export function GuardiansManager({
                 {`${g.lastName.charAt(0)}${g.firstName.charAt(0)}`.toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <p className="font-semibold wrap-break-word">
-                    {g.lastName} {g.firstName}
-                  </p>
-                  {g.isPrimary && (
-                    <Badge className="px-3 py-1">{t("primaryContact")}</Badge>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="font-semibold wrap-break-word">
+                      {g.lastName} {g.firstName}
+                    </p>
+                    {g.isPrimary && (
+                      <Badge className="px-3 py-1">{t("primaryContact")}</Badge>
+                    )}
+                  </div>
+                  {canEdit && (
+                    <EditGuardian studentId={studentId} guardian={g} />
                   )}
                 </div>
                 <p className="text-sm wrap-break-word text-muted-foreground">
@@ -113,31 +121,97 @@ export function GuardiansManager({
 }
 
 function AddGuardian({ studentId }: { studentId: string }) {
+  const tCommon = useTranslations("common");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <Plus className="size-4" />
+        {tCommon("add")}
+      </Button>
+      {open && (
+        <GuardianDialog studentId={studentId} onClose={() => setOpen(false)} />
+      )}
+    </>
+  );
+}
+
+function EditGuardian({
+  studentId,
+  guardian,
+}: {
+  studentId: string;
+  guardian: GuardianItem;
+}) {
+  const tCommon = useTranslations("common");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        className="shrink-0"
+        aria-label={`${tCommon("edit")} : ${guardian.lastName} ${guardian.firstName}`}
+        onClick={() => setOpen(true)}
+      >
+        <Pencil className="size-4" />
+        <span className="max-sm:hidden">{tCommon("edit")}</span>
+      </Button>
+      {open && (
+        <GuardianDialog
+          studentId={studentId}
+          guardian={guardian}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+/** Adds a parent or, given one, changes their details. */
+function GuardianDialog({
+  studentId,
+  guardian,
+  onClose,
+}: {
+  studentId: string;
+  guardian?: GuardianItem;
+  onClose: () => void;
+}) {
   const t = useTranslations("students");
   const tRecord = useTranslations("studentRecord");
   const tCommon = useTranslations("common");
-  const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const {
     register,
     handleSubmit,
-    reset,
+    setValue,
     formState: { errors },
   } = useForm<GuardianValues>({
     resolver: zodResolver(guardianSchema),
-    defaultValues: { student_id: studentId },
+    defaultValues: {
+      student_id: studentId,
+      last_name: guardian?.lastName ?? "",
+      first_name: guardian?.firstName ?? "",
+      relationship: guardian?.relationship ?? "",
+      phone: guardian?.phone ?? "",
+      email: guardian?.email ?? "",
+    },
   });
 
   const onSubmit = (values: GuardianValues) =>
     startTransition(async () => {
-      const result = await addGuardian(values);
-      if (result?.error) {
+      const result = await (
+        guardian
+          ? updateGuardian({ ...values, guardian_id: guardian.id })
+          : addGuardian(values)
+      ).catch(() => ({ error: "failed" }));
+      if ("error" in result && result.error) {
         toast.error(t("actionError"));
         return;
       }
-      toast.success(tRecord("guardianAdded"));
-      reset({ student_id: studentId });
-      setOpen(false);
+      toast.success(tRecord(guardian ? "guardianUpdated" : "guardianAdded"));
+      onClose();
     });
 
   const field = (
@@ -162,16 +236,12 @@ function AddGuardian({ studentId }: { studentId: string }) {
   );
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
-          <Plus className="size-4" />
-          {tCommon("add")}
-        </Button>
-      </DialogTrigger>
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{tRecord("addGuardian")}</DialogTitle>
+          <DialogTitle>
+            {tRecord(guardian ? "editGuardian" : "addGuardian")}
+          </DialogTitle>
         </DialogHeader>
         <form
           noValidate
@@ -189,6 +259,16 @@ function AddGuardian({ studentId }: { studentId: string }) {
             {field("phone", t("guardianPhone"), { type: "tel" })}
             {field("email", t("guardianEmail"), { type: "email" })}
           </div>
+          {guardian && !guardian.isPrimary && (
+            <Label className="flex items-center gap-2.5">
+              <Checkbox
+                onCheckedChange={(checked) =>
+                  setValue("is_primary", checked === true)
+                }
+              />
+              {tRecord("makePrimary")}
+            </Label>
+          )}
           <DialogFooter>
             <Button type="submit" disabled={isPending}>
               {tCommon("save")}

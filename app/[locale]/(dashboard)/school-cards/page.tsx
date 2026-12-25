@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { PortalEmpty } from "@/components/portal-empty";
 import { SchoolCard } from "@/components/school-card";
-import { REGISTRAR_ROLES, requireSession } from "@/lib/auth/session";
+import { requireSession } from "@/lib/auth/session";
 import { getPortalStudents } from "@/lib/portal";
 import {
   canDownloadCards,
@@ -64,7 +64,6 @@ export default async function SchoolCardsPage({
           classId={klass.id}
           cards={await getClassCards(klass.id)}
           canDownload={canDownloadCards(profile, klass)}
-          canComplete={REGISTRAR_ROLES.includes(profile.role)}
         />
       ) : (
         <PortalEmpty

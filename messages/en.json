@@ -1040,7 +1040,11 @@
     "newPayment": "New payment",
     "invalidAmount": "Enter a whole amount above 0.",
     "paymentReference": "Reference (optional)",
-    "paymentAdded": "Payment recorded (receipt {receipt})."
+    "paymentAdded": "Payment recorded (receipt {receipt}).",
+    "editDetails": "Edit the details",
+    "editGuardian": "Edit the parent",
+    "guardianUpdated": "Parent updated.",
+    "makePrimary": "Make this the main contact"
   },
   "staff": {
     "name": "Name",
@@ -1611,7 +1615,7 @@
     },
     "completeCard": "Complete",
     "download": "Download PDF",
-    "checkText": "The registrar or the principal can complete them in the student's record. Printed now, they will show a dash or an empty photo frame.",
+    "checkText": "Complete them in the student's record; the photo is added by the registrar or the principal. Printed now, they will show a dash or an empty photo frame.",
     "downloadAll": "{count, plural, one {Download the card anyway} other {Download all # cards anyway}}",
     "downloadComplete": "{count, plural, one {Only the complete card} other {Only the # complete ones}}",
     "testPhotos": "Test site: students without a photo are shown with a sample one, on the card and in the PDF."

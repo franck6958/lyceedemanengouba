@@ -15,9 +15,11 @@ import { momoEnabled } from "@/lib/payments/mobilemoney";
 import { prisma } from "@/lib/prisma";
 import { isYearDecision } from "@/lib/report-card-fields";
 import { canViewClassCards } from "@/lib/school-cards";
+import { canEditRecord } from "@/lib/student-access";
 import { studentPhotoUrl } from "@/lib/student-photo";
 import { cn } from "@/lib/utils";
 import { DisciplineSection } from "./discipline-section";
+import { EditDetailsButton } from "./edit-details-button";
 import { EditStudentButton } from "./edit-student-button";
 import { EnrollmentHistory } from "./enrollment-history";
 import { FeesSummary, PaymentsSection } from "./fees-section";
@@ -177,9 +179,10 @@ export default async function StudentDetailPage({
 
   const thisYear = enrollments.find((e) => e.schoolYearId === currentYear?.id);
   const photoVersion = student.photo?.updatedAt.getTime() ?? null;
+  const klass = thisYear?.class ?? { mainTeacherId: null };
+  const canEdit = canEditRecord(profile, klass);
   const photoUrl =
-    photoVersion === null ||
-    canViewClassCards(profile, thisYear?.class ?? { mainTeacherId: null })
+    photoVersion === null || canViewClassCards(profile, klass)
       ? studentPhotoUrl({ id, gender: student.gender, photoVersion })
       : null;
   const unjustified = absences.filter((a) => !a.justified).length;
@@ -206,6 +209,8 @@ export default async function StudentDetailPage({
       label: t("section"),
       value: thisYear && tSections(thisYear.class.section.code),
     },
+    { label: t("fatherName"), value: student.fatherName },
+    { label: t("motherName"), value: student.motherName },
     ...(student.address
       ? [{ label: tRecord("address"), value: student.address }]
       : []),
@@ -351,10 +356,31 @@ export default async function StudentDetailPage({
                       isPrimary,
                     })
                   )}
-                  canManage={canManage}
+                  canAdd={canManage}
+                  canEdit={canEdit}
                 />
                 <div className="flex min-w-0 flex-col gap-6">
-                  <Panel title={tRecord("details")}>
+                  <Panel
+                    title={tRecord("details")}
+                    action={
+                      canEdit && (
+                        <EditDetailsButton
+                          details={{
+                            id,
+                            dob: student.dob?.toISOString().slice(0, 10) ?? "",
+                            pob: student.pob ?? "",
+                            gender:
+                              student.gender === "M" || student.gender === "F"
+                                ? student.gender
+                                : undefined,
+                            address: student.address ?? "",
+                            father_name: student.fatherName ?? "",
+                            mother_name: student.motherName ?? "",
+                          }}
+                        />
+                      )
+                    }
+                  >
                     <dl className="flex flex-col divide-y text-sm">
                       {details.map(({ label, value }) => (
                         <div

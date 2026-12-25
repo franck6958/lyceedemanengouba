@@ -1,6 +1,7 @@
 import { createElement, type ReactElement } from "react";
 import { NextResponse, type NextRequest } from "next/server";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES } from "@/lib/auth/session";
 import { buildXlsx, XLSX_CONTENT_TYPE, safeFilename } from "@/lib/exports";
@@ -22,7 +23,7 @@ export async function GET(
   }
 
   const enrollments = await prisma.enrollment.findMany({
-    where: { classId: id, status: "active" },
+    where: { classId: id, ...IN_CLASS },
     include: { student: true },
     orderBy: [{ student: { lastName: "asc" } }, { student: { firstName: "asc" } }],
   });

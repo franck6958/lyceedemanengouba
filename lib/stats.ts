@@ -1,4 +1,5 @@
 import "server-only";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 
 export type ClassPassRate = {
@@ -51,7 +52,7 @@ async function countPassing(schoolYearId: string) {
       ) s
       JOIN "Enrollment" e
         ON e."studentId" = s."studentId" AND e."classId" = s.id
-       AND e.status = 'active'
+       AND e.status IN ('active', 'repeating')
       GROUP BY s.id
     `,
     prisma.$queryRaw<PassCount[]>`
@@ -121,7 +122,7 @@ export async function computeEstablishmentStats(establishmentId: string) {
         id: true,
         name: true,
         sectionId: true,
-        _count: { select: { enrollments: { where: { status: "active" } } } },
+        _count: { select: { enrollments: { where: IN_CLASS } } },
       },
       orderBy: { name: "asc" },
     }),
@@ -143,7 +144,7 @@ export async function computeEstablishmentStats(establishmentId: string) {
     }),
     prisma.enrollment.groupBy({
       by: ["classId"],
-      where: { schoolYearId: currentYear.id, status: "active" },
+      where: { schoolYearId: currentYear.id, ...IN_CLASS },
       _count: true,
     }),
   ]);

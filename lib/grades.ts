@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 
 export type SubjectAverage = {
@@ -23,7 +24,7 @@ const loadGradebook = cache(async (classId: string, studentId?: string) => {
       orderBy: { subject: { nameFr: "asc" } },
     }),
     prisma.enrollment.findMany({
-      where: { classId, status: "active" },
+      where: { classId, ...IN_CLASS },
       select: { studentId: true },
     }),
     prisma.grade.findMany({

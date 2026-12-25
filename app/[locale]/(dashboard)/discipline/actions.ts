@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
@@ -58,7 +59,7 @@ export async function saveAbsences(values: AbsencesBatchValues) {
   const [{ subjects, proposedId }, enrollments, staff] = await Promise.all([
     getRollCallSubjects(profile, classId, dateText),
     prisma.enrollment.findMany({
-      where: { classId, status: "active" },
+      where: { classId, ...IN_CLASS },
       select: {
         student: {
           select: {

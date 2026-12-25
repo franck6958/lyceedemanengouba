@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { GradeEntryGrid } from "./grade-entry-grid";
@@ -41,7 +42,7 @@ export default async function GradeEntryPage({
 
   const [enrollments, grades] = await Promise.all([
     prisma.enrollment.findMany({
-      where: { classId, status: "active" },
+      where: { classId, ...IN_CLASS },
       include: { student: true },
       orderBy: [
         { student: { lastName: "asc" } },

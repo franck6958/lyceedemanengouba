@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { CalendarRange } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { ClassesBrowser } from "./classes-browser";
@@ -42,7 +43,7 @@ export default async function ClassesPage() {
           _count: {
             select: {
               classSubjects: true,
-              enrollments: { where: { status: "active" } },
+              enrollments: { where: IN_CLASS },
             },
           },
         },

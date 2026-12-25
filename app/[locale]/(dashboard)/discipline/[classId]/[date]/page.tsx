@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { LinkPending } from "@/components/link-pending";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import {
@@ -64,7 +65,7 @@ export default async function AttendancePage({
       select: { name: true, nameEn: true },
     }),
     prisma.enrollment.findMany({
-      where: { classId, status: "active" },
+      where: { classId, ...IN_CLASS },
       include: {
         student: {
           include: {
@@ -85,7 +86,7 @@ export default async function AttendancePage({
     prisma.gateArrival.findMany({
       where: {
         date: dateObj,
-        student: { enrollments: { some: { classId, status: "active" } } },
+        student: { enrollments: { some: { classId, ...IN_CLASS } } },
       },
       select: { studentId: true, arrivedAt: true },
     }),

@@ -1,4 +1,5 @@
 import "server-only";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { computeTermRanking, computeYearReports } from "@/lib/grades";
 
@@ -109,7 +110,7 @@ export async function computeReportCards(
         include: { staff: { select: { firstName: true, lastName: true } } },
       }),
       prisma.enrollment.findMany({
-        where: { classId: cls.id, status: "active" },
+        where: { classId: cls.id, ...IN_CLASS },
         select: { studentId: true },
       }),
       // Same source as the portal, so both always show the same rank.

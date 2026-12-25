@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/card";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Prisma } from "@/lib/generated/prisma/client";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { ClassReportCards } from "@/components/class-report-cards";
@@ -50,7 +51,7 @@ export default async function GradesPage() {
     id: true,
     name: true,
     section: { select: { code: true } },
-    _count: { select: { enrollments: { where: { status: "active" } } } },
+    _count: { select: { enrollments: { where: IN_CLASS } } },
   } satisfies Prisma.ClassSelect;
   const pairs = isTeacher
     ? await prisma.staffAssignment.findMany({
@@ -86,7 +87,7 @@ export default async function GradesPage() {
     where: {
       classId: { in: classes.map((c) => c.id) },
       // The students of the grid: not those who have left.
-      student: { enrollments: { some: { ...thisYear, status: "active" } } },
+      student: { enrollments: { some: { ...thisYear, ...IN_CLASS } } },
     },
     _count: true,
   });

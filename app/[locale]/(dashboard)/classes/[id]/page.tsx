@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireRole, COUNCIL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { canPrintClassReportCards } from "@/lib/class-report-cards";
@@ -38,7 +39,7 @@ export default async function ClassDetailPage({
     include: {
       section: true,
       mainTeacher: true,
-      _count: { select: { enrollments: { where: { status: "active" } } } },
+      _count: { select: { enrollments: { where: IN_CLASS } } },
     },
   });
 

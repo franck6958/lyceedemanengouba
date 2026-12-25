@@ -1,5 +1,6 @@
 import "server-only";
 import { schoolToday } from "@/lib/attendance";
+import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 
 export type TeacherClass = Awaited<ReturnType<typeof getTeacherClasses>>[number];
@@ -20,7 +21,7 @@ export async function getTeacherClasses(staffId: string) {
       name: true,
       sectionId: true,
       mainTeacherId: true,
-      _count: { select: { enrollments: { where: { status: "active" } } } },
+      _count: { select: { enrollments: { where: IN_CLASS } } },
       staffAssignments: {
         where: { staffId },
         select: { subject: { select: { id: true, nameFr: true, nameEn: true } } },
@@ -55,7 +56,7 @@ export async function getTeacherClasses(staffId: string) {
         subjectId: { in: subjectIds },
         // Pupils who left keep their grades but are no longer expected.
         student: {
-          enrollments: { some: { classId: { in: classIds }, status: "active" } },
+          enrollments: { some: { classId: { in: classIds }, ...IN_CLASS } },
         },
       },
       _count: true,

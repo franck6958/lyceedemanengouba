@@ -1533,6 +1533,10 @@
     "features": {
       "title": "Tout ce dont le lycée a besoin, au même endroit",
       "text": "Chaque information est saisie une seule fois, puis consultée par les personnes concernées.",
+      "cards": {
+        "title": "Carte scolaire avec QR code",
+        "text": "Chaque élève a sa carte, avec photo et QR code. Il suffit de scanner le code pour vérifier que la carte est authentique."
+      },
       "grades": {
         "title": "Notes & bulletins",
         "text": "Saisie par matière et par séquence, moyennes calculées et bulletins en PDF."
@@ -1567,7 +1571,9 @@
         "p1": "Notes et bulletins",
         "p2": "Emploi du temps",
         "p3": "Absences et sanctions",
-        "p4": "Annonces du lycée"
+        "p4": "Annonces du lycée",
+        "p5": "Carte scolaire avec QR code",
+        "p6": "Messagerie"
       },
       "parent": {
         "title": "Parent",
@@ -1575,7 +1581,9 @@
         "p1": "Suivi de chaque enfant",
         "p2": "Résultats et assiduité",
         "p3": "Frais et versements",
-        "p4": "Messagerie avec le lycée"
+        "p4": "Messagerie avec le lycée",
+        "p5": "Alertes d'absence et de bulletin",
+        "p6": "Carte scolaire de l'enfant"
       },
       "teacher": {
         "title": "Enseignant",
@@ -1583,7 +1591,9 @@
         "p1": "Saisie des notes",
         "p2": "Appel en classe",
         "p3": "Emploi du temps",
-        "p4": "Annonces et messages"
+        "p4": "Annonces et messages",
+        "p5": "Fiches des élèves",
+        "p6": "Prof principal : bulletins, cartes"
       },
       "admin": {
         "title": "Administration",
@@ -1591,7 +1601,9 @@
         "p1": "Élèves, classes et personnel",
         "p2": "Scolarité et paiements",
         "p3": "Statistiques de réussite",
-        "p4": "Comptes et permissions"
+        "p4": "Comptes et permissions",
+        "p5": "Import d'élèves, export Excel",
+        "p6": "Vie scolaire et bulletins"
       }
     },
     "faq": {

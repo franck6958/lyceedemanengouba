@@ -1533,6 +1533,10 @@
     "features": {
       "title": "Everything the school needs, in one place",
       "text": "Information is entered once, then available to the people it concerns.",
+      "cards": {
+        "title": "School ID card with QR code",
+        "text": "Each student has a card with their photo and a QR code. Scan the code to check that the card is genuine."
+      },
       "grades": {
         "title": "Grades & report cards",
         "text": "Entry by subject and sequence, calculated averages and PDF report cards."
@@ -1567,7 +1571,9 @@
         "p1": "Grades and report cards",
         "p2": "Timetable",
         "p3": "Absences and sanctions",
-        "p4": "School announcements"
+        "p4": "School announcements",
+        "p5": "School ID card with QR code",
+        "p6": "Messages"
       },
       "parent": {
         "title": "Parent",
@@ -1575,7 +1581,9 @@
         "p1": "Follow each child",
         "p2": "Results and attendance",
         "p3": "Fees and payments",
-        "p4": "Messages with the school"
+        "p4": "Messages with the school",
+        "p5": "Absence and report card alerts",
+        "p6": "Child's school ID card"
       },
       "teacher": {
         "title": "Teacher",
@@ -1583,7 +1591,9 @@
         "p1": "Grade entry",
         "p2": "Roll call",
         "p3": "Timetable",
-        "p4": "Announcements and messages"
+        "p4": "Announcements and messages",
+        "p5": "Student records",
+        "p6": "Main teacher: report & ID cards"
       },
       "admin": {
         "title": "Administration",
@@ -1591,7 +1601,9 @@
         "p1": "Students, classes and staff",
         "p2": "Fees and payments",
         "p3": "Success statistics",
-        "p4": "Accounts and permissions"
+        "p4": "Accounts and permissions",
+        "p5": "Student import, Excel export",
+        "p6": "Student life and report cards"
       }
     },
     "faq": {

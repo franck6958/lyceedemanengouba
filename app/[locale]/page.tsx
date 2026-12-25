@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ClipboardList,
   GraduationCap,
+  IdCard,
   Languages,
   LayoutDashboard,
   Mail,
@@ -40,6 +41,7 @@ import { PhoneNav } from "./phone-nav";
 const SECTIONS = ["features", "spaces", "faq", "contact"] as const;
 
 const FEATURES = [
+  { key: "cards", icon: IdCard },
   { key: "grades", icon: ClipboardList },
   { key: "timetable", icon: CalendarDays },
   { key: "attendance", icon: ShieldCheck },
@@ -55,7 +57,7 @@ const SPACES = [
   { key: "admin", icon: Building2 },
 ] as const;
 
-const POINTS = ["p1", "p2", "p3", "p4"] as const;
+const POINTS = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
 const QUESTIONS = ["account", "children", "phone", "language"] as const;
 const FACTS = [
   { key: "spaces", icon: LayoutDashboard },
@@ -506,6 +508,8 @@ export default async function HomePage({
                 delay={(i % 3) * 0.1}
                 className={cn(
                   "flex gap-4 rounded-2xl border bg-card p-5 shadow-sm max-md:p-4",
+                  // The first one fills a row, so the other six stay in even rows.
+                  i === 0 && "md:col-span-full md:items-center md:bg-brand-soft md:p-6 md:[&>span]:bg-card",
                   PHONE_ROW
                 )}
               >

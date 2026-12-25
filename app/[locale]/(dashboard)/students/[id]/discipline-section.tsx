@@ -48,12 +48,21 @@ export function DisciplineSection({
   absences,
   sanctions,
   lates,
+  missedLessons,
   canManage,
 }: {
   studentId: string;
   absences: AbsenceItem[];
   sanctions: SanctionItem[];
   lates: LateTotals;
+  /** On days when the student attended other lessons. */
+  missedLessons: {
+    id: string;
+    date: Date;
+    hours: string;
+    subject: string | null;
+    justified: boolean;
+  }[];
   canManage: boolean;
 }) {
   const t = useTranslations("studentRecord");
@@ -66,6 +75,7 @@ export function DisciplineSection({
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-6">
       <Panel title={tLife("absences")}>
         {absences.length === 0 ? (
           <PanelEmpty>{tLife("noAbsences")}</PanelEmpty>
@@ -106,6 +116,35 @@ export function DisciplineSection({
           </>
         )}
       </Panel>
+      {missedLessons.length > 0 && (
+        <Panel title={t("missedLessons")}>
+          <p className="mb-3 text-sm text-muted-foreground">
+            {t("missedLessonsHint")}
+          </p>
+          <ul className="flex flex-col divide-y">
+            {missedLessons.map((l) => (
+              <li
+                key={l.id}
+                className="flex items-center justify-between gap-4 py-3 last:pb-0"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">{longDate(l.date)}</p>
+                  <p className="text-sm wrap-break-word text-muted-foreground">
+                    {[l.hours, l.subject].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <Badge
+                  variant={l.justified ? "secondary" : "destructive"}
+                  className="px-3 py-1"
+                >
+                  {tLife(l.justified ? "justified" : "unjustified")}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+      </div>
 
       <div className="flex min-w-0 flex-col gap-6">
         <Panel title={tLife("lates")}>

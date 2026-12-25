@@ -7,7 +7,16 @@ import type {
 export type FeedItem = {
   /** Changes with each arrival: a new message in a known thread rings again. */
   key: string;
-  kind: NotificationEvent | "message" | "account_request" | "student_alert" | "absence_excuse";
+  kind:
+    | NotificationEvent
+    | "message"
+    | "account_request"
+    | "student_alert"
+    | "absence_excuse"
+    | "lesson_returned"
+    | "lesson_correction_accepted"
+    | "lesson_correction_refused"
+    | "lesson_correction";
   title: string;
   text: string;
   /** Role asked for, on account requests. */

@@ -1,5 +1,6 @@
 import "server-only";
-import { schoolToday } from "@/lib/attendance";
+import { schoolTime, schoolToday } from "@/lib/attendance";
+import { rollCallProgress } from "@/lib/day-attendance";
 import { getUpcomingHolidays, holidayOn } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
 
@@ -10,19 +11,24 @@ import { prisma } from "@/lib/prisma";
 export async function getRollCallsOfTheDay(establishmentId: string) {
   const today = schoolToday();
   const date = new Date(today);
+  const now = schoolTime(new Date());
   const [classes, records, holidays] = await Promise.all([
     prisma.class.findMany({
       where: { establishmentId, schoolYear: { isCurrent: true } },
       select: {
         id: true,
         name: true,
-        // When the day starts for this class.
         lessons: {
           where: { dayOfWeek: date.getUTCDay() },
-          select: { startTime: true },
+          select: {
+            startTime: true,
+            endTime: true,
+            subjectId: true,
+            staffId: true,
+          },
           orderBy: { startTime: "asc" },
-          take: 1,
         },
+        lessonRollCalls: { where: { date }, select: { startTime: true } },
       },
       orderBy: { name: "asc" },
     }),
@@ -38,17 +44,25 @@ export async function getRollCallsOfTheDay(establishmentId: string) {
   const rollCalls = classes
     .map((c) => {
       const taken = records.filter((r) => r.classId === c.id);
+      const progress = rollCallProgress({
+        lessons: holiday ? [] : c.lessons,
+        calls: c.lessonRollCalls.map((r) => r.startTime),
+        recorded: taken.length > 0,
+        now,
+      });
       return {
         id: c.id,
         name: c.name,
         hasLessons: !holiday && c.lessons.length > 0,
-        start: c.lessons[0]?.startTime ?? null,
-        done: taken.length > 0,
+        /** Of the first lesson still without a roll call. */
+        start: progress.next ?? c.lessons[0]?.startTime ?? null,
+        /** Every lesson started so far has its roll call. */
+        done: progress.done,
         absent: taken.find((r) => !r.present)?._count ?? 0,
         present: taken.find((r) => r.present)?._count ?? 0,
       };
     })
-    .filter((c) => c.hasLessons || c.done);
+    .filter((c) => c.hasLessons || c.present + c.absent > 0);
 
   return {
     date: today,

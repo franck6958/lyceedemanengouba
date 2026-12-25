@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import type { SessionProfile } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { getMissedLessons, getRoll } from "./roll-call";
 import { importSyllabus } from "./syllabus";
 import type { SessionPayload, SessionValues } from "@/lib/validation/lesson-book";
 import {
@@ -347,4 +348,68 @@ test("importing a syllabus again keeps the sessions on their lesson", async () =
   const after = await prisma.syllabusLesson.findMany({ where: { module: { syllabus: { establishmentId: school } } }, include: { module: { include: { syllabus: true } } } });
   assert.deepEqual(after.map((l) => [l.id, l.title]), [[lesson.id, "A corrigée"]]);
   assert.equal(after[0].module.syllabus.validatedAt, null);
+});
+
+test("absents come from the roll call of the lesson, else from the day's", async () => {
+  const { classId, subjectId } = values;
+  const students = await Promise.all(
+    [1, 2, 3].map((n) =>
+      prisma.student.create({
+        data: {
+          establishmentId: school,
+          matricule: `T${n}-${randomUUID()}`,
+          firstName: `E${n}`,
+          lastName: "TEST",
+          dob: new Date("2012-01-01"),
+          gender: "F",
+        },
+      })
+    )
+  );
+  const absents = async (date: string, startTime: string, endTime: string) => {
+    const roll = await getRoll(classId, { date, startTime, endTime });
+    return roll && [roll.enrolled, roll.absent];
+  };
+  await prisma.attendanceRecord.createMany({
+    data: ["2026-12-14", "2026-12-15"].flatMap((d) =>
+      students.map((s, i) => ({
+        classId, studentId: s.id, date: new Date(d), present: i > 0,
+      }))
+    ),
+  });
+  assert.deepEqual(await absents("2026-12-14", "08:00", "10:00"), [3, 1]);
+
+  await prisma.lessonRollCall.create({
+    data: {
+      classId,
+      subjectId,
+      date: new Date("2026-12-15"),
+      startTime: "08:00",
+      endTime: "10:00",
+      teacherId: people.teacher.staffId,
+      teacherAbsent: true,
+      takenByRole: "censeur",
+      entries: {
+        create: students.map((s, i) => ({ studentId: s.id, present: i > 1 })),
+      },
+    },
+  });
+  assert.deepEqual(await absents("2026-12-15", "08:00", "10:00"), [3, 2]);
+  // Called that day, but not this lesson: unknown.
+  assert.equal(await absents("2026-12-15", "10:00", "11:00"), null);
+
+  const day = { from: "2026-12-14", to: "2026-12-15" };
+  const missed = await getMissedLessons(school, day);
+  const o = {
+    classId,
+    subjectId,
+    staffId: people.teacher.staffId,
+    date: "2026-12-15",
+    startTime: "08:00",
+    endTime: "10:00",
+  };
+  assert.equal(missed(o), true);
+  assert.equal(missed({ ...o, date: "2026-12-14" }), false);
+  assert.equal(missed({ ...o, startTime: "10:00", endTime: "11:00" }), false);
+  assert.equal(missed({ ...o, staffId: people.colleague.staffId }), false);
 });

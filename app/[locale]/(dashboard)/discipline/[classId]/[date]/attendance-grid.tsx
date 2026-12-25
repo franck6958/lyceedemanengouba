@@ -27,6 +27,8 @@ type StudentRow = {
   justification: string;
   /** When the student passed the gate; null when it was not in use. */
   gate: string | null;
+  /** Absent from the lesson called before this one. */
+  missedBefore: boolean;
   parents: { id: string; name: string; hasAccount: boolean }[];
 };
 
@@ -48,6 +50,7 @@ const statusOf = (s: StudentRow) =>
 export function AttendanceGrid({
   classId,
   date,
+  lesson,
   subjects,
   proposedSubjectId,
   done,
@@ -56,6 +59,13 @@ export function AttendanceGrid({
 }: {
   classId: string;
   date: string;
+  /** Left out when the day has a single roll call. */
+  lesson?: {
+    startTime: string;
+    /** Who should give it, when that is someone else. */
+    teacher: string | null;
+    teacherAbsent: boolean;
+  };
   /** The teacher's subjects in this class; empty for other staff. */
   subjects: { id: string; name: string }[];
   proposedSubjectId: string | null;
@@ -69,6 +79,10 @@ export function AttendanceGrid({
   const [students, setStudents] = useState(initialStudents);
   const [saved, setSaved] = useState(recorded ? initialStudents : null);
   const [subjectId, setSubjectId] = useState(proposedSubjectId ?? "");
+  const [teacherAbsent, setTeacherAbsent] = useState(
+    lesson?.teacherAbsent ?? false
+  );
+  const [savedTeacherAbsent, setSavedTeacherAbsent] = useState(teacherAbsent);
   const [isPending, startTransition] = useTransition();
 
   const update = (id: string, patch: Partial<StudentRow>) => {
@@ -79,7 +93,10 @@ export function AttendanceGrid({
 
   const absent = students.filter((s) => s.absent).length;
   const late = students.filter((s) => s.late).length;
-  const unsaved = !saved || students.some((s, i) => !sameEntry(s, saved[i]));
+  const unsaved =
+    !saved ||
+    teacherAbsent !== savedTeacherAbsent ||
+    students.some((s, i) => !sameEntry(s, saved[i]));
 
   const handleSave = () => {
     if (subjects.length > 0 && !subjectId) {
@@ -92,6 +109,8 @@ export function AttendanceGrid({
         class_id: classId,
         date,
         subject_id: subjectId || undefined,
+        at: lesson?.startTime,
+        teacher_absent: teacherAbsent,
         entries: students.map((s) => ({
           student_id: s.id,
           absent: s.absent,
@@ -105,6 +124,7 @@ export function AttendanceGrid({
         return;
       }
       setSaved(students);
+      setSavedTeacherAbsent(teacherAbsent);
       toast.success(t("saved", { count: result.notifiedParents }));
     });
   };
@@ -135,6 +155,15 @@ export function AttendanceGrid({
             </SelectContent>
           </Select>
         </div>
+      )}
+      {lesson?.teacher && (
+        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border bg-card p-4 text-sm font-medium shadow-sm sm:px-5">
+          <Checkbox
+            checked={teacherAbsent}
+            onCheckedChange={(checked) => setTeacherAbsent(checked === true)}
+          />
+          {t("teacherAbsent", { name: lesson.teacher })}
+        </label>
       )}
       <ol className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
         {students.map((s, i) => (
@@ -169,6 +198,11 @@ export function AttendanceGrid({
                       {s.gate === "missed"
                         ? t("gateMissed")
                         : t("gatePassed", { time: s.gate })}
+                    </p>
+                  )}
+                  {s.missedBefore && (
+                    <p className="text-xs font-medium text-warning">
+                      {t("missedBefore")}
                     </p>
                   )}
                   {s.parents.length === 0 ? (

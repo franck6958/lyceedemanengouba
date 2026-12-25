@@ -3,15 +3,19 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { IN_CLASS } from "@/lib/next-year";
+import type { Prisma, UserRole } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
+import { shouldTellParents, summarizeDay } from "@/lib/day-attendance";
 import { refreshAbsenceAlerts } from "@/lib/student-alerts";
 import {
   findRollCallClass,
+  getDayLessons,
   getRollCallSubjects,
   schoolTime,
   schoolToday,
+  type DayLesson,
 } from "@/lib/attendance";
 import {
   notifyStudentGuardians,
@@ -33,6 +37,142 @@ type Change = {
   wasAbsent: boolean;
   wasLate: boolean;
 };
+
+/**
+ * Saves the roll call of one lesson, then works out the day again from all of
+ * them. Returns what the parents are to be told.
+ */
+async function saveLessonRollCall(
+  tx: Prisma.TransactionClient,
+  {
+    lesson,
+    classId,
+    date,
+    entries,
+    isToday,
+    teacherAbsent,
+    taker,
+  }: {
+    lesson: DayLesson;
+    classId: string;
+    date: Date;
+    entries: (AbsenceEntryValues & { late: boolean })[];
+    isToday: boolean;
+    teacherAbsent: boolean;
+    taker: { id: string | null; role: UserRole; at: Date };
+  }
+): Promise<Change[]> {
+  const { startTime } = lesson;
+  // Read again: the class is locked now, so nobody else is saving.
+  const calls = await tx.lessonRollCall.findMany({
+    where: { classId, date },
+    include: { entries: true },
+    orderBy: { startTime: "asc" },
+  });
+  const own = calls.find((c) => c.startTime === startTime);
+  const others = calls.filter((c) => c.startTime !== startTime);
+  const before = others.findLast((c) => c.startTime < startTime);
+  const find = (call: (typeof calls)[number] | undefined, studentId: string) =>
+    call?.entries.find((e) => e.studentId === studentId) ?? null;
+
+  const rows = entries.map((e) => ({
+    studentId: e.student_id,
+    present: !e.absent,
+    late: e.late,
+    justified: e.absent && e.justified,
+    justification: (e.absent && e.justification) || null,
+  }));
+  const unchanged =
+    own &&
+    own.teacherAbsent === teacherAbsent &&
+    own.entries.length === rows.length &&
+    rows.every((r) => {
+      const was = find(own, r.studentId);
+      return (
+        was &&
+        was.present === r.present &&
+        was.late === r.late &&
+        was.justified === r.justified &&
+        was.justification === r.justification
+      );
+    });
+  if (unchanged) return [];
+
+  if (own) await tx.lessonRollCall.delete({ where: { id: own.id } });
+  await tx.lessonRollCall.create({
+    data: {
+      classId,
+      date,
+      startTime,
+      endTime: lesson.endTime,
+      subjectId: lesson.subject?.id ?? null,
+      teacherId: lesson.teacher?.id ?? null,
+      teacherAbsent,
+      takenById: taker.id,
+      takenByRole: taker.role,
+      takenAt: taker.at,
+      entries: { createMany: { data: rows } },
+    },
+  });
+
+  const days = rows.map((row) => ({
+    studentId: row.studentId,
+    ...summarizeDay([
+      { startTime, ...row },
+      ...others.flatMap((call) => {
+        const entry = find(call, row.studentId);
+        return entry ? [{ ...entry, startTime: call.startTime }] : [];
+      }),
+    ]),
+  }));
+  const scope = { date, studentId: { in: rows.map((r) => r.studentId) } };
+  await tx.absence.deleteMany({ where: scope });
+  await tx.attendanceRecord.deleteMany({ where: scope });
+  await tx.absence.createMany({
+    data: days
+      .filter((d) => !d.present)
+      .map(({ studentId, justified, justification }) => ({
+        studentId,
+        classId,
+        date,
+        justified,
+        justification,
+        recordedById: taker.id,
+      })),
+  });
+  await tx.attendanceRecord.createMany({
+    data: days.map(({ studentId, present, late }) => ({
+      studentId,
+      classId,
+      date,
+      present,
+      late,
+      recordedById: taker.id,
+      recordedByRole: taker.role,
+      subjectId: taker.role === "enseignant" ? lesson.subject?.id : null,
+      recordedAt: taker.at,
+    })),
+  });
+
+  return entries.flatMap((entry, i) => {
+    const saved = find(own, entry.student_id);
+    const tell = shouldTellParents(rows[i], {
+      saved,
+      before: find(before, entry.student_id),
+      isToday,
+    });
+    // "Corrects" is only said of this same lesson.
+    return tell
+      ? [
+          {
+            entry,
+            wasAbsent: saved?.present === false,
+            wasLate: saved?.late ?? false,
+          },
+        ]
+      : [];
+  });
+}
 
 export async function saveAbsences(values: AbsencesBatchValues) {
   const profile = await requireActionProfile(
@@ -56,7 +196,7 @@ export async function saveAbsences(values: AbsencesBatchValues) {
   const klass = await findRollCallClass(profile, classId);
   if (!klass) return { error: "notAssigned" as const };
 
-  const [{ subjects, proposedId }, enrollments, staff] = await Promise.all([
+  const [{ subjects, proposedId }, enrollments, staff, day] = await Promise.all([
     getRollCallSubjects(profile, classId, dateText),
     prisma.enrollment.findMany({
       where: { classId, ...IN_CLASS },
@@ -84,11 +224,16 @@ export async function saveAbsences(values: AbsencesBatchValues) {
           select: { firstName: true, lastName: true, position: true },
         })
       : null,
+    getDayLessons(classId, dateText),
   ]);
+  const { at } = parsed.data;
+  const lesson = at ? day.lessons.find((l) => l.startTime === at) : undefined;
+  // The timetable, or the way the day is called, has changed meanwhile.
+  if (at ? !lesson : !day.wholeDay) return { error: "lessonChanged" as const };
   const subject =
     subjects.find((s) => s.id === (parsed.data.subject_id ?? proposedId)) ?? null;
   // Parents are told the subject: with several, it must not be guessed.
-  if (!subject && subjects.length > 0) return { error: "subject" as const };
+  if (!lesson && !subject && subjects.length > 0) return { error: "subject" as const };
   const students = new Map(enrollments.map((e) => [e.student.id, e.student]));
   if (
     entries.some((e) => !students.has(e.student_id)) ||
@@ -109,10 +254,15 @@ export async function saveAbsences(values: AbsencesBatchValues) {
         name: staff && `${staff.lastName} ${staff.firstName}`,
         role: profile.role,
         position: staff?.position ?? null,
-        subject,
+        subject: lesson ? null : subject,
       },
       takenOn: schoolToday(),
       takenAt: schoolTime(takenAt),
+      lesson: lesson && {
+        startTime: lesson.startTime,
+        endTime: lesson.endTime,
+        subject: lesson.subject,
+      },
     };
     return change.entry.absent
       ? absenceTemplate(locale, {
@@ -139,6 +289,22 @@ export async function saveAbsences(values: AbsencesBatchValues) {
         // Serialise saves of the same class, so that two people saving at once
         // cannot both see the old state and notify parents twice.
         await tx.$queryRaw`SELECT "id" FROM "Class" WHERE "id" = ${classId} FOR UPDATE`;
+
+        if (lesson) {
+          toNotify = await saveLessonRollCall(tx, {
+            lesson,
+            classId,
+            date,
+            entries,
+            isToday,
+            teacherAbsent:
+              parsed.data.teacher_absent &&
+              lesson.teacher?.id !== profile.staffId,
+            taker: { id: profile.staffId, role: profile.role, at: takenAt },
+          });
+          await createNotifications(tx);
+          return;
+        }
 
         const scope = {
           date,
@@ -212,6 +378,13 @@ export async function saveAbsences(values: AbsencesBatchValues) {
               : wasAbsent || wasLate || entry.late || isToday
           );
 
+        await createNotifications(tx);
+      },
+      { timeout: 15_000 }
+    );
+
+    /** What the parents read in the application. */
+    async function createNotifications(tx: Prisma.TransactionClient) {
         const sentAt = new Date();
         await tx.notification.createMany({
           data: toNotify.flatMap((change) =>
@@ -239,15 +412,16 @@ export async function saveAbsences(values: AbsencesBatchValues) {
               })
           ),
         });
-      },
-      { timeout: 15_000 }
-    );
+    }
   } catch (error) {
     console.error("save_absences_failed", error);
     return { error: "unknown" as const };
   }
 
-  await logAudit(profile, "update", "absences", classId, { date: dateText });
+  await logAudit(profile, "update", "absences", classId, {
+    date: dateText,
+    ...(at ? { lesson: at } : {}),
+  });
 
   after(() => refreshAbsenceAlerts(classId));
   // Push, e-mail and SMS go out once the teacher has their answer. A plain

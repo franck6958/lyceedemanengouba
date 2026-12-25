@@ -6,6 +6,7 @@ import {
   Clock,
   PenLine,
   Signature,
+  UserX,
   type LucideIcon,
 } from "lucide-react";
 import type { SessionState } from "@/lib/lesson-book/rules";
@@ -30,6 +31,7 @@ const LOOKS: Record<SessionState, { icon: LucideIcon; look: string }> = {
   },
   todo: { icon: PenLine, look: "border border-input text-foreground" },
   next: { icon: Clock, look: "border text-muted-foreground" },
+  absent: { icon: UserX, look: "border text-muted-foreground" },
 };
 
 /** The state, always in words: colour alone says nothing to some readers. */

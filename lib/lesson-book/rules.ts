@@ -29,8 +29,8 @@ export const STEP_KINDS = [
 ] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
 
-/** What the screens show: "late" and "next" are worked out, never stored. */
-export type SessionState = LessonStatus | "late" | "todo" | "next";
+/** What the screens show: those besides the status are worked out, never stored. */
+export type SessionState = LessonStatus | "late" | "todo" | "next" | "absent";
 
 // --- Rights ----------------------------------------------------------------
 
@@ -203,9 +203,12 @@ export function stateOf(
   o: Occurrence,
   note: { status: LessonStatus } | null,
   now: Date,
-  delayHours: number
+  delayHours: number,
+  /** The roll call says the teacher was not there. */
+  teacherAbsent = false
 ): SessionState {
   if (note && note.status !== "draft") return note.status;
+  if (teacherAbsent) return note ? "draft" : "absent";
   if (isLate(o, now, delayHours)) return "late";
   if (note) return "draft";
   return now < instant(o.date, o.startTime) ? "next" : "todo";

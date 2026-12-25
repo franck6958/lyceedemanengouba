@@ -1,63 +1,70 @@
 -- CreateEnum
-CREATE TYPE "LessonKind" AS ENUM ('course', 'tutorial', 'practical', 'assessment', 'correction', 'remediation');
-
--- CreateEnum
-CREATE TYPE "LessonStatus" AS ENUM ('draft', 'signed', 'visaed');
-
--- CreateEnum
-CREATE TYPE "ReviewDecision" AS ENUM ('visaed', 'returned');
-
--- CreateEnum
 CREATE TYPE "CorrectionStatus" AS ENUM ('pending', 'accepted', 'refused');
 
 -- CreateEnum
 CREATE TYPE "SyllabusEntry" AS ENUM ('life', 'work');
 
+-- The first version of the sessions is taken over: same meaning, other names.
+ALTER TYPE "LessonKind" RENAME VALUE 'lesson' TO 'course';
+ALTER TYPE "LessonKind" RENAME VALUE 'exercises' TO 'tutorial';
+ALTER TYPE "LessonDecision" RENAME TO "ReviewDecision";
+
+UPDATE "LessonNote"
+SET "lesson" = CASE WHEN "lesson" = '' THEN "title" ELSE "title" || E'\n' || "lesson" END
+WHERE "title" <> '';
+
+UPDATE "LessonNote"
+SET "steps" = CASE
+  WHEN "steps" IS NULL THEN '{}'::jsonb
+  WHEN "steps" ? 'synthesis' THEN ("steps" - 'synthesis') || jsonb_build_object('confrontation', "steps"->'synthesis')
+  ELSE "steps"
+END;
+
 -- AlterEnum
 ALTER TYPE "UserRole" ADD VALUE 'inspecteur';
+
+-- DropForeignKey
+ALTER TABLE "LessonNote" DROP CONSTRAINT "LessonNote_visaedById_fkey";
+
+-- DropIndex
+DROP INDEX "LessonCorrection_noteId_idx";
+
+-- DropIndex
+DROP INDEX "LessonCorrection_status_idx";
+
+-- DropIndex
+DROP INDEX "LessonReview_noteId_idx";
 
 -- AlterTable
 ALTER TABLE "Lesson" ADD COLUMN     "validFrom" DATE;
 
 -- AlterTable
-ALTER TABLE "LessonNote" ADD COLUMN     "absentCount" INTEGER,
+-- Their contents were written in another form. None was ever asked for outside
+-- development; should there be one, stop here rather than lose it.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM "LessonCorrection") THEN
+    RAISE EXCEPTION 'LessonCorrection holds requests of the first version: convert them first';
+  END IF;
+END $$;
+ALTER TABLE "LessonCorrection" DROP COLUMN "reply",
+DROP COLUMN "status",
+ADD COLUMN     "status" "CorrectionStatus" NOT NULL DEFAULT 'pending';
+
+-- AlterTable
+ALTER TABLE "LessonNote" DROP COLUMN "title",
+DROP COLUMN "visaedById",
 ADD COLUMN     "clientId" TEXT,
 ADD COLUMN     "completed" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "context" TEXT,
 ADD COLUMN     "deviceSignedAt" TIMESTAMP(3),
-ADD COLUMN     "endTime" TEXT,
-ADD COLUMN     "enrolledCount" INTEGER,
-ADD COLUMN     "expectedAction" TEXT,
-ADD COLUMN     "kind" "LessonKind" NOT NULL DEFAULT 'course',
 ADD COLUMN     "lastMutationId" TEXT,
-ADD COLUMN     "materials" TEXT,
-ADD COLUMN     "observations" TEXT,
-ADD COLUMN     "remediation" TEXT,
-ADD COLUMN     "resources" TEXT,
-ADD COLUMN     "sequenceId" TEXT,
-ADD COLUMN     "signedAt" TIMESTAMP(3),
-ADD COLUMN     "startTime" TEXT,
-ADD COLUMN     "status" "LessonStatus" NOT NULL DEFAULT 'draft',
-ADD COLUMN     "steps" JSONB NOT NULL DEFAULT '{}',
 ADD COLUMN     "syllabusLessonId" TEXT,
-ADD COLUMN     "version" INTEGER NOT NULL DEFAULT 1,
-ADD COLUMN     "visaedAt" TIMESTAMP(3);
+ALTER COLUMN "kind" SET DEFAULT 'course',
+ALTER COLUMN "steps" SET NOT NULL,
+ALTER COLUMN "steps" SET DEFAULT '{}';
 
 -- AlterTable
 ALTER TABLE "Sequence" ADD COLUMN     "endsOn" DATE,
 ADD COLUMN     "startsOn" DATE;
-
--- CreateTable
-CREATE TABLE "LessonReview" (
-    "id" TEXT NOT NULL,
-    "noteId" TEXT NOT NULL,
-    "reviewerId" TEXT,
-    "decision" "ReviewDecision" NOT NULL,
-    "remark" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "LessonReview_pkey" PRIMARY KEY ("id")
-);
 
 -- CreateTable
 CREATE TABLE "LessonComment" (
@@ -80,22 +87,6 @@ CREATE TABLE "LessonRevision" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "LessonRevision_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "LessonCorrection" (
-    "id" TEXT NOT NULL,
-    "noteId" TEXT NOT NULL,
-    "authorId" TEXT,
-    "reason" TEXT NOT NULL,
-    "before" JSONB NOT NULL,
-    "after" JSONB NOT NULL,
-    "status" "CorrectionStatus" NOT NULL DEFAULT 'pending',
-    "decidedById" TEXT,
-    "decidedAt" TIMESTAMP(3),
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "LessonCorrection_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -198,16 +189,10 @@ CREATE TABLE "PastLesson" (
 );
 
 -- CreateIndex
-CREATE INDEX "LessonReview_noteId_createdAt_idx" ON "LessonReview"("noteId", "createdAt");
-
--- CreateIndex
 CREATE INDEX "LessonComment_noteId_createdAt_idx" ON "LessonComment"("noteId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "LessonRevision_noteId_createdAt_idx" ON "LessonRevision"("noteId", "createdAt");
-
--- CreateIndex
-CREATE INDEX "LessonCorrection_noteId_status_idx" ON "LessonCorrection"("noteId", "status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Syllabus_schoolYearId_subjectId_level_key" ON "Syllabus"("schoolYearId", "subjectId", "level");
@@ -222,25 +207,16 @@ CREATE INDEX "SyllabusLesson_moduleId_number_idx" ON "SyllabusLesson"("moduleId"
 CREATE INDEX "PastLesson_establishmentId_validTo_idx" ON "PastLesson"("establishmentId", "validTo");
 
 -- CreateIndex
+CREATE INDEX "LessonCorrection_noteId_status_idx" ON "LessonCorrection"("noteId", "status");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "LessonNote_clientId_key" ON "LessonNote"("clientId");
 
 -- CreateIndex
-CREATE INDEX "LessonNote_establishmentId_status_date_idx" ON "LessonNote"("establishmentId", "status", "date");
-
--- CreateIndex
-CREATE UNIQUE INDEX "LessonNote_staffId_classId_subjectId_date_startTime_key" ON "LessonNote"("staffId", "classId", "subjectId", "date", "startTime");
-
--- AddForeignKey
-ALTER TABLE "LessonNote" ADD CONSTRAINT "LessonNote_sequenceId_fkey" FOREIGN KEY ("sequenceId") REFERENCES "Sequence"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+CREATE INDEX "LessonReview_noteId_createdAt_idx" ON "LessonReview"("noteId", "createdAt");
 
 -- AddForeignKey
 ALTER TABLE "LessonNote" ADD CONSTRAINT "LessonNote_syllabusLessonId_fkey" FOREIGN KEY ("syllabusLessonId") REFERENCES "SyllabusLesson"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "LessonReview" ADD CONSTRAINT "LessonReview_noteId_fkey" FOREIGN KEY ("noteId") REFERENCES "LessonNote"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "LessonReview" ADD CONSTRAINT "LessonReview_reviewerId_fkey" FOREIGN KEY ("reviewerId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "LessonComment" ADD CONSTRAINT "LessonComment_noteId_fkey" FOREIGN KEY ("noteId") REFERENCES "LessonNote"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -253,15 +229,6 @@ ALTER TABLE "LessonRevision" ADD CONSTRAINT "LessonRevision_noteId_fkey" FOREIGN
 
 -- AddForeignKey
 ALTER TABLE "LessonRevision" ADD CONSTRAINT "LessonRevision_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "LessonCorrection" ADD CONSTRAINT "LessonCorrection_noteId_fkey" FOREIGN KEY ("noteId") REFERENCES "LessonNote"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "LessonCorrection" ADD CONSTRAINT "LessonCorrection_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "LessonCorrection" ADD CONSTRAINT "LessonCorrection_decidedById_fkey" FOREIGN KEY ("decidedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Syllabus" ADD CONSTRAINT "Syllabus_establishmentId_fkey" FOREIGN KEY ("establishmentId") REFERENCES "Establishment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -308,11 +275,8 @@ ALTER TABLE "PastLesson" ADD CONSTRAINT "PastLesson_subjectId_fkey" FOREIGN KEY 
 -- AddForeignKey
 ALTER TABLE "PastLesson" ADD CONSTRAINT "PastLesson_staffId_fkey" FOREIGN KEY ("staffId") REFERENCES "Staff"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
-
--- What was noted before signatures existed is already seen by families: it
--- stays so, as signed.
-UPDATE "LessonNote" SET "status" = 'signed', "signedAt" = "createdAt";
-
--- The book is expected to be kept from the day this is installed; the
+-- The book is expected to be kept from the day it was installed; the
 -- direction can move that date.
-INSERT INTO "LessonBookSettings" ("establishmentId") SELECT "id" FROM "Establishment";
+INSERT INTO "LessonBookSettings" ("establishmentId", "trackedFrom")
+SELECT "id", "lessonBookSince" FROM "Establishment";
+ALTER TABLE "Establishment" DROP COLUMN "lessonBookSince";

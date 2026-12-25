@@ -235,3 +235,19 @@ test("nothing due gives no rate, not zero", () => {
   assert.equal(rates.hours.rate, null);
   assert.equal(rates.attendance.rate, null);
 });
+
+test("a lesson whose teacher was absent is neither to fill in nor late", () => {
+  const o = {
+    classId: "c",
+    subjectId: "s",
+    staffId: "t",
+    date: "2026-12-07",
+    startTime: "08:00",
+    endTime: "10:00",
+  };
+  const later = new Date("2026-12-20T12:00:00Z");
+  assert.equal(stateOf(o, null, later, 24), "late");
+  assert.equal(stateOf(o, null, later, 24, true), "absent");
+  assert.equal(stateOf(o, { status: "draft" }, later, 24, true), "draft");
+  assert.equal(stateOf(o, { status: "signed" }, later, 24, true), "signed");
+});

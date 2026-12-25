@@ -24,6 +24,7 @@ import {
   STEP_KINDS,
   stateOf,
 } from "./rules";
+import { getMissedLessons, getRoll } from "./roll-call";
 import type {
   CorrectionRow,
   Filters,
@@ -258,11 +259,12 @@ export async function getSessions(
   filters: Filters = {}
 ): Promise<SessionRow[]> {
   const actor = await getActor(profile);
-  const [settings, planned, notes, names] = await Promise.all([
+  const [settings, planned, notes, names, missed] = await Promise.all([
     getSettings(profile.establishmentId),
     getTimetable(profile, range, filters),
     getNotes(profile, actor, range, filters),
     getNames(profile, locale),
+    getMissedLessons(profile.establishmentId, range, filters.classId),
   ]);
   const now = new Date();
   const tracked = iso(settings.trackedFrom);
@@ -277,7 +279,13 @@ export async function getSessions(
     if (note) used.add(note.id);
     // Nothing was expected before the book was started.
     if (!note && o.date < tracked) continue;
-    const state = stateOf(o, note ?? null, now, settings.signatureDelayHours);
+    const state = stateOf(
+      o,
+      note ?? null,
+      now,
+      settings.signatureDelayHours,
+      missed(o)
+    );
     rows.push(
       note
         ? {
@@ -446,21 +454,14 @@ async function formContext(
       (last && !done.has(last.syllabusLessonId)
         ? options.lessons.find((l) => l.id === last.syllabusLessonId)
         : undefined) ?? options.lessons.find((l) => !done.has(l.id));
-    const [called, absent] = await Promise.all([
-      prisma.attendanceRecord.count({
-        where: { classId, date: new Date(slot.date) },
-      }),
-      prisma.attendanceRecord.count({
-        where: { classId, date: new Date(slot.date), present: false },
-      }),
-    ]);
+    const roll = await getRoll(classId, slot);
     return {
       classId,
       subjectId,
       ...slot,
-      enrolledCount,
-      // No roll call that day: unknown, not zero.
-      absentCount: called > 0 ? absent : null,
+      enrolledCount: roll?.enrolled ?? enrolledCount,
+      // No roll call: unknown, not zero.
+      absentCount: roll?.absent ?? null,
       sequenceId:
         sequences.find(
           (s) =>

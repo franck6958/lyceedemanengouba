@@ -26,13 +26,21 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 | Signature | Acte daté, lié au compte connecté. Sa valeur administrative est **À VALIDER**. |
 | Effectif et absents | Copiés dans la séance au moment de la signature, pour rester exacts si la classe change ensuite. |
 
-### Questions posées au départ
+### Décisions prises le 25 décembre 2026
 
-L'extension de l'application est confirmée. Pour les deux autres, le code suit la règle proposée, qui reste **À VALIDER** par l'établissement.
+1. **Technique** : l'application Next.js existante est étendue.
+2. **Correction d'une séance visée** : l'enseignant propose, le censeur accepte. L'ancienne version reste affichée jusqu'à l'accord.
+3. **Absents** : un appel nominatif à chaque cours, fait même quand l'enseignant est absent (voir ci-dessous).
 
-1. **Technique** : confirmez-vous l'extension de l'application Next.js existante ?
-2. **Correction d'une séance visée** : l'enseignant propose, le censeur accepte. L'ancienne version reste affichée jusqu'à l'accord. Est-ce la règle de l'établissement ?
-3. **Absents** : l'appel actuel est fait une fois par jour, pas à chaque cours. Le nombre d'absents est donc prérempli depuis l'appel du jour et l'enseignant le corrige. Est-ce suffisant, ou faut-il un appel nominatif par séance ?
+### L'appel à chaque cours
+
+- Un appel par cours de l'emploi du temps. Deux périodes qui se suivent, même matière et même enseignant, forment un seul cours.
+- L'enseignant fait l'appel. S'il est absent, la surveillance, l'administration ou un autre enseignant de la classe le fait et coche « absent ».
+- Une classe sans emploi du temps ce jour-là garde un seul appel pour la journée.
+- La journée est calculée à partir des cours : absent s'il manque à tous les cours appelés, en retard s'il a manqué le premier ou est arrivé en retard à l'un d'eux. Bulletins, alertes et justifications utilisent cette journée. **À VALIDER** par l'établissement.
+- Les parents sont prévenus au premier appel, puis seulement quand la situation de leur enfant change.
+- Tables : `LessonRollCall` et `LessonAttendance`. L'effectif et les absents d'une nouvelle séance viennent de là ; sans appel par cours ce jour-là, ils viennent de l'appel du jour.
+- Un cours où l'appel note l'enseignant absent est « Non assuré » : ni à remplir, ni en retard. Ses heures restent dues dans le taux d'heures.
 
 ### Questions non bloquantes, avec valeur par défaut
 

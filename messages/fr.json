@@ -369,7 +369,11 @@
       "fee_payment_recorded": "Paiement",
       "fee_due_reminder": "Rappel de paiement",
       "student_alert": "Élève en difficulté",
-      "absence_excuse": "Absence à vérifier"
+      "absence_excuse": "Absence à vérifier",
+      "lesson_returned": "Séance renvoyée",
+      "lesson_correction_accepted": "Correction acceptée",
+      "lesson_correction_refused": "Correction refusée",
+      "lesson_correction": "Correction à examiner"
     }
   },
   "push": {
@@ -768,7 +772,7 @@
   },
   "discipline": {
     "title": "Vie scolaire",
-    "subtitle": "L'appel de chaque classe, jour par jour, et les sanctions.",
+    "subtitle": "L'appel de chaque cours, jour par jour, et les sanctions.",
     "rollCall": "Appel",
     "noClass": "Aucune classe pour l'année scolaire en cours.",
     "noClassTeacher": "Aucune classe ne vous est affectée pour cette année. L'administration peut vous en attribuer une depuis votre fiche du personnel.",
@@ -806,7 +810,8 @@
       "invalid": "L'appel contient une erreur. Rechargez la page.",
       "notAssigned": "Vous n'êtes pas affecté à cette classe.",
       "studentsChanged": "La liste des élèves a changé. Rechargez la page.",
-      "unknown": "L'appel n'a pas pu être enregistré. Veuillez réessayer."
+      "unknown": "L'appel n'a pas pu être enregistré. Veuillez réessayer.",
+      "lessonChanged": "L'emploi du temps ou l'appel de cette journée a changé. Rechargez la page."
     },
     "sanctionPages": "Pages des sanctions",
     "gate": "Scanner au portail",
@@ -838,7 +843,14 @@
         "answered": "Quelqu'un a déjà répondu. Rechargez la page.",
         "invalid": "La réponse n'a pas pu être enregistrée. Réessayez."
       }
-    }
+    },
+    "lessons": "Cours de la journée",
+    "lesson": "Cours",
+    "lessonsCalled": "{taken} / {planned} cours",
+    "teacherAbsent": "{name} est absent(e) : je fais l'appel à sa place",
+    "teacherWasAbsent": "Enseignant absent, appel fait",
+    "missedBefore": "Absent au cours précédent",
+    "parentsNotifiedLesson": "Les parents sont prévenus au premier appel de la journée, puis seulement si la situation de leur enfant change : cours manqué, retard ou retour en classe."
   },
   "holidays": {
     "past": "Terminé",
@@ -1152,7 +1164,9 @@
     "editDetails": "Modifier les informations",
     "editGuardian": "Modifier le parent",
     "guardianUpdated": "Parent mis à jour.",
-    "makePrimary": "En faire le contact principal"
+    "makePrimary": "En faire le contact principal",
+    "missedLessons": "Cours manqués",
+    "missedLessonsHint": "Les jours où l'élève était présent à d'autres cours."
   },
   "staff": {
     "name": "Nom",
@@ -2283,7 +2297,8 @@
       "visaed": "Visé",
       "late": "En retard",
       "todo": "À remplir",
-      "next": "À venir"
+      "next": "À venir",
+      "absent": "Non assuré"
     },
     "kinds": {
       "course": "Cours",

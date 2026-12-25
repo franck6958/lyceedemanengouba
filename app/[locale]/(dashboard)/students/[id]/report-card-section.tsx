@@ -3,10 +3,10 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Download, RefreshCw, TriangleAlert } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
+import { useCouncilDecisions } from "@/components/council-decisions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -18,13 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { REMARK_MAX_LENGTH, type RemarkLang } from "@/lib/council-messages";
-import {
-  contradictions,
-  generateRemark,
-  isGeneratedRemark,
-  unusualPairs,
-  type RemarkResults,
-} from "@/lib/council-remark";
+import type { RemarkResults } from "@/lib/council-remark";
 import {
   CONDUCT_FIELDS,
   COUNCIL_FIELDS,
@@ -93,7 +87,6 @@ export function ReportCardSection({
   canManageCouncil: boolean;
 }) {
   const t = useTranslations("reportCard");
-  const confirm = useConfirm();
   const [termId, setTermId] = useState(terms[0]?.id ?? "");
   // What is typed for a term is kept while looking at another one.
   const [drafts, setDrafts] = useState<Record<string, Form>>({});
@@ -104,94 +97,20 @@ export function ReportCardSection({
       [termId]: change(all[termId] ?? toForm(recordsByTerm[termId])),
     }));
   const [isPending, startTransition] = useTransition();
-  /** Decision that was refused, and those it contradicts. */
-  const [refused, setRefused] = useState<{
-    field: CouncilField;
-    against: CouncilField[];
-  } | null>(null);
-
-  const results = resultsByTerm[termId] ?? NO_RESULTS;
-  const remarkOf = (f: Form) =>
-    generateRemark(results, f.councilHeld ? f.council : null, remarkLang);
-  const names = (fields: CouncilField[]) =>
-    fields.map((f) => t("quoted", { name: t(`fields.${f}`) })).join(", ");
-  const generated = remarkOf(form);
-  const isGenerated = isGeneratedRemark(form.remark, results, remarkLang);
-  const unusual = form.councilHeld ? unusualPairs(form.council) : null;
-
-  /** Applies a change of decisions, and has the remark follow. A text somebody
-   *  wrote is only replaced with their agreement. */
-  const decide = async (change: Pick<Form, "councilHeld" | "council">) => {
-    const next = { ...form, ...change };
-    const remark = remarkOf(next);
-    setForm((f) => ({ ...f, ...change }));
-    if (remark === generated || remark === form.remark) return;
-    const replace =
-      isGenerated ||
-      (remark !== "" &&
-        !form.keepRemark &&
-        (await confirm({
-          title: t("replaceTitle"),
-          description: t("replaceText"),
-          confirmLabel: t("replaceConfirm"),
-          cancelLabel: t("replaceCancel"),
-          icon: RefreshCw,
-        })));
-    setForm((f) =>
-      replace ? { ...f, remark, keepRemark: false } : { ...f, keepRemark: true }
-    );
-  };
-
-  const toggleDecision = async (field: CouncilField, checked: boolean) => {
-    const council = { ...form.council, [field]: checked };
-    setRefused(null);
-    if (checked) {
-      const against =
-        field === "workBlame"
-          ? contradictions(council)
-          : contradictions(council).includes(field)
-            ? (["workBlame"] as CouncilField[])
-            : [];
-      if (against.length > 0) {
-        setRefused({ field, against });
-        return;
-      }
-      const pair = unusualPairs(council);
-      const involved =
-        pair && [...pair.rewards, ...pair.sanctions].includes(field);
-      if (
-        involved &&
-        !(await confirm({
-          title: t("unusualTitle"),
-          description: t("unusualText", {
-            rewards: names(pair.rewards),
-            sanctions: names(pair.sanctions),
-          }),
-          confirmLabel: t("unusualConfirm"),
-          icon: TriangleAlert,
-        }))
-      ) {
-        return;
-      }
-    }
-    await decide({ councilHeld: form.councilHeld, council });
-  };
-
-  const regenerate = async () => {
-    if (
-      !isGenerated &&
-      !(await confirm({
-        title: t("replaceTitle"),
-        description: t("regenerateText"),
-        confirmLabel: t("replaceConfirm"),
-        cancelLabel: t("replaceCancel"),
-        icon: RefreshCw,
-      }))
-    ) {
-      return;
-    }
-    setForm((f) => ({ ...f, remark: generated, keepRemark: false }));
-  };
+  const {
+    isGenerated,
+    canRegenerate,
+    notices,
+    clearRefused,
+    setHeld,
+    toggleDecision,
+    regenerate,
+  } = useCouncilDecisions({
+    form,
+    setForm,
+    results: resultsByTerm[termId] ?? NO_RESULTS,
+    lang: remarkLang,
+  });
 
   if (terms.length === 0) {
     return <PanelEmpty>{t("noTerms")}</PanelEmpty>;
@@ -257,7 +176,7 @@ export function ReportCardSection({
               aria-pressed={term.id === termId}
               onClick={() => {
                 setTermId(term.id);
-                setRefused(null);
+                clearRefused();
               }}
               className={cn(
                 "min-h-10 rounded-full border px-4 text-sm font-semibold transition-colors",
@@ -320,13 +239,7 @@ export function ReportCardSection({
               <Checkbox
                 id="councilHeld"
                 checked={form.councilHeld}
-                onCheckedChange={(checked) => {
-                  setRefused(null);
-                  void decide({
-                    councilHeld: checked === true,
-                    council: form.council,
-                  });
-                }}
+                onCheckedChange={(checked) => void setHeld(checked === true)}
               />
               {t("councilHeld")}
             </Label>
@@ -359,33 +272,7 @@ export function ReportCardSection({
                 </Label>
               ))}
             </div>
-            {refused && (
-              <p
-                role="alert"
-                className="mt-3 flex items-start gap-2.5 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
-              >
-                <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-                {t("refused", {
-                  field: names([refused.field]),
-                  against: names(refused.against),
-                })}
-              </p>
-            )}
-            {unusual && (
-              <p
-                role="status"
-                className="mt-3 flex items-start gap-2.5 rounded-xl bg-warning/10 px-4 py-3 text-sm"
-              >
-                <TriangleAlert
-                  aria-hidden
-                  className="mt-0.5 size-4 shrink-0 text-warning"
-                />
-                {t("unusual", {
-                  rewards: names(unusual.rewards),
-                  sanctions: names(unusual.sanctions),
-                })}
-              </p>
-            )}
+            {notices}
             {isLastTerm && (
               <div className="mt-6 border-t pt-5">
             <div className="flex flex-col gap-1.5">
@@ -432,7 +319,7 @@ export function ReportCardSection({
               type="button"
               variant="outline"
               size="sm"
-              disabled={generated === "" || form.remark === generated}
+              disabled={!canRegenerate}
               onClick={regenerate}
             >
               <RefreshCw className="size-4" />

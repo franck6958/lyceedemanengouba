@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { FileText } from "lucide-react";
+import { FileText, Presentation } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import {
   Card,
   CardContent,
@@ -17,8 +18,11 @@ import { SendReportCardsButton } from "@/components/send-report-cards-button";
  *  tells the parents they are ready. Only render it for someone who passes canPrintClassReportCards. */
 export async function ClassReportCards({
   klass,
+  canDeliberate = false,
 }: {
   klass: { id: string; name: string; schoolYearId: string; sectionId: string };
+  /** Offers the class council, for those who may take its decisions. */
+  canDeliberate?: boolean;
 }) {
   const t = await getTranslations("classReportCards");
   const [locale, terms, sendDates] = await Promise.all([
@@ -58,6 +62,16 @@ export async function ClassReportCards({
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {canDeliberate && (
+                    <Link
+                      href={`/classes/${klass.id}/council?term=${term.id}`}
+                      aria-label={`${t("council")} : ${term.name}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-brand-ink px-4 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:text-[#140f22]"
+                    >
+                      <Presentation aria-hidden className="size-4" />
+                      {t("council")}
+                    </Link>
+                  )}
                   <a
                     href={`/classes/${klass.id}/report-cards?termId=${term.id}`}
                     target="_blank"

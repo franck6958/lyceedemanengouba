@@ -37,6 +37,9 @@ export const remarkSchema = z.object({
   student_id: z.string().min(1),
   term_id: z.string().min(1),
   remark: z.string().trim().max(REMARK_MAX_LENGTH),
+  /** False while a whole class is being decided: its parents are told together,
+   *  once the report cards are sent. */
+  notify_results: z.boolean().optional(),
   /** Conduct figures and council decisions; only sent by those who may set them. */
   details: z
     .object({

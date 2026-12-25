@@ -219,6 +219,9 @@ export async function computeReportCards(
 
     return {
       termName: term.name,
+      /** Place of this term in the year, from 0. */
+      termIndex,
+      isLastTerm,
       sequences: term.sequences.map((s) => ({ id: s.id })),
       /** Sequences are numbered across the year: term 2 starts at SEQ 3. */
       sequenceOffset: terms

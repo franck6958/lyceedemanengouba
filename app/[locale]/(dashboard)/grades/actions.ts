@@ -173,7 +173,13 @@ export async function saveRemark(values: RemarkValues) {
   );
   const parsed = remarkSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
-  const { student_id: studentId, term_id: termId, remark, details } = parsed.data;
+  const {
+    student_id: studentId,
+    term_id: termId,
+    remark,
+    details,
+    notify_results: notifyResults = true,
+  } = parsed.data;
 
   if (details && !COUNCIL_ROLES.includes(profile.role)) {
     return { error: "forbidden" as const };
@@ -321,7 +327,7 @@ export async function saveRemark(values: RemarkValues) {
   // Tell guardians once, when the council's remark is first written: later
   // corrections must not send them the same message again.
   const enrollment =
-    remark && !previous?.remark
+    notifyResults && remark && !previous?.remark
       ? await prisma.enrollment.findUnique({
           where: {
             studentId_schoolYearId: {

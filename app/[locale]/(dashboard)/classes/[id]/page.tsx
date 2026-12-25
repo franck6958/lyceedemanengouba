@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
-import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireRole, COUNCIL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { canPrintClassReportCards } from "@/lib/class-report-cards";
 import { ClassReportCards } from "@/components/class-report-cards";
 import { ClassSubjectsManager } from "./class-subjects-manager";
@@ -119,7 +119,10 @@ export default async function ClassDetailPage({
       </Card>
 
       {canPrintClassReportCards(profile, klass) && (
-        <ClassReportCards klass={klass} />
+        <ClassReportCards
+          klass={klass}
+          canDeliberate={COUNCIL_ROLES.includes(profile.role)}
+        />
       )}
 
       <Card>

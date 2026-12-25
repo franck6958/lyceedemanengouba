@@ -222,6 +222,21 @@
     letter-spacing: -0.02em;
   }
 
+  /* The hand on everything that can be clicked: browsers only show it on links. */
+  :where(
+      button,
+      summary,
+      select,
+      [role="button"],
+      [role="tab"],
+      [role="option"],
+      [role^="menuitem"],
+      input:is([type="checkbox"], [type="radio"], [type="file"])
+    ):not(:disabled, [data-disabled], [aria-disabled="true"]),
+  ::file-selector-button {
+    cursor: pointer;
+  }
+
   ::selection {
     background-color: color-mix(in oklch, var(--primary) 22%, transparent);
   }

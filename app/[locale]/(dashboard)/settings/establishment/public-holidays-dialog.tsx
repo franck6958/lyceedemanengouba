@@ -92,7 +92,7 @@ export function PublicHolidaysDialog({
                   setChecked((all) => ({ ...all, [r.id]: value === true }))
                 }
               />
-              <label htmlFor={r.id} className="min-w-0 flex-1 basis-40 text-sm">
+              <label htmlFor={r.id} className="min-w-0 flex-1 basis-40 cursor-pointer text-sm">
                 <span className="block font-semibold">{r.name}</span>
                 <span className="block text-muted-foreground">
                   {r.estimated

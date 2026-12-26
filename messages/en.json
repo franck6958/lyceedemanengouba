@@ -1674,18 +1674,10 @@
     },
     "facts": {
       "label": "The platform at a glance",
-      "spaces": {
-        "value": "4",
-        "label": "dedicated spaces"
-      },
-      "roles": {
-        "value": "7",
-        "label": "access profiles"
-      },
-      "languages": {
-        "value": "2",
-        "label": "languages: French and English"
-      }
+      "students": "students enrolled this year",
+      "spaces": "dedicated spaces",
+      "roles": "access profiles",
+      "languages": "languages: {languages}"
     },
     "features": {
       "title": "Everything the school needs, in one place",

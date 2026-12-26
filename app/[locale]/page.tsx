@@ -31,10 +31,13 @@ import { SchoolEvening, SchoolLandscape } from "@/components/school-scene";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { chipTone } from "@/lib/chip-tone";
+import { UserRole } from "@/lib/generated/prisma/enums";
 import { PHONE_BUTTON } from "@/lib/phone-button";
 import { guidePicture } from "@/lib/guide";
 import { getPublicContact, type PublicContact } from "@/lib/public-contact";
+import { getPublicStudentCount } from "@/lib/public-student-count";
 import { SCHOOL } from "@/lib/school";
 import { cn } from "@/lib/utils";
 import { PhoneHero } from "./phone-hero";
@@ -61,10 +64,11 @@ const SPACES = [
 
 const POINTS = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
 const QUESTIONS = ["account", "children", "phone", "language"] as const;
+/** Counted from the app itself, so the figures follow it. */
 const FACTS = [
-  { key: "spaces", icon: LayoutDashboard },
-  { key: "roles", icon: Users },
-  { key: "languages", icon: Languages },
+  { key: "spaces", icon: LayoutDashboard, value: SPACES.length },
+  { key: "roles", icon: Users, value: Object.keys(UserRole).length },
+  { key: "languages", icon: Languages, value: routing.locales.length },
 ] as const;
 
 /** On phones a list of cards becomes one card, split by thin lines. */
@@ -98,14 +102,16 @@ function SectionHeading({
 }
 
 /** Counts up to the value; read out as it is. */
-function CountUp({ value }: { value: string }) {
+function CountUp({ value, locale }: { value: number; locale: string }) {
+  // The animated counter cannot group digits: a large number shows at once.
+  if (value >= 1000) return value.toLocaleString(locale);
   return (
     <>
       <span className="sr-only">{value}</span>
       <span
         aria-hidden
         className="scene-count"
-        style={{ "--to": Number(value) } as CSSProperties}
+        style={{ "--to": value } as CSSProperties}
       />
     </>
   );
@@ -344,7 +350,20 @@ export default async function HomePage({
   const t = await getTranslations("landing");
   const tApp = await getTranslations("app");
   const tAuth = await getTranslations("auth");
-  const contact = await getPublicContact();
+  const [contact, students] = await Promise.all([
+    getPublicContact(),
+    getPublicStudentCount(),
+  ]);
+  const facts = [
+    ...(students
+      ? [{ key: "students", icon: GraduationCap, value: students } as const]
+      : []),
+    ...FACTS,
+  ];
+  const names = new Intl.DisplayNames(locale, { type: "language" });
+  const languages = new Intl.ListFormat(locale).format(
+    routing.locales.map((l) => names.of(l) ?? l)
+  );
 
   return (
     <div className="min-h-svh bg-background max-md:pb-20">
@@ -439,20 +458,20 @@ export default async function HomePage({
 
         <section aria-label={t("facts.label")} className="px-5 pt-6 md:hidden">
           <dl className="grid grid-cols-2 gap-3">
-            {FACTS.map(({ key, icon: Icon }, i) => (
+            {facts.map(({ key, icon: Icon, value }, i) => (
               <Reveal
                 key={key}
                 delay={i * 0.12}
                 className={cn(
-                  "relative flex flex-col-reverse justify-end gap-1 rounded-3xl p-4 last:col-span-2",
+                  "relative flex flex-col-reverse justify-end gap-1 rounded-3xl p-4 last:odd:col-span-2",
                   chipTone(i)
                 )}
               >
                 <dt className="text-sm font-medium text-foreground">
-                  {t(`facts.${key}.label`)}
+                  {t(`facts.${key}`, { languages })}
                 </dt>
                 <dd className="text-4xl font-bold tracking-tight text-foreground">
-                  <CountUp value={t(`facts.${key}.value`)} />
+                  <CountUp value={value} locale={locale} />
                   <Icon
                     aria-hidden
                     className="absolute right-4 top-4 size-6"
@@ -466,18 +485,18 @@ export default async function HomePage({
           aria-label={t("facts.label")}
           className="border-y bg-card max-md:hidden"
         >
-          <dl className="mx-auto grid max-w-4xl grid-cols-3 gap-4 px-5 py-10 text-center sm:px-8">
-            {FACTS.map(({ key }, i) => (
+          <dl className="mx-auto flex max-w-5xl justify-around gap-4 px-5 py-10 text-center sm:px-8">
+            {facts.map(({ key, value }, i) => (
               <Reveal
                 key={key}
                 delay={i * 0.12}
                 className="flex flex-col-reverse gap-2"
               >
                 <dt className="text-xs font-medium text-muted-foreground sm:text-sm">
-                  {t(`facts.${key}.label`)}
+                  {t(`facts.${key}`, { languages })}
                 </dt>
                 <dd className="mx-auto w-fit bg-grad-brand bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
-                  <CountUp value={t(`facts.${key}.value`)} />
+                  <CountUp value={value} locale={locale} />
                 </dd>
               </Reveal>
             ))}

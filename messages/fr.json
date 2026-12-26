@@ -1674,18 +1674,10 @@
     },
     "facts": {
       "label": "La plateforme en bref",
-      "spaces": {
-        "value": "4",
-        "label": "espaces dédiés"
-      },
-      "roles": {
-        "value": "7",
-        "label": "profils d'accès"
-      },
-      "languages": {
-        "value": "2",
-        "label": "langues : français et anglais"
-      }
+      "students": "élèves inscrits cette année",
+      "spaces": "espaces dédiés",
+      "roles": "profils d'accès",
+      "languages": "langues : {languages}"
     },
     "features": {
       "title": "Tout ce dont le lycée a besoin, au même endroit",

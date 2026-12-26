@@ -179,7 +179,21 @@ const getNotes = (
     orderBy: [{ date: "asc" }, { startTime: "asc" }],
   });
 
-const timed = (n: FullNote) => ({ ...n, date: iso(n.date) });
+const timed = <T extends { date: Date }>(n: T) => ({ ...n, date: iso(n.date) });
+
+/** Finds what is about a class, subject and day at once: a whole year holds
+ *  thousands of sessions, too many to compare each with each lesson. */
+type Placed = { classId: string; subjectId: string; date: string };
+const placeOf = (x: Placed) => `${x.classId}:${x.subjectId}:${x.date}`;
+function byPlace<T extends Placed>(list: T[]) {
+  const map = new Map<string, T[]>();
+  for (const item of list) {
+    const same = map.get(placeOf(item));
+    if (same) same.push(item);
+    else map.set(placeOf(item), [item]);
+  }
+  return (x: Placed) => map.get(placeOf(x)) ?? [];
+}
 
 function rowOf(n: FullNote, actor: Actor, locale: string): SessionRow {
   const last = n.reviews[0];
@@ -270,12 +284,15 @@ export async function getSessions(
   const now = new Date();
   const tracked = iso(settings.trackedFrom);
   const used = new Set<string>();
+  const byId = new Map(notes.map((n) => [n.id, n]));
+  const notesAt = byPlace(notes.map(timed));
   const rows: SessionRow[] = [];
   for (const o of planned) {
     if (!inScope(actor, o)) continue;
-    const found = notes.filter((n) => covers(timed(n), o));
+    const found = notesAt(o).filter((n) => covers(n, o));
     // Signed first: a stray draft must not hide it.
-    const note = found.find((n) => n.status !== "draft") ?? found[0];
+    const best = found.find((n) => n.status !== "draft") ?? found[0];
+    const note = best && byId.get(best.id);
     if (note && used.has(note.id)) continue;
     if (note) used.add(note.id);
     // Nothing was expected before the book was started.
@@ -1214,9 +1231,11 @@ export async function getVisaQueue(
     taught = new Set(touched.map((t) => `${t.classId}:${t.syllabusLessonId}`));
   }
 
+  const plannedAt = byPlace(planned);
   const rows = notes.map((n): VisaRow => {
     const flags: VisaRow["flags"] = [];
-    const matching = planned.filter((o) => covers(timed(n), o));
+    const at = timed(n);
+    const matching = plannedAt(at).filter((o) => covers(at, o));
     if (matching.length === 0) flags.push({ kind: "offTimetable", detail: "" });
     else {
       const due = matching.reduce(

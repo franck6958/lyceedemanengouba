@@ -35,6 +35,7 @@ export function ClassTimetableManager({
   lessons,
   subjects,
   teachers,
+  rooms,
   holidays,
   canManage,
 }: {
@@ -42,6 +43,8 @@ export function ClassTimetableManager({
   lessons: GridLesson[];
   subjects: Option[];
   teachers: Option[];
+  /** The rooms with a code on the wall, proposed as one types. */
+  rooms: string[];
   holidays: { start: string; end: string }[];
   canManage: boolean;
 }) {
@@ -196,9 +199,15 @@ export function ClassTimetableManager({
                   <Label htmlFor="room">{t("room")}</Label>
                   <Input
                     id="room"
+                    list="rooms"
                     value={room}
                     onChange={(e) => setRoom(e.target.value)}
                   />
+                  <datalist id="rooms">
+                    {rooms.map((name) => (
+                      <option key={name} value={name} />
+                    ))}
+                  </datalist>
                 </div>
               </div>
               <DialogFooter>

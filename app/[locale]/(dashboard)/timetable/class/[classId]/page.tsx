@@ -31,9 +31,14 @@ export default async function ClassTimetablePage({
   });
   if (!cls) notFound();
 
-  const [lessons, holidays] = await Promise.all([
+  const [lessons, holidays, rooms] = await Promise.all([
     getClassLessons(classId, locale),
     getUpcomingHolidays(profile.establishmentId),
+    prisma.room.findMany({
+      where: { establishmentId: profile.establishmentId },
+      select: { name: true },
+      orderBy: { name: "asc" },
+    }),
   ]);
 
   const subjects = cls.classSubjects.map((cs) => ({
@@ -63,6 +68,7 @@ export default async function ClassTimetablePage({
             lessons={lessons}
             subjects={subjects}
             teachers={teachers}
+            rooms={rooms.map((r) => r.name)}
             holidays={holidays}
             canManage={REGISTRAR_ROLES.includes(profile.role)}
           />

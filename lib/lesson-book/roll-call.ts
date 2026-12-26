@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { ABSENT } from "@/lib/teacher-attendance/rules";
 import type { Occurrence } from "./rules";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -32,23 +33,34 @@ export async function getRoll(
   };
 }
 
-/** Tells which lessons were called without their teacher. */
+/** Tells which lessons were not given: called without their teacher, or found
+ *  so by the attendance of teachers. */
 export async function getMissedLessons(
   establishmentId: string,
   range: { from: string; to: string },
   classId?: string
 ) {
-  const calls = await prisma.lessonRollCall.findMany({
-    where: {
-      teacherAbsent: true,
-      date: { gte: new Date(range.from), lte: new Date(range.to) },
-      class: { establishmentId },
-      ...(classId ? { classId } : {}),
-    },
-    select: { classId: true, date: true, startTime: true, teacherId: true },
-  });
+  const where = {
+    date: { gte: new Date(range.from), lte: new Date(range.to) },
+    class: { establishmentId },
+    ...(classId ? { classId } : {}),
+  };
+  const [calls, sessions] = await Promise.all([
+    prisma.lessonRollCall.findMany({
+      where: { ...where, teacherAbsent: true },
+      select: { classId: true, date: true, startTime: true, teacherId: true },
+    }),
+    prisma.teacherSession.findMany({
+      where: { ...where, status: { in: ABSENT } },
+      select: { classId: true, date: true, startTime: true, staffId: true },
+    }),
+  ]);
+  const missed = [
+    ...calls,
+    ...sessions.map(({ staffId, ...s }) => ({ ...s, teacherId: staffId })),
+  ];
   return (o: Occurrence) =>
-    calls.some(
+    missed.some(
       (c) =>
         c.classId === o.classId &&
         iso(c.date) === o.date &&

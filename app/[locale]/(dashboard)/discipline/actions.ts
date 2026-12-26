@@ -9,6 +9,8 @@ import { requireActionProfile } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import { shouldTellParents, summarizeDay } from "@/lib/day-attendance";
 import { refreshAbsenceAlerts } from "@/lib/student-alerts";
+import { deliver } from "@/lib/teacher-attendance/outbox";
+import { reportFromRollCall } from "@/lib/teacher-attendance/service";
 import {
   findRollCallClass,
   getDayLessons,
@@ -424,6 +426,21 @@ export async function saveAbsences(values: AbsencesBatchValues) {
   });
 
   after(() => refreshAbsenceAlerts(classId));
+  if (lesson?.teacher && parsed.data.teacher_absent) {
+    const ref = {
+      staffId: lesson.teacher.id,
+      classId,
+      date: dateText,
+      startTime: lesson.startTime,
+    };
+    after(async () => {
+      try {
+        await deliver(await reportFromRollCall(profile, ref));
+      } catch (error) {
+        console.error("teacher_absence_report_failed", error);
+      }
+    });
+  }
   // Push, e-mail and SMS go out once the teacher has their answer. A plain
   // "present" only uses push: one e-mail or SMS per pupil per day would be
   // costly and would exhaust the quotas absences depend on.

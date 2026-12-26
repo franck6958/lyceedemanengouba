@@ -16,7 +16,9 @@ import {
   Megaphone,
   Trophy,
   MessageCircle,
+  UserCheck,
   UserPlus,
+  UserX,
   Volume2,
   VolumeX,
   Wallet,
@@ -55,7 +57,7 @@ const HIDDEN_POLL_MS = 60_000;
 const LATE_MS = 2 * 60_000;
 
 /** Pages made of what the bell announces. */
-const LIVE_PAGES = ["/dashboard", "/lesson-book", "/me/attendance", "/messages", "/me/notifications"];
+const LIVE_PAGES = ["/dashboard", "/lesson-book", "/me/attendance", "/messages", "/me/notifications", "/teacher-attendance"];
 
 const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   message: { icon: MessageCircle, tone: "chip-aqua" },
@@ -76,6 +78,18 @@ const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   honour_roll: { icon: Trophy, tone: "bg-gold/10 text-gold" },
   fee_payment_recorded: { icon: Wallet, tone: "chip-mint" },
   fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
+  teacher_absence_alert: {
+    icon: UserX,
+    tone: "bg-destructive/10 text-destructive",
+  },
+  teacher_absence_notice: {
+    icon: UserX,
+    tone: "bg-destructive/10 text-destructive",
+  },
+  teacher_absence_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
+  teacher_absence_update: { icon: UserCheck, tone: "chip-aqua" },
+  teacher_excuse_received: { icon: FileCheck, tone: "chip-aqua" },
+  teacher_excuse_answered: { icon: FileCheck, tone: "chip-mint" },
 };
 
 /** Everyone's bell: what is new for them, with a sound at each arrival. */

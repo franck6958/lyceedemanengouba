@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getPendingExcuses } from "@/lib/absence-excuses";
 import {
   ADMIN_ROLES,
+  INTERNAL_ROLES,
   COUNCIL_ROLES,
   type SessionProfile,
 } from "@/lib/auth/session";
@@ -40,6 +41,7 @@ export async function getFeed(profile: SessionProfile): Promise<Feed> {
     profile.role === "enseignant" ? answeredFeed(profile, seenAt) : NONE,
     profile.role === "censeur" ? correctionFeed(profile, seenAt) : NONE,
     COUNCIL_ROLES.includes(profile.role) ? excuseFeed(profile, seenAt) : NONE,
+    INTERNAL_ROLES.includes(profile.role) ? staffFeed(profile, seenAt) : NONE,
     profile.role === "parent" ? familyFeed(profile) : NONE,
     profile.role === "eleve" ? resultFeed(profile, seenAt) : NONE,
   ]);
@@ -330,6 +332,39 @@ async function correctionFeed(
       at: c.createdAt.toISOString(),
       href: "/lesson-book/visas",
       unread: c.createdAt > seenAt,
+    })),
+  };
+}
+
+/** Attendance of teachers: written to each account by name. */
+async function staffFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> {
+  const where = { userId: profile.id, channel: "app" as const };
+  const [unread, rows] = await Promise.all([
+    prisma.notification.count({ where: { ...where, createdAt: { gt: seenAt } } }),
+    prisma.notification.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: MAX_ITEMS,
+      select: {
+        id: true,
+        event: true,
+        subject: true,
+        body: true,
+        href: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+  return {
+    unread,
+    items: rows.map((n) => ({
+      key: `notification:${n.id}`,
+      kind: n.event,
+      title: n.subject ?? "",
+      text: n.body.split("\n\n")[0].slice(0, 3 * EXCERPT),
+      at: n.createdAt.toISOString(),
+      href: n.href ?? "/dashboard",
+      unread: n.createdAt > seenAt,
     })),
   };
 }

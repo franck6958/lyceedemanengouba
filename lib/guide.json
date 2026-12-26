@@ -1,0 +1,146 @@
+{
+  "fr": {
+    "pages": 99,
+    "bytes": 9202868,
+    "chapters": [
+      {
+        "title": "Prise en main",
+        "text": "Entrer dans l'application, s'y repérer, protéger son compte.",
+        "page": 8
+      },
+      {
+        "title": "Préparer le lycée",
+        "text": "Installer les années, les classes, le personnel, les élèves et les cours.",
+        "page": 16
+      },
+      {
+        "title": "La journée au lycée",
+        "text": "Entrée, appel, absences, cahier de textes, calendrier et messages.",
+        "page": 29
+      },
+      {
+        "title": "La présence des enseignants",
+        "text": "Pointage par code QR, alertes, justificatifs, rapports et réglages.",
+        "page": 51
+      },
+      {
+        "title": "Notes et résultats",
+        "text": "De la saisie des notes au bulletin et au tableau d'honneur.",
+        "page": 60
+      },
+      {
+        "title": "Gestion du lycée",
+        "text": "Frais, cartes, statistiques, comptes et nouvelle année.",
+        "page": 68
+      },
+      {
+        "title": "La version mobile",
+        "text": "Le lycée sur le téléphone des parents, des élèves et du personnel.",
+        "page": 81
+      },
+      {
+        "title": "Sécurité et repères",
+        "text": "Protection des données, avantages et aide-mémoire par rôle.",
+        "page": 92
+      }
+    ],
+    "previews": [
+      {
+        "page": 11,
+        "title": "Se repérer dans l'application"
+      },
+      {
+        "page": 33,
+        "title": "Faire l'appel"
+      },
+      {
+        "page": 54,
+        "title": "Le tableau du jour"
+      },
+      {
+        "page": 62,
+        "title": "Saisir les notes"
+      },
+      {
+        "page": 65,
+        "title": "Le bulletin officiel"
+      },
+      {
+        "page": 83,
+        "title": "Parent : l'accueil"
+      }
+    ]
+  },
+  "en": {
+    "pages": 99,
+    "bytes": 8912370,
+    "chapters": [
+      {
+        "title": "Getting started",
+        "text": "Enter the app, find your way around, protect your account.",
+        "page": 8
+      },
+      {
+        "title": "Setting up the school",
+        "text": "Set up the years, classes, staff, students and lessons.",
+        "page": 16
+      },
+      {
+        "title": "The school day",
+        "text": "Gate, roll call, absences, lesson book, calendar and messages.",
+        "page": 29
+      },
+      {
+        "title": "Teacher attendance",
+        "text": "QR code check-in, alerts, explanations, reports and settings.",
+        "page": 51
+      },
+      {
+        "title": "Grades and results",
+        "text": "From entering grades to the report card and the honour roll.",
+        "page": 60
+      },
+      {
+        "title": "Running the school",
+        "text": "Fees, ID cards, statistics, accounts and the new year.",
+        "page": 68
+      },
+      {
+        "title": "The mobile version",
+        "text": "The school on the phones of parents, students and staff.",
+        "page": 81
+      },
+      {
+        "title": "Security and reminders",
+        "text": "Data protection, benefits and reminders for each role.",
+        "page": 92
+      }
+    ],
+    "previews": [
+      {
+        "page": 11,
+        "title": "Find your way around"
+      },
+      {
+        "page": 33,
+        "title": "Take the roll call"
+      },
+      {
+        "page": 54,
+        "title": "Today's board"
+      },
+      {
+        "page": 62,
+        "title": "Enter grades"
+      },
+      {
+        "page": 65,
+        "title": "The official report card"
+      },
+      {
+        "page": 83,
+        "title": "Parent: the home page"
+      }
+    ]
+  }
+}

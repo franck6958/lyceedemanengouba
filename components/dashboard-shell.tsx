@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { BookOpenText, Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
@@ -212,6 +212,21 @@ function NavList({
   );
 }
 
+/** Opens apart, so that the page being filled in stays where it is. */
+function GuideLink() {
+  const t = useTranslations("guide");
+  return (
+    <Link
+      href="/guide"
+      target="_blank"
+      className="flex min-h-11 items-center gap-3 rounded-2xl border px-3 py-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-brand-soft hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      <BookOpenText aria-hidden className="mx-1.5 size-[1.1rem] shrink-0 text-primary" />
+      <span className="truncate">{t("link")}</span>
+    </Link>
+  );
+}
+
 export function DashboardShell({
   brand,
   user,
@@ -256,6 +271,7 @@ export function DashboardShell({
         <div className="-mr-1 flex-1 overflow-y-auto pr-1">
           <NavList items={items} pathname={pathname} />
         </div>
+        <GuideLink />
       </aside>
 
       {/* Mobile drawer */}
@@ -286,6 +302,7 @@ export function DashboardShell({
                 onNavigate={closeDrawer}
               />
             </div>
+            <GuideLink />
             <div className="sm:hidden">
               <LocaleSwitcher />
             </div>

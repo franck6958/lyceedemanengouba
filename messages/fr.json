@@ -1632,6 +1632,7 @@
     "nav": {
       "features": "Fonctionnalités",
       "spaces": "Espaces",
+      "guide": "Guide",
       "faq": "Questions fréquentes",
       "contact": "Contact"
     },
@@ -1802,6 +1803,11 @@
       "help": "Aide",
       "contact": "Contact",
       "text": "Notes, bulletins, emplois du temps, absences et frais de scolarité."
+    },
+    "guide": {
+      "title": "Le guide, page par page",
+      "text": "Une présentation complète et un mode d'emploi illustré, à lire en ligne ou à télécharger en français et en anglais.",
+      "cta": "Voir et télécharger le guide"
     }
   },
   "reportCard": {
@@ -3158,6 +3164,38 @@
       "title": "Pointage des enseignants",
       "how": "Scannez ce code au début de votre cours avec l'application du lycée.",
       "note": "Le pointage n'est accepté que dans l'enceinte du lycée."
+    }
+  },
+  "guide": {
+    "title": "Guide de présentation et d'utilisation",
+    "text": "Tout le lycée en ligne, expliqué pas à pas avec de vrais écrans : une action par page, pour les familles, les enseignants et l'administration.",
+    "space": "Accéder à mon espace",
+    "back": "Retour à l'accueil",
+    "details": "PDF · {pages} pages · {size} Mo",
+    "cover": "Ouvrir le guide : page de couverture",
+    "contents": "Au sommaire",
+    "contentsText": "Touchez un chapitre pour l'ouvrir à la bonne page.",
+    "inside": "Un aperçu des pages",
+    "insideText": "Les écrans sont ceux de l'application, avec des personnes fictives.",
+    "page": "p. {page}",
+    "link": "Guide d'utilisation",
+    "files": {
+      "fr": {
+        "title": "Guide en français",
+        "button": "Télécharger",
+        "read": "Lire",
+        "name": "LYMANKONG - Guide d'utilisation.pdf",
+        "download": "Télécharger le guide en français",
+        "open": "Lire le guide en français dans un nouvel onglet"
+      },
+      "en": {
+        "title": "Guide in English",
+        "button": "Download",
+        "read": "Read",
+        "name": "LYMANKONG - User guide.pdf",
+        "download": "Download the guide in English",
+        "open": "Read the guide in English in a new tab"
+      }
     }
   }
 }

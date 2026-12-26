@@ -9,7 +9,7 @@ const handleI18nRouting = createMiddleware(routing);
 
 /** "/c/" and "/v/" are what the QR codes of school cards and of official
  *  documents open: their addresses are signed. */
-const PUBLIC_PATH_PREFIXES = ["/login", "/c/", "/v/"];
+const PUBLIC_PATH_PREFIXES = ["/login", "/guide", "/c/", "/v/"];
 
 function localeAndPath(pathname: string) {
   const match = pathname.match(/^\/(fr|en)(\/.*)?$/);

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
@@ -32,13 +33,14 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
 import { PHONE_BUTTON } from "@/lib/phone-button";
+import { guidePicture } from "@/lib/guide";
 import { getPublicContact, type PublicContact } from "@/lib/public-contact";
 import { SCHOOL } from "@/lib/school";
 import { cn } from "@/lib/utils";
 import { PhoneHero } from "./phone-hero";
 import { PhoneNav } from "./phone-nav";
 
-const SECTIONS = ["features", "spaces", "faq", "contact"] as const;
+const SECTIONS = ["features", "spaces", "guide", "faq", "contact"] as const;
 
 const FEATURES = [
   { key: "cards", icon: IdCard },
@@ -364,13 +366,13 @@ export default async function HomePage({
           </Link>
           <nav
             aria-label={t("navLabel")}
-            className="ml-6 hidden items-center gap-1 lg:flex"
+            className="hidden items-center lg:flex xl:ml-6 xl:gap-1"
           >
             {SECTIONS.map((id) => (
               <a
                 key={id}
                 href={`#${id}`}
-                className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand-ink"
+                className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors xl:px-4 hover:bg-brand-soft hover:text-brand-ink"
               >
                 {t(`nav.${id}`)}
               </a>
@@ -598,6 +600,40 @@ export default async function HomePage({
               ))}
             </div>
           </div>
+        </section>
+
+        <section
+          id="guide"
+          className="mx-auto max-w-7xl scroll-mt-16 px-5 pt-20 max-md:scroll-mt-0 max-md:pt-12 sm:px-8 lg:pt-28"
+        >
+          <Reveal className="grid items-center gap-8 rounded-[2rem] bg-brand-soft p-10 max-md:gap-5 max-md:rounded-3xl max-md:p-4 md:grid-cols-2 lg:gap-14 lg:p-14">
+            <Image
+              src={guidePicture(locale, 1)}
+              alt=""
+              width={1200}
+              height={675}
+              unoptimized
+              className="h-auto w-full rounded-2xl shadow-lg"
+            />
+            <div className="max-md:px-1 max-md:pb-1">
+              <h2 className="text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-balance max-md:text-2xl">
+                {t("guide.title")}
+              </h2>
+              <p className="mt-3 leading-relaxed text-muted-foreground max-md:mt-2">
+                {t("guide.text")}
+              </p>
+              <Button
+                asChild
+                size="lg"
+                className={cn(PHONE_BUTTON, "mt-6 max-md:mt-5 max-md:w-full md:h-12")}
+              >
+                <Link href="/guide">
+                  <BookOpen />
+                  {t("guide.cta")}
+                </Link>
+              </Button>
+            </div>
+          </Reveal>
         </section>
 
         <section

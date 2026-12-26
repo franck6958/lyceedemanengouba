@@ -1632,6 +1632,7 @@
     "nav": {
       "features": "Features",
       "spaces": "Spaces",
+      "guide": "Guide",
       "faq": "FAQ",
       "contact": "Contact"
     },
@@ -1802,6 +1803,11 @@
       "help": "Help",
       "contact": "Contact",
       "text": "Grades, report cards, timetables, absences and school fees."
+    },
+    "guide": {
+      "title": "The guide, page by page",
+      "text": "A full presentation and an illustrated manual, to read online or download in French and in English.",
+      "cta": "View and download the guide"
     }
   },
   "reportCard": {
@@ -3158,6 +3164,38 @@
       "title": "Teacher check-in",
       "how": "Scan this code at the start of your lesson with the school's application.",
       "note": "Check-in is only accepted within the school grounds."
+    }
+  },
+  "guide": {
+    "title": "Presentation and user guide",
+    "text": "The whole school online, explained step by step with real screens: one action per page, for families, teachers and the administration.",
+    "space": "Go to my space",
+    "back": "Back to home",
+    "details": "PDF · {pages} pages · {size} MB",
+    "cover": "Open the guide: cover page",
+    "contents": "What is inside",
+    "contentsText": "Tap a chapter to open it at the right page.",
+    "inside": "A look at the pages",
+    "insideText": "The screens are those of the application, with fictional people.",
+    "page": "p. {page}",
+    "link": "User guide",
+    "files": {
+      "fr": {
+        "title": "Guide en français",
+        "button": "Télécharger",
+        "read": "Lire",
+        "name": "LYMANKONG - Guide d'utilisation.pdf",
+        "download": "Télécharger le guide en français",
+        "open": "Lire le guide en français dans un nouvel onglet"
+      },
+      "en": {
+        "title": "Guide in English",
+        "button": "Download",
+        "read": "Read",
+        "name": "LYMANKONG - User guide.pdf",
+        "download": "Download the guide in English",
+        "open": "Read the guide in English in a new tab"
+      }
     }
   }
 }

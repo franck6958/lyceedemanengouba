@@ -397,11 +397,7 @@ export default async function HomePage({
           <div aria-hidden className="bg-landing-grid absolute inset-0" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pb-10 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-3">
             <div className="animate-in-up">
-              <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3.5 py-1.5 text-xs font-semibold text-brand-ink">
-                <span aria-hidden className="size-2 rounded-full bg-(--mint)" />
-                {tApp("tagline")}
-              </span>
-              <h1 className="mt-6 text-[2.5rem] font-bold leading-[1.05] tracking-[-0.035em] text-balance sm:text-[3.5rem]">
+              <h1 className="text-[2.5rem] font-bold leading-[1.05] tracking-[-0.035em] text-balance sm:text-[3.5rem]">
                 {t("hero.title")}{" "}
                 <span className="bg-grad-tri bg-clip-text text-transparent">
                   {t("hero.highlight")}

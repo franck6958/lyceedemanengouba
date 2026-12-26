@@ -11,6 +11,15 @@ import {
   type StaffAssignmentValues,
 } from "@/lib/validation/staff";
 
+const staffData = (v: StaffValues) => ({
+  firstName: v.first_name,
+  lastName: v.last_name,
+  phone: v.phone || null,
+  email: v.email || null,
+  position: v.position,
+  civility: v.civility || null,
+});
+
 export async function createStaff(values: StaffValues) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = staffSchema.safeParse(values);
@@ -19,15 +28,27 @@ export async function createStaff(values: StaffValues) {
   const staff = await prisma.staff.create({
     data: {
       establishmentId: profile.establishmentId,
-      firstName: parsed.data.first_name,
-      lastName: parsed.data.last_name,
-      phone: parsed.data.phone || null,
-      email: parsed.data.email || null,
-      position: parsed.data.position,
+      ...staffData(parsed.data),
     },
   });
 
   await logAudit(profile, "create", "staff", staff.id);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function updateStaff(id: string, values: StaffValues) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = staffSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+
+  const { count } = await prisma.staff.updateMany({
+    where: { id: String(id), establishmentId: profile.establishmentId },
+    data: staffData(parsed.data),
+  });
+  if (count === 0) return { error: "invalid" as const };
+
+  await logAudit(profile, "update", "staff", id);
   revalidatePath("/", "layout");
   return { success: true as const };
 }

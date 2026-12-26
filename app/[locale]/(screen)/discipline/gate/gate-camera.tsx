@@ -23,15 +23,25 @@ function problemOf(error: unknown): Problem {
 
 export function GateCamera({
   className,
+  intro,
+  aim,
+  autoStart = false,
   onRead,
 }: {
   className?: string;
+  /** What to show the camera, when it is not a school card. */
+  intro?: string;
+  aim?: string;
+  /** Asks for the camera at once: the page is only there for it. */
+  autoStart?: boolean;
   /** Called again and again while a code stays in front of the camera. */
   onRead: (text: string) => void;
 }) {
   const t = useTranslations("gate");
   const video = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<"off" | "starting" | "on">("off");
+  const [state, setState] = useState<"off" | "starting" | "on">(
+    autoStart ? "starting" : "off"
+  );
   const [problem, setProblem] = useState<Problem | null>(null);
   const [track, setTrack] = useState<MediaStreamTrack | null>(null);
   const [torch, setTorch] = useState(false);
@@ -158,7 +168,7 @@ export function GateCamera({
             <span className="gate-beam absolute inset-x-4 top-1/2 h-0.5 rounded-full bg-[#2dd4bf]" />
           </div>
           <p className="absolute bottom-3 rounded-full bg-black/60 px-4 py-1.5 text-sm font-semibold">
-            {t("aim")}
+            {aim ?? t("aim")}
           </p>
           {hasTorch && (
             <button
@@ -184,7 +194,7 @@ export function GateCamera({
             <Camera aria-hidden className="size-10" />
           )}
           <p role={problem ? "alert" : undefined} className="text-sm">
-            {t(problem ? `camera.${problem}` : "intro")}
+            {problem ? t(`camera.${problem}`) : (intro ?? t("intro"))}
           </p>
           <Button
             size="lg"

@@ -46,3 +46,7 @@ export async function sendSms({
     return { ok: false, error: error instanceof Error ? error.message : "unknown" };
   }
 }
+
+export function smsEnabled(): boolean {
+  return Boolean(process.env.SMS_GATEWAY_URL && process.env.SMS_GATEWAY_API_KEY);
+}

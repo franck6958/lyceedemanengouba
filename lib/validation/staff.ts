@@ -6,6 +6,8 @@ export const staffSchema = z.object({
   phone: z.string().optional(),
   email: z.union([z.email(), z.literal("")]).optional(),
   position: z.string().min(1),
+  /** How the school writes to them. */
+  civility: z.enum(["M.", "Mme", ""]).optional(),
 });
 export type StaffValues = z.infer<typeof staffSchema>;
 

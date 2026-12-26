@@ -64,6 +64,15 @@ enum NotificationEvent {
   fee_payment_recorded
   fee_due_reminder
   announcement_published
+  /// A teacher did not show up: for the administration and the discipline office.
+  teacher_absence_alert
+  /// Written to the teacher in the name of the administration.
+  teacher_absence_notice
+  teacher_absence_reminder
+  /// A status was corrected, or a deadline has passed.
+  teacher_absence_update
+  teacher_excuse_received
+  teacher_excuse_answered
 }
 
 // ---------------------------------------------------------------------------
@@ -112,6 +121,11 @@ model Establishment {
   pastLessons      PastLesson[]
   syllabuses       Syllabus[]
   lessonBook       LessonBookSettings?
+  rooms            Room[]
+  lessonChanges    LessonChange[]
+  teacherSessions  TeacherSession[]
+  teacherExcuses   TeacherExcuse[]
+  teacherPresence  TeacherAttendanceSettings?
 }
 
 model SchoolYear {
@@ -226,6 +240,8 @@ model Class {
   honours          HonourCertificate[]
   pastLessons      PastLesson[]
   progression      ProgressionItem[]
+  lessonChanges    LessonChange[]
+  teacherSessions  TeacherSession[]
 
   @@unique([schoolYearId, sectionId, name])
 }
@@ -251,6 +267,8 @@ model Subject {
   pastLessons      PastLesson[]
   syllabuses       Syllabus[]
   leads            SubjectLead[]
+  lessonChanges    LessonChange[]
+  teacherSessions  TeacherSession[]
 
   @@unique([sectionId, nameFr])
 }
@@ -361,6 +379,8 @@ model Staff {
   phone           String?
   email           String?
   position        String
+  /// "M." or "Mme", for letters; null = not known.
+  civility        String?
   photoUrl        String?
   createdAt       DateTime      @default(now())
 
@@ -380,6 +400,11 @@ model Staff {
   lessonNotes            LessonNote[]
   pastLessons            PastLesson[]
   leads                  SubjectLead[]
+  lessonChanges          LessonChange[]
+  sessions               TeacherSession[]
+  checkIns               TeacherCheckIn[]
+  devices                TeacherDevice[]
+  excuses                TeacherExcuse[]
 }
 
 model StaffAssignment {
@@ -436,6 +461,7 @@ model User {
   lessonRevisions      LessonRevision[]
   correctionsAsked     LessonCorrection[]  @relation("CorrectionAuthor")
   correctionsDecided   LessonCorrection[]  @relation("CorrectionDecider")
+  notifications        Notification[]
 }
 
 /// One "forgotten password" request: a 6-digit code sent by e-mail, then a
@@ -1185,6 +1211,13 @@ model Notification {
   guardian        Guardian?           @relation(fields: [guardianId], references: [id], onDelete: SetNull)
   studentId       String?
   student         Student?            @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  /// Member of staff it is for, and the page it opens.
+  userId          String?
+  user            User?               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  href            String?
+  /// Lesson it is about.
+  sessionId       String?
+  session         TeacherSession?     @relation(fields: [sessionId], references: [id], onDelete: SetNull)
   subject         String?
   body            String
   status          NotificationStatus  @default(pending)
@@ -1195,6 +1228,8 @@ model Notification {
 
   @@index([establishmentId])
   @@index([guardianId, channel, createdAt])
+  @@index([userId, createdAt])
+  @@index([sessionId])
   @@index([status])
   @@index([createdAt])
 }
@@ -1370,4 +1405,210 @@ model HonourCertificate {
 
   @@unique([studentId, termId])
   @@index([classId, termId])
+}
+
+// ---------------------------------------------------------------------------
+// Présence des enseignants
+// ---------------------------------------------------------------------------
+
+/// A place with its QR code on the wall. Lessons name it as text (Lesson.room).
+model Room {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  name            String
+  /// Signed in the code: raising it makes the printed one worthless.
+  codeVersion     Int           @default(1)
+  createdAt       DateTime      @default(now())
+
+  checkIns TeacherCheckIn[]
+
+  @@unique([establishmentId, name])
+}
+
+/// A lesson that will not be given on a day, or will be at another time.
+model LessonChange {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  classId         String
+  class           Class         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId       String
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  staffId         String
+  staff           Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  date            DateTime      @db.Date
+  startTime       String
+  endTime         String
+  /// Null when it is cancelled. The three go together.
+  newDate         DateTime?     @db.Date
+  newStartTime    String?
+  newEndTime      String?
+  newRoom         String?
+  reason          String?
+  createdById     String?
+  createdAt       DateTime      @default(now())
+
+  @@unique([classId, date, startTime])
+  @@index([establishmentId, newDate])
+}
+
+enum TeacherSessionStatus {
+  present
+  late
+  to_confirm
+  awaiting
+  under_review
+  justified
+  unjustified
+  cancelled
+}
+
+/// One lesson of a teacher on a day, once it has been checked in or missed.
+/// Lessons still to come have no row.
+model TeacherSession {
+  id              String               @id @default(cuid())
+  establishmentId String
+  establishment   Establishment        @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  staffId         String
+  staff           Staff                @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  classId         String
+  class           Class                @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId       String
+  subject         Subject              @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  /// Copied from the timetable, which may change during the year.
+  room            String?
+  date            DateTime             @db.Date
+  startTime       String
+  endTime         String
+  status          TeacherSessionStatus
+  lateMinutes     Int?
+  alertedAt       DateTime?
+  /// When the absence was established, by whom; without anyone, by the delay.
+  confirmedAt     DateTime?
+  confirmedById   String?
+  /// Written to the teacher; then when to remind them, and until when.
+  messageAt       DateTime?
+  remindAt        DateTime?
+  remindedAt      DateTime?
+  dueAt           DateTime?
+  /// Why someone corrected it.
+  note            String?
+  excuseId        String?
+  excuse          TeacherExcuse?       @relation(fields: [excuseId], references: [id], onDelete: SetNull)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  checkIns      TeacherCheckIn[]
+  notifications Notification[]
+
+  @@unique([staffId, classId, date, startTime])
+  @@index([establishmentId, date])
+  @@index([establishmentId, status])
+  @@index([excuseId])
+}
+
+/// A scan of the code of a room, or a presence noted by the discipline office.
+model TeacherCheckIn {
+  /// Given by the device, so that sending twice counts once.
+  id         String          @id
+  staffId    String
+  staff      Staff           @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  sessionId  String?
+  session    TeacherSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  roomId     String?
+  room       Room?           @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  /// When it was scanned, the device's clock being set right.
+  at         DateTime
+  receivedAt DateTime        @default(now())
+  offline    Boolean         @default(false)
+  /// From the school, in metres. The place itself is not kept.
+  distance   Int?
+  accuracy   Int?
+  /// What deserves a look: see DOUBTS.
+  doubts     String[]        @default([])
+  /// Refused scans are kept for the record, and count for nothing.
+  accepted   Boolean         @default(true)
+  deviceId   String?
+  device     TeacherDevice?  @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  /// Someone noted it for the teacher.
+  byUserId   String?
+  checkedAt  DateTime?
+
+  @@index([staffId, at])
+  @@index([sessionId])
+}
+
+/// A phone used to check in. The first one is trusted, the next ones once
+/// somebody has checked.
+model TeacherDevice {
+  id        String    @id @default(cuid())
+  staffId   String
+  staff     Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  keyHash   String
+  trustedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  checkIns TeacherCheckIn[]
+
+  @@unique([staffId, keyHash])
+  @@index([keyHash])
+}
+
+/// What a teacher gives for lessons missed (its sessions), or to be missed (a
+/// period announced beforehand).
+model TeacherExcuse {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  staffId         String
+  staff           Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  /// Both set when it was announced.
+  startsAt        DateTime?
+  endsAt          DateTime?
+  reason          String
+  comment         String?
+  proof           Bytes?
+  /// image/jpeg or application/pdf
+  proofType       String?
+  status          ExcuseStatus  @default(pending)
+  reply           String?
+  answeredById    String?
+  answeredAt      DateTime?
+  createdAt       DateTime      @default(now())
+
+  sessions TeacherSession[]
+
+  @@index([establishmentId, status])
+  @@index([staffId])
+}
+
+/// off: nothing happens. trial: absences are recorded and the school alerted,
+/// but nothing is written to teachers. live: everything.
+enum TeacherAttendanceMode {
+  off
+  trial
+  live
+}
+
+model TeacherAttendanceSettings {
+  establishmentId    String                @id
+  establishment      Establishment         @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  mode               TeacherAttendanceMode @default(off)
+  /// Lessons that started before are not looked at.
+  since              DateTime              @default(now())
+  /// Staff to follow, to try it with a few; empty = every teacher.
+  followedIds        String[]              @default([])
+  /// Minutes before a lesson when its code may be scanned.
+  earlyMinutes       Int                   @default(10)
+  /// Later than this is "late".
+  lateMinutes        Int                   @default(5)
+  alertMinutes       Int                   @default(15)
+  autoConfirmMinutes Int                   @default(10)
+  reminderHours      Int                   @default(24)
+  justifyHours       Int                   @default(48)
+  latitude           Float?
+  longitude          Float?
+  radius             Int                   @default(200)
+  lastRunAt          DateTime?
 }

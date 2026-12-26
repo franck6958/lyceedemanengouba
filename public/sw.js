@@ -1,11 +1,15 @@
 // LYMANKONG service worker — offline shell + static asset caching.
 // Deliberately does NOT cache authenticated pages/data (they must stay fresh);
 // it only provides an offline fallback for navigations and caches static assets.
-const CACHE = "lymankong-v9";
+const CACHE = "lymankong-v10";
 // Page to write the lesson book without network, put here by the app itself
 // (lib/lesson-book/device.ts). It holds no personal data.
 const LESSON_CACHE = "lymankong-lesson-book";
 const LESSON_PAGE = /^\/(fr|en)\/(lesson-book|offline\/lesson-book)(\/|$)/;
+// Page to check in at a lesson without network, kept the same way
+// (lib/teacher-attendance/device.ts).
+const CHECK_IN_CACHE = "lymankong-check-in";
+const CHECK_IN_PAGE = /^\/(fr|en)\/(teacher-attendance|offline)\/check-in$/;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/tile-192.png?v=3", "/icons/tile-512.png?v=3", "/logo-lycee.png"];
 
@@ -23,7 +27,7 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE && k !== LESSON_CACHE).map((k) => caches.delete(k)))
+        Promise.all(keys.filter((k) => k !== CACHE && k !== LESSON_CACHE && k !== CHECK_IN_CACHE).map((k) => caches.delete(k)))
       )
       .then(() => self.clients.claim())
   );
@@ -84,7 +88,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request).catch(async () => {
         const lesson = url.pathname.match(LESSON_PAGE);
-        const page = lesson && `/${lesson[1]}/offline/lesson-book`;
+        const checkIn = url.pathname.match(CHECK_IN_PAGE);
+        const page = lesson
+          ? `/${lesson[1]}/offline/lesson-book`
+          : checkIn && `/${checkIn[1]}/offline/check-in`;
         const cached = page && (await caches.match(page));
         if (!cached) return caches.match(OFFLINE_URL);
         // Its own address: the page then starts as it was built.

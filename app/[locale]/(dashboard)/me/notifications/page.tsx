@@ -27,7 +27,8 @@ type Item = Awaited<ReturnType<typeof getInbox>>[number];
 const TIME_ZONE = "Africa/Douala";
 const DAY_MS = 86_400_000;
 
-const LOOKS: Record<Item["event"], { icon: LucideIcon; tone: string }> = {
+/** What parents receive; the rest is for the staff. */
+const LOOKS: Partial<Record<Item["event"], { icon: LucideIcon; tone: string }>> = {
   absence_recorded: {
     icon: CircleX,
     tone: "bg-destructive/10 text-destructive",
@@ -169,7 +170,10 @@ export default async function NotificationsPage() {
             </h2>
             <ul className="flex flex-col gap-3">
               {dayItems.map((n) => {
-                const { icon: Icon, tone } = LOOKS[n.event];
+                const { icon: Icon, tone } = LOOKS[n.event] ?? {
+                  icon: Megaphone,
+                  tone: "chip-periwinkle",
+                };
                 const { kind, title, period } = subjectParts(n);
                 const figures = resultFigures(n);
                 const detail = detailOf(n);

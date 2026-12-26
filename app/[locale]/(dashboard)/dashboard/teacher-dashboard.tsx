@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CircleCheck, ClipboardCheck } from "lucide-react";
+import { CircleCheck, ClipboardCheck, QrCode } from "lucide-react";
 import { HolidayNotice } from "@/components/holidays";
 import { StudentAlerts } from "@/components/student-alerts";
 import { EventNotice } from "@/components/school-events";
@@ -17,6 +17,8 @@ import { getUpcomingHolidays, holidayOn } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
 import { getOwnName } from "@/lib/user-name";
 import { getTeacherClasses, type TeacherClass } from "@/lib/teacher";
+import { getSettings } from "@/lib/teacher-attendance/planned";
+import { EXPLAINABLE, follows } from "@/lib/teacher-attendance/rules";
 import { getTeacherLessons, type TeacherLesson } from "@/lib/timetable";
 import {
   HomeHeader,
@@ -84,6 +86,7 @@ export async function TeacherDashboard({
         })}
         action={t("messages")}
       />
+      <CheckInCard profile={profile} />
       <HolidayNotice establishmentId={profile.establishmentId} />
       <EventNotice profile={profile} />
       <StudentAlerts
@@ -134,6 +137,45 @@ export async function TeacherDashboard({
         </section>
       </div>
     </div>
+  );
+}
+
+/** Where to scan the code of the room, once the school uses it. */
+async function CheckInCard({ profile }: { profile: SessionProfile }) {
+  const [t, settings, toExplain] = await Promise.all([
+    getTranslations("teacherAttendance.dashboard"),
+    getSettings(profile.establishmentId),
+    prisma.teacherSession.count({
+      where: { staffId: profile.staffId!, status: { in: EXPLAINABLE } },
+    }),
+  ]);
+  if (settings.mode === "off" || !follows(settings, profile.staffId!)) return null;
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
+      <div className="min-w-0 flex-1">
+        <h2 className="font-bold">{t("title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("ready")}</p>
+        {toExplain > 0 && (
+          <Link
+            href="/teacher-attendance/mine"
+            className="mt-1 inline-flex min-h-9 items-center text-sm font-bold text-destructive underline"
+          >
+            {t("toExplain", { count: toExplain })}
+          </Link>
+        )}
+      </div>
+      <div className="flex gap-2">
+        <Button asChild size="lg" className="flex-1">
+          <Link href="/teacher-attendance/check-in">
+            <QrCode />
+            {t("open")}
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="flex-1">
+          <Link href="/teacher-attendance/mine">{t("mine")}</Link>
+        </Button>
+      </div>
+    </section>
   );
 }
 

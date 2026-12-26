@@ -8,6 +8,7 @@ import { navIcon } from "@/components/nav-icons";
 import { PortalEmpty } from "@/components/portal-empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import { schoolToday } from "@/lib/attendance";
 import {
   ADMIN_ROLES,
   COUNCIL_ROLES,
@@ -18,6 +19,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getRollCallsOfTheDay } from "@/lib/school-day";
 import { computeEstablishmentStats } from "@/lib/stats";
+import { getPendingExcuseCount } from "@/lib/teacher-attendance/queries";
+import { DECIDERS, FOLLOWERS } from "@/lib/teacher-attendance/rules";
 import { cn } from "@/lib/utils";
 import { HomeHeader, HomeTile, SectionTitle, type Tone } from "./home-parts";
 
@@ -300,6 +303,8 @@ async function ToDo({
     unplaced,
     withoutTeacher,
     holidays,
+    teacherAbsences,
+    teacherExcuses,
   ] = await Promise.all([
     getTranslations("dashboard.staff"),
     rollCallsOfTheDay(establishmentId),
@@ -324,6 +329,16 @@ async function ToDo({
           where: { establishmentId, endDate: { gte: yearStart } },
         })
       : null,
+    FOLLOWERS.includes(role)
+      ? prisma.teacherSession.count({
+          where: {
+            establishmentId,
+            status: "to_confirm",
+            date: new Date(schoolToday()),
+          },
+        })
+      : 0,
+    DECIDERS.includes(role) ? getPendingExcuseCount(establishmentId) : 0,
   ]);
 
   const items = [
@@ -338,6 +353,18 @@ async function ToDo({
       count: requests,
       href: "/settings/users",
       icon: "settingsUsers",
+    },
+    {
+      key: "teacherAbsences" as const,
+      count: teacherAbsences,
+      href: "/teacher-attendance",
+      icon: "teacherAttendance",
+    },
+    {
+      key: "teacherExcuses" as const,
+      count: teacherExcuses,
+      href: "/teacher-attendance/excuses",
+      icon: "teacherAttendance",
     },
     {
       key: "rollCalls" as const,

@@ -293,11 +293,15 @@ export async function prepare(user: string, locale: string) {
   write(LAST_USER, user);
   write(planKey(user), JSON.stringify(plan));
 
+  await keepPage(LESSON_CACHE, `/${locale}/offline/lesson-book`);
+}
+
+/** Keeps a page on this device with everything it needs to open offline. */
+export async function keepPage(cacheName: string, page: string) {
   if (!("caches" in window)) return;
-  const page = `/${locale}/offline/lesson-book`;
   const html = await fetch(page);
   if (!html.ok || html.redirected) return;
-  const cache = await caches.open(LESSON_CACHE);
+  const cache = await caches.open(cacheName);
   const text = await html.clone().text();
   // Every script and style the page names.
   const assets = new Set(

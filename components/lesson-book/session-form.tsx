@@ -339,15 +339,15 @@ function Form({
     </Field>
   );
   const section = (title: string, open: boolean, content: ReactNode) => (
-    <details open={open} className="group rounded-lg border bg-card">
-      <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 text-lg font-bold sm:px-5">
+    <details open={open} className="group rounded-2xl border bg-card shadow-sm">
+      <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-5 text-base font-bold">
         {title}
         <ChevronDown
           aria-hidden
           className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
         />
       </summary>
-      <div className="flex flex-col gap-4 border-t p-4 sm:p-5">{content}</div>
+      <div className="flex flex-col gap-4 px-5 pb-5">{content}</div>
     </details>
   );
   const day = format.dateTime(new Date(values.date), {
@@ -369,7 +369,7 @@ function Form({
     >
       <div className="flex min-w-0 flex-col gap-4">
         <div>
-          <h2 className="text-xl font-bold">
+          <h2 className="text-lg font-bold">
             {options.className} · {options.subject}
           </h2>
           <p className="text-muted-foreground first-letter:uppercase">
@@ -597,7 +597,7 @@ function Form({
             </Field>
           </Panel>
         )}
-        <div className="sticky bottom-20 z-10 flex flex-col gap-3 rounded-lg border bg-card p-3 shadow-md sm:flex-row lg:bottom-4">
+        <div className="sticky bottom-20 z-10 flex flex-col gap-3 rounded-2xl border bg-card p-3 shadow-lg sm:flex-row lg:bottom-4">
           <Button type="submit" disabled={isPending} className="sm:flex-1">
             {isPending ? (
               <LoaderCircle className="animate-spin" />

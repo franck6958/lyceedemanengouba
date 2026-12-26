@@ -7,6 +7,15 @@ import { toast } from "sonner";
 import { Differences } from "@/components/lesson-book/session-content";
 import { Panel } from "@/components/lesson-book/ui";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Link, useRouter } from "@/i18n/navigation";
 import { STEP_KINDS } from "@/lib/lesson-book/rules";
 import type { CorrectionRow, VisaRow } from "@/lib/lesson-book/types";
@@ -133,14 +142,14 @@ export function VisaQueue({
         <Panel title={`${t("examine")} (${examine.length})`}>
           <ul className="flex flex-col gap-4">
             {examine.map((r) => (
-              <li key={r.noteId} className="rounded-lg border p-4">
+              <li key={r.noteId} className="rounded-xl border p-4">
                 {head(r)}
                 <ul className="my-3 flex flex-col gap-1">
                   {r.flags.map((f) => (
                     <li key={f.kind} className="flex items-start gap-2 font-semibold">
                       <TriangleAlert
                         aria-hidden
-                        className="mt-0.5 size-5 shrink-0 text-[#8a5a00] dark:text-gold"
+                        className="mt-0.5 size-5 shrink-0 text-warning"
                       />
                       {t(`flags.${f.kind}`, {
                         detail: f.detail,
@@ -159,9 +168,14 @@ export function VisaQueue({
       )}
 
       {conform.length > 0 && (
-        <Panel
-          title={`${t("conform")} (${conform.length})`}
-          action={
+        <section className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 basis-60">
+              <h2 className="text-base font-bold">
+                {t("conform")} ({conform.length})
+              </h2>
+              <p className="text-muted-foreground">{t("conformHint")}</p>
+            </div>
             <Button
               disabled={isPending || chosen.length === 0}
               onClick={() =>
@@ -185,43 +199,68 @@ export function VisaQueue({
               <BadgeCheck />
               {t("visaChosen", { count: chosen.length })}
             </Button>
-          }
-        >
-          <p className="mb-3 text-muted-foreground">{t("conformHint")}</p>
-          <ul className="divide-y">
-            {conform.map((r) => (
-              <li key={r.noteId} className="py-3">
-                <div className="flex items-start gap-3">
-                  <label className="-m-2 grid size-11 shrink-0 cursor-pointer place-items-center">
-                    <input
-                      type="checkbox"
-                      className="size-5 accent-[var(--primary)]"
-                      aria-label={t("select", {
-                        name: `${r.className}, ${r.subject}, ${day(r.date)}`,
-                      })}
-                      checked={!off.has(r.noteId!)}
-                      onChange={(e) => {
-                        const next = new Set(off);
-                        if (e.target.checked) next.delete(r.noteId!);
-                        else next.add(r.noteId!);
-                        setOff(next);
-                      }}
-                    />
-                  </label>
-                  <details className="min-w-0 flex-1">
-                    <summary className="flex cursor-pointer flex-wrap items-center gap-2">
-                      {head(r)}
-                      <span className="text-sm font-semibold text-brand-ink underline">
+          </div>
+          <Table className="table-fixed">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-14" />
+                <TableHead className="max-md:rounded-r-[0.875rem] md:w-[36%]">
+                  {t("columns.lesson")}
+                </TableHead>
+                <TableHead className="max-md:hidden">
+                  {t("columns.content")}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {conform.map((r) => {
+                const reading = (
+                  <details>
+                    <summary className="cursor-pointer wrap-anywhere">
+                      <span className="line-clamp-2">{r.title || r.lesson}</span>
+                      <span className="font-semibold text-brand-ink underline">
                         {t("read")}
                       </span>
                     </summary>
                     <div className="mt-3 border-l-2 pl-4">{body(r)}</div>
                   </details>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+                );
+                return (
+                  <TableRow key={r.noteId}>
+                    <TableCell className="align-top">
+                      <label className="-m-3 grid size-11 cursor-pointer place-items-center">
+                        <Checkbox
+                          aria-label={t("select", {
+                            name: `${r.className}, ${r.subject}, ${day(r.date)}`,
+                          })}
+                          checked={!off.has(r.noteId!)}
+                          onCheckedChange={(checked) => {
+                            const next = new Set(off);
+                            if (checked) next.delete(r.noteId!);
+                            else next.add(r.noteId!);
+                            setOff(next);
+                          }}
+                        />
+                      </label>
+                    </TableCell>
+                    <TableCell className="align-top whitespace-normal">
+                      <span className="block font-bold wrap-anywhere">
+                        {r.className} · {r.subject}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {r.teacher}, {day(r.date)} {r.startTime} – {r.endTime}
+                      </span>
+                      <div className="mt-1 md:hidden">{reading}</div>
+                    </TableCell>
+                    <TableCell className="align-top whitespace-normal max-md:hidden">
+                      {reading}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </section>
       )}
     </>
   );

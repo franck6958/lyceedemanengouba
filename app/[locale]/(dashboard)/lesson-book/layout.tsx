@@ -33,8 +33,13 @@ export default async function LessonBookLayout({
           ? common
           : [...common, "syllabus", "settings"];
   return (
-    <div className="lesson-book flex flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+    <div className="flex flex-col gap-6 text-sm">
+      <section className="rounded-2xl border bg-grad-soft p-6">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {t("title")}
+        </h1>
+        <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
+      </section>
       <BookTabs
         tabs={tabs.map((key) => ({
           key,

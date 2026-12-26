@@ -2561,7 +2561,6 @@
     "behindPairs": "{count, plural, one {# class and subject behind the plan} other {# classes and subjects behind the plan}}",
     "lateShort": "Lessons late",
     "planned": "Planned on",
-    "plannedMoved": "Planned on (changed)",
     "done": "Completed on",
     "gapLate": "{days, plural, one {# day after} other {# days after}}",
     "gapEarly": "{days, plural, one {# day before} other {# days before}}",
@@ -2655,7 +2654,15 @@
     "today": "Today",
     "tomorrow": "Tomorrow",
     "homeworkIn": "{subject} homework",
-    "dueOn": "Due {date}"
+    "dueOn": "Due {date}",
+    "subtitle": "Lessons, their signature and approval, and progress through the syllabus.",
+    "moved": "Date changed",
+    "columns": {
+      "when": "Time",
+      "lesson": "Lesson",
+      "content": "Content and homework",
+      "state": "Status"
+    }
   },
   "voiceGrades": {
     "title": "Dictate the grades",

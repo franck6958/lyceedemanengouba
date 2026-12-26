@@ -96,7 +96,7 @@ export default async function WeekPage({
         >
           {days.map((d) => (
             <section key={d} className="min-w-0">
-              <h3 className="mb-2 border-b-2 border-primary pb-1 font-bold first-letter:uppercase">
+              <h3 className="mb-2 text-sm font-bold text-muted-foreground first-letter:uppercase">
                 {format.dateTime(new Date(d), {
                   weekday: "long",
                   day: "numeric",
@@ -133,11 +133,11 @@ export default async function WeekPage({
                       </>
                     );
                     const look =
-                      "flex flex-col gap-0.5 rounded-lg border bg-card p-3";
+                      "flex flex-col gap-0.5 rounded-2xl border bg-card shadow-sm p-3";
                     return (
                       <li key={`${r.key}:${r.startTime}`}>
                         {r.noteId || r.own ? (
-                          <Link href={hrefOf(r)} className={`${look} hover:bg-muted`}>
+                          <Link href={hrefOf(r)} className={`${look} hover:bg-brand-soft`}>
                             {content}
                           </Link>
                         ) : (

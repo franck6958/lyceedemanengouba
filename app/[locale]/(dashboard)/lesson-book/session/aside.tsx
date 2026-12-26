@@ -68,7 +68,7 @@ export async function SessionAside({
                       end: c.slot.endTime,
                       from: noteId!,
                     })}`}
-                    className="flex min-h-11 flex-col justify-center rounded-lg border border-input px-3 py-2 hover:bg-muted"
+                    className="flex min-h-11 flex-col justify-center rounded-xl border border-input px-3 py-2 hover:bg-brand-soft"
                   >
                     <strong>{c.name}</strong>
                     <span className="text-sm">

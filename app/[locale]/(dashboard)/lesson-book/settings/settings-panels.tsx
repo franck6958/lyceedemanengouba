@@ -220,7 +220,7 @@ export function LeadsPanel({
     <Panel title={t("settings.leads")}>
       <p className="mb-4">{t("settings.leadsHint")}</p>
       {leads.length > 0 && (
-        <ul className="mb-4 divide-y rounded-lg border">
+        <ul className="mb-4 divide-y rounded-xl border">
           {leads.map((l) => (
             <li
               key={`${l.staffId}:${l.subjectId}`}
@@ -285,7 +285,7 @@ export function InspectorsPanel({
     <Panel title={t("settings.inspectors")}>
       <p className="mb-4">{t("settings.inspectorsHint")}</p>
       {inspectors.length > 0 && (
-        <ul className="mb-5 divide-y rounded-lg border">
+        <ul className="mb-5 divide-y rounded-xl border">
           {inspectors.map((i) => {
             const open = !!i.endsOn && i.endsOn >= today;
             return (

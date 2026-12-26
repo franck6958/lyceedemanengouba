@@ -21,8 +21,8 @@ export function BookTabs({
   const t = useTranslations("lessonBook.tabs");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max gap-1 border-b">
+    <nav aria-label={t("label")} className="max-w-full self-start overflow-x-auto rounded-xl border bg-card p-1 shadow-sm">
+      <ul className="flex min-w-max gap-1">
         {tabs.map(({ key, count }) => {
           const href = key === "day" ? "/lesson-book" : `/lesson-book/${key}`;
           const active = pathname === href;
@@ -32,15 +32,15 @@ export function BookTabs({
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 border-b-[3px] px-3 font-semibold",
+                  "flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors",
                   active
-                    ? "border-primary text-brand-ink"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
+                    ? "bg-brand-soft text-brand-ink"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {t(key)}
                 {!!count && (
-                  <span className="rounded-md bg-gold px-1.5 text-sm font-bold text-[#2b1d00]">
+                  <span className="rounded-full bg-brand-ink px-2 text-xs text-card tabular-nums">
                     {count}
                   </span>
                 )}

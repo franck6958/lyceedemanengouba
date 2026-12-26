@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { BookFilters } from "@/components/lesson-book/filters";
 import { SessionList } from "@/components/lesson-book/session-list";
-import { Panel } from "@/components/lesson-book/ui";
 import { requireRole } from "@/lib/auth/session";
 import { filtersOf, hrefOf } from "@/lib/lesson-book/page";
 import { getFilterOptions, getLateSessions } from "@/lib/lesson-book/queries";
@@ -28,9 +27,12 @@ export default async function OverduePage({
     getFilterOptions(profile, locale),
   ]);
   const list = (rows: SessionRow[], title: string) => (
-    <Panel title={`${title} (${rows.length})`}>
+    <section className="flex flex-col gap-3">
+      <h2 className="text-base font-bold">
+        {title} ({rows.length})
+      </h2>
       {rows.length === 0 ? (
-        <p>{t("nothing")}</p>
+        <p className="text-muted-foreground">{t("nothing")}</p>
       ) : (
         <SessionList
           rows={rows.slice(0, SHOWN)}
@@ -43,11 +45,11 @@ export default async function OverduePage({
         />
       )}
       {rows.length > SHOWN && (
-        <p className="mt-3 text-muted-foreground">
+        <p className="text-muted-foreground">
           {t("cut", { shown: SHOWN, count: rows.length })}
         </p>
       )}
-    </Panel>
+    </section>
   );
   return (
     <>

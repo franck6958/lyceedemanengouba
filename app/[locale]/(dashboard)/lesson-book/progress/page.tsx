@@ -2,8 +2,16 @@ import { ArrowLeft, BookX, FileDown } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { BookFilters } from "@/components/lesson-book/filters";
-import { Meter, Notice, Panel, StateBadge, ToConfirm } from "@/components/lesson-book/ui";
+import { Meter, Notice, StateBadge, ToConfirm } from "@/components/lesson-book/ui";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { getActor } from "@/lib/lesson-book/actor";
@@ -113,7 +121,7 @@ export default async function ProgressPage({
               </Link>
             </Button>
             <div className="min-w-0">
-              <h2 className="text-xl font-bold">
+              <h2 className="text-lg font-bold">
                 {only.className} · {only.subject}
               </h2>
               <p className="text-muted-foreground">{only.teachers.join(", ")}</p>
@@ -158,68 +166,106 @@ export default async function ProgressPage({
             />
           ) : (
             detail.groups.map((g) => (
-              <Panel
-                key={g.id}
-                title={g.name ?? t("noSequence")}
-                action={
-                  g.start && (
+              <section key={g.id} className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <h3 className="text-base font-bold">
+                    {g.name ?? t("noSequence")}
+                  </h3>
+                  {g.start && (
                     <span className="text-muted-foreground">
                       {day(g.start)} – {day(g.end)}
                     </span>
-                  )
-                }
-              >
-                <ul className="divide-y">
-                  {g.lessons.map((l) => (
-                    <li
-                      key={l.id}
-                      className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
-                    >
-                      <span className="min-w-0 flex-1 basis-60 font-semibold">
-                        {l.number} · {l.title}
-                        {l.isPractical && (
-                          <span className="ml-2 rounded-md border px-1.5 text-sm">
-                            {t("practicalShort")}
-                          </span>
-                        )}
-                      </span>
-                      <span className="w-40">
-                        <span className="block text-sm text-muted-foreground">
-                          {t(l.moved ? "plannedMoved" : "planned")}
-                        </span>
-                        {mayPlan && !l.doneOn ? (
-                          <PlanDate
-                            classId={only.classId}
-                            lessonId={l.id}
-                            date={l.plannedOn ?? ""}
-                          />
-                        ) : (
-                          day(l.plannedOn)
-                        )}
-                      </span>
-                      <span className="w-32">
-                        <span className="block text-sm text-muted-foreground">
-                          {t("done")}
-                        </span>
-                        {day(l.doneOn)}
-                        {!!l.gap && l.gap > 0 && (
-                          <span className="block text-sm">
-                            {t("gapLate", { days: l.gap })}
-                          </span>
-                        )}
-                        {!!l.gap && l.gap < 0 && (
-                          <span className="block text-sm">
-                            {t("gapEarly", { days: -l.gap })}
-                          </span>
-                        )}
-                      </span>
-                      <span className="sm:w-28">
-                        {l.late && <StateBadge state="late" />}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
+                  )}
+                </div>
+                <Table className="table-fixed">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="max-md:rounded-r-[0.875rem]">
+                        {t("columns.lesson")}
+                      </TableHead>
+                      <TableHead className="w-48 max-md:hidden">
+                        {t("planned")}
+                      </TableHead>
+                      <TableHead className="w-40 max-md:hidden">
+                        {t("done")}
+                      </TableHead>
+                      <TableHead className="w-32 max-md:hidden">
+                        {t("columns.state")}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {g.lessons.map((l) => {
+                      const planned = (
+                        <>
+                          {mayPlan && !l.doneOn ? (
+                            <PlanDate
+                              classId={only.classId}
+                              lessonId={l.id}
+                              date={l.plannedOn ?? ""}
+                            />
+                          ) : (
+                            day(l.plannedOn)
+                          )}
+                          {l.moved && (
+                            <span className="block text-xs text-muted-foreground">
+                              {t("moved")}
+                            </span>
+                          )}
+                        </>
+                      );
+                      const done = (
+                        <>
+                          {day(l.doneOn)}
+                          {!!l.gap && (
+                            <span className="block text-xs text-muted-foreground">
+                              {t(l.gap > 0 ? "gapLate" : "gapEarly", {
+                                days: Math.abs(l.gap),
+                              })}
+                            </span>
+                          )}
+                        </>
+                      );
+                      return (
+                        <TableRow key={l.id}>
+                          <TableCell className="whitespace-normal">
+                            <span className="font-semibold wrap-anywhere">
+                              {l.number} · {l.title}
+                            </span>
+                            {l.isPractical && (
+                              <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                                {t("practicalShort")}
+                              </span>
+                            )}
+                            <span className="mt-2 grid grid-cols-2 gap-3 md:hidden">
+                              <span>
+                                <span className="block text-xs text-muted-foreground">
+                                  {t("planned")}
+                                </span>
+                                {planned}
+                              </span>
+                              <span>
+                                <span className="block text-xs text-muted-foreground">
+                                  {t("done")}
+                                </span>
+                                {done}
+                              </span>
+                              {l.late && <StateBadge state="late" />}
+                            </span>
+                          </TableCell>
+                          <TableCell className="max-md:hidden">
+                            {planned}
+                          </TableCell>
+                          <TableCell className="max-md:hidden">{done}</TableCell>
+                          <TableCell className="max-md:hidden">
+                            {l.late && <StateBadge state="late" />}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </section>
             ))
           )}
         </>
@@ -230,10 +276,10 @@ export default async function ProgressPage({
               <strong>{t("behindPairs", { count: behind.length })}</strong>
             </Notice>
           )}
-          <div className="overflow-x-auto rounded-lg border bg-card max-md:hidden">
-            <table className="w-full text-left">
-              <thead className="border-b bg-muted">
-                <tr>
+          <div className="max-md:hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
                   {[
                     t("class"),
                     t("subject"),
@@ -243,60 +289,57 @@ export default async function ProgressPage({
                     t("rates.attendance"),
                     t("lateShort"),
                   ].map((h, i) => (
-                    <th
-                      key={h}
-                      scope="col"
-                      className={`px-3 py-2.5 align-bottom font-semibold ${i > 1 ? "text-right" : ""}`}
-                    >
+                    <TableHead key={h} className={i > 1 ? "text-right" : ""}>
                       {h}
-                    </th>
+                    </TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y">
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {lines.map((l) => (
-                  <tr key={`${l.classId}:${l.subjectId}`} className="hover:bg-muted">
-                    <td className="px-3 py-2.5 font-semibold whitespace-nowrap">
-                      {l.className}
-                    </td>
-                    <td className="px-3 py-2.5">
+                  <TableRow
+                    key={`${l.classId}:${l.subjectId}`}
+                    className="relative"
+                  >
+                    <TableCell className="font-bold">{l.className}</TableCell>
+                    <TableCell className="whitespace-normal">
                       <Link
                         href={link(l.classId, l.subjectId)}
-                        className="font-semibold text-brand-ink underline underline-offset-4"
+                        className="font-semibold outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
                       >
                         {l.subject}
                       </Link>
-                      <span className="block text-sm text-muted-foreground">
+                      <span className="block text-xs text-muted-foreground">
                         {l.teachers.join(", ")}
                       </span>
-                    </td>
+                    </TableCell>
                     {(["hours", "program", "practicals", "attendance"] as const).map(
                       (k) => (
-                        <td key={k} className="px-3 py-2.5 text-right tabular-nums">
+                        <TableCell key={k} className="text-right tabular-nums">
                           {percent(l.rates[k].rate)}
-                        </td>
+                        </TableCell>
                       )
                     )}
-                    <td className="px-3 py-2.5 text-right tabular-nums">
+                    <TableCell className="text-right tabular-nums">
                       {l.rates.behind >= threshold ? (
-                        <span className="rounded-md bg-[var(--state-late-soft)] px-2 py-1 font-bold text-[var(--state-late)]">
+                        <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold text-destructive">
                           {l.rates.behind}
                         </span>
                       ) : (
                         l.rates.behind
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <ul className="flex flex-col gap-3 md:hidden">
             {lines.map((l) => (
               <li key={`${l.classId}:${l.subjectId}`}>
                 <Link
                   href={link(l.classId, l.subjectId)}
-                  className="block rounded-lg border bg-card p-4"
+                  className="block rounded-2xl border bg-card shadow-sm p-4"
                 >
                   <span className="block font-bold">
                     {l.className} · {l.subject}
@@ -317,7 +360,7 @@ export default async function ProgressPage({
                     )}
                   </span>
                   {l.rates.behind >= threshold && (
-                    <span className="mt-2 inline-block rounded-md bg-[var(--state-late-soft)] px-2 py-1 font-semibold text-[var(--state-late)]">
+                    <span className="mt-2 inline-block rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold text-destructive">
                       {t("behind", { count: l.rates.behind })}
                     </span>
                   )}

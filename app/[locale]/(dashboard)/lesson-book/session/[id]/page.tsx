@@ -191,7 +191,7 @@ export default async function SessionPage({
       <article className="flex min-w-0 flex-col gap-4">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold">
+            <h2 className="text-lg font-bold">
               {s.className} · {s.subject}
             </h2>
             <p className="text-muted-foreground first-letter:uppercase">

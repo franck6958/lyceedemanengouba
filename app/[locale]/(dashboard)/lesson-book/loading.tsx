@@ -9,9 +9,9 @@ export default function Loading() {
       <p role="status" className="sr-only">
         {t("loading")}
       </p>
-      <Skeleton className="h-11 w-64 max-w-full rounded-lg" />
+      <Skeleton className="h-11 w-64 max-w-full rounded-xl" />
       {[0, 1, 2, 3, 4].map((i) => (
-        <Skeleton key={i} className="h-20 rounded-lg" />
+        <Skeleton key={i} className="h-20 rounded-2xl" />
       ))}
     </div>
   );

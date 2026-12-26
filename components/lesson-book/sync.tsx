@@ -69,11 +69,11 @@ export function LessonSync({
 
   if (waiting.length === 0) return null;
   return (
-    <div className="lesson-book mb-5 flex flex-col gap-3">
+    <div className="mb-5 text-sm flex flex-col gap-3">
       {count > 0 && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-3 rounded-lg border border-input bg-card px-4 py-3"
+          className="flex flex-wrap items-center gap-3 rounded-xl border border-input bg-card px-4 py-3"
         >
           <CloudOff aria-hidden className="size-5 shrink-0" />
           <p className="min-w-0 flex-1">{t("waiting", { count })}</p>
@@ -183,7 +183,7 @@ function Stuck({ user, item }: { user: string; item: Waiting }) {
       </p>
       {open ? (
         <div className="flex flex-col gap-3">
-          <p className="rounded-lg border p-3 break-words whitespace-pre-line">
+          <p className="rounded-xl border p-3 break-words whitespace-pre-line">
             {item.payload.values.lesson || "—"}
           </p>
           <Button variant="destructive" onClick={done}>

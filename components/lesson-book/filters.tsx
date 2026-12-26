@@ -58,7 +58,7 @@ export function BookFilters({
   return (
     <div
       aria-busy={isPending}
-      className="grid gap-3 rounded-lg border bg-card p-4 grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-1 gap-3 rounded-2xl border bg-card p-4 shadow-sm min-[380px]:grid-cols-2 lg:grid-cols-4"
     >
       {lists.map(
         ([key, label, list, all]) =>

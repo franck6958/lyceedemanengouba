@@ -2561,7 +2561,6 @@
     "behindPairs": "{count, plural, one {# classe et matière en retard sur la progression} other {# classes et matières en retard sur la progression}}",
     "lateShort": "Leçons en retard",
     "planned": "Prévue le",
-    "plannedMoved": "Prévue le (modifiée)",
     "done": "Terminée le",
     "gapLate": "{days, plural, one {# jour après} other {# jours après}}",
     "gapEarly": "{days, plural, one {# jour avant} other {# jours avant}}",
@@ -2655,7 +2654,15 @@
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
     "homeworkIn": "Devoir de {subject}",
-    "dueOn": "Pour {date}"
+    "dueOn": "Pour {date}",
+    "subtitle": "Les séances, leur signature, leur visa et l'avancement du programme.",
+    "moved": "Date modifiée",
+    "columns": {
+      "when": "Horaire",
+      "lesson": "Leçon",
+      "content": "Contenu et travail",
+      "state": "État"
+    }
   },
   "voiceGrades": {
     "title": "Dicter les notes",

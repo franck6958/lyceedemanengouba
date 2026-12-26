@@ -107,7 +107,7 @@ export function Differences({
   return (
     <div className="flex flex-col gap-3">
       {keys.map((key) => (
-        <div key={key} className="rounded-lg border p-3">
+        <div key={key} className="rounded-xl border p-3">
           <p className="font-semibold">{t(`fields.${key}`)}</p>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {[before, after].map((v, i) => (

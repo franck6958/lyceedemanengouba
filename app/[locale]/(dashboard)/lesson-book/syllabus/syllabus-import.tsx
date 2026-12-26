@@ -196,7 +196,7 @@ export function SyllabusImportForm({
             <p className="font-semibold">
               {t("syllabus.read", { count: file.rows.length })}
             </p>
-            <ol className="max-h-72 overflow-y-auto rounded-lg border p-3">
+            <ol className="max-h-72 overflow-y-auto rounded-xl border p-3">
               {file.rows.map((r) => (
                 <li key={r.number} className="py-1">
                   {r.number} · {r.title}

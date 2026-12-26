@@ -24,7 +24,7 @@ export function OfflineBook() {
   const locale = useLocale();
   const online = useOnline();
   return (
-    <main className="lesson-book mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6">
+    <main className="mx-auto text-sm flex w-full max-w-6xl flex-col gap-5 px-4 py-6">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       {online && mounted ? (
         <Notice tone="ok">
@@ -104,7 +104,7 @@ function Kept({ plan }: { plan: OfflinePlan }) {
               timeZone: "UTC",
             })}
           </h2>
-          <ul className="divide-y rounded-lg border bg-card">
+          <ul className="divide-y rounded-2xl border bg-card shadow-sm">
             {plan.sessions
               .filter((s) => s.values.date === d)
               .map((s) => {
@@ -114,7 +114,7 @@ function Kept({ plan }: { plan: OfflinePlan }) {
                     <button
                       type="button"
                       onClick={() => setOpen(s)}
-                      className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3.5 text-left hover:bg-muted"
+                      className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3.5 text-left hover:bg-brand-soft"
                     >
                       <span className="w-28 font-semibold tabular-nums">
                         {s.values.startTime} – {s.values.endTime}

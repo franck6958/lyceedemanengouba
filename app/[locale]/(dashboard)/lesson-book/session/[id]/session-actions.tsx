@@ -71,7 +71,7 @@ export function ReviewButtons({
       router.refresh();
     });
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+    <div className="flex flex-col gap-3 rounded-2xl border bg-card shadow-sm p-4">
       <Field label={t("remark")} hint={t("remarkHint")}>
         <Textarea
           rows={2}

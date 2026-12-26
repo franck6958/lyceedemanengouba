@@ -520,6 +520,12 @@
       "motherName": "Nom de la mère"
     }
   },
+  "outdated": {
+    "title": "Le site a été mis à jour",
+    "text": "Cette page est ancienne : votre dernière action n'a pas été prise en compte. Copiez ce que vous avez écrit, puis rechargez.",
+    "reload": "Recharger",
+    "done": "Le site vient d'être mis à jour. Vous pouvez recommencer."
+  },
   "pwa": {
     "installTitle": "Installer LYMANKONG",
     "installText": "Notes, bulletins et messages du lycée, en un seul geste.",

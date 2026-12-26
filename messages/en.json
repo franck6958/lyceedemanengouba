@@ -520,6 +520,12 @@
       "motherName": "Mother's name"
     }
   },
+  "outdated": {
+    "title": "The site has been updated",
+    "text": "This page is out of date: your last action did not go through. Copy what you typed, then reload.",
+    "reload": "Reload",
+    "done": "The site has just been updated. Please try again."
+  },
   "pwa": {
     "installTitle": "Install LYMANKONG",
     "installText": "Grades, report cards and school messages, one tap away.",

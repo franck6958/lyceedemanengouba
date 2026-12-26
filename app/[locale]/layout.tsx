@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { OutdatedPage } from "@/components/outdated-page";
 import { PwaRegistrar } from "@/components/pwa-registrar";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -82,6 +83,7 @@ export default async function LocaleLayout({
             {children}
             <Toaster />
             <PwaRegistrar />
+            <OutdatedPage />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

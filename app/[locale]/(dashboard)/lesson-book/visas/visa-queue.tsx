@@ -216,7 +216,7 @@ export function VisaQueue({
               {conform.map((r) => {
                 const reading = (
                   <details>
-                    <summary className="cursor-pointer wrap-anywhere">
+                    <summary className="block cursor-pointer list-none wrap-anywhere [&::-webkit-details-marker]:hidden">
                       <span className="line-clamp-2">{r.title || r.lesson}</span>
                       <span className="font-semibold text-brand-ink underline">
                         {t("read")}

@@ -178,7 +178,7 @@ export function GateCamera({
               title={t("torch")}
               onClick={() => void switchTorch()}
               className={cn(
-                "absolute top-3 right-3 grid size-12 place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-white",
+                "absolute top-3 end-3 grid size-12 place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-white",
                 torch ? "bg-white text-[#34248a]" : "bg-black/60"
               )}
             >

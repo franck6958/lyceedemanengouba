@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Inter, Noto_Sans_Arabic } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -7,7 +7,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { OutdatedPage } from "@/components/outdated-page";
 import { PwaRegistrar } from "@/components/pwa-registrar";
-import { routing } from "@/i18n/routing";
+import { TextDirection } from "@/components/text-direction";
+import { isRtl, routing } from "@/i18n/routing";
 import "../globals.css";
 
 export const viewport: Viewport = {
@@ -25,6 +26,15 @@ const inter = Inter({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+/** Downloaded only by the pages that show Arabic letters. */
+const arabic = Noto_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
+  preload: false,
+  // A substitute for its measures would also replace the Latin letters.
+  adjustFontFallback: false,
 });
 
 export function generateStaticParams() {
@@ -64,13 +74,15 @@ export default async function LocaleLayout({
   }
   // Lets the public pages be static, served from the nearest CDN location.
   setRequestLocale(locale);
+  const dir = isRtl(locale) ? "rtl" : "ltr";
 
   return (
     <html
       lang={locale}
+      dir={dir}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} ${arabic.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
@@ -80,8 +92,8 @@ export default async function LocaleLayout({
             enableSystem
             disableTransitionOnChange
           >
-            {children}
-            <Toaster />
+            <TextDirection dir={dir}>{children}</TextDirection>
+            <Toaster dir={dir} />
             <PwaRegistrar />
             <OutdatedPage />
           </ThemeProvider>

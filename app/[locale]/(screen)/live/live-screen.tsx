@@ -116,8 +116,8 @@ export function LiveScreen({ school }: { school: LiveSchool }) {
             {t(stale ? "offline" : "live")}
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-3">
-          <p className="text-right leading-tight">
+        <div className="ms-auto flex items-center gap-3">
+          <p className="text-end leading-tight">
             <span className="block text-xl font-bold tabular-nums sm:text-3xl">
               {clock.slice(11) || "--:--"}
             </span>

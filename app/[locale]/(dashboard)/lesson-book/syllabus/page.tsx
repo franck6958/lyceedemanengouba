@@ -13,6 +13,7 @@ import { getActor } from "@/lib/lesson-book/actor";
 import { canManageSyllabus, LESSON_BOOK_ROLES } from "@/lib/lesson-book/rules";
 import { prisma } from "@/lib/prisma";
 import { SyllabusImportForm, ValidateButton } from "./syllabus-import";
+import { localName } from "@/lib/names";
 
 export default async function SyllabusPage() {
   const profile = await requireRole(...LESSON_BOOK_ROLES);
@@ -50,7 +51,7 @@ export default async function SyllabusPage() {
     }),
   ]);
   const name = (s: { nameFr: string; nameEn: string }) =>
-    locale === "en" ? s.nameEn : s.nameFr;
+    localName(s, locale);
   const mine = subjects.filter((s) => canManageSyllabus(actor, s.id));
   const shown = syllabuses.filter((s) => canManageSyllabus(actor, s.subjectId));
 
@@ -64,7 +65,7 @@ export default async function SyllabusPage() {
           <Table className="md:table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead className="max-md:rounded-r-[0.875rem]">
+                <TableHead className="max-md:rounded-e-[0.875rem]">
                   {t("subject")}
                 </TableHead>
                 <TableHead className="max-md:hidden">

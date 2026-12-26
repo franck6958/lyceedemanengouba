@@ -15,6 +15,8 @@ import { Badge } from "@/components/ui/badge";
 import type { SubjectAverage } from "@/lib/grades";
 import { mentionForAverage } from "@/lib/mentions";
 import { cn } from "@/lib/utils";
+import { localName, periodName } from "@/lib/names";
+import { toLocale } from "@/i18n/routing";
 
 const MAX = 20;
 const PASS = 10;
@@ -50,7 +52,7 @@ export async function getResultLabels() {
             maximumFractionDigits: 2,
           }),
     mention: (n: number | null) =>
-      mentionForAverage(n, locale === "en" ? "en" : "fr"),
+      mentionForAverage(n, toLocale(locale)),
   };
 }
 
@@ -64,7 +66,7 @@ function ScoreBar({ value, className }: { value: number | null; className?: stri
       {value !== null && (
         <span
           className={cn(
-            "absolute inset-y-0 left-0 rounded-full",
+            "absolute inset-y-0 start-0 rounded-full",
             value >= PASS ? "bg-success" : "bg-destructive"
           )}
           style={{ width: `${(value / MAX) * 100}%` }}
@@ -109,8 +111,10 @@ function Change({
       )}
     >
       <Trend aria-hidden className="size-3.5" />
-      {change > 0 ? "+" : "−"}
-      {score(Math.abs(change))}
+      <bdi dir="ltr">
+        {change > 0 ? "+" : "−"}
+        {score(Math.abs(change))}
+      </bdi>
     </span>
   );
 }
@@ -123,7 +127,10 @@ export async function AnnualSummary({
   year: Result;
   terms: { term: Term; average: number | null }[];
 }) {
-  const { t, score, mention } = await getResultLabels();
+  const [{ t, score, mention }, locale] = await Promise.all([
+    getResultLabels(),
+    getLocale(),
+  ]);
   const label = mention(year.average);
 
   return (
@@ -161,7 +168,7 @@ export async function AnnualSummary({
               <li key={term.id} className="flex flex-col gap-2 text-sm">
                 <div className="flex items-center justify-between gap-4">
                   <span className="min-w-0 font-medium wrap-break-word">
-                    {term.name}
+                    {periodName(term.name, locale)}
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <Change
@@ -169,7 +176,7 @@ export async function AnnualSummary({
                       previous={i > 0 ? terms[i - 1].average : null}
                       score={score}
                     />
-                    <strong className="min-w-11 text-right tabular-nums">
+                    <strong className="min-w-11 text-end tabular-nums">
                       {score(average)}
                     </strong>
                   </span>
@@ -201,7 +208,7 @@ export async function TermResults({
   listenHref: string | null;
 }) {
   const { t, locale, score, mention } = await getResultLabels();
-  const nameOf = (s: SubjectAverage) => (locale === "en" ? s.nameEn : s.nameFr);
+  const nameOf = (s: SubjectAverage) => localName(s, locale);
   const before = new Map(
     previous?.subjects.map((s) => [s.subjectId, s.average])
   );
@@ -234,7 +241,7 @@ export async function TermResults({
               id={`${term.id}-title`}
               className="text-lg font-bold tracking-tight sm:text-xl"
             >
-              {term.name}
+              {periodName(term.name, locale)}
             </h2>
             <MentionBadge
               average={report.average}
@@ -338,7 +345,7 @@ export async function TermResults({
                       />
                       <span
                         className={cn(
-                          "min-w-12 text-right text-base font-bold tabular-nums",
+                          "min-w-12 text-end text-base font-bold tabular-nums",
                           s.average === null
                             ? "text-muted-foreground"
                             : s.average < PASS && "text-destructive"

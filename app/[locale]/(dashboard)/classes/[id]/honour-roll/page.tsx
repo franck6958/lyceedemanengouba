@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, FileText, Trophy } from "lucide-react";
 import { ChildAvatar } from "@/components/child-links";
 import { EmptyState } from "@/components/empty-state";
@@ -24,6 +24,7 @@ import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { CertificatesPanel } from "./certificates-panel";
 import { PaperConsent } from "./paper-consent";
+import { periodName } from "@/lib/names";
 
 // Validating the grades writes to the parents after the answer.
 export const maxDuration = 60;
@@ -37,12 +38,13 @@ export default async function HonourRollPage({
   searchParams: Promise<{ term?: string }>;
 }) {
   const profile = await requireRole(...INTERNAL_ROLES);
-  const [{ id }, { term: termId }, t, tColumns, format] = await Promise.all([
+  const [{ id }, { term: termId }, t, tColumns, format, locale] = await Promise.all([
     params,
     searchParams,
     getTranslations("honourRoll"),
     getTranslations("columns"),
     getFormatter(),
+    getLocale(),
   ]);
   const klass = await prisma.class.findFirst({
     where: { id, establishmentId: profile.establishmentId },
@@ -71,7 +73,7 @@ export default async function HonourRollPage({
               {t("title")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {klass.name} · {term.name}
+              {klass.name} · {periodName(term.name, locale)}
             </p>
           </div>
           {shown > 0 && (
@@ -103,7 +105,7 @@ export default async function HonourRollPage({
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {x.name}
+              {periodName(x.name, locale)}
             </Link>
           ))}
         </nav>
@@ -128,13 +130,13 @@ export default async function HonourRollPage({
           <Table className="md:table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead className="max-md:rounded-r-[0.875rem]">
+                <TableHead className="max-md:rounded-e-[0.875rem]">
                   {tColumns("student")}
                 </TableHead>
                 <TableHead className="w-48 max-md:hidden">
                   {tColumns("distinction")}
                 </TableHead>
-                <TableHead className="w-32 text-right max-md:hidden">
+                <TableHead className="w-32 text-end max-md:hidden">
                   {tColumns("average")}
                 </TableHead>
                 <TableHead className="w-60 max-md:hidden">
@@ -171,7 +173,7 @@ export default async function HonourRollPage({
                     <TableCell className="max-md:hidden">
                       <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums max-md:hidden">
+                    <TableCell className="text-end tabular-nums max-md:hidden">
                       {average}
                     </TableCell>
                     <TableCell className="whitespace-normal">

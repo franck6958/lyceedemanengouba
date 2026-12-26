@@ -171,7 +171,7 @@ export function StaffAssignmentsManager({
           <TableRow>
             <TableHead>{tClasses("title")}</TableHead>
             <TableHead className="max-sm:hidden">{tClasses("name")}</TableHead>
-            <TableHead className="text-right">
+            <TableHead className="text-end">
               <span className="max-sm:sr-only">{tCommon("actions")}</span>
             </TableHead>
           </TableRow>
@@ -195,7 +195,7 @@ export function StaffAssignmentsManager({
               <TableCell className="whitespace-normal max-sm:hidden">
                 {a.subject.nameFr}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 <Button
                   size="icon"
                   variant="ghost"

@@ -10,6 +10,7 @@ import { HolidayNotice, UpcomingHolidays } from "@/components/holidays";
 import { TimetableHeader } from "@/components/timetable-header";
 import { TimetableOverview } from "@/components/timetable-overview";
 import { ClassTimetableManager } from "./class-timetable-manager";
+import { localName } from "@/lib/names";
 
 export default async function ClassTimetablePage({
   params,
@@ -43,7 +44,7 @@ export default async function ClassTimetablePage({
 
   const subjects = cls.classSubjects.map((cs) => ({
     id: cs.subjectId,
-    name: locale === "en" ? cs.subject.nameEn : cs.subject.nameFr,
+    name: localName(cs.subject, locale),
   }));
 
   const teacherMap = new Map<string, string>();

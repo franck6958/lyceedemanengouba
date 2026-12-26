@@ -79,7 +79,7 @@ export function FileLabel({ name, size }: { name: string; size: number }) {
       >
         <Icon className="size-5" />
       </span>
-      <span className="min-w-0 flex-1 text-left">
+      <span className="min-w-0 flex-1 text-start">
         <span className="block truncate text-sm font-semibold">{name}</span>
         <span className="block text-xs text-muted-foreground uppercase">
           {extensionOf(name)} · <span className="normal-case">{fileSize(size)}</span>
@@ -159,7 +159,7 @@ export function MessageFiles({ files }: { files: ShownFile[] }) {
           className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-4xl"
         >
           <DialogHeader>
-            <DialogTitle className="truncate pr-8 text-base">
+            <DialogTitle className="truncate pe-8 text-base">
               {opened?.name}
             </DialogTitle>
           </DialogHeader>

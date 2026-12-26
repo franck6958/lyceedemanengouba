@@ -82,7 +82,7 @@ export function HonourCertificateCard({
           className="mt-6 flex w-full items-center justify-between gap-3 px-4 py-3"
           style={{ backgroundColor: C.green, color: C.paper }}
         >
-          <span className="text-left text-sm font-semibold">Moyenne obtenue</span>
+          <span className="text-start text-sm font-semibold">Moyenne obtenue</span>
           <span className={`${honourBlack.className} text-2xl whitespace-nowrap`}>
             {certificateAverage(c.average)} / 20
           </span>

@@ -87,7 +87,7 @@ function SectionHeading({
   text?: string;
 }) {
   return (
-    <Reveal className="mx-auto max-w-2xl text-center max-md:text-left">
+    <Reveal className="mx-auto max-w-2xl text-center max-md:text-start">
       <p className="eyebrow max-md:hidden">{eyebrow}</p>
       <h2 className="mt-3 text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-balance max-md:mt-0 max-md:text-2xl md:text-[2.5rem]">
         {title}
@@ -145,7 +145,7 @@ async function AppPreview() {
       <div className="relative overflow-hidden rounded-[1.6rem] border bg-card shadow-xl">
         <div className="h-1.5 bg-grad-tri" />
         <div className="flex">
-          <div className="hidden w-40 shrink-0 border-r p-3 sm:block">
+          <div className="hidden w-40 shrink-0 border-e p-3 sm:block">
             <div className="mb-4 flex items-center gap-2">
               <BrandMark className="h-6 rounded-md p-0.5" />
               <span className="min-w-0 truncate text-[10px] font-bold tracking-tight">{tApp("name")}</span>
@@ -197,7 +197,7 @@ async function AppPreview() {
                   </span>
                   <span
                     className={cn(
-                      "flex-1 rounded-lg border-l-[3px] px-2 py-1 text-[0.65rem] font-semibold",
+                      "flex-1 rounded-lg border-s-[3px] px-2 py-1 text-[0.65rem] font-semibold",
                       tone
                     )}
                   >
@@ -215,13 +215,13 @@ async function AppPreview() {
           </div>
         </div>
       </div>
-      <div className="preview-pop absolute -top-7 right-6 hidden [animation-delay:2.6s] items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
+      <div className="preview-pop absolute -top-7 end-6 hidden [animation-delay:2.6s] items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
         <span className="chip-lavender grid size-9 place-items-center rounded-xl">
           <ClipboardList className="size-4" />
         </span>
         <span className="text-[0.7rem] font-bold">{t("toastGrade")}</span>
       </div>
-      <div className="preview-pop absolute -bottom-7 left-8 hidden [animation-delay:2s] items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
+      <div className="preview-pop absolute -bottom-7 start-8 hidden [animation-delay:2s] items-center gap-2.5 rounded-2xl border bg-card p-3 shadow-lg sm:flex">
         <span className="chip-mint grid size-9 place-items-center rounded-xl">
           <Check className="size-4" />
         </span>
@@ -246,7 +246,7 @@ async function ContactSection({ contact }: { contact: PublicContact }) {
           href={`tel:${phone.replace(/[^+\d]/g, "")}`}
           className={linkClass}
         >
-          {phone}
+          <bdi dir="ltr">{phone}</bdi>
         </a>
       )),
     },
@@ -369,7 +369,7 @@ export default async function HomePage({
     <div className="min-h-svh bg-background max-md:pb-20">
       <a
         href="#content"
-        className="sr-only z-70 rounded-lg bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-70 rounded-lg bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
       >
         {t("skip")}
       </a>
@@ -385,7 +385,7 @@ export default async function HomePage({
           </Link>
           <nav
             aria-label={t("navLabel")}
-            className="hidden items-center lg:flex xl:ml-6 xl:gap-1"
+            className="hidden items-center lg:flex xl:ms-6 xl:gap-1"
           >
             {SECTIONS.map((id) => (
               <a
@@ -397,7 +397,7 @@ export default async function HomePage({
               </a>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <ThemeToggle />
             <LocaleSwitcher />
             <Button asChild className="hidden sm:inline-flex">
@@ -474,7 +474,7 @@ export default async function HomePage({
                   <CountUp value={value} locale={locale} />
                   <Icon
                     aria-hidden
-                    className="absolute right-4 top-4 size-6"
+                    className="absolute end-4 top-4 size-6"
                   />
                 </dd>
               </Reveal>
@@ -691,7 +691,7 @@ export default async function HomePage({
         >
           <div className="relative overflow-hidden rounded-[2rem] bg-hero px-12 pb-36 pt-20 text-center text-white">
             <div aria-hidden className="absolute inset-0">
-              <span className="blob -right-16 -top-20 size-64 bg-white/10" />
+              <span className="blob -end-16 -top-20 size-64 bg-white/10" />
             </div>
             <SchoolEvening />
             <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
@@ -737,7 +737,7 @@ export default async function HomePage({
               </p>
             </div>
           </div>
-          <p className="flex items-center gap-2 md:ml-auto">
+          <p className="flex items-center gap-2 md:ms-auto">
             <Languages aria-hidden className="size-4" />
             {t("footer.bilingual")}
           </p>

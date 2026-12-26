@@ -161,7 +161,7 @@ function Identity({
         {labels.rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 py-3">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="min-w-0 text-right font-semibold wrap-break-word">
+            <dd className="min-w-0 text-end font-semibold wrap-break-word">
               {value ?? BLANK}
             </dd>
           </div>

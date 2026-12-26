@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { LinkPending } from "@/components/link-pending";
 import type { DayLesson } from "@/lib/attendance";
 import { cn } from "@/lib/utils";
+import { localName } from "@/lib/names";
 
 /** The lessons of the day, each with its own roll call. */
 export function LessonTabs({
@@ -52,9 +53,7 @@ export function LessonTabs({
                   </span>
                   <span className="block text-sm font-semibold wrap-break-word text-foreground">
                     {subject
-                      ? locale === "en"
-                        ? subject.nameEn
-                        : subject.nameFr
+                      ? localName(subject, locale)
                       : t("lesson")}
                   </span>
                   {teacher && (

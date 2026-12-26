@@ -21,6 +21,7 @@ import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
 import { LessonList } from "./lesson-list";
 import { ExcuseDialog } from "./excuse-dialog";
+import { localName, periodName } from "@/lib/names";
 
 /** Latest roll calls listed; absences are all listed apart. */
 const MAX_ROLL_CALLS = 10;
@@ -124,9 +125,7 @@ export default async function MyAttendancePage({
     [
       r.recordedBy && `${r.recordedBy.lastName} ${r.recordedBy.firstName}`,
       r.subject
-        ? locale === "en"
-          ? r.subject.nameEn
-          : r.subject.nameFr
+        ? localName(r.subject, locale)
         : r.recordedByRole &&
           ((r.recordedByRole !== "enseignant" && r.recordedBy?.position) ||
             (r.recordedByRole === "super_admin"
@@ -260,9 +259,7 @@ export default async function MyAttendancePage({
                             id: rollCall.id,
                             hours: `${rollCall.startTime} – ${rollCall.endTime}`,
                             subject: rollCall.subject
-                              ? locale === "en"
-                                ? rollCall.subject.nameEn
-                                : rollCall.subject.nameFr
+                              ? localName(rollCall.subject, locale)
                               : null,
                             status: !present
                               ? "absent"
@@ -377,7 +374,7 @@ export default async function MyAttendancePage({
                       className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold">{h.term}</p>
+                        <p className="text-sm font-semibold">{periodName(h.term, locale)}</p>
                         {h.unjustified !== null && (
                           <p
                             className={cn(
@@ -392,7 +389,7 @@ export default async function MyAttendancePage({
                           </p>
                         )}
                       </div>
-                      <p className="shrink-0 text-right">
+                      <p className="shrink-0 text-end">
                         <span className="block text-xs text-muted-foreground">
                           {t("attendance.hoursTotal")}
                         </span>

@@ -9,6 +9,7 @@ import { schoolToday } from "@/lib/attendance";
 import { formatDate } from "@/lib/format";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { localName } from "@/lib/names";
 
 const include = {
   class: { select: { name: true } },
@@ -42,7 +43,7 @@ const toEntry =
     classId: n.classId,
     className: n.class.name,
     subjectId: n.subjectId,
-    subject: locale === "en" ? n.subject.nameEn : n.subject.nameFr,
+    subject: localName(n.subject, locale),
     teacher: n.staff ? `${n.staff.lastName} ${n.staff.firstName}` : null,
     date: formatDate(n.date),
     title: n.syllabusLesson

@@ -6,6 +6,7 @@ import type { UserRole } from "@/lib/generated/prisma/client";
 import { pushToUsers } from "@/lib/notifications/service";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/school";
+import { toLocale } from "@/i18n/routing";
 
 /** Beyond this many requests in an hour, the direction gets no more mail: the
  *  bell and the menu still count them, and the sending quota is kept. */
@@ -43,7 +44,7 @@ export async function alertNewRequest(request: {
 
     await Promise.all(
       users.map(async (user) => {
-        const locale = user.preferredLocale === "en" ? "en" : "fr";
+        const locale = toLocale(user.preferredLocale);
         const [t, tRoles] = await Promise.all([
           getTranslations({ locale, namespace: "settings.users.requests.alert" }),
           getTranslations({ locale, namespace: "roles" }),

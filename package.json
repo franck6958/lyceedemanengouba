@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/day-attendance.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts lib/teacher-attendance/rules.test.ts",
+    "test": "tsx --test messages/messages.test.ts lib/notifications/templates.test.ts lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/day-attendance.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts lib/teacher-attendance/rules.test.ts",
     "postinstall": "prisma generate",
     "seed:admin": "tsx --env-file=.env.local scripts/bootstrap-admin.ts",
     "seed:classes": "tsx --env-file=.env.local scripts/seed-classes.ts",

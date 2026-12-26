@@ -9,6 +9,7 @@ import type {
   NotificationFile,
 } from "./templates";
 import type { NotificationEvent, Prisma } from "@/lib/generated/prisma/client";
+import { toLocale } from "@/i18n/routing";
 
 /**
  * A phone alert first shows a line or two, so it skips the greeting and the
@@ -68,7 +69,7 @@ async function resolveGuardianLocale(
     where: { guardianId },
     select: { preferredLocale: true },
   });
-  return user?.preferredLocale === "en" ? "en" : "fr";
+  return toLocale(user?.preferredLocale);
 }
 
 async function dispatchOne(params: {

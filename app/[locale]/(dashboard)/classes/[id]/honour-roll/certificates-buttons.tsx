@@ -1,12 +1,13 @@
 "use client";
 
 import { useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BadgeCheck, LoaderCircle, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { sendPendingHonours, validateGrades } from "../../honour-actions";
+import { periodName } from "@/lib/names";
 
 export function ValidateGradesButton({
   classId,
@@ -23,12 +24,13 @@ export function ValidateGradesButton({
   missing: string;
 }) {
   const t = useTranslations("honourCertificates");
+  const locale = useLocale();
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
 
   const handleClick = async () => {
     const confirmed = await confirm({
-      title: t("validateTitle", { name: className, term: termName }),
+      title: t("validateTitle", { name: className, term: periodName(termName, locale) }),
       description: missing
         ? `${t("missingGrades", { subjects: missing })} ${t("validateText")}`
         : t("validateText"),

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getLocale } from "next-intl/server";
 import { schoolToday } from "@/lib/attendance";
 import { formatDate } from "@/lib/format";
+import { localName } from "@/lib/names";
 import { prisma } from "@/lib/prisma";
 
 /** Days without lessons, both ends included, as YYYY-MM-DD. */
@@ -18,7 +19,7 @@ export type HolidayPeriod = {
 export const holidayName = (
   holiday: { name: string; nameEn: string | null },
   locale: string
-) => (locale === "en" && holiday.nameEn) || holiday.name;
+) => localName({ nameFr: holiday.name, nameEn: holiday.nameEn }, locale);
 
 /** The holidays under way and to come, soonest first. */
 export const getUpcomingHolidays = cache(

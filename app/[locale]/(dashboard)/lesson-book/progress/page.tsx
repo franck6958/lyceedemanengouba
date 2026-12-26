@@ -173,7 +173,7 @@ export default async function ProgressPage({
                 <Table className="table-fixed">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="max-md:rounded-r-[0.875rem]">
+                      <TableHead className="max-md:rounded-e-[0.875rem]">
                         {t("columns.lesson")}
                       </TableHead>
                       <TableHead className="w-48 max-md:hidden">
@@ -226,7 +226,7 @@ export default async function ProgressPage({
                               {l.number} · {l.title}
                             </span>
                             {l.isPractical && (
-                              <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                              <span className="ms-2 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                                 {t("practicalShort")}
                               </span>
                             )}

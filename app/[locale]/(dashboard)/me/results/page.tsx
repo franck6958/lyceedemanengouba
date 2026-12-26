@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { resolvePortalContext } from "@/lib/portal";
@@ -6,6 +6,7 @@ import {
   computeStudentTermReport,
   computeStudentYearReport,
 } from "@/lib/grades";
+import { periodName } from "@/lib/names";
 import { getPublishedTerms } from "@/lib/story";
 import { PortalHeader } from "@/components/portal-header";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -21,7 +22,10 @@ export default async function MyResultsPage({
 }) {
   const profile = await requireRole("eleve", "parent");
   const { child } = await searchParams;
-  const t = await getTranslations("portal");
+  const [t, locale] = await Promise.all([
+    getTranslations("portal"),
+    getLocale(),
+  ]);
   const { students, active } = await resolvePortalContext(profile, child);
 
   if (!active) return <PortalEmpty message={t("noChildren")} />;
@@ -103,7 +107,7 @@ export default async function MyResultsPage({
           initial={latest.term.id}
           terms={termReports.map(({ term, report }, i) => ({
             id: term.id,
-            name: term.name,
+            name: periodName(term.name, locale),
             average: score(report.average),
             content: (
               <TermResults

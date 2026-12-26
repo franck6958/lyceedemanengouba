@@ -1,4 +1,5 @@
 import "server-only";
+import type { AppLocale } from "@/i18n/routing";
 import { keyedHash } from "@/lib/auth/keyed-hash";
 import { schoolDay, schoolTime } from "@/lib/attendance";
 import type { SessionProfile } from "@/lib/auth/session";
@@ -210,7 +211,7 @@ async function writeNotice(
     },
   });
   const user = s.staff.userLink;
-  const text = (locale: "fr" | "en") =>
+  const text = (locale: AppLocale) =>
     noticeText(locale, infoOf(s), {
       seen: p.seen,
       due: dueOf(dueAt),
@@ -286,7 +287,7 @@ async function writeCorrection(
   }
   if (s.messageAt) {
     const user = s.staff.userLink;
-    const text = (locale: "fr" | "en") =>
+    const text = (locale: AppLocale) =>
       correctionText(locale, infoOf(s), c, { toTeacher: true, school });
     ids.push(
       ...(await writeToUsers(tx, {
@@ -511,7 +512,7 @@ async function remind(settings: Settings, now: Date): Promise<string[]> {
           sessionId: s.id,
           now,
         };
-        const text = (locale: "fr" | "en") =>
+        const text = (locale: AppLocale) =>
           reminderText(locale, infoOf(s), {
             due: dueOf(s.dueAt!),
             school: s.establishment.name,
@@ -1276,7 +1277,7 @@ export async function answer(
       lessons: excuse.sessions.length,
     }, "teacher_excuse");
     const user = excuse.staff.userLink;
-    const text = (locale: "fr" | "en") =>
+    const text = (locale: AppLocale) =>
       answerText(locale, {
         accepted: p.accepted,
         announced: excuse.startsAt !== null,

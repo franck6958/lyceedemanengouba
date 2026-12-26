@@ -87,7 +87,7 @@ export function Composer({
       {problems.length > 0 && (
         <div
           role="alert"
-          className="mb-2 flex items-start gap-2.5 rounded-xl bg-destructive/10 py-1.5 pr-1.5 pl-3 text-sm text-destructive animate-in fade-in slide-in-from-bottom-2"
+          className="mb-2 flex items-start gap-2.5 rounded-xl bg-destructive/10 py-1.5 pe-1.5 ps-3 text-sm text-destructive animate-in fade-in slide-in-from-bottom-2"
         >
           <CircleAlert aria-hidden className="mt-1.5 size-4 shrink-0" />
           <div className="min-w-0 flex-1 py-1 break-words">
@@ -106,7 +106,7 @@ export function Composer({
         </div>
       )}
       {files.length > 0 && (
-        <ul className="mb-2 flex gap-2 overflow-x-auto pt-2 pr-2">
+        <ul className="mb-2 flex gap-2 overflow-x-auto pt-2 pe-2">
           {files.map((file) => (
             <li
               key={file.key}
@@ -130,7 +130,7 @@ export function Composer({
                 type="button"
                 onClick={() => remove(file)}
                 aria-label={t("removeFile", { name: file.name })}
-                className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-foreground text-background shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                className="absolute -top-2 -end-2 grid size-6 place-items-center rounded-full bg-foreground text-background shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
               >
                 <X className="size-3.5" />
               </button>

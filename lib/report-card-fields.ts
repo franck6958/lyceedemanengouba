@@ -1,3 +1,5 @@
+import type { AppLocale } from "@/i18n/routing";
+
 /** Class council decisions, in the order of the official report card. */
 export const COUNCIL_FIELDS = [
   "workBlame",
@@ -25,19 +27,42 @@ export function isYearDecision(value: unknown): value is YearDecision {
   return YEAR_DECISIONS.some((d) => d === value);
 }
 
+const YEAR_DECISION_NAMES: Record<
+  Exclude<AppLocale, "fr">,
+  Record<(typeof YEAR_DECISIONS)[number], string>
+> = {
+  en: {
+    promoted: "Promoted to the next class",
+    repeats: "To repeat the class",
+    excluded: "Dismissed",
+  },
+  es: {
+    promoted: "Pasa al curso siguiente",
+    repeats: "Repite curso",
+    excluded: "Baja del centro",
+  },
+  zh: { promoted: "升入下一年级", repeats: "留级", excluded: "退学" },
+  de: {
+    promoted: "In die nächste Klasse versetzt",
+    repeats: "Wiederholt die Klasse",
+    excluded: "Von der Schule verwiesen",
+  },
+  ar: {
+    promoted: "ينتقل إلى القسم الأعلى",
+    repeats: "يعيد السنة",
+    excluded: "مفصول",
+  },
+};
+
 /** Wording on the report card; any other stored text is printed as it is. */
 export function yearDecisionText(
   decision: string | null,
-  lang: "fr" | "en",
+  lang: AppLocale,
   gender: string | null
 ): string | null {
   if (!isYearDecision(decision)) return decision;
-  if (lang === "en") {
-    return {
-      promoted: "Promoted to the next class",
-      repeats: "To repeat the class",
-      excluded: "Dismissed",
-    }[decision];
+  if (lang !== "fr") {
+    return YEAR_DECISION_NAMES[lang][decision];
   }
   const e = gender === "F" ? "e" : gender === "M" ? "" : "(e)";
   return {

@@ -4,6 +4,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { BellRing, Check, ShieldCheck, Wallet } from "lucide-react";
 import { SchoolCrest } from "@/components/brand-mark";
 import { mentionForAverage } from "@/lib/mentions";
+import { toLocale } from "@/i18n/routing";
 
 const GRADES = [
   { key: "maths", value: 16.5, bar: "bg-[#c9b2ff]" },
@@ -34,7 +35,7 @@ function AppPreview() {
             <p className="mt-0.5 text-lg font-bold tracking-tight">{t("reportCard")}</p>
             <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#2dd4bf]/25 px-2.5 py-1 text-xs font-semibold text-[#b9fff3]">
               <Check className="size-3" />
-              {mentionForAverage(AVERAGE, locale === "en" ? "en" : "fr")}
+              {mentionForAverage(AVERAGE, toLocale(locale))}
             </span>
           </div>
           <div className="relative grid size-[5.5rem] shrink-0 place-items-center">
@@ -73,13 +74,13 @@ function AppPreview() {
                   }}
                 />
               </span>
-              <span className="text-right font-semibold tabular-nums">{number(grade.value, 1)}</span>
+              <span className="text-end font-semibold tabular-nums">{number(grade.value, 1)}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="preview-pop absolute -right-3 top-0 flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[#1e1b4b] shadow-2xl [animation-delay:900ms] xl:-right-8">
+      <div className="preview-pop absolute -end-3 top-0 flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[#1e1b4b] shadow-2xl [animation-delay:900ms] xl:-end-8">
         <span className="grid size-8 place-items-center rounded-xl bg-[#d9faf3] text-[#0f8f7e]">
           <BellRing className="size-4" />
         </span>
@@ -88,7 +89,7 @@ function AppPreview() {
           <span className="text-[#6b6885]">{t("rollCall")}</span>
         </span>
       </div>
-      <div className="preview-pop absolute -left-3 bottom-2 flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[#1e1b4b] shadow-2xl [animation-delay:1150ms] xl:-left-8">
+      <div className="preview-pop absolute -start-3 bottom-2 flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[#1e1b4b] shadow-2xl [animation-delay:1150ms] xl:-start-8">
         <span className="grid size-8 place-items-center rounded-xl bg-[#f2eafe] text-[#6d3fd1]">
           <Wallet className="size-4" />
         </span>

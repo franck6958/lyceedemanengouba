@@ -108,7 +108,7 @@ function RequestCard({
             </span>
             <a href={`tel:${request.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 hover:text-brand-ink">
               <Phone aria-hidden className="size-3.5" />
-              {request.phone}
+              <bdi dir="ltr">{request.phone}</bdi>
             </a>
           </p>
         </div>

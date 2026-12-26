@@ -259,7 +259,7 @@ export function SubjectBars({
               <span className="relative h-2.5 rounded-full bg-muted">
                 {average !== null && (
                   <span
-                    className="preview-bar absolute inset-y-0 left-0 rounded-full bg-brand-ink"
+                    className="preview-bar absolute inset-y-0 start-0 rounded-full bg-brand-ink"
                     style={{
                       width: `${(average / FULL) * 100}%`,
                       animationDelay: `${i * 30}ms`,
@@ -270,11 +270,11 @@ export function SubjectBars({
                   <span
                     aria-hidden
                     className="absolute -inset-y-1 w-0.5 bg-foreground ring-1 ring-card"
-                    style={{ left: `${(others / FULL) * 100}%` }}
+                    style={{ insetInlineStart: `${(others / FULL) * 100}%` }}
                   />
                 )}
               </span>
-              <span className="text-right font-bold tabular-nums">
+              <span className="text-end font-bold tabular-nums">
                 {mark(average)}
               </span>
             </li>

@@ -115,7 +115,7 @@ async function FigureList({ child }: { child: Child }) {
                 <span className="block text-xs text-muted-foreground">{extra}</span>
               )}
             </span>
-            <span className={cn("max-w-[45%] text-right text-sm font-semibold", NOTE_TONES[tone])}>
+            <span className={cn("max-w-[45%] text-end text-sm font-semibold", NOTE_TONES[tone])}>
               {note}
             </span>
           </Link>

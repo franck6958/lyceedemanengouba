@@ -36,13 +36,14 @@ import type {
   TeacherBook,
   VisaRow,
 } from "./types";
+import { localName } from "@/lib/names";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const isoOrNull = (d: Date | null) => (d ? iso(d) : null);
 const max = (a: string, b: string) => (a > b ? a : b);
 const min = (a: string, b: string) => (a < b ? a : b);
 const subjectName = (s: { nameFr: string; nameEn: string }, locale: string) =>
-  locale === "en" ? s.nameEn : s.nameFr;
+  localName(s, locale);
 const staffName = (s: { firstName: string; lastName: string } | null) =>
   s ? `${s.lastName} ${s.firstName}` : null;
 const lessonTitle = (

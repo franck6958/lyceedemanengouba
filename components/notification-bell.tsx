@@ -284,7 +284,7 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
             <span
               key={`count-${count}`}
               aria-hidden
-              className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#d6264a] px-1 text-[0.65rem] font-bold text-white ring-2 ring-background animate-in zoom-in-50"
+              className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#d6264a] px-1 text-[0.65rem] font-bold text-white ring-2 ring-background animate-in zoom-in-50"
             >
               {count > 99 ? "99+" : count}
             </span>

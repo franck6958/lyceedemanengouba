@@ -46,7 +46,7 @@ export function HolidayCard({
   return (
     <li
       className={cn(
-        "flex items-center gap-4 rounded-2xl border p-3 pr-2 transition-[border-color,box-shadow] sm:p-4 sm:pr-3",
+        "flex items-center gap-4 rounded-2xl border p-3 pe-2 transition-[border-color,box-shadow] sm:p-4 sm:pe-3",
         featured
           ? "border-primary/50 bg-grad-soft shadow-sm"
           : "bg-card hover:border-primary/40 hover:shadow-sm"

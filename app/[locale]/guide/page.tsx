@@ -44,7 +44,7 @@ export default async function GuidePage({ params }: Props) {
               {tApp("name")}
             </span>
           </Link>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="ms-auto flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <LocaleSwitcher />
             <Button asChild className="hidden sm:inline-flex">

@@ -13,6 +13,7 @@ import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { ClassReportCards } from "@/components/class-report-cards";
 import { TermsManager } from "./terms-manager";
 import { type EntryClass, GradeEntryPicker } from "./grade-entry-picker";
+import { localName, periodName } from "@/lib/names";
 
 export default async function GradesPage() {
   const profile = await requireRole("super_admin", "direction", "enseignant");
@@ -73,7 +74,7 @@ export default async function GradesPage() {
     };
     entry.subjects.push({
       id: subject.id,
-      name: locale === "en" ? subject.nameEn : subject.nameFr,
+      name: localName(subject, locale),
     });
     entryClasses.set(c.id, entry);
   }
@@ -130,7 +131,7 @@ export default async function GradesPage() {
                           order,
                           sequences: sequences.map((seq) => ({
                             id: seq.id,
-                            name: seq.name,
+                            name: periodName(seq.name, locale),
                             order: seq.order,
                           })),
                         })),

@@ -17,10 +17,11 @@ import {
   resetEmailSchema,
   type NewPasswordValues,
 } from "@/lib/validation/password-reset";
+import { toLocale } from "@/i18n/routing";
 
 const mailText = (locale: string) =>
   getTranslations({
-    locale: locale === "en" ? "en" : "fr",
+    locale: toLocale(locale),
     namespace: "auth.forgot.mail",
   });
 

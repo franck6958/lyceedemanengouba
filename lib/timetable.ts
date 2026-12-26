@@ -1,6 +1,7 @@
 import "server-only";
 import { type HolidayPeriod, holidayOn } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
+import { localName } from "@/lib/names";
 
 export type LessonView = {
   id: string;
@@ -15,7 +16,7 @@ export type LessonView = {
 const localizeSubject = (
   subject: { nameFr: string; nameEn: string },
   locale: string
-) => (locale === "en" ? subject.nameEn : subject.nameFr);
+) => localName(subject, locale);
 
 const staffName = (staff: { firstName: string; lastName: string } | null) =>
   staff ? `${staff.lastName} ${staff.firstName}` : null;

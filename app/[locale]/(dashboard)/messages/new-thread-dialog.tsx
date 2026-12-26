@@ -101,7 +101,7 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
                       type="button"
                       onClick={() => toggle(d.id)}
                       aria-label={t("removeRecipient", { name: d.name })}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft py-1 pr-2 pl-3 text-sm font-medium text-brand-ink outline-none hover:bg-brand-soft/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft py-1 pe-2 ps-3 text-sm font-medium text-brand-ink outline-none hover:bg-brand-soft/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     >
                       {d.name}
                       <X aria-hidden className="size-3.5" />
@@ -114,7 +114,7 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
               <div className="relative border-b">
                 <Search
                   aria-hidden
-                  className="absolute top-3 left-3 size-4 text-muted-foreground"
+                  className="absolute top-3 start-3 size-4 text-muted-foreground"
                 />
                 <Input
                   id="recipients"
@@ -122,7 +122,7 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t("searchRecipients")}
                   autoComplete="off"
-                  className="rounded-none border-0 pl-9 shadow-none"
+                  className="rounded-none border-0 ps-9 shadow-none"
                 />
               </div>
               <div className="flex h-44 flex-col overflow-y-auto p-1">

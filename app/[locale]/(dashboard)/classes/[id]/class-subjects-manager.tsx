@@ -162,7 +162,7 @@ export function ClassSubjectsManager({
             <TableHead>{t("name")}</TableHead>
             <TableHead className="max-sm:hidden">{t("coefficient")}</TableHead>
             {canManage && (
-              <TableHead className="text-right">
+              <TableHead className="text-end">
                 <span className="max-sm:sr-only">{tCommon("actions")}</span>
               </TableHead>
             )}
@@ -189,7 +189,7 @@ export function ClassSubjectsManager({
               </TableCell>
               <TableCell className="max-sm:hidden">{row.coefficient}</TableCell>
               {canManage && (
-                <TableCell className="text-right">
+                <TableCell className="text-end">
                   <Button
                     size="icon"
                     variant="ghost"

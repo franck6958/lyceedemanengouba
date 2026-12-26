@@ -116,7 +116,7 @@ export function MonthCalendar({
             </Link>
           </Button>
           {month !== today.slice(0, 7) && (
-            <Button asChild variant="outline" size="sm" className="ml-1">
+            <Button asChild variant="outline" size="sm" className="ms-1">
               <Link href="/calendar">{t("thisMonth")}</Link>
             </Button>
           )}

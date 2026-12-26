@@ -196,7 +196,7 @@ export function OutcomeForm({
       <Table className="lg:table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="max-lg:rounded-r-[0.875rem]">
+            <TableHead className="max-lg:rounded-e-[0.875rem]">
               {tColumns("student")}
             </TableHead>
             <TableHead className="w-[30rem] max-lg:hidden">

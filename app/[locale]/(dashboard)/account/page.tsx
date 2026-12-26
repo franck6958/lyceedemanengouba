@@ -19,6 +19,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
+import { LANGUAGE_NAMES, toLocale } from "@/i18n/routing";
 import { requireSession } from "@/lib/auth/session";
 import { chipTone } from "@/lib/chip-tone";
 import { getChildren, getOwnIdentityPhoto, getPortalGuardian } from "@/lib/portal";
@@ -29,8 +30,6 @@ import { ChangePasswordForm } from "./change-password-form";
 import { DisplayNameForm } from "./display-name-form";
 import { PhotoEditor } from "./photo-editor";
 import { PushToggle } from "./push-toggle";
-
-const LANGUAGES: Record<string, string> = { fr: "Français", en: "English" };
 
 export default async function AccountPage() {
   const profile = await requireSession();
@@ -64,7 +63,7 @@ export default async function AccountPage() {
     {
       icon: Languages,
       label: t("account.language"),
-      value: LANGUAGES[profile.preferredLocale] ?? "—",
+      value: LANGUAGE_NAMES[toLocale(profile.preferredLocale)],
     },
   ];
 
@@ -125,7 +124,7 @@ export default async function AccountPage() {
                     <div className="min-w-0">
                       <dt className="text-xs text-muted-foreground">{label}</dt>
                       <dd className="mt-0.5 text-sm font-semibold break-words">
-                        {value}
+                        <bdi>{value}</bdi>
                       </dd>
                     </div>
                   </div>

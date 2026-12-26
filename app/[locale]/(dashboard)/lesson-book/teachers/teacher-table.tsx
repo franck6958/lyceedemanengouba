@@ -39,13 +39,13 @@ export function TeacherTable({
       <Table className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="max-md:rounded-l-[0.875rem]">
+            <TableHead className="max-md:rounded-s-[0.875rem]">
               {t("teacher")}
             </TableHead>
             <TableHead className="max-md:hidden">
               {t("teachers.teaches")}
             </TableHead>
-            <TableHead className="w-40 max-md:w-28 max-md:rounded-r-[0.875rem]">
+            <TableHead className="w-40 max-md:w-28 max-md:rounded-e-[0.875rem]">
               {t("teachers.sessions")}
             </TableHead>
             <TableHead className="w-36 max-md:hidden">

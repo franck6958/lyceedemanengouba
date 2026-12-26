@@ -43,7 +43,7 @@ export function ContactAvatar({
         />
       )}
       {online && (
-        <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-success" />
+        <span className="absolute end-0 bottom-0 size-3 rounded-full border-2 border-card bg-success" />
       )}
     </span>
   );

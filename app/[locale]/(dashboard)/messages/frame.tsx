@@ -41,7 +41,7 @@ export function MessagesFrame({
     <div className="animate-none! md:grid md:h-[calc(100dvh-13rem)] md:min-h-[28rem] md:grid-cols-[18.5rem_minmax(0,1fr)] md:overflow-hidden md:rounded-2xl md:border md:bg-card md:shadow-sm lg:h-[calc(100dvh-8.5rem)] xl:grid-cols-[23rem_minmax(0,1fr)]">
       <div
         className={cn(
-          "min-h-0 flex-col max-md:overflow-hidden max-md:rounded-2xl max-md:border max-md:bg-card max-md:shadow-sm md:flex md:border-r",
+          "min-h-0 flex-col max-md:overflow-hidden max-md:rounded-2xl max-md:border max-md:bg-card max-md:shadow-sm md:flex md:border-e",
           isOpen ? "max-md:hidden" : "flex"
         )}
       >

@@ -62,7 +62,7 @@ export function EstablishmentForm({
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="phone">{t("phone")}</Label>
-        <Input id="phone" {...register("phone")} />
+        <Input id="phone" type="tel" {...register("phone")} />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">{t("email")}</Label>

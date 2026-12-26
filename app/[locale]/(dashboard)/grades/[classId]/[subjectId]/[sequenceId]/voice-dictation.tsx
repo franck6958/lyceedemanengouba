@@ -270,10 +270,7 @@ export function VoiceDictation({
                 {h.given ? (
                   <>
                     <b>{h.given.name}</b> :{" "}
-                    {String(h.given.score).replace(
-                      ".",
-                      locale === "fr" ? "," : "."
-                    )}
+                    {h.given.score.toLocaleString(locale)}
                   </>
                 ) : (
                   t("notUnderstood", { text: h.text })

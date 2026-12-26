@@ -11,8 +11,10 @@ const handleI18nRouting = createMiddleware(routing);
  *  documents open: their addresses are signed. */
 const PUBLIC_PATH_PREFIXES = ["/login", "/guide", "/c/", "/v/"];
 
+const LOCALE_PATH = new RegExp(`^/(${routing.locales.join("|")})(/.*)?$`);
+
 function localeAndPath(pathname: string) {
-  const match = pathname.match(/^\/(fr|en)(\/.*)?$/);
+  const match = pathname.match(LOCALE_PATH);
   if (!match) {
     return { locale: routing.defaultLocale as string, path: pathname };
   }

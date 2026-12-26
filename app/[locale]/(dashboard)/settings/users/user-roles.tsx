@@ -68,7 +68,7 @@ export function RoleBadge({ role }: { role: UserRole }) {
   const t = useTranslations("roles");
   const { icon: Icon, tone } = ROLE_LOOKS[role];
   return (
-    <Badge className={cn("max-w-full gap-1.5 py-1 text-left whitespace-normal", tone)}>
+    <Badge className={cn("max-w-full gap-1.5 py-1 text-start whitespace-normal", tone)}>
       <Icon aria-hidden />
       {t(role)}
     </Badge>

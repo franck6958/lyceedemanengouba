@@ -7,6 +7,7 @@ import type { GateAnswer, GatePassage, GateStudent } from "@/lib/gate-types";
 import { arrivalTemplate, notifyStudentGuardians } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { studentPhotoUrl } from "@/lib/student-photo";
+import { toLocale, type AppLocale } from "@/i18n/routing";
 
 /** Who stands at the gate: those who may see every student's photo. */
 export const GATE_ROLES: UserRole[] = [
@@ -139,7 +140,7 @@ export async function passGate(
     request.at && delay > 0 && delay < MAX_DELAY_MS ? request.at : now;
   const day = schoolDay(arrivedAt);
   const date = new Date(day);
-  const content = (locale: "fr" | "en") =>
+  const content = (locale: AppLocale) =>
     arrivalTemplate(locale, {
       studentName: person.name,
       className,
@@ -163,7 +164,7 @@ export async function passGate(
       prisma.notification.createMany({
         data: student.guardians.map(({ guardianId, guardian }) => {
           const { subject, body } = content(
-            guardian.userLink?.preferredLocale === "en" ? "en" : "fr"
+            toLocale(guardian.userLink?.preferredLocale)
           );
           return {
             establishmentId,

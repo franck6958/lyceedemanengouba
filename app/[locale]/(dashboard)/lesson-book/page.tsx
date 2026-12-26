@@ -88,7 +88,7 @@ export default async function DayPage({
             <Link href="/lesson-book">{t("today")}</Link>
           </Button>
         )}
-        <Button asChild variant="outline" className="w-full sm:ml-auto sm:w-auto">
+        <Button asChild variant="outline" className="w-full sm:ms-auto sm:w-auto">
           <Link href={`/lesson-book/session/new?date=${date}`}>
             <Plus />
             {t("outside")}

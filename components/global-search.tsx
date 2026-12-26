@@ -213,7 +213,7 @@ export function GlobalSearch({
                         <Icon aria-hidden className="size-4 shrink-0 text-brand-ink" />
                         <span className="min-w-0 truncate font-medium">{option.title}</span>
                         {option.detail && (
-                          <span className="ml-auto max-w-[45%] shrink-0 truncate text-xs text-muted-foreground">
+                          <span className="ms-auto max-w-[45%] shrink-0 truncate text-xs text-muted-foreground">
                             {option.detail}
                           </span>
                         )}

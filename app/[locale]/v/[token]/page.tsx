@@ -6,6 +6,7 @@ import { readDocumentToken } from "@/lib/document-token";
 import { prisma } from "@/lib/prisma";
 import { computeReportCards } from "@/lib/report-card";
 import { SCHOOL } from "@/lib/school";
+import { localName, periodName } from "@/lib/names";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("documentCheck");
@@ -117,13 +118,13 @@ async function readDocument(token: string): Promise<Document | null> {
     name,
     rows: [
       ...identity,
-      [t("term"), data.termName],
+      [t("term"), periodName(data.termName, locale)],
       [t("average"), `${mark(data.average)} / 20`],
       [t("rank"), data.rank === null ? "—" : `${data.rank} / ${data.classSize}`],
     ],
     marks: data.groups.flatMap((group) =>
       group.rows.map((row): [string, string] => [
-        locale === "en" ? row.nameEn : row.nameFr,
+        localName(row, locale),
         mark(row.average),
       ])
     ),
@@ -179,7 +180,7 @@ function Rows({ rows }: { rows: [string, string][] }) {
       {rows.map(([label, value]) => (
         <div key={label} className="flex justify-between gap-4 py-3">
           <dt className="min-w-0 text-muted-foreground">{label}</dt>
-          <dd className="min-w-0 text-right font-semibold wrap-break-word tabular-nums">
+          <dd className="min-w-0 text-end font-semibold wrap-break-word tabular-nums">
             {value}
           </dd>
         </div>

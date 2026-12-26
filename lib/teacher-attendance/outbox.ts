@@ -4,6 +4,7 @@ import { sendSms } from "@/lib/notifications/sms";
 import type { NotificationEvent, Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { Locale, Text } from "./messages";
+import { toLocale } from "@/i18n/routing";
 
 /*
  * Messages are written in the same transaction as what they are about, then
@@ -14,7 +15,7 @@ type Tx = Prisma.TransactionClient;
 type Reader = { id: string; preferredLocale: string };
 
 export const localeOf = (r: { preferredLocale: string } | null): Locale =>
-  r?.preferredLocale === "en" ? "en" : "fr";
+  toLocale(r?.preferredLocale);
 
 /** In the application of each reader; pushed to their devices afterwards. */
 export async function writeToUsers(

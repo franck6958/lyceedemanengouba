@@ -1,12 +1,13 @@
 "use client";
 
 import { useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LoaderCircle, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { sendClassReportCards } from "@/app/[locale]/(dashboard)/classes/report-card-actions";
+import { periodName } from "@/lib/names";
 
 export function SendReportCardsButton({
   classId,
@@ -20,12 +21,13 @@ export function SendReportCardsButton({
   alreadySent: boolean;
 }) {
   const t = useTranslations("classReportCards.send");
+  const locale = useLocale();
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
 
   const handleClick = async () => {
     const confirmed = await confirm({
-      title: t("title", { term: term.name }),
+      title: t("title", { term: periodName(term.name, locale) }),
       description: t(alreadySent ? "descriptionAgain" : "description", {
         name: className,
       }),

@@ -5,6 +5,7 @@ import type { AccountRequest } from "@/lib/generated/prisma/client";
 import { getPublicContact } from "@/lib/public-contact";
 import { SITE_URL } from "@/lib/school";
 import { whatsappLink } from "@/lib/whatsapp";
+import { toLocale } from "@/i18n/routing";
 
 export type DecisionNotice = {
   emailed: boolean;
@@ -28,7 +29,7 @@ export async function tellDecision(
   unmatched: string[] = []
 ): Promise<DecisionNotice> {
   try {
-    const locale = request.locale === "en" ? "en" : "fr";
+    const locale = toLocale(request.locale);
     const [t, contact] = await Promise.all([
       getTranslations({ locale, namespace: "settings.users.requests.mail" }),
       getPublicContact(),

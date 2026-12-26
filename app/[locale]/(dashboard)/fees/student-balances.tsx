@@ -82,7 +82,7 @@ export function StudentBalances({
         <div className="relative flex-1 sm:max-w-sm">
           <Search
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 start-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
@@ -93,7 +93,7 @@ export function StudentBalances({
               setQuery(e.target.value);
               toFirstPage();
             }}
-            className="h-11 pl-10"
+            className="h-11 ps-10"
           />
         </div>
         <Select
@@ -159,7 +159,7 @@ export function StudentBalances({
               <TableHead>{tColumns("student")}</TableHead>
               <TableHead className="w-56 max-lg:hidden">{t("class")}</TableHead>
               <TableHead className="w-72 max-md:hidden">{tColumns("paid")}</TableHead>
-              <TableHead className="w-44 text-right max-md:w-36">
+              <TableHead className="w-44 text-end max-md:w-36">
                 {t("balance")}
               </TableHead>
             </TableRow>
@@ -220,7 +220,7 @@ export function StudentBalances({
                   <TableCell className="whitespace-normal max-md:hidden">
                     {paid}
                   </TableCell>
-                  <TableCell className="text-right whitespace-normal">
+                  <TableCell className="text-end whitespace-normal">
                     <span className="flex flex-col items-end gap-1">
                       {settled && r.balance === 0 ? (
                         <Badge className="bg-success/10 text-success">

@@ -11,6 +11,7 @@ import {
   type YearDecision,
 } from "@/lib/report-card-fields";
 import { studentPhotoUrl } from "@/lib/student-photo";
+import { localName } from "@/lib/names";
 
 export type RoomRecord = {
   remark: string;
@@ -69,7 +70,7 @@ export async function getCouncilRoom(
   klass: { id: string; schoolYearId: string; sectionId: string },
   termId: string,
   /** Language of the report card, and the one the screen is read in. */
-  lang: { remark: RemarkLang; screen: RemarkLang }
+  lang: { remark: RemarkLang; screen: string }
 ): Promise<CouncilRoomData | null> {
   const [year, enrollments] = await Promise.all([
     prisma.schoolYear.findUniqueOrThrow({
@@ -184,7 +185,7 @@ export async function getCouncilRoom(
       ),
       subjects: rows.map((row) => ({
         id: row.subjectId,
-        name: lang.screen === "en" ? row.nameEn : row.nameFr,
+        name: localName(row, lang.screen),
         average: row.average,
       })),
       results: toRemarkResults(card.average, rows, lang.remark),

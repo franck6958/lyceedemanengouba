@@ -72,13 +72,13 @@ function SignInPanel({
   return (
     <div className="flex w-full flex-col max-md:flex-1">
       {/* Phones: the school's landscape fills what the form leaves free. */}
-      <div className="relative left-1/2 -mt-2 min-h-44 w-screen flex-1 -translate-x-1/2 overflow-hidden md:hidden">
+      <div className="relative start-1/2 -mt-2 min-h-44 w-screen flex-1 -translate-x-1/2 rtl:translate-x-1/2 overflow-hidden md:hidden">
         <SchoolScene className="absolute inset-0 size-full dark:brightness-75" />
-        <div className="relative px-6 pt-2 text-[#22005d] [&>div>a]:ml-[-0.4rem] [&>div>a]:size-11 [&>div>a]:bg-[#dccbff]/85 dark:[&>div>a]:bg-[#a598bf]/85">
+        <div className="relative px-6 pt-2 text-[#22005d] [&>div>a]:ms-[-0.4rem] [&>div>a]:size-11 [&>div>a]:bg-[#dccbff]/85 dark:[&>div>a]:bg-[#a598bf]/85">
           <PhoneTopBar />
         </div>
       </div>
-      <div className="flex flex-col gap-8 max-md:relative max-md:left-1/2 max-md:-mt-7 max-md:w-screen max-md:-translate-x-1/2 max-md:gap-5 max-md:rounded-t-[1.75rem] max-md:bg-background max-md:px-6 max-md:pt-6">
+      <div className="flex flex-col gap-8 max-md:relative max-md:start-1/2 max-md:-mt-7 max-md:w-screen max-md:-translate-x-1/2 max-md:rtl:translate-x-1/2 max-md:gap-5 max-md:rounded-t-[1.75rem] max-md:bg-background max-md:px-6 max-md:pt-6">
         <div className="flex items-center gap-4 max-md:mx-auto max-md:w-full max-md:max-w-[27rem]">
           <div className="flex min-w-0 flex-1 flex-col gap-2 max-md:gap-1">
             <h2 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.1rem]">
@@ -177,8 +177,8 @@ export function AuthCard({
         <span
           aria-hidden
           className={cn(
-            "absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-grad-nav transition-transform duration-300 motion-reduce:transition-none",
-            mode === "signup" && "translate-x-full"
+            "absolute inset-y-1 start-1 w-[calc(50%-0.25rem)] rounded-full bg-grad-nav transition-transform duration-300 motion-reduce:transition-none",
+            mode === "signup" && "translate-x-full rtl:-translate-x-full"
           )}
         />
         {MODES.map((m) => (

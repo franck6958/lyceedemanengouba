@@ -8,6 +8,7 @@ import { explainReport } from "@/lib/report-speech";
 import { getPublishedTerms } from "@/lib/story";
 import { getTermSummary } from "@/lib/term-summary";
 import { ReportReader } from "./report-reader";
+import { periodName } from "@/lib/names";
 
 /** The report card explained aloud, for parents who would rather listen. */
 export default async function ListenPage({
@@ -49,7 +50,7 @@ export default async function ListenPage({
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {active.lastName} {active.firstName} · {summary.className} ·{" "}
-          {summary.termName}
+          {periodName(summary.termName, locale)}
         </p>
       </section>
       <ReportReader

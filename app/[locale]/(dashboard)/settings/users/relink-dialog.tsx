@@ -290,7 +290,7 @@ function ChildrenPicker({
             <li key={hit.id}>
               <button
                 type="button"
-                className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-1.5 text-start text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                 onClick={() => {
                   onChange([
                     ...value,
@@ -301,7 +301,7 @@ function ChildrenPicker({
               >
                 <Plus aria-hidden className="size-4 shrink-0" />
                 <span className="min-w-0 truncate">{hit.title}</span>
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                <span className="ms-auto shrink-0 text-xs text-muted-foreground">
                   {hit.detail}
                 </span>
               </button>

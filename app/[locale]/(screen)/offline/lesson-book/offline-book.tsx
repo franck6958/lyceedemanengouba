@@ -114,7 +114,7 @@ function Kept({ plan }: { plan: OfflinePlan }) {
                     <button
                       type="button"
                       onClick={() => setOpen(s)}
-                      className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3.5 text-left hover:bg-brand-soft"
+                      className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3.5 text-start hover:bg-brand-soft"
                     >
                       <span className="w-28 font-semibold tabular-nums">
                         {s.values.startTime} – {s.values.endTime}

@@ -8,7 +8,7 @@
     "toggle": "Changer de thème"
   },
   "language": {
-    "switch": "Passer en anglais"
+    "switch": "Choisir la langue"
   },
   "search": {
     "open": "Rechercher",
@@ -1770,8 +1770,8 @@
         "a": "Oui, depuis le navigateur. Vous pouvez aussi ajouter la plateforme à votre écran d'accueil pour l'ouvrir comme une application."
       },
       "language": {
-        "q": "La plateforme est-elle disponible en anglais ?",
-        "a": "Oui. Le sélecteur FR / EN permet de changer de langue à tout moment."
+        "q": "En quelles langues la plateforme est-elle disponible ?",
+        "a": "En français, anglais, espagnol, chinois, allemand et arabe. Le menu des langues permet d'en changer à tout moment."
       }
     },
     "contact": {
@@ -1787,7 +1787,7 @@
       "text": "Connectez-vous avec les identifiants remis par l'administration du lycée."
     },
     "footer": {
-      "bilingual": "Français · English"
+      "bilingual": "Français · English · Español · 中文 · Deutsch · العربية"
     },
     "phone": {
       "navLabel": "Navigation",

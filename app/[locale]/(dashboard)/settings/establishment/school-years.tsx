@@ -152,7 +152,7 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
             <TableHead>{t("label")}</TableHead>
             <TableHead>{t("startDate")}</TableHead>
             <TableHead>{t("endDate")}</TableHead>
-            <TableHead className="text-right">{tCommon("actions")}</TableHead>
+            <TableHead className="text-end">{tCommon("actions")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -168,14 +168,14 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
               <TableCell className="font-medium">
                 {year.label}
                 {year.isCurrent && (
-                  <Badge variant="secondary" className="ml-2">
+                  <Badge variant="secondary" className="ms-2">
                     {t("current")}
                   </Badge>
                 )}
               </TableCell>
               <TableCell>{formatDate(year.startDate)}</TableCell>
               <TableCell>{formatDate(year.endDate)}</TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 {!year.isCurrent && (
                   <Button
                     size="sm"

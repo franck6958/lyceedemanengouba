@@ -191,7 +191,7 @@ export function Conversation({ thread }: { thread: ThreadDetail }) {
             variant="outline"
             onClick={() => toEnd("smooth")}
             aria-label={t("toLatest")}
-            className="absolute right-4 bottom-4 size-11 rounded-full bg-card shadow-lg animate-in fade-in zoom-in-75"
+            className="absolute end-4 bottom-4 size-11 rounded-full bg-card shadow-lg animate-in fade-in zoom-in-75"
           >
             <ArrowDown className="size-5" />
           </Button>
@@ -268,7 +268,7 @@ function Bubble({
             m.isMine
               ? "bg-brand-ink text-card"
               : "border bg-card text-card-foreground",
-            last && (m.isMine ? "rounded-br-md" : "rounded-bl-md"),
+            last && (m.isMine ? "rounded-ee-md" : "rounded-es-md"),
             m.files.length > 0 && "px-1.5 pt-1.5",
             m.status === "sending" && "opacity-75",
             failed && "ring-2 ring-destructive"

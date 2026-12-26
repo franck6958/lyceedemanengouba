@@ -167,9 +167,9 @@ export function AnnouncementList({
               </p>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3">
                 <p className="text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">
+                  <bdi className="font-semibold text-foreground">
                     {author}
-                  </span>
+                  </bdi>
                   {" · "}
                   {part(a.createdAt, { hour: "2-digit", minute: "2-digit" })}
                   {a.editedAt &&

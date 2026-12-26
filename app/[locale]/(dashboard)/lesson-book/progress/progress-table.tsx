@@ -50,7 +50,7 @@ export function ProgressTable({
                 t("rates.attendance"),
                 t("lateShort"),
               ].map((h, i) => (
-                <TableHead key={h} className={i > 1 ? "text-right" : ""}>
+                <TableHead key={h} className={i > 1 ? "text-end" : ""}>
                   {h}
                 </TableHead>
               ))}
@@ -76,12 +76,12 @@ export function ProgressTable({
                 </TableCell>
                 {(["hours", "program", "practicals", "attendance"] as const).map(
                   (k) => (
-                    <TableCell key={k} className="text-right tabular-nums">
+                    <TableCell key={k} className="text-end tabular-nums">
                       {percent(l.rates[k].rate)}
                     </TableCell>
                   )
                 )}
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="text-end tabular-nums">
                   {l.rates.behind >= threshold ? (
                     <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold text-destructive">
                       {l.rates.behind}

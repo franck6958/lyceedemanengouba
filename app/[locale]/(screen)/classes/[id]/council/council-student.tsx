@@ -164,8 +164,10 @@ export function CouncilStudent({
                   <p className="mt-2 max-w-28">
                     <span className="flex items-center gap-1 text-base font-bold tabular-nums">
                       <TrendIcon aria-hidden className="size-4" />
-                      {trend > 0 ? "+" : ""}
-                      {mark(change)}
+                      <bdi dir="ltr">
+                        {trend > 0 ? "+" : ""}
+                        {mark(change)}
+                      </bdi>
                     </span>
                     <span className="text-xs text-white/75">
                       {t("sincePrevious")}

@@ -199,7 +199,7 @@ function NavList({
                   </span>
                   <span className="truncate">{t(`nav.${item.labelKey}`)}</span>
                   {item.badge > 0 && (
-                    <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-destructive px-1.5 text-xs font-bold text-destructive-foreground">
+                    <span className="ms-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-destructive px-1.5 text-xs font-bold text-destructive-foreground">
                       {item.badge}
                     </span>
                   )}
@@ -266,9 +266,9 @@ export function DashboardShell({
     <div className="flex min-h-svh bg-background">
       <div aria-hidden className="page-progress bg-grad-tri" />
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col gap-6 border-r border-sidebar-border bg-sidebar px-4 pb-5 pt-7 lg:flex xl:w-[17rem]">
+      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col gap-6 border-e border-sidebar-border bg-sidebar px-4 pb-5 pt-7 lg:flex xl:w-[17rem]">
         <BrandBlock brand={brand} />
-        <div className="-mr-1 flex-1 overflow-y-auto pr-1">
+        <div className="-me-1 flex-1 overflow-y-auto pe-1">
           <NavList items={items} pathname={pathname} />
         </div>
         <GuideLink />
@@ -283,7 +283,7 @@ export function DashboardShell({
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-[#1e1b4b]/40 backdrop-blur-xs animate-in fade-in"
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-6 border-r border-sidebar-border bg-sidebar px-4 pb-5 pt-7 shadow-xl animate-in slide-in-from-left duration-300">
+          <aside className="absolute inset-y-0 start-0 flex w-72 max-w-[85%] flex-col gap-6 border-e border-sidebar-border bg-sidebar px-4 pb-5 pt-7 shadow-xl animate-in slide-in-from-left rtl:slide-in-from-right duration-300">
             <div className="flex items-center justify-between">
               <BrandBlock brand={brand} onNavigate={closeDrawer} />
               <Button
@@ -295,7 +295,7 @@ export function DashboardShell({
                 <X className="size-5" />
               </Button>
             </div>
-            <div className="-mr-1 flex-1 overflow-y-auto pr-1">
+            <div className="-me-1 flex-1 overflow-y-auto pe-1">
               <NavList
                 items={items}
                 pathname={pathname}

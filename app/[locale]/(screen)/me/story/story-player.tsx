@@ -165,8 +165,10 @@ export function StoryPlayer({
           <Kicker>{t("progress.title")}</Kicker>
           <Badge icon={Icon} />
           <p className="text-5xl font-bold tracking-tight tabular-nums">
-            {change.value > 0 ? "+" : change.value < 0 ? "−" : ""}
-            {mark(Math.abs(change.value))}
+            <bdi dir="ltr">
+              {change.value > 0 ? "+" : change.value < 0 ? "−" : ""}
+              {mark(Math.abs(change.value))}
+            </bdi>
           </p>
           <Text small>
             {t(`progress.${change.from}`, { count: Math.abs(change.value) })}
@@ -274,7 +276,7 @@ export function StoryPlayer({
           )}
           {council.remark && (
             <blockquote className={cn(
-                "animate-in-up relative mt-3 rounded-3xl bg-white/12 px-6 pt-8 pb-6 text-left font-medium",
+                "animate-in-up relative mt-3 rounded-3xl bg-white/12 px-6 pt-8 pb-6 text-start font-medium",
                 // The longest remark still fits on a small phone.
                 council.remark.length > 250
                   ? "text-sm leading-normal"
@@ -283,7 +285,7 @@ export function StoryPlayer({
             >
               <Quote
                 aria-hidden
-                className="absolute -top-4 left-5 size-9 fill-white text-white"
+                className="absolute -top-4 start-5 size-9 fill-white text-white"
               />
               {council.remark}
             </blockquote>
@@ -411,9 +413,13 @@ export function StoryPlayer({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.altKey || e.metaKey) return;
-      if (e.key === "ArrowRight") {
+      const [back, forward] =
+        document.documentElement.dir === "rtl"
+          ? ["ArrowRight", "ArrowLeft"]
+          : ["ArrowLeft", "ArrowRight"];
+      if (e.key === forward) {
         setIndex((i) => Math.min(last, i + 1));
-      } else if (e.key === "ArrowLeft") {
+      } else if (e.key === back) {
         setIndex((i) => Math.max(0, i - 1));
       }
     };
@@ -448,7 +454,7 @@ export function StoryPlayer({
                 <span
                   key={i === index ? "playing" : "still"}
                   className={cn(
-                    "block h-full origin-left rounded-full bg-white",
+                    "story-bar block h-full origin-left rounded-full bg-white",
                     i > index && "scale-x-0",
                     i === index && time > 0 && "story-time"
                   )}
@@ -466,7 +472,7 @@ export function StoryPlayer({
             ))}
           </div>
           <div className="mt-2 flex items-center justify-between">
-            <p className="pl-1 text-sm font-semibold tabular-nums">
+            <p className="ps-1 text-sm font-semibold tabular-nums">
               {t("page", { n: index + 1, total: pages.length })}
             </p>
             <div className="flex">
@@ -508,7 +514,7 @@ export function StoryPlayer({
           aria-label={t("previous")}
           disabled={index === 0}
           onClick={() => go(-1)}
-          className={cn(zone, "left-0 w-1/3")}
+          className={cn(zone, "start-0 w-1/3")}
           {...hold}
         />
         <button
@@ -516,15 +522,15 @@ export function StoryPlayer({
           aria-label={t("next")}
           disabled={index === last}
           onClick={() => go(1)}
-          className={cn(zone, "right-0 w-2/3")}
+          className={cn(zone, "end-0 w-2/3")}
           {...hold}
         />
         {/* On a computer, nothing says that the page can be clicked. */}
         {index > 0 && (
-          <ChevronLeft aria-hidden className="pointer-events-none absolute top-1/2 left-1 z-10 size-7 text-white/60 max-sm:hidden" />
+          <ChevronLeft aria-hidden className="pointer-events-none absolute top-1/2 start-1 z-10 size-7 text-white/60 max-sm:hidden" />
         )}
         {index < last && (
-          <ChevronRight aria-hidden className="pointer-events-none absolute top-1/2 right-1 z-10 size-7 text-white/60 max-sm:hidden" />
+          <ChevronRight aria-hidden className="pointer-events-none absolute top-1/2 end-1 z-10 size-7 text-white/60 max-sm:hidden" />
         )}
       </div>
     </main>
@@ -593,7 +599,7 @@ function SubjectList({
         {subjects.map((s) => (
           <li
             key={s.name}
-            className="flex items-center justify-between gap-4 rounded-2xl bg-white/12 px-4 py-3 text-left font-semibold"
+            className="flex items-center justify-between gap-4 rounded-2xl bg-white/12 px-4 py-3 text-start font-semibold"
           >
             <span className="min-w-0 wrap-break-word">{s.name}</span>
             <span className="tabular-nums">{mark(s.average)}</span>

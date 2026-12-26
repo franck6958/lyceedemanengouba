@@ -271,7 +271,7 @@ function Item({
       className={cn(
         "relative flex flex-col gap-3 py-4 lg:flex-row lg:items-center",
         // Room for the menu, in the corner on phones.
-        "max-lg:[&>div:first-child]:pr-11",
+        "max-lg:[&>div:first-child]:pe-11",
         isPending && "opacity-60"
       )}
     >
@@ -373,7 +373,7 @@ function Item({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-11 max-lg:absolute max-lg:top-2 max-lg:-right-2"
+                className="size-11 max-lg:absolute max-lg:top-2 max-lg:-end-2"
                 disabled={isPending}
                 aria-label={t("more", { name: row.teacher })}
               >

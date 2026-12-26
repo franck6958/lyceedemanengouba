@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronRight, CircleCheck } from "lucide-react";
 import { LinkPending } from "@/components/link-pending";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { ClassOptions } from "../students/student-dialog";
 import type { ClassOption } from "../students/students-browser";
+import { periodName } from "@/lib/names";
 
 export type EntryClass = ClassOption & {
   students: number;
@@ -40,6 +41,7 @@ export function GradeEntryPicker({
   entered: Record<string, number>;
 }) {
   const t = useTranslations("gradeEntry");
+  const locale = useLocale();
   const params = useSearchParams();
 
   // In the address, so that coming back from the grid returns here.
@@ -90,7 +92,7 @@ export function GradeEntryPicker({
             {own.map((term) => (
               <div key={term.id} className="flex min-w-0 flex-col gap-1.5">
                 <p className="text-sm font-medium text-muted-foreground">
-                  {term.name}
+                  {periodName(term.name, locale)}
                 </p>
                 <div className="flex flex-wrap gap-2 sm:max-lg:flex-col xl:flex-nowrap">
                   {term.sequences.map((s) => (

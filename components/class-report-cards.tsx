@@ -13,6 +13,7 @@ import {
   getReportCardSendDates,
 } from "@/lib/class-report-cards";
 import { SendReportCardsButton } from "@/components/send-report-cards-button";
+import { periodName } from "@/lib/names";
 
 /** Report cards of a whole class: one PDF per term to print, and a button that
  *  tells the parents they are ready. Only render it for someone who passes canPrintClassReportCards. */
@@ -54,7 +55,7 @@ export async function ClassReportCards({
                 className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
               >
                 <div>
-                  <p className="font-semibold">{term.name}</p>
+                  <p className="font-semibold">{periodName(term.name, locale)}</p>
                   <p className="text-xs text-muted-foreground">
                     {sentAt
                       ? t("send.sentAt", { date: format.format(sentAt) })
@@ -65,7 +66,7 @@ export async function ClassReportCards({
                   {canDeliberate && (
                     <Link
                       href={`/classes/${klass.id}/council?term=${term.id}`}
-                      aria-label={`${t("council")} : ${term.name}`}
+                      aria-label={`${t("council")} : ${periodName(term.name, locale)}`}
                       className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-brand-ink px-4 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:text-[#140f22]"
                     >
                       <Presentation aria-hidden className="size-4" />
@@ -74,7 +75,7 @@ export async function ClassReportCards({
                   )}
                   <Link
                     href={`/classes/${klass.id}/honour-roll?term=${term.id}`}
-                    aria-label={`${t("honourRoll")} : ${term.name}`}
+                    aria-label={`${t("honourRoll")} : ${periodName(term.name, locale)}`}
                     className="inline-flex items-center gap-1.5 rounded-full border border-primary/65 bg-card px-4 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft dark:bg-transparent"
                   >
                     <Trophy aria-hidden className="size-4" />
@@ -84,7 +85,7 @@ export async function ClassReportCards({
                     href={`/classes/${klass.id}/report-cards?termId=${term.id}`}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={`${term.name} (PDF)`}
+                    aria-label={`${periodName(term.name, locale)} (PDF)`}
                     className="inline-flex items-center gap-1.5 rounded-full border border-primary/65 bg-card px-4 py-1.5 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-soft dark:bg-transparent"
                   >
                     <FileText className="size-4" />

@@ -36,7 +36,7 @@ function parseScore(text: string): number | null | undefined {
 }
 
 const scoreText = (score: number, locale: string) =>
-  String(score).replace(".", locale === "fr" ? "," : ".");
+  score.toLocaleString(locale);
 
 export function GradeEntryGrid({
   classId,
@@ -211,11 +211,11 @@ export function GradeEntryGrid({
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12 pr-0 text-right">
+              <TableHead className="w-12 pe-0 text-end">
                 <span className="sr-only">{tColumns("number")}</span>
               </TableHead>
               <TableHead>{tColumns("student")}</TableHead>
-              <TableHead className="w-40 text-right">
+              <TableHead className="w-40 text-end">
                 {tColumns("grade")}
               </TableHead>
             </TableRow>
@@ -229,7 +229,7 @@ export function GradeEntryGrid({
                   dictated === r.id && "bg-brand-soft"
                 )}
               >
-                <TableCell className="py-2 pr-0 text-right text-xs text-muted-foreground tabular-nums">
+                <TableCell className="py-2 pe-0 text-end text-xs text-muted-foreground tabular-nums">
                   {i + 1}
                 </TableCell>
                 <TableCell className="py-2 whitespace-normal">
@@ -250,7 +250,7 @@ export function GradeEntryGrid({
                     </span>
                   </label>
                 </TableCell>
-                <TableCell className="py-2 pl-0">
+                <TableCell className="py-2 ps-0">
                   <span className="flex items-center justify-end gap-2">
                     {r.changed && r.score !== undefined && (
                       <span
@@ -287,7 +287,7 @@ export function GradeEntryGrid({
           </TableBody>
         </Table>
 
-        <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 pl-4 shadow-lg lg:bottom-4">
+        <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 ps-4 shadow-lg lg:bottom-4">
           <div className="min-w-0 text-sm">
             <p className="font-bold">
               {t("progress", { done: scores.length, total: students.length })}

@@ -298,7 +298,7 @@ export function UsersManager({
                       {t(`columns.${column}`)}
                     </SortableHead>
                   ))}
-                  <TableHead className={cn(STICKY, "w-20 text-right xl:w-24")}>
+                  <TableHead className={cn(STICKY, "w-20 text-end xl:w-24")}>
                     {tCommon("actions")}
                   </TableHead>
                 </TableRow>
@@ -317,7 +317,7 @@ export function UsersManager({
                       <TableCell className="py-2 whitespace-normal">
                         {parts.link}
                       </TableCell>
-                      <TableCell className="py-2 text-right">
+                      <TableCell className="py-2 text-end">
                         {parts.actions}
                       </TableCell>
                     </TableRow>

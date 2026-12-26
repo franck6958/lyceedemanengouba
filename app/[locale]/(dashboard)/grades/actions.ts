@@ -32,6 +32,7 @@ import {
   type GradesBatchValues,
   type RemarkValues,
 } from "@/lib/validation/grades";
+import { toLocale } from "@/i18n/routing";
 
 /** The place of a term in its year, or of a sequence in its term, is taken once. */
 const failure = (error: unknown) =>
@@ -348,7 +349,7 @@ export async function saveRemark(values: RemarkValues) {
               guardianId,
               studentId,
               ...hoursContent(
-                guardian.userLink?.preferredLocale === "en" ? "en" : "fr"
+                toLocale(guardian.userLink?.preferredLocale)
               ),
               status: "sent" as const,
               sentAt,

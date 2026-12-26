@@ -119,7 +119,7 @@ export function TimetableOverview({
           >
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="text-xl font-bold tracking-tight whitespace-nowrap tabular-nums">
-              {value}
+              <bdi dir="ltr">{value}</bdi>
             </dd>
           </div>
         ))}

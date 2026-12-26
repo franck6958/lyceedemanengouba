@@ -193,7 +193,7 @@ export function ExcuseDialog({
                   type="button"
                   size="icon"
                   variant="outline"
-                  className="absolute top-2 right-2 bg-card"
+                  className="absolute top-2 end-2 bg-card"
                   aria-label={t("removePhoto")}
                   onClick={removePhoto}
                 >

@@ -30,6 +30,7 @@ import {
 import { metresText } from "@/lib/teacher-attendance/rules";
 import type { CheckInLesson, Scan } from "@/lib/teacher-attendance/types";
 import { cn } from "@/lib/utils";
+import { localName } from "@/lib/names";
 
 /** How long a scan waits for a first position. */
 const POSITION_MS = 12_000;
@@ -309,7 +310,7 @@ function Result({ shown }: { shown: Shown }) {
   const describe = (l: CheckInLesson) =>
     [
       `${l.startTime} – ${l.endTime}`,
-      locale === "en" ? l.subject.nameEn : l.subject.nameFr,
+      localName(l.subject, locale),
       l.className,
       l.room,
     ]
@@ -336,7 +337,7 @@ function Result({ shown }: { shown: Shown }) {
         t("hint.next", {
           start: shown.next.startTime,
           subject:
-            locale === "en" ? shown.next.subject.nameEn : shown.next.subject.nameFr,
+            localName(shown.next.subject, locale),
           className: shown.next.className,
         })
       );

@@ -8,7 +8,7 @@
     "toggle": "Toggle theme"
   },
   "language": {
-    "switch": "Switch to French"
+    "switch": "Choose the language"
   },
   "search": {
     "open": "Search",
@@ -1770,8 +1770,8 @@
         "a": "Yes, in your browser. You can also add the platform to your home screen and open it like an app."
       },
       "language": {
-        "q": "Is the platform available in French?",
-        "a": "Yes. Use the FR / EN selector to change language at any time."
+        "q": "In which languages is the platform available?",
+        "a": "French, English, Spanish, Chinese, German and Arabic. You can change language at any time from the language menu."
       }
     },
     "contact": {
@@ -1787,7 +1787,7 @@
       "text": "Sign in with the details provided by the school administration."
     },
     "footer": {
-      "bilingual": "Français · English"
+      "bilingual": "Français · English · Español · 中文 · Deutsch · العربية"
     },
     "phone": {
       "navLabel": "Navigation",

@@ -45,7 +45,7 @@ export function Field({
     <div className={cn("relative flex min-w-0 flex-col gap-2 max-md:gap-1", className)}>
       <Label
         htmlFor={props.id}
-        className="max-md:absolute max-md:-top-2 max-md:left-3 max-md:z-10 max-md:max-w-[calc(100%-1.5rem)] max-md:bg-background max-md:px-1 max-md:text-[0.8rem] max-md:font-normal max-md:leading-4 max-md:text-muted-foreground"
+        className="max-md:absolute max-md:-top-2 max-md:start-3 max-md:z-10 max-md:max-w-[calc(100%-1.5rem)] max-md:bg-background max-md:px-1 max-md:text-[0.8rem] max-md:font-normal max-md:leading-4 max-md:text-muted-foreground"
       >
         {label}
       </Label>
@@ -93,7 +93,7 @@ export function PasswordField(props: Omit<FieldProps, "icon" | "action" | "type"
           type="button"
           aria-label={t(visible ? "hidePassword" : "showPassword")}
           onClick={() => setVisible((v) => !v)}
-          className="-mr-1.5 grid size-9 shrink-0 max-md:-mr-2.5 max-md:size-12 place-items-center rounded-xl text-muted-foreground outline-none transition-colors hover:bg-brand-soft hover:text-brand-ink focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="-me-1.5 grid size-9 shrink-0 max-md:-me-2.5 max-md:size-12 place-items-center rounded-xl text-muted-foreground outline-none transition-colors hover:bg-brand-soft hover:text-brand-ink focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <Icon className="size-[1.1rem]" />
         </button>

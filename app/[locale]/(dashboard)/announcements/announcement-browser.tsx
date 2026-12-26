@@ -52,7 +52,7 @@ export function AnnouncementBrowser({
         <div className="relative">
           <Search
             aria-hidden
-            className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            className="absolute top-1/2 start-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
@@ -60,7 +60,7 @@ export function AnnouncementBrowser({
             onChange={(e) => setQuery(e.target.value)}
             aria-label={t("search")}
             placeholder={t("search")}
-            className="pl-10"
+            className="ps-10"
           />
         </div>
       )}

@@ -7,7 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Link } from "@/i18n/navigation";
 
 const BACK =
-  "-ml-3 grid size-12 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "-ms-3 grid size-12 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 /** Leads back to `backTo`, or one step back when `onBack` is given. */
 export function PhoneTopBar({

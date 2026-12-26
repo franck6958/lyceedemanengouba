@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -37,6 +37,7 @@ import { saveRemark } from "../../../../(dashboard)/grades/actions";
 import { useMark } from "./council-charts";
 import { CouncilStudent } from "./council-student";
 import { CouncilSummary } from "./council-summary";
+import { periodName } from "@/lib/names";
 
 export type RoomForm = CouncilForm & { decision: YearDecision | null };
 
@@ -106,6 +107,7 @@ export function CouncilRoom({
   room: CouncilRoomData;
 }) {
   const t = useTranslations("council");
+  const locale = useLocale();
   const router = useRouter();
   const confirm = useConfirm();
   const mark = useMark();
@@ -153,8 +155,12 @@ export function CouncilRoom({
       ) {
         return;
       }
-      if (e.key === "ArrowLeft" && previousId) goTo(previousId);
-      if (e.key === "ArrowRight" && nextId !== undefined) goTo(nextId);
+      const [back, forward] =
+        document.documentElement.dir === "rtl"
+          ? ["ArrowRight", "ArrowLeft"]
+          : ["ArrowLeft", "ArrowRight"];
+      if (e.key === back && previousId) goTo(previousId);
+      if (e.key === forward && nextId !== undefined) goTo(nextId);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -242,9 +248,9 @@ export function CouncilRoom({
           <h1 className="truncate font-bold tracking-tight sm:text-lg">
             {t("title")} · {className}
           </h1>
-          <p className="truncate text-xs text-muted-foreground">{term.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{periodName(term.name, locale)}</p>
         </div>
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+        <div className="ms-auto flex items-center gap-2 sm:gap-3">
           <div className="hidden items-center gap-3 md:flex">
             <span
               role="progressbar"
@@ -375,7 +381,7 @@ export function CouncilRoom({
                     setListOpen(false);
                   }}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-xl p-2 text-left text-sm outline-none transition-colors hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    "flex w-full items-center gap-3 rounded-xl p-2 text-start text-sm outline-none transition-colors hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50",
                     s.id === currentId && "bg-brand-soft"
                   )}
                 >

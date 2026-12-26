@@ -77,7 +77,7 @@ export function PhotoEditor({
         initials={initials}
         className="size-24 rounded-3xl text-3xl ring-4 ring-card"
       />
-      <span className="absolute -right-2 -bottom-2 grid size-9 place-items-center rounded-full border bg-card text-brand-ink shadow-sm transition-colors group-hover:bg-brand-soft">
+      <span className="absolute -end-2 -bottom-2 grid size-9 place-items-center rounded-full border bg-card text-brand-ink shadow-sm transition-colors group-hover:bg-brand-soft">
         {isPending ? (
           <LoaderCircle className="size-4 animate-spin" />
         ) : (

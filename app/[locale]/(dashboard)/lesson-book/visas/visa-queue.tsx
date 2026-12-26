@@ -204,7 +204,7 @@ export function VisaQueue({
             <TableHeader>
               <TableRow>
                 <TableHead className="w-14" />
-                <TableHead className="max-md:rounded-r-[0.875rem] md:w-[36%]">
+                <TableHead className="max-md:rounded-e-[0.875rem] md:w-[36%]">
                   {t("columns.lesson")}
                 </TableHead>
                 <TableHead className="max-md:hidden">
@@ -222,7 +222,7 @@ export function VisaQueue({
                         {t("read")}
                       </span>
                     </summary>
-                    <div className="mt-3 border-l-2 pl-4">{body(r)}</div>
+                    <div className="mt-3 border-s-2 ps-4">{body(r)}</div>
                   </details>
                 );
                 return (

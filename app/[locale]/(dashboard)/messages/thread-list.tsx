@@ -57,7 +57,7 @@ export function ThreadList({
             <div className="relative">
               <Search
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 start-4 size-4 -translate-y-1/2 text-muted-foreground"
               />
               <input
                 type="search"
@@ -65,14 +65,14 @@ export function ThreadList({
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label={t("search")}
                 placeholder={t("search")}
-                className="h-11 w-full rounded-full border border-transparent bg-muted pr-11 pl-11 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+                className="h-11 w-full rounded-full border border-transparent bg-muted pe-11 ps-11 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 md:text-sm [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label={t("clearSearch")}
-                  className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="absolute top-1/2 end-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <X className="size-4" />
                 </button>
@@ -182,7 +182,10 @@ function ThreadRow({ thread: th }: { thread: ThreadListItem }) {
                 : day}
             </time>
           </div>
-          <p className="truncate text-xs font-medium text-muted-foreground">
+          <p
+            dir="auto"
+            className="truncate text-xs font-medium text-muted-foreground rtl:text-right"
+          >
             {th.subject}
           </p>
           <div className="mt-0.5 flex items-center gap-1.5">
@@ -200,12 +203,13 @@ function ThreadRow({ thread: th }: { thread: ThreadListItem }) {
               />
             )}
             <p
+              dir="auto"
               className={cn(
-                "min-w-0 flex-1 truncate text-sm",
+                "min-w-0 flex-1 truncate text-sm rtl:text-right",
                 th.unread ? "font-semibold" : "text-muted-foreground"
               )}
             >
-              {th.lastIsMine && <span className="sr-only">{t("you")} : </span>}
+              {th.lastIsMine && <bdi className="sr-only">{t("you")} : </bdi>}
               {th.preview}
             </p>
             {th.unread && (

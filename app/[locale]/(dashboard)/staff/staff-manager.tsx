@@ -62,7 +62,7 @@ export function StaffManager({
         {canManage && (
           <StaffDialog
             trigger={
-              <Button className="h-11 md:ml-auto">
+              <Button className="h-11 md:ms-auto">
                 <Plus className="size-4" />
                 {t("new")}
               </Button>
@@ -73,11 +73,11 @@ export function StaffManager({
       <Table className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="max-md:rounded-r-[0.875rem] md:w-[34%]">
+            <TableHead className="max-md:rounded-e-[0.875rem] md:w-[34%]">
               {t("name")}
             </TableHead>
             <TableHead className="max-md:hidden">{t("position")}</TableHead>
-            <TableHead className="max-lg:rounded-r-[0.875rem] max-md:hidden">
+            <TableHead className="max-lg:rounded-e-[0.875rem] max-md:hidden">
               {t("phone")}
             </TableHead>
             <TableHead className="max-lg:hidden md:w-[28%]">
@@ -132,7 +132,7 @@ export function StaffManager({
                 )}
               </TableCell>
               <TableCell className="tabular-nums max-md:hidden">
-                {member.phone || "—"}
+                <bdi dir="ltr">{member.phone || "—"}</bdi>
               </TableCell>
               <TableCell className="whitespace-normal wrap-anywhere max-lg:hidden">
                 {member.email || "—"}

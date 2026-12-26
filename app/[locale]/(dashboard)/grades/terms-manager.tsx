@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { CalendarDays, CircleCheck, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { chipTone } from "@/lib/chip-tone";
 import { cn } from "@/lib/utils";
 import { createSequence, createTerm, setTermStart } from "./actions";
+import { periodName } from "@/lib/names";
 
 type Period = { id: string; name: string; order: number };
 type TermRow = Period & { startsOn: string | null; sequences: Period[] };
@@ -59,6 +60,7 @@ export function TermsManager({
   schoolYear: { id: string; start: string; end: string };
 }) {
   const t = useTranslations("terms");
+  const locale = useLocale();
   const tSections = useTranslations("sections");
   const format = useFormatter();
   const [adding, setAdding] = useState<Adding | null>(null);
@@ -106,14 +108,14 @@ export function TermsManager({
                       </span>
                       <div className="min-w-0">
                         <p className="font-semibold wrap-break-word">
-                          {term.name}
+                          {periodName(term.name, locale)}
                         </p>
                         <button
                           type="button"
-                          aria-label={t("startOf", { term: term.name })}
+                          aria-label={t("startOf", { term: periodName(term.name, locale) })}
                           onClick={() => setDating(term)}
                           className={cn(
-                            "inline-flex min-h-7 items-center gap-1.5 text-left text-xs font-medium underline-offset-4 hover:underline",
+                            "inline-flex min-h-7 items-center gap-1.5 text-start text-xs font-medium underline-offset-4 hover:underline",
                             term.startsOn || term.order === 1
                               ? "text-muted-foreground"
                               : "text-warning"
@@ -140,14 +142,14 @@ export function TermsManager({
                           key={sequence.id}
                           className="flex min-h-9 items-center rounded-full bg-muted px-3.5 text-sm font-medium"
                         >
-                          {sequence.name}
+                          {periodName(sequence.name, locale)}
                         </li>
                       ))}
                       {next && (
                         <li>
                           <button
                             type="button"
-                            aria-label={t("addSequenceTo", { term: term.name })}
+                            aria-label={t("addSequenceTo", { term: periodName(term.name, locale) })}
                             onClick={() =>
                               setAdding({
                                 parent: { term },
@@ -219,6 +221,7 @@ function StartDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("terms");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const [date, setDate] = useState(
     term.startsOn ?? (term.order === 1 ? schoolYear.start : "")
@@ -229,7 +232,7 @@ function StartDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("startOf", { term: term.name })}</DialogTitle>
+          <DialogTitle>{t("startOf", { term: periodName(term.name, locale) })}</DialogTitle>
           <DialogDescription>{t("startHint")}</DialogDescription>
         </DialogHeader>
         <form
@@ -288,6 +291,7 @@ function AddDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("terms");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const [name, setName] = useState(suggested);
   const [isPending, startTransition] = useTransition();
@@ -318,7 +322,7 @@ function AddDialog({
           <DialogTitle>
             {isTerm
               ? t("newTerm")
-              : t("newSequence", { term: parent.term.name })}
+              : t("newSequence", { term: periodName(parent.term.name, locale) })}
           </DialogTitle>
           <DialogDescription>{t("nameHint")}</DialogDescription>
         </DialogHeader>

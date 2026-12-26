@@ -33,6 +33,7 @@ import {
   type AbsencesBatchValues,
   type SanctionValues,
 } from "@/lib/validation/discipline";
+import { toLocale } from "@/i18n/routing";
 
 type Change = {
   entry: AbsenceEntryValues;
@@ -396,7 +397,7 @@ export async function saveAbsences(values: AbsencesBatchValues) {
                 if (guardian.userLink) reachedGuardians.add(guardianId);
                 const { subject, body } = content(
                   change,
-                  guardian.userLink?.preferredLocale === "en" ? "en" : "fr"
+                  toLocale(guardian.userLink?.preferredLocale)
                 );
                 return {
                   establishmentId: profile.establishmentId,

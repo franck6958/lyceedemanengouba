@@ -104,7 +104,7 @@ function RequestSent({
 }) {
   const t = useTranslations("auth.signup");
   return (
-    <div className="flex flex-col items-center gap-4 text-center max-md:flex-1 max-md:items-stretch max-md:pt-24 max-md:text-left">
+    <div className="flex flex-col items-center gap-4 text-center max-md:flex-1 max-md:items-stretch max-md:pt-24 max-md:text-start">
       <span className="preview-pop grid size-20 place-items-center rounded-full bg-grad-brand text-white shadow-lg dark:text-[#140f22] max-md:rounded-3xl max-md:bg-none! max-md:bg-brand-soft max-md:text-brand-ink max-md:shadow-none">
         <Check className="size-9" strokeWidth={3} />
       </span>
@@ -314,7 +314,7 @@ export function SignUpPanel({
             {PROFILES.map(({ key, space, icon: Icon, chip }) => (
               <label
                 key={key}
-                className="group relative flex cursor-pointer flex-col items-center gap-2.5 rounded-2xl border-[1.5px] border-input bg-card px-1.5 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-sm has-checked:border-primary has-checked:bg-brand-soft has-focus-visible:ring-4 has-focus-visible:ring-primary/20 max-md:flex-row max-md:gap-4 max-md:rounded-3xl max-md:p-4 max-md:text-left max-md:hover:translate-y-0"
+                className="group relative flex cursor-pointer flex-col items-center gap-2.5 rounded-2xl border-[1.5px] border-input bg-card px-1.5 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-sm has-checked:border-primary has-checked:bg-brand-soft has-focus-visible:ring-4 has-focus-visible:ring-primary/20 max-md:flex-row max-md:gap-4 max-md:rounded-3xl max-md:p-4 max-md:text-start max-md:hover:translate-y-0"
               >
                 <input
                   type="radio"
@@ -332,7 +332,7 @@ export function SignUpPanel({
                     {tSpaces(`${space}.text`)}
                   </span>
                 </span>
-                <span className="absolute right-2 top-2 hidden size-4.5 place-items-center rounded-full bg-primary text-primary-foreground peer-checked:grid max-md:static max-md:size-6 max-md:bg-brand-ink">
+                <span className="absolute end-2 top-2 hidden size-4.5 place-items-center rounded-full bg-primary text-primary-foreground peer-checked:grid max-md:static max-md:size-6 max-md:bg-brand-ink">
                   <Check aria-hidden className="size-3" strokeWidth={3} />
                 </span>
               </label>
@@ -396,7 +396,7 @@ export function SignUpPanel({
                           type="button"
                           aria-label={t("removeChild", { number: i + 1 })}
                           onClick={() => remove(i)}
-                          className="absolute -top-2 right-0 grid size-8 place-items-center rounded-full text-muted-foreground outline-none hover:bg-destructive/10 hover:text-destructive focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                          className="absolute -top-2 end-0 grid size-8 place-items-center rounded-full text-muted-foreground outline-none hover:bg-destructive/10 hover:text-destructive focus-visible:ring-[3px] focus-visible:ring-ring/50"
                         >
                           <Trash2 className="size-4" />
                         </button>

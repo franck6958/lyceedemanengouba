@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Download, RefreshCw } from "lucide-react";
 import { useCouncilDecisions } from "@/components/council-decisions";
@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { saveRemark } from "../../grades/actions";
 import { Panel, PanelEmpty } from "./panel";
+import { periodName } from "@/lib/names";
 
 type TermOption = { id: string; name: string };
 
@@ -87,6 +88,7 @@ export function ReportCardSection({
   canManageCouncil: boolean;
 }) {
   const t = useTranslations("reportCard");
+  const locale = useLocale();
   const [termId, setTermId] = useState(terms[0]?.id ?? "");
   // What is typed for a term is kept while looking at another one.
   const [drafts, setDrafts] = useState<Record<string, Form>>({});
@@ -185,7 +187,7 @@ export function ReportCardSection({
                   : "bg-card text-muted-foreground hover:text-foreground"
               )}
             >
-              {term.name}
+              {periodName(term.name, locale)}
             </button>
           ))}
         </div>

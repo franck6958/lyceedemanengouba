@@ -1,13 +1,15 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight, Trophy } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getStudentHonours } from "@/lib/honour-certificates";
+import { periodName } from "@/lib/names";
 
 /** Leads to the student's rolls of honour, when there is one. */
 export async function HonourLink({ studentId }: { studentId: string }) {
-  const [t, honours] = await Promise.all([
+  const [t, honours, locale] = await Promise.all([
     getTranslations("honourCertificates"),
     getStudentHonours(studentId),
+    getLocale(),
   ]);
   if (honours.length === 0) return null;
   return (
@@ -19,7 +21,7 @@ export async function HonourLink({ studentId }: { studentId: string }) {
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{t("title")}</span>
         <span className="block text-sm text-muted-foreground">
-          {honours.map((h) => h.term.name).join(" · ")}
+          {honours.map((h) => periodName(h.term.name, locale)).join(" · ")}
         </span>
       </span>
       <ChevronRight aria-hidden className="size-5 text-muted-foreground" />

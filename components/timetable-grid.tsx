@@ -219,7 +219,7 @@ export function TimetableGrid({
         <h2 className="text-lg font-bold tracking-tight">
           {selected.label}
           {selected.day === today && (
-            <span className="ml-2 text-sm font-medium text-brand-ink">
+            <span className="ms-2 text-sm font-medium text-brand-ink">
               {t("today")}
             </span>
           )}
@@ -232,7 +232,7 @@ export function TimetableGrid({
           <ol className="flex flex-col gap-2">
             {selected.items.map((l) => (
               <li key={l.id} className="flex gap-3">
-                <div className="w-11 shrink-0 pt-3 text-right text-sm tabular-nums">
+                <div className="w-11 shrink-0 pt-3 text-end text-sm tabular-nums">
                   <p className="font-semibold">{l.startTime}</p>
                   <p className="text-muted-foreground">{l.endTime}</p>
                 </div>
@@ -305,7 +305,7 @@ export function TimetableGrid({
           {breaks.map(({ start, end }) => (
             <div
               key={start}
-              className="absolute left-15 right-0 flex items-center justify-center rounded-md bg-muted text-xs font-medium text-muted-foreground"
+              className="absolute start-15 end-0 flex items-center justify-center rounded-md bg-muted text-xs font-medium text-muted-foreground"
               style={{
                 top: offset(start) + 1,
                 height: (end - start) * PX_PER_MINUTE - 2,
@@ -380,7 +380,7 @@ export function TimetableGrid({
               {day === today && now >= dayStart && now <= dayEnd && (
                 <li
                   aria-hidden
-                  className="pointer-events-none absolute -left-1.5 size-3 -translate-y-1/2 rounded-full border-2 border-card bg-destructive"
+                  className="pointer-events-none absolute -start-1.5 size-3 -translate-y-1/2 rounded-full border-2 border-card bg-destructive"
                   style={{ top: offset(now) }}
                 />
               )}

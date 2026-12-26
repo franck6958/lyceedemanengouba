@@ -1,8 +1,17 @@
+import type { AppLocale } from "@/i18n/routing";
+import { localName } from "@/lib/names";
+import {
+  dayIn,
+  isOther,
+  type OtherLocale,
+} from "@/lib/notifications/other-languages";
+import { TEXTS } from "./other-languages";
+
 /*
  * What is written to teachers and to the administration. Kept free of the
  * database, like the rules.
  */
-export type Locale = "fr" | "en";
+export type Locale = AppLocale;
 export type Text = { subject: string; body: string; sms?: string };
 
 export type LessonInfo = {
@@ -42,7 +51,7 @@ export const gsmText = (text: string) =>
 const shortDay = (date: string) => date.split("-").reverse().join("/");
 
 const subjectOf = (l: LessonInfo, locale: Locale) =>
-  locale === "en" ? l.subject.nameEn : l.subject.nameFr;
+  localName(l.subject, locale);
 
 const nameOf = (l: LessonInfo, locale: Locale) =>
   locale === "en"
@@ -60,6 +69,28 @@ const details = (l: LessonInfo, locale: Locale) =>
     .filter(Boolean)
     .join(" · ");
 
+/** What the texts of the other languages are written from. */
+const lessonIn = (l: LessonInfo, locale: OtherLocale) => ({
+  details: [
+    subjectOf(l, locale),
+    l.className,
+    l.room,
+    `${dayIn(locale, l.date)}, ${l.startTime} – ${l.endTime}`,
+  ]
+    .filter(Boolean)
+    .join(" · "),
+  teacher: l.teacher,
+  name: TEXTS[locale].name(
+    l.civility === "M." || l.civility === "Mme" ? l.civility : null,
+    l.teacher
+  ),
+  subject: subjectOf(l, locale),
+  className: l.className,
+  day: dayIn(locale, l.date),
+  startTime: l.startTime,
+  endTime: l.endTime,
+});
+
 const clip = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1)}.` : text;
 
@@ -69,6 +100,7 @@ export function alertText(
   l: LessonInfo,
   p: { announced: boolean }
 ): Text {
+  if (isOther(locale)) return TEXTS[locale].alert(lessonIn(l, locale), p);
   return locale === "en"
     ? {
         subject: `Teacher absent: ${l.teacher}`,
@@ -89,6 +121,15 @@ export function noticeText(
   l: LessonInfo,
   p: { seen: boolean; due: { day: string; time: string }; school: string }
 ): Text {
+  if (isOther(locale)) {
+    return {
+      ...TEXTS[locale].notice(lessonIn(l, locale), {
+        ...p,
+        due: { ...p.due, day: dayIn(locale, p.due.day) },
+      }),
+      sms: noticeText("fr", l, p).sms,
+    };
+  }
   const day = shortDay(l.date);
   const due = shortDay(p.due.day);
   if (locale === "en") {
@@ -122,6 +163,15 @@ export function reminderText(
   l: LessonInfo,
   p: { due: { day: string; time: string }; school: string }
 ): Text {
+  if (isOther(locale)) {
+    return {
+      ...TEXTS[locale].reminder(lessonIn(l, locale), {
+        ...p,
+        due: { ...p.due, day: dayIn(locale, p.due.day) },
+      }),
+      sms: reminderText("fr", l, p).sms,
+    };
+  }
   const due = shortDay(p.due.day);
   return locale === "en"
     ? {
@@ -154,6 +204,12 @@ export function correctionText(
   c: Correction,
   p: { toTeacher: boolean; school: string }
 ): Text {
+  if (isOther(locale)) {
+    return {
+      ...TEXTS[locale].correction(lessonIn(l, locale), c, p),
+      sms: correctionText("fr", l, c, p).sms,
+    };
+  }
   if (locale === "en") {
     const now = {
       present: "present",
@@ -192,6 +248,7 @@ export function unjustifiedText(
   l: LessonInfo,
   p: { toTeacher: boolean }
 ): Text {
+  if (isOther(locale)) return TEXTS[locale].unjustified(lessonIn(l, locale), p);
   return locale === "en"
     ? {
         subject: p.toTeacher
@@ -212,7 +269,9 @@ export const receivedText = (
   locale: Locale,
   p: { teacher: string; announced: boolean }
 ): Text =>
-  locale === "en"
+  isOther(locale)
+    ? TEXTS[locale].received(p)
+    : locale === "en"
     ? {
         subject: `${p.announced ? "Absence announced" : "Explanation to examine"}: ${p.teacher}`,
         body: "Open the application to accept or refuse it.",
@@ -233,6 +292,12 @@ export function answerText(
     school: string;
   }
 ): Text {
+  if (isOther(locale)) {
+    return {
+      ...TEXTS[locale].answer({ ...p, day: dayIn(locale, p.date) }),
+      sms: answerText("fr", p).sms,
+    };
+  }
   const day = shortDay(p.date);
   if (locale === "en") {
     const what = p.announced ? "absence request" : "explanation";

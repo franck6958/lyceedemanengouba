@@ -1,9 +1,23 @@
 import type { UserRole } from "@/lib/generated/prisma/client";
+import type { AppLocale } from "@/i18n/routing";
 import type { HonourChange } from "@/lib/honour-rules";
+import { localName, periodName } from "@/lib/names";
+import { PHRASES, dayIn, isOther } from "./other-languages";
 
-export type NotificationLocale = "fr" | "en";
+export type NotificationLocale = AppLocale;
 
 export type NotificationContent = { subject: string; body: string };
+
+/** A message in one of the languages of other-languages.ts. */
+const letter = (
+  subject: string,
+  hello: string,
+  text: string,
+  details?: string
+): NotificationContent => ({
+  subject,
+  body: [hello, text, details, "— LYMANKONG"].filter(Boolean).join("\n\n"),
+});
 
 /** Joined to the e-mails only. */
 export type NotificationFile = { filename: string; content: Buffer };
@@ -46,11 +60,27 @@ function rollCallDetails(
   const { name, role, position, subject } = takenBy;
   // A roll call entered for another day also says which day it was entered.
   const late = takenOn !== date;
-  const held =
-    (role !== "enseignant" && position) || STAFF_ROLES[role]?.[locale] || role;
   const hours = lesson && `${lesson.startTime} - ${lesson.endTime}`;
   // The subject is already in the line of the lesson.
   const showPosition = !lesson || role !== "enseignant";
+  if (isOther(locale)) {
+    const { rollCall: words, roles } = PHRASES[locale];
+    const roleName = role in roles ? roles[role as keyof typeof roles] : role;
+    return [
+      lesson &&
+        `${words.lesson}: ${lesson.subject ? `${localName(lesson.subject, locale)} (${hours})` : hours}`,
+      `${words.takenAt}: ${takenAt}${late ? words.enteredOn(dayIn(locale, takenOn)) : ""}`,
+      name && `${words.takenBy}: ${name}`,
+      showPosition &&
+        (subject
+          ? `${words.subject}: ${localName(subject, locale)}`
+          : `${words.position}: ${(role !== "enseignant" && position) || roleName}`),
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  const held =
+    (role !== "enseignant" && position) || STAFF_ROLES[role]?.[locale] || role;
   if (locale === "en") {
     return [
       lesson &&
@@ -84,6 +114,20 @@ export function presenceTemplate(
   locale: NotificationLocale,
   p: RollCallContext & { corrected: "absence" | "lateness" | null }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, presence } = PHRASES[locale];
+    return letter(
+      `${presence.title} — ${p.studentName}`,
+      hello,
+      [
+        presence.text({ ...p, date: dayIn(locale, p.date) }),
+        p.corrected && presence.corrects[p.corrected],
+      ]
+        .filter(Boolean)
+        .join(" "),
+      rollCallDetails(locale, p)
+    );
+  }
   const date = shortDate(p.date);
   const details = rollCallDetails(locale, p);
   if (locale === "en") {
@@ -102,6 +146,20 @@ export function latenessTemplate(
   locale: NotificationLocale,
   p: RollCallContext & { corrected: boolean }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, lateness } = PHRASES[locale];
+    return letter(
+      `${lateness.title} — ${p.studentName}`,
+      hello,
+      [
+        lateness.text({ ...p, date: dayIn(locale, p.date) }),
+        p.corrected && lateness.corrects,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      rollCallDetails(locale, p)
+    );
+  }
   const date = shortDate(p.date);
   const details = rollCallDetails(locale, p);
   if (locale === "en") {
@@ -121,6 +179,14 @@ export function arrivalTemplate(
   locale: NotificationLocale,
   p: { studentName: string; className: string; date: string; time: string }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, arrival } = PHRASES[locale];
+    return letter(
+      `${arrival.title} — ${p.studentName}`,
+      hello,
+      arrival.text({ ...p, date: dayIn(locale, p.date) })
+    );
+  }
   const date = shortDate(p.date);
   if (locale === "en") {
     return {
@@ -138,6 +204,15 @@ export function absenceTemplate(
   locale: NotificationLocale,
   p: RollCallContext & { justified: boolean }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, absence } = PHRASES[locale];
+    return letter(
+      `${absence.title} — ${p.studentName}`,
+      hello,
+      absence.text({ ...p, date: dayIn(locale, p.date) }),
+      rollCallDetails(locale, p)
+    );
+  }
   const date = shortDate(p.date);
   const details = rollCallDetails(locale, p);
   if (locale === "en") {
@@ -162,6 +237,18 @@ export function excuseTemplate(
     reply: string | null;
   }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, excuse } = PHRASES[locale];
+    return letter(
+      `${excuse.title(p.accepted)} — ${p.studentName}`,
+      hello,
+      excuse.text({
+        ...p,
+        dates: p.dates.map((date) => dayIn(locale, date)).join(", "),
+      }),
+      p.reply ? `${excuse.reason}: ${p.reply}` : undefined
+    );
+  }
   const dates = p.dates.map(shortDate).join(", ");
   if (locale === "en") {
     return {
@@ -186,6 +273,27 @@ export function absenceHoursTemplate(
     corrected: boolean;
   }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const termName = periodName(p.termName, locale);
+    const { hello, hours } = PHRASES[locale];
+    const written = (value: number) =>
+      `${value.toLocaleString(locale)} ${hours.unit}`;
+    const figures = [
+      p.total !== null && `${hours.total} ${written(p.total)}`,
+      p.unjustified !== null && `${hours.unjustified} ${written(p.unjustified)}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
+    return letter(
+      `${hours.title} — ${p.studentName} (${termName})`,
+      hello,
+      figures
+        ? [hours.text({ ...p, termName, figures }), p.corrected && hours.replaces]
+            .filter(Boolean)
+            .join(" ")
+        : hours.withdrawn({ ...p, termName })
+    );
+  }
   const hours = (value: number) =>
     `${value.toLocaleString(locale === "en" ? "en-GB" : "fr-FR")} h`;
   const cleared = p.total === null && p.unjustified === null;
@@ -227,6 +335,17 @@ export function resultsTemplate(
     classSize: number;
   }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const termName = periodName(p.termName, locale);
+    const { hello, results } = PHRASES[locale];
+    const average = p.average !== null ? p.average.toFixed(2) : "-";
+    const rank = p.rank !== null ? `${p.rank}/${p.classSize}` : "-";
+    return letter(
+      `${results.title} — ${p.studentName} (${termName})`,
+      hello,
+      `${results.text({ ...p, termName })}\n${results.average}: ${average}/20 — ${results.rank}: ${rank}`
+    );
+  }
   const average = p.average !== null ? p.average.toFixed(2) : "-";
   const rank = p.rank !== null ? `${p.rank}/${p.classSize}` : "-";
   if (locale === "en") {
@@ -246,6 +365,19 @@ export function honourTemplate(
   change: HonourChange,
   p: { studentName: string; termName: string; average: number }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const termName = periodName(p.termName, locale);
+    const { hello, honour } = PHRASES[locale];
+    const average = p.average.toLocaleString(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    return letter(
+      `${honour[change].title} — ${p.studentName} (${termName})`,
+      hello,
+      honour[change].text({ ...p, termName, average })
+    );
+  }
   const about = `${p.studentName} (${p.termName})`;
   if (locale === "en") {
     const average = p.average.toFixed(2);
@@ -293,6 +425,18 @@ export function paymentTemplate(
   locale: NotificationLocale,
   p: { studentName: string; amount: number; receiptNumber: string }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, payment } = PHRASES[locale];
+    return letter(
+      `${payment.title} — ${p.studentName}`,
+      hello,
+      payment.text({
+        studentName: p.studentName,
+        amount: `${p.amount.toLocaleString("fr-FR")} FCFA`,
+        receipt: p.receiptNumber,
+      })
+    );
+  }
   const amount = `${p.amount.toLocaleString("fr-FR")} FCFA`;
   if (locale === "en") {
     return {
@@ -310,6 +454,17 @@ export function feeReminderTemplate(
   locale: NotificationLocale,
   p: { studentName: string; overdueAmount: number }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, overdue } = PHRASES[locale];
+    return letter(
+      `${overdue.title} — ${p.studentName}`,
+      hello,
+      overdue.text({
+        studentName: p.studentName,
+        amount: `${p.overdueAmount.toLocaleString("fr-FR")} FCFA`,
+      })
+    );
+  }
   const amount = `${p.overdueAmount.toLocaleString("fr-FR")} FCFA`;
   if (locale === "en") {
     return {
@@ -327,6 +482,22 @@ export function feeUpcomingTemplate(
   locale: NotificationLocale,
   p: { studentName: string; amount: number; label: string; dueDate: Date }
 ): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, upcoming } = PHRASES[locale];
+    return letter(
+      `${upcoming.title} — ${p.studentName}`,
+      hello,
+      upcoming.text({
+        studentName: p.studentName,
+        amount: `${p.amount.toLocaleString("fr-FR")} FCFA`,
+        label: p.label,
+        date: new Intl.DateTimeFormat(locale, {
+          dateStyle: "long",
+          timeZone: "UTC",
+        }).format(p.dueDate),
+      })
+    );
+  }
   const amount = `${p.amount.toLocaleString("fr-FR")} FCFA`;
   const date = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", {
     dateStyle: "long",
@@ -348,6 +519,12 @@ export function announcementTemplate(
   locale: NotificationLocale,
   p: { title: string; body: string }
 ): NotificationContent {
+  if (isOther(locale)) {
+    return {
+      subject: `${PHRASES[locale].announcement}: ${p.title}`,
+      body: p.body,
+    };
+  }
   return locale === "en"
     ? { subject: `Announcement: ${p.title}`, body: p.body }
     : { subject: `Annonce : ${p.title}`, body: p.body };

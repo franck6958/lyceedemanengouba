@@ -275,7 +275,7 @@ function ClassesTable({ classes }: { classes: ClassItem[] }) {
     <Table className="table-fixed">
       <TableHeader>
         <TableRow>
-          <TableHead className="max-md:rounded-r-[0.875rem] md:w-[26%]">
+          <TableHead className="max-md:rounded-e-[0.875rem] md:w-[26%]">
             {t("class")}
           </TableHead>
           <TableHead className="max-md:hidden">{t("section")}</TableHead>
@@ -308,7 +308,7 @@ function ClassesTable({ classes }: { classes: ClassItem[] }) {
                   }
                 />
                 {/* On a phone, the other columns fold under the name. */}
-                <span className="mt-2 flex flex-col gap-2 pl-12 md:hidden">
+                <span className="mt-2 flex flex-col gap-2 ps-12 md:hidden">
                   <span className="text-xs text-muted-foreground">
                     {c.mainTeacher ?? t("withoutMainTeacher")}
                   </span>
@@ -414,7 +414,7 @@ function SubjectsTable({ subjects }: { subjects: SubjectItem[] }) {
                   fold(s.otherName) === fold(s.name) ? null : s.otherName
                 }
               />
-              <span className="mt-1.5 block pl-12 md:hidden">
+              <span className="mt-1.5 block ps-12 md:hidden">
                 <SectionBadge section={s.section} />
               </span>
             </TableCell>

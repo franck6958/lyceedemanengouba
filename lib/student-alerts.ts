@@ -2,6 +2,7 @@ import "server-only";
 import { schoolToday } from "@/lib/attendance";
 import { COUNCIL_ROLES, type SessionProfile } from "@/lib/auth/session";
 import type { Prisma, StudentAlertKind } from "@/lib/generated/prisma/client";
+import { toLocale } from "@/i18n/routing";
 import { IN_CLASS } from "@/lib/next-year";
 import { pushToUsers } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
@@ -207,16 +208,29 @@ async function raise(
     }),
   ]);
   if (!klass.mainTeacherId) return;
-  const en = klass.mainTeacher?.userLink?.preferredLocale === "en";
-  const number = (n: number) => n.toFixed(2).replace(".", en ? "." : ",");
+  const locale = toLocale(klass.mainTeacher?.userLink?.preferredLocale);
+  const number = (n: number) =>
+    n.toFixed(2).replace(".", /^(fr|es|de)$/.test(locale) ? "," : ".");
   const reason =
     kind === "grades"
-      ? en
-        ? `Average down from ${number(figures.before!)} to ${number(figures.after!)}.`
-        : `Moyenne en baisse : de ${number(figures.before!)} à ${number(figures.after!)}.`
-      : en
-        ? `${figures.days} unjustified absences in two weeks.`
-        : `${figures.days} absences non justifiées en deux semaines.`;
+      ? {
+          fr: "Moyenne en baisse : de {a} à {b}.",
+          en: "Average down from {a} to {b}.",
+          es: "Media a la baja: de {a} a {b}.",
+          zh: "平均分下降：从 {a} 降至 {b}。",
+          de: "Durchschnitt gesunken: von {a} auf {b}.",
+          ar: "انخفاض المعدل: من {a} إلى {b}.",
+        }[locale]
+          .replace("{a}", number(figures.before!))
+          .replace("{b}", number(figures.after!))
+      : {
+          fr: "{n} absences non justifiées en deux semaines.",
+          en: "{n} unjustified absences in two weeks.",
+          es: "{n} ausencias sin justificar en dos semanas.",
+          zh: "两周内 {n} 次无正当理由缺勤。",
+          de: "{n} unentschuldigte Abwesenheiten in zwei Wochen.",
+          ar: "عدد الغيابات غير المبرَّرة خلال أسبوعين: {n}.",
+        }[locale].replace("{n}", String(figures.days));
   await pushToUsers(
     { staffId: klass.mainTeacherId },
     {

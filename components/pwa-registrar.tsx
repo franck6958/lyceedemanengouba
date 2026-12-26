@@ -90,20 +90,20 @@ export function PwaRegistrar() {
   return (
     <section
       aria-labelledby="pwa-title"
-      className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-sm overflow-hidden rounded-3xl border bg-card shadow-2xl animate-in fade-in slide-in-from-bottom-6 duration-500 motion-reduce:animate-none sm:inset-x-auto sm:right-4 sm:w-96 lg:bottom-4"
+      className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-sm overflow-hidden rounded-3xl border bg-card shadow-2xl animate-in fade-in slide-in-from-bottom-6 duration-500 motion-reduce:animate-none sm:inset-x-auto sm:end-4 sm:w-96 lg:bottom-4"
     >
       <div aria-hidden="true" className="h-1.5 bg-grad-brand" />
       <button
         type="button"
         onClick={dismiss}
         aria-label={t("dismiss")}
-        className="absolute top-3.5 right-2 inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="absolute top-3.5 end-2 inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <X className="size-4" />
       </button>
 
       <div className="p-4">
-        <div className="flex items-center gap-3.5 pr-8">
+        <div className="flex items-center gap-3.5 pe-8">
           <span className="shrink-0 rounded-[15px] shadow-lg">
             <AppIconSvg size={64} shape="tile" />
           </span>

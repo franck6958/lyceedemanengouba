@@ -138,7 +138,7 @@ export function StudentsBrowser({
         <div className="relative flex-1 sm:max-w-sm">
           <Search
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 start-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
@@ -149,7 +149,7 @@ export function StudentsBrowser({
               setQuery(e.target.value);
               toFirstPage();
             }}
-            className="h-11 pl-10"
+            className="h-11 ps-10"
           />
         </div>
         <Select
@@ -178,7 +178,7 @@ export function StudentsBrowser({
             <button
               type="button"
               onClick={() => choose(NOT_ENROLLED)}
-              className="flex items-center gap-3 rounded-2xl border border-warning/40 bg-card p-4 text-left shadow-sm transition-colors hover:bg-brand-soft"
+              className="flex items-center gap-3 rounded-2xl border border-warning/40 bg-card p-4 text-start shadow-sm transition-colors hover:bg-brand-soft"
             >
               <span
                 aria-hidden
@@ -216,7 +216,7 @@ export function StudentsBrowser({
                           choose(c.id);
                           window.scrollTo({ top: 0 });
                         }}
-                        className="group flex size-full items-center gap-3 rounded-2xl border bg-card p-4 text-left shadow-sm transition-colors hover:border-brand-ink/40 hover:bg-brand-soft"
+                        className="group flex size-full items-center gap-3 rounded-2xl border bg-card p-4 text-start shadow-sm transition-colors hover:border-brand-ink/40 hover:bg-brand-soft"
                       >
                         <span
                           aria-hidden
@@ -235,7 +235,7 @@ export function StudentsBrowser({
                             {genders(c.id)}
                           </span>
                         </span>
-                        <span className="shrink-0 text-right">
+                        <span className="shrink-0 text-end">
                           <span className="block text-lg leading-tight font-bold tabular-nums">
                             {byClass.get(c.id)?.length ?? 0}
                           </span>
@@ -347,7 +347,7 @@ function StudentList({
       <Table className="table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className={canManage ? undefined : "max-md:rounded-r-[0.875rem]"}>
+            <TableHead className={canManage ? undefined : "max-md:rounded-e-[0.875rem]"}>
               {tColumns("student")}
             </TableHead>
             <TableHead className="w-48 max-md:hidden">{t("dob")}</TableHead>
@@ -355,7 +355,7 @@ function StudentList({
               <TableHead className="w-52 max-md:hidden">{t("class")}</TableHead>
             )}
             {canManage && (
-              <TableHead className="w-28 text-right max-md:w-24 max-md:pl-0">
+              <TableHead className="w-28 text-end max-md:w-24 max-md:ps-0">
                 {tCommon("actions")}
               </TableHead>
             )}
@@ -438,7 +438,7 @@ function StudentList({
                   </TableCell>
                 )}
                 {canManage && (
-                  <TableCell className="text-right max-md:px-1">
+                  <TableCell className="text-end max-md:px-1">
                     {/* Above the link that covers the row. */}
                     <span className="relative z-10 inline-flex">
                       <Button

@@ -47,7 +47,7 @@ export default async function HistoryPage({
   return (
     <>
       <div className="flex flex-col gap-3">
-        <Button asChild variant="ghost" className="-ml-3 self-start">
+        <Button asChild variant="ghost" className="-ms-3 self-start">
           <Link href={`/teacher-attendance/report?month=${month}`}>
             <ArrowLeft />
             {t("history.back")}

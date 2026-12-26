@@ -18,6 +18,7 @@ import {
   EXCUSE_MAX_BYTES,
   EXCUSE_MAX_LENGTH,
 } from "@/lib/validation/absence-excuse";
+import { toLocale, type AppLocale } from "@/i18n/routing";
 
 const sendSchema = z.object({
   studentId: z.string().min(1),
@@ -138,7 +139,7 @@ export async function answerExcuse(values: z.infer<typeof answerSchema>) {
   if (!excuse) return { error: "invalid" as const };
   const { studentId, student } = excuse;
   const scope = { studentId, date: { in: excuse.days.map((d) => d.date) } };
-  const content = (locale: "fr" | "en") =>
+  const content = (locale: AppLocale) =>
     excuseTemplate(locale, {
       studentName: `${student.lastName} ${student.firstName}`,
       dates: excuse.days.map((d) => d.date.toISOString().slice(0, 10)),
@@ -178,7 +179,7 @@ export async function answerExcuse(values: z.infer<typeof answerSchema>) {
     await tx.notification.createMany({
       data: student.guardians.map(({ guardianId, guardian }) => {
         const { subject, body } = content(
-          guardian.userLink?.preferredLocale === "en" ? "en" : "fr",
+          toLocale(guardian.userLink?.preferredLocale),
         );
         return {
           establishmentId: profile.establishmentId,

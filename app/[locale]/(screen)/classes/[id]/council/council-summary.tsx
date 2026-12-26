@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Award, PartyPopper, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type {
@@ -12,6 +12,7 @@ import { YEAR_DECISIONS } from "@/lib/report-card-fields";
 import { useMark } from "./council-charts";
 import { StudentFace } from "./council-room";
 import { DECISION_KINDS } from "./council-student";
+import { periodName } from "@/lib/names";
 
 /** The last page: what the council decided, and who is left. */
 export function CouncilSummary({
@@ -30,6 +31,7 @@ export function CouncilSummary({
   onClose: () => void;
 }) {
   const t = useTranslations("council");
+  const locale = useLocale();
   const tCard = useTranslations("reportCard");
   const format = useFormatter();
   const mark = useMark();
@@ -63,7 +65,7 @@ export function CouncilSummary({
           <button
             type="button"
             onClick={() => onOpen(s.id)}
-            className="flex items-center gap-2 rounded-full border bg-card py-1 pr-3 pl-1 text-left text-sm font-medium outline-none transition-colors hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="flex items-center gap-2 rounded-full border bg-card py-1 pe-3 ps-1 text-start text-sm font-medium outline-none transition-colors hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <StudentFace
               student={s}
@@ -81,7 +83,7 @@ export function CouncilSummary({
       <div className="mx-auto flex max-w-6xl flex-col gap-5">
         <section className="animate-in-up rounded-3xl bg-hero p-6 text-white shadow-md sm:p-8">
           <p className="text-sm text-white/75">
-            {className} · {term.name}
+            {className} · {periodName(term.name, locale)}
           </p>
           <h2 className="mt-1 flex items-center gap-3 text-2xl font-bold tracking-tight sm:text-4xl">
             {left.length === 0 && (
@@ -131,7 +133,7 @@ export function CouncilSummary({
                         }
                       />
                       {tCard(`fields.${field}`)}
-                      <span className="ml-auto text-lg tabular-nums">
+                      <span className="ms-auto text-lg tabular-nums">
                         {students.length}
                       </span>
                     </h3>

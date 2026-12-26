@@ -73,7 +73,7 @@ export function SessionList({
       <TableHeader>
         <TableRow>
           <TableHead className="w-36 max-md:hidden">{t("columns.when")}</TableHead>
-          <TableHead className="max-md:rounded-l-[0.875rem] md:w-[32%]">
+          <TableHead className="max-md:rounded-s-[0.875rem] md:w-[32%]">
             {t("columns.lesson")}
           </TableHead>
           <TableHead className="max-md:hidden">{t("columns.content")}</TableHead>

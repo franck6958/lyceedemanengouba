@@ -100,7 +100,7 @@ export function RecordTile({
     <button
       type="button"
       onClick={() => showTab(tab)}
-      className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-5 text-left shadow-sm transition-colors hover:bg-brand-soft"
+      className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-5 text-start shadow-sm transition-colors hover:bg-brand-soft"
     >
       <span className="min-w-0 self-start">
         <span className="block text-sm text-muted-foreground">{label}</span>

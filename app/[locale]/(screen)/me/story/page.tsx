@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth/session";
 import { resolvePortalContext } from "@/lib/portal";
 import { getPublishedTerms, getStory } from "@/lib/story";
 import { StoryPlayer } from "./story-player";
+import { toLocale } from "@/i18n/routing";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("story");
@@ -27,7 +28,7 @@ export default async function StoryPage({
     active && (term ?? (await getPublishedTerms(active.id)).at(-1)?.id);
   const story =
     active && termId
-      ? await getStory(active.id, termId, locale === "en" ? "en" : "fr")
+      ? await getStory(active.id, termId, toLocale(locale))
       : null;
   // Not sent yet, or without grades: the results page says what there is.
   if (!active || !termId || !story) {

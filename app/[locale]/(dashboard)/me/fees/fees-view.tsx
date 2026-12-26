@@ -166,7 +166,7 @@ export async function FeesView({
                                 : "upcoming"
                           )}
                         </Badge>
-                        <div className="text-right tabular-nums sm:min-w-28">
+                        <div className="text-end tabular-nums sm:min-w-28">
                           <p className="font-bold tracking-tight">
                             {money(row.amount)}
                           </p>

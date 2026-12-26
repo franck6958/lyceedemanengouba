@@ -185,7 +185,9 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
 
-  --font-sans: var(--font-inter);
+  --font-sans:
+    var(--font-inter), "PingFang SC", "Microsoft YaHei",
+    "Noto Sans SC", "Noto Sans CJK SC";
   --font-mono: var(--font-geist-mono);
 
   /* Soft, violet-tinted elevation */
@@ -220,6 +222,39 @@
 
   h1, h2, h3, h4 {
     letter-spacing: -0.02em;
+  }
+
+  /* Drawings keep their own direction; arrows point the way one reads. */
+  [dir="rtl"] svg text {
+    direction: ltr;
+  }
+  [dir="rtl"]
+    :is(
+      .lucide-arrow-left,
+      .lucide-arrow-right,
+      .lucide-chevron-left,
+      .lucide-chevron-right,
+      .lucide-send,
+      .lucide-send-horizontal,
+      .lucide-reply,
+      .lucide-log-out,
+      .lucide-log-in,
+      .lucide-panel-left,
+      .lucide-undo-2,
+      .lucide-arrow-up-right
+    ) {
+    scale: -1 1;
+  }
+
+  /* Addresses are read from the left everywhere, and what people wrote in the
+     direction of its own language. */
+  [dir="rtl"] a[href^="mailto:"],
+  [dir="rtl"] .whitespace-pre-line {
+    unicode-bidi: plaintext;
+  }
+  [dir="rtl"] input:is([type="tel"], [type="email"], [type="url"]):not(:placeholder-shown) {
+    direction: ltr;
+    text-align: right;
   }
 
   /* The hand on everything that can be clicked: browsers only show it on links. */
@@ -792,4 +827,22 @@
   .unfold::details-content {
     transition: none;
   }
+}
+
+/* Arabic letters are joined: spacing them out would break the words. */
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+/* Bars fill up from the side where reading starts. */
+[dir="rtl"] :is(.page-progress, .preview-bar, .story-bar) {
+  transform-origin: right;
+}
+/* Written first: the substitute of the Latin font has its own Arabic letters. */
+html[dir="rtl"] body,
+[lang="ar"]:not(html) {
+  font-family: var(--font-arabic), var(--font-sans);
+}
+/* German words are long: narrow cards may cut them. */
+html[lang="de"] {
+  hyphens: auto;
 }

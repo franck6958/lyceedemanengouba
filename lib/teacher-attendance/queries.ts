@@ -19,12 +19,14 @@ import {
   type Totals,
 } from "./rules";
 import type { ExcuseRow, LessonRow } from "./types";
+import { toLocale } from "@/i18n/routing";
+import { localName } from "@/lib/names";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const nameOf = (s: { firstName: string; lastName: string }) =>
   `${s.lastName} ${s.firstName}`;
 const subjectName = (s: { nameFr: string; nameEn: string }, locale: string) =>
-  locale === "en" ? s.nameEn : s.nameFr;
+  localName(s, locale);
 
 const include = {
   staff: {
@@ -85,7 +87,7 @@ function rowOfSession(s: Session, c: Context): LessonRow {
     letter:
       c.school && s.dueAt && s.status === "awaiting"
         ? noticeText(
-            c.locale === "en" ? "en" : "fr",
+            toLocale(c.locale),
             {
               ...slot,
               teacher: nameOf(s.staff),

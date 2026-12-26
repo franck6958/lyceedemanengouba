@@ -96,7 +96,7 @@ export function GuardiansManager({
                         className={contact}
                       >
                         <Phone aria-hidden className="size-4 shrink-0" />
-                        {g.phone}
+                        <bdi dir="ltr">{g.phone}</bdi>
                       </a>
                     )}
                     {g.email && (

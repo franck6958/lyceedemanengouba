@@ -93,7 +93,7 @@ export function SchoolCard({ card }: { card: Card }) {
             </p>
             <p style={{ fontSize: u(18), lineHeight: 1.4 }}>{text.motto}</p>
           </div>
-          <div className="shrink-0 text-right">
+          <div className="shrink-0 text-end">
             <p
               className="rounded-full bg-white font-extrabold"
               style={{

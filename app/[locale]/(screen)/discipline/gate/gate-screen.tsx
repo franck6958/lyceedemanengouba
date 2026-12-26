@@ -221,7 +221,7 @@ export function GateScreen({
         <Button
           variant="ghost"
           size="icon"
-          className="ml-auto"
+          className="ms-auto"
           aria-pressed={!muted}
           aria-label={t("sound")}
           title={t("sound")}

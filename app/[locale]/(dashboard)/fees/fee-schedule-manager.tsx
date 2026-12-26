@@ -127,7 +127,7 @@ export function FeeScheduleManager({
                     <h3 className="min-w-0 flex-1 font-semibold wrap-break-word">
                       {c.name}
                     </h3>
-                    <p className="shrink-0 text-right">
+                    <p className="shrink-0 text-end">
                       <span className="block text-xs text-muted-foreground">
                         {t("total")}
                       </span>

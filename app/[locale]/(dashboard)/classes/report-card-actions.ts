@@ -16,6 +16,7 @@ import {
   resultsTemplate,
   type NotificationLocale,
 } from "@/lib/notifications";
+import { toLocale } from "@/i18n/routing";
 
 /** Tells the parents of a class that the report cards of a term are ready.
  *  They open the PDF from their own space. */
@@ -95,7 +96,7 @@ export async function sendClassReportCards(classId: string, termId: string) {
               studentId: student.id,
               ...content(
                 student,
-                guardian.userLink.preferredLocale === "en" ? "en" : "fr"
+                toLocale(guardian.userLink.preferredLocale)
               ),
               status: "sent" as const,
               sentAt,

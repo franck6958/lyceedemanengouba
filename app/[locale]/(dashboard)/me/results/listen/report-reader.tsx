@@ -151,7 +151,7 @@ export function ReportReader({
           {playing ? (
             <Pause aria-hidden className="size-10" fill="currentColor" />
           ) : (
-            <Play aria-hidden className="ml-1.5 size-10" fill="currentColor" />
+            <Play aria-hidden className="ms-1.5 size-10" fill="currentColor" />
           )}
         </button>
         <p className="font-semibold">
@@ -215,7 +215,7 @@ export function ReportReader({
                   aria-current={active || undefined}
                   onClick={() => play(i)}
                   className={cn(
-                    "w-full scroll-my-32 rounded-xl px-3 py-2.5 text-left text-lg leading-relaxed transition-colors hover:bg-muted/60",
+                    "w-full scroll-my-32 rounded-xl px-3 py-2.5 text-start text-lg leading-relaxed transition-colors hover:bg-muted/60",
                     active && "bg-brand-soft font-semibold text-brand-ink"
                   )}
                 >

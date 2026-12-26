@@ -9,6 +9,7 @@ import {
   RulesPanel,
   SequencesPanel,
 } from "./settings-panels";
+import { localName, periodName } from "@/lib/names";
 
 const iso = (d: Date | null) => d?.toISOString().slice(0, 10) ?? "";
 
@@ -67,7 +68,7 @@ export default async function LessonBookSettingsPage() {
       }),
     ]);
   const name = (s: { nameFr: string; nameEn: string }) =>
-    locale === "en" ? s.nameEn : s.nameFr;
+    localName(s, locale);
   const today = schoolToday();
   return (
     <>
@@ -83,7 +84,7 @@ export default async function LessonBookSettingsPage() {
         rows={terms.flatMap((term) =>
           term.sequences.map((s) => ({
             sequenceId: s.id,
-            label: `${t(term.section.code)} · ${term.name} · ${s.name}`,
+            label: `${t(term.section.code)} · ${periodName(term.name, locale)} · ${periodName(s.name, locale)}`,
             startsOn: iso(s.startsOn),
             endsOn: iso(s.endsOn),
           }))

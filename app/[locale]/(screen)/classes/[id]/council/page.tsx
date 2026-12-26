@@ -45,7 +45,7 @@ export default async function CouncilPage({ params, searchParams }: Props) {
   const remarkLang = klass.section.code === "EN" ? "en" : "fr";
   const room = await getCouncilRoom(klass, term.id, {
     remark: remarkLang,
-    screen: locale === "en" ? "en" : "fr",
+    screen: locale,
   });
   if (!room || room.students.length === 0) notFound();
 

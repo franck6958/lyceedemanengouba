@@ -19,6 +19,7 @@ import {
 import { certificateAverage } from "@/lib/honour-certificate";
 import { prisma } from "@/lib/prisma";
 import { SendPendingButton, ValidateGradesButton } from "./certificates-buttons";
+import { localName } from "@/lib/names";
 
 /** The individual documents of a class for one term: the validation that makes
  *  them out, then who has one and whether the parents received it. */
@@ -73,7 +74,7 @@ export async function CertificatesPanel({
     ]);
   const mayValidate = COUNCIL_ROLES.includes(profile.role);
   const missing = ungraded
-    .map(({ subject }) => (locale === "en" ? subject.nameEn : subject.nameFr))
+    .map(({ subject }) => localName(subject, locale))
     .join(", ");
   const pending = honours.filter(
     (h) => !h.sentAt && h.student._count.guardians > 0
@@ -148,7 +149,7 @@ export async function CertificatesPanel({
         <TableHeader>
           <TableRow>
             <TableHead>{tColumns("student")}</TableHead>
-            <TableHead className="w-32 text-right max-md:hidden">
+            <TableHead className="w-32 text-end max-md:hidden">
               {tColumns("average")}
             </TableHead>
             <TableHead className="w-60 max-md:hidden">
@@ -188,7 +189,7 @@ export async function CertificatesPanel({
                     {sending}
                   </span>
                 </TableCell>
-                <TableCell className="text-right tabular-nums max-md:hidden">
+                <TableCell className="text-end tabular-nums max-md:hidden">
                   {average}
                 </TableCell>
                 <TableCell className="whitespace-normal max-md:hidden">

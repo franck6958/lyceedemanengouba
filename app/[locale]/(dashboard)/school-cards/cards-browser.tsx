@@ -109,7 +109,7 @@ export function CardsBrowser({
           />
         )}
         {canDownload && cards.length > 0 && (
-          <div className="flex md:ml-auto [&>*]:flex-1">
+          <div className="flex md:ms-auto [&>*]:flex-1">
             {incomplete.length === 0 ? (
               downloadLink(pdf, t("download"))
             ) : (

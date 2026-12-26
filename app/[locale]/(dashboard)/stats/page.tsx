@@ -11,6 +11,7 @@ import { StatTile } from "@/components/stat-tile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { computeEstablishmentStats } from "@/lib/stats";
+import { localName } from "@/lib/names";
 
 function formatPercent(value: number | null) {
   return value === null ? "—" : `${value.toFixed(0)} %`;
@@ -48,7 +49,7 @@ export default async function StatsPage() {
   const tx = await getTranslations("exports");
   const locale = await getLocale();
   const localized = (o: { nameFr: string; nameEn: string }) =>
-    locale === "en" ? o.nameEn : o.nameFr;
+    localName(o, locale);
 
   return (
     <div className="flex flex-col gap-6">

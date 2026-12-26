@@ -22,6 +22,7 @@ import { holidayName } from "@/lib/holidays";
 import { cn } from "@/lib/utils";
 import { LessonTabs } from "./lesson-tabs";
 import { AttendanceGrid } from "./attendance-grid";
+import { localName } from "@/lib/names";
 
 export default async function AttendancePage({
   params,
@@ -255,7 +256,7 @@ export default async function AttendancePage({
         }
         subjects={(lesson ? [] : subjects).map((s) => ({
           id: s.id,
-          name: locale === "en" ? s.nameEn : s.nameFr,
+          name: localName(s, locale),
         }))}
         proposedSubjectId={proposedId}
         done={done}

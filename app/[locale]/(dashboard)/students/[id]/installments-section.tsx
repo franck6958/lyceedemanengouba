@@ -213,7 +213,7 @@ export function InstallmentsSection({
                           : "upcoming"
                     )}
                   </Badge>
-                  <div className="text-right tabular-nums">
+                  <div className="text-end tabular-nums">
                     <p className="font-bold tracking-tight">
                       {money(row.amount)}
                     </p>

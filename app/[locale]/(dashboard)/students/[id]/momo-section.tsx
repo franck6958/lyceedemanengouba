@@ -142,7 +142,7 @@ export function MomoSection({
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0"
             >
               <div className="min-w-0">
-                <p className="text-sm font-semibold">{tx.phone}</p>
+                <p className="text-sm font-semibold"><bdi dir="ltr">{tx.phone}</bdi></p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {format.dateTime(tx.createdAt, {
                     dateStyle: "long",

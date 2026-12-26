@@ -32,6 +32,7 @@ import { MomoSection } from "./momo-section";
 import { Panel } from "./panel";
 import { RecordTabs, RecordTile } from "./record-tabs";
 import { ReportCardSection, type TermRecord } from "./report-card-section";
+import { localName } from "@/lib/names";
 
 /** What the student owes and has paid; only for those who handle payments. */
 async function getFees(studentId: string, schoolYearId: string) {
@@ -237,7 +238,7 @@ export default async function StudentDetailPage({
       id,
       date,
       hours: `${startTime} – ${endTime}`,
-      subject: subject && (locale === "en" ? subject.nameEn : subject.nameFr),
+      subject: subject && localName(subject, locale),
       justified,
     }));
   const unjustified = absences.filter((a) => !a.justified).length;
@@ -443,7 +444,7 @@ export default async function StudentDetailPage({
                           className="flex items-baseline justify-between gap-4 py-3 first:pt-0 last:pb-0"
                         >
                           <dt className="text-muted-foreground">{label}</dt>
-                          <dd className="min-w-0 text-right font-semibold wrap-break-word">
+                          <dd className="min-w-0 text-end font-semibold wrap-break-word">
                             {value || (
                               <span className="font-normal text-muted-foreground">
                                 {tRecord("notProvided")}

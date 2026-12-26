@@ -1,9 +1,10 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Play } from "lucide-react";
 import { ChildAvatar } from "@/components/child-links";
 import { LinkPending } from "@/components/link-pending";
 import { Link } from "@/i18n/navigation";
 import { getPublishedTerms } from "@/lib/story";
+import { periodName } from "@/lib/names";
 
 /** Opens the latest published term in pictures. Nothing before the school has
  *  sent a report card. */
@@ -19,9 +20,10 @@ export async function StoryLink({
   };
   tone?: number;
 }) {
-  const [t, terms] = await Promise.all([
+  const [t, terms, locale] = await Promise.all([
     getTranslations("story"),
     getPublishedTerms(child.id),
+    getLocale(),
   ]);
   const term = terms.at(-1);
   if (!term) return null;
@@ -41,7 +43,7 @@ export async function StoryLink({
           {child.firstName}
         </span>
         <span className="mt-0.5 block text-sm text-white/80">
-          {t("invite", { term: term.name })}
+          {t("invite", { term: periodName(term.name, locale) })}
         </span>
       </span>
       <span

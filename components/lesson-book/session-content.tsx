@@ -43,7 +43,7 @@ export function SessionContent({ values }: { values: SessionValues }) {
             <div key={key}>
               <dt className="font-semibold">{t("fields.steps")}</dt>
               <dd>
-                <ol className="mt-1 flex flex-col gap-3 border-l-2 pl-4">
+                <ol className="mt-1 flex flex-col gap-3 border-s-2 ps-4">
                   {steps.map((s) => (
                     <li key={s}>
                       <p className="text-sm font-semibold text-muted-foreground">

@@ -6,6 +6,7 @@ import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { ClassesBrowser } from "./classes-browser";
+import { localName } from "@/lib/names";
 
 export default async function ClassesPage() {
   const profile = await requireRole(
@@ -107,8 +108,8 @@ export default async function ClassesPage() {
         }))}
         subjects={subjects.map(({ id, nameFr, nameEn, section, _count }) => ({
           id,
-          name: locale === "en" ? nameEn : nameFr,
-          otherName: locale === "en" ? nameFr : nameEn,
+          name: localName({ nameFr, nameEn }, locale),
+          otherName: locale === "fr" ? nameEn : nameFr,
           section: section.code,
           classes: _count.classSubjects,
         }))}

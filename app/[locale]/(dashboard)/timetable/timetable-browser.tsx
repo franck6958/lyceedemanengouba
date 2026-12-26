@@ -82,7 +82,7 @@ export function TimetableBrowser({
         <div className="relative md:w-72">
           <Search
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 start-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             type="search"
@@ -92,7 +92,7 @@ export function TimetableBrowser({
             placeholder={t(
               view === "class" ? "searchClass" : "searchTeacher"
             )}
-            className="h-11 pl-10"
+            className="h-11 ps-10"
           />
         </div>
       </div>

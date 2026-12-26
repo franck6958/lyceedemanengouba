@@ -27,6 +27,7 @@ import {
   NextLessons,
   SectionTitle,
 } from "./home-parts";
+import { localName } from "@/lib/names";
 
 const rollCallHref = (classId: string) =>
   `/discipline/${classId}/${schoolToday()}`;
@@ -263,7 +264,7 @@ async function ClassCard({
                   : "/grades"
               }
               icon={navIcon("grades")}
-              label={locale === "en" ? nameEn : nameFr}
+              label={localName({ nameFr, nameEn }, locale)}
               value={current?.name ?? (last ? t("complete") : "—")}
               note={
                 current

@@ -9,6 +9,8 @@ import {
   yearDecisionText,
   type CouncilField,
 } from "@/lib/report-card-fields";
+import { routing, type AppLocale } from "@/i18n/routing";
+import { localName, periodName } from "@/lib/names";
 
 /** The pass mark, and the lowest mark that is worth a mention. */
 const PASS = 10;
@@ -93,7 +95,11 @@ export const getPublishedTerms = cache(async (studentId: string) => {
     ({ id, name }) =>
       sent.has(id) ||
       // The title of the message ends with the term: see resultsTemplate.
-      own.some(({ subject }) => subject?.endsWith(`(${name})`))
+      own.some(({ subject }) =>
+        routing.locales.some((l) =>
+          subject?.endsWith(`(${periodName(name, l)})`)
+        )
+      )
   );
 });
 
@@ -104,7 +110,7 @@ const hundredths = (value: number) => Math.round(value * 100) / 100;
 export async function getStory(
   studentId: string,
   termId: string,
-  locale: "fr" | "en"
+  locale: AppLocale
 ): Promise<Story | null> {
   const [enrollment, published] = await Promise.all([
     latestEnrollment(studentId),
@@ -159,7 +165,7 @@ export async function getStory(
         ? []
         : [
             {
-              name: locale === "en" ? row.nameEn : row.nameFr,
+              name: localName(row, locale),
               average: row.average,
             },
           ]
@@ -193,7 +199,7 @@ export async function getStory(
   );
 
   return {
-    termName: card.termName,
+    termName: periodName(card.termName, locale),
     className: klass.name,
     average: card.average,
     mention:

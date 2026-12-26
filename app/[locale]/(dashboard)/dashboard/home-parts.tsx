@@ -17,6 +17,7 @@ import {
 } from "@/lib/portal";
 import { type LessonView, nextLessonDay } from "@/lib/timetable";
 import { cn } from "@/lib/utils";
+import { toLocale } from "@/i18n/routing";
 
 /** Date, greeting and the way to the messages. */
 export async function HomeHeader({
@@ -154,7 +155,7 @@ export async function getFigures(student: StudentInClass, own = false) {
               maximumFractionDigits: 2,
             })} / 20`,
       note:
-        mentionForAverage(average, locale === "en" ? "en" : "fr") ??
+        mentionForAverage(average, toLocale(locale)) ??
         t("noGrades"),
       tone: average === null ? "neutral" : average >= 10 ? "good" : "bad",
     },
@@ -264,7 +265,7 @@ export function HomeTile({
         <span className="min-w-0 flex-1">{label}</span>
         <ChevronRight
           aria-hidden
-          className="hidden size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block"
+          className="hidden size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 sm:block"
         />
       </span>
       <span className="mt-2 font-bold tracking-tight sm:text-lg">{value}</span>

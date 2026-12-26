@@ -80,7 +80,7 @@ export default async function ReportPage({
                   <TableHead
                     key={c}
                     className={cn(
-                      "px-2 text-right align-bottom whitespace-normal",
+                      "px-2 text-end align-bottom whitespace-normal",
                       !ON_PHONE.includes(c) && "max-lg:hidden",
                       WIDE_ONLY.includes(c) && "max-2xl:hidden"
                     )}
@@ -105,7 +105,7 @@ export default async function ReportPage({
                     <TableCell
                       key={c}
                       className={cn(
-                        "px-2 text-right text-base tabular-nums",
+                        "px-2 text-end text-base tabular-nums",
                         !ON_PHONE.includes(c) && "max-lg:hidden",
                         WIDE_ONLY.includes(c) && "max-2xl:hidden",
                         c === "unjustified" &&

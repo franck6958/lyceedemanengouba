@@ -177,7 +177,7 @@ export function AttendanceGrid({
       <Table className="sm:table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-12 pr-0 text-right max-sm:hidden">
+            <TableHead className="w-12 pe-0 text-end max-sm:hidden">
               <span className="sr-only">{tColumns("number")}</span>
             </TableHead>
             <TableHead className="max-sm:rounded-[0.875rem]">
@@ -204,7 +204,7 @@ export function AttendanceGrid({
                     s.absent && "border-0"
                   )}
                 >
-                  <TableCell className="pr-0 text-right text-xs text-muted-foreground tabular-nums max-sm:hidden">
+                  <TableCell className="pe-0 text-end text-xs text-muted-foreground tabular-nums max-sm:hidden">
                     {i + 1}
                   </TableCell>
                   <TableCell className="whitespace-normal max-sm:pb-0">
@@ -286,7 +286,7 @@ export function AttendanceGrid({
                 {s.absent && (
                   <TableRow className={tone}>
                     <TableCell colSpan={3} className="pt-0 whitespace-normal">
-                      <div className="flex sm:pl-12 flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+                      <div className="flex sm:ps-12 flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
                         <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2.5 text-sm font-medium">
                           <Checkbox
                             checked={s.justified}
@@ -314,7 +314,7 @@ export function AttendanceGrid({
         </TableBody>
       </Table>
 
-      <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 pl-4 shadow-lg lg:bottom-4">
+      <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 ps-4 shadow-lg lg:bottom-4">
         <div className="min-w-0 text-sm">
           <p className="font-bold">
             {t("summary", { present: students.length - absent, absent, late })}

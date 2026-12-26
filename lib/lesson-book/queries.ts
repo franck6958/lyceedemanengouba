@@ -33,6 +33,7 @@ import type {
   PlannedRow,
   ProgressLine,
   SessionRow,
+  TeacherBook,
   VisaRow,
 } from "./types";
 
@@ -370,6 +371,118 @@ export async function getLateSessions(
     late: rows.filter((r) => r.state === "late"),
     waiting: rows.filter((r) => r.state === "signed"),
   };
+}
+
+// --- The books, teacher by teacher ----------------------------------------------
+
+const inYear = (filters: Filters) => ({
+  class: { schoolYear: { isCurrent: true } },
+  ...(filters.classId ? { classId: filters.classId } : {}),
+  ...(filters.subjectId ? { subjectId: filters.subjectId } : {}),
+});
+
+/** Every teacher of the year, even one who has signed nothing. With a teacher
+ *  chosen, only their late sessions are counted. */
+export async function getTeacherBooks(
+  profile: SessionProfile,
+  locale: string,
+  filters: Filters = {}
+): Promise<TeacherBook[]> {
+  const { establishmentId } = profile;
+  const scope = inYear(filters);
+  const readable = {
+    establishmentId,
+    ...scope,
+    AND: noteScope(await getActor(profile)),
+  };
+  const [staff, counts, { late }] = await Promise.all([
+    prisma.staff.findMany({
+      where: {
+        establishmentId,
+        OR: [
+          { assignments: { some: scope } },
+          { lessonNotes: { some: readable } },
+        ],
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        assignments: {
+          where: scope,
+          select: {
+            class: { select: { name: true } },
+            subject: { select: { nameFr: true, nameEn: true } },
+          },
+        },
+      },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }, { id: "asc" }],
+    }),
+    prisma.lessonNote.groupBy({
+      by: ["staffId", "status"],
+      where: readable,
+      _count: true,
+      _max: { date: true },
+    }),
+    getLateSessions(profile, locale, filters),
+  ]);
+  return staff.map((s) => {
+    const subjects = new Map<string, string[]>();
+    for (const a of s.assignments) {
+      const name = subjectName(a.subject, locale);
+      subjects.set(name, [...(subjects.get(name) ?? []), a.class.name]);
+    }
+    const own = counts.filter((c) => c.staffId === s.id);
+    const countOf = (status: string) =>
+      own.find((c) => c.status === status)?._count ?? 0;
+    return {
+      id: s.id,
+      name: staffName(s)!,
+      teaches: [...subjects].map(
+        ([name, classes]) =>
+          `${name} : ${classes
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+            .join(", ")}`
+      ),
+      signed: countOf("signed"),
+      visaed: countOf("visaed"),
+      late: late.filter((r) => r.staffId === s.id).length,
+      lastDate:
+        own
+          .flatMap((c) => (c._max.date ? [iso(c._max.date)] : []))
+          .sort()
+          .at(-1) ?? null,
+    };
+  });
+}
+
+/** What one teacher has signed this year, latest first. */
+export async function getTeacherBook(
+  profile: SessionProfile,
+  locale: string,
+  staffId: string,
+  filters: Filters,
+  page: number,
+  size: number
+) {
+  const actor = await getActor(profile);
+  const where = {
+    establishmentId: profile.establishmentId,
+    staffId,
+    ...inYear(filters),
+    AND: noteScope(actor),
+  };
+  const [total, notes] = await Promise.all([
+    prisma.lessonNote.count({ where }),
+    prisma.lessonNote.findMany({
+      where,
+      include: noteInclude,
+      orderBy: [{ date: "desc" }, { startTime: "desc" }, { id: "asc" }],
+      skip: (page - 1) * size,
+      take: size,
+    }),
+  ]);
+  return { total, rows: notes.map((n) => rowOf(n, actor, locale)) };
 }
 
 // --- The form ------------------------------------------------------------------

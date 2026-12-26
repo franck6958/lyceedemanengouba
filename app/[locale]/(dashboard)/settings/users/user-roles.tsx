@@ -49,8 +49,8 @@ const ROLE_LOOKS: Record<UserRole, { icon: LucideIcon; tone: string }> = {
 
 export const ROLES = Object.keys(ROLE_LOOKS) as UserRole[];
 
-/** Only a super administrator gives or changes that role. Inspectors are
- *  invited from the settings of the lesson book, with an end date. */
+/** Only a super administrator gives or changes that role. An account is an
+ *  inspector's from the start: nobody becomes one. */
 export const manageableRoles = (canManageSuperAdmins: boolean) =>
   ROLES.filter(
     (role): role is Exclude<UserRole, "inspecteur"> =>
@@ -60,6 +60,9 @@ export const manageableRoles = (canManageSuperAdmins: boolean) =>
 /** Roles linked to a staff record, not to a pupil or a guardian. */
 export const isStaffRole = (role: UserRole) =>
   role !== "parent" && role !== "eleve" && role !== "inspecteur";
+
+/** Accounts that never need a record. */
+export const needsRecord = (role: UserRole) => role !== "inspecteur";
 
 export function RoleBadge({ role }: { role: UserRole }) {
   const t = useTranslations("roles");

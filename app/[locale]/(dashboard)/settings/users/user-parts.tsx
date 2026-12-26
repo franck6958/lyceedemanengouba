@@ -3,7 +3,7 @@ import { Link2, Lock, Unlink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { UserRow } from "./types";
-import { RoleAvatar, RoleBadge } from "./user-roles";
+import { needsRecord, RoleAvatar, RoleBadge } from "./user-roles";
 
 const personName = (user: UserRow) => user.linkedName ?? user.displayName;
 
@@ -77,6 +77,9 @@ export function UserLink({
         {t(`record.${user.linkedTo}`)}
       </span>
     );
+  }
+  if (!needsRecord(user.role)) {
+    return <span className="text-sm text-muted-foreground">—</span>;
   }
   const look =
     "gap-1.5 bg-orange-100 py-1 text-orange-800 dark:bg-orange-400/15 dark:text-orange-200";

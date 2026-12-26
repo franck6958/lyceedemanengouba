@@ -30,7 +30,7 @@ export default async function LessonBookLayout({
       : actor.role === "censeur"
         ? ["visas", ...common, "syllabus"]
         : actor.role === "inspecteur"
-          ? common
+          ? ["teachers", ...common]
           : [...common, "syllabus", "settings"];
   return (
     <div className="flex flex-col gap-6 text-sm">

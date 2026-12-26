@@ -1071,12 +1071,13 @@ model SubjectLead {
 
 /// Both days included. Checked each time the session is read.
 model InspectorAccess {
-  userId      String   @id
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  startsOn    DateTime @db.Date
-  endsOn      DateTime @db.Date
+  userId      String    @id
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startsOn    DateTime  @db.Date
+  /// Last day; null = until the school closes the access.
+  endsOn      DateTime? @db.Date
   grantedById String?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
 }
 
 model LessonBookSettings {

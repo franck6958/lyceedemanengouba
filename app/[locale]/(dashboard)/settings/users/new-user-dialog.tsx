@@ -136,7 +136,7 @@ export function NewUserDialog({
                 <SelectValue placeholder="—" />
               </SelectTrigger>
               <SelectContent>
-                {manageableRoles(canManageSuperAdmins).map((r) => (
+                {[...manageableRoles(canManageSuperAdmins), "inspecteur" as const].map((r) => (
                   <SelectItem key={r} value={r}>
                     {tRoles(r)}
                   </SelectItem>
@@ -170,6 +170,30 @@ export function NewUserDialog({
                 </SelectContent>
               </Select>
             </div>
+          )}
+          {role === "inspecteur" && (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="display_name">{t("inspectorName")}</Label>
+                <Input
+                  id="display_name"
+                  maxLength={100}
+                  {...register("display_name")}
+                />
+                {errors.display_name && (
+                  <p className="text-sm text-destructive">
+                    {tCommon("requiredField")}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="ends_on">{t("inspectorEnd")}</Label>
+                <Input id="ends_on" type="date" {...register("ends_on")} />
+                <p className="text-xs text-muted-foreground">
+                  {t("inspectorHint")}
+                </p>
+              </div>
+            </>
           )}
           {role && isStaffRole(role) && (
             <div className="flex flex-col gap-1.5">

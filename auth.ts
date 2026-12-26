@@ -40,9 +40,10 @@ function sessionUser(user: Account) {
   };
 }
 
-/** An inspector has an account for a few days: outside them, it is closed. */
+/** An inspector's account is open from its first day until the school closes
+ *  it, or until its last day when it has one. */
 export const inspectorMayEnter = (
-  access: { startsOn: Date; endsOn: Date } | null
+  access: { startsOn: Date; endsOn: Date | null } | null
 ) => {
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Douala",
@@ -50,7 +51,7 @@ export const inspectorMayEnter = (
   return (
     !!access &&
     access.startsOn.toISOString().slice(0, 10) <= today &&
-    today <= access.endsOn.toISOString().slice(0, 10)
+    (!access.endsOn || today <= access.endsOn.toISOString().slice(0, 10))
   );
 };
 

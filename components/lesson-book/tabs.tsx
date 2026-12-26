@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 export type Tab =
   | "day"
+  | "teachers"
   | "week"
   | "progress"
   | "visas"

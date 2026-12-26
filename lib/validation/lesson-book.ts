@@ -89,9 +89,10 @@ export const inspectorSchema = z
     email: z.email().transform((e) => e.toLowerCase()),
     password: passwordSchema,
     startsOn: z.iso.date(),
-    endsOn: z.iso.date(),
+    /** Empty: no last day. */
+    endsOn: optionalDate,
   })
-  .refine((v) => v.startsOn <= v.endsOn, { path: ["endsOn"] });
+  .refine((v) => !v.endsOn || v.startsOn <= v.endsOn, { path: ["endsOn"] });
 export type InspectorValues = z.infer<typeof inspectorSchema>;
 
 const optionalInt = (min: number, max: number) =>

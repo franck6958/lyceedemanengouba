@@ -34,6 +34,7 @@ import { deleteUserAccount, resetUserPassword, unlockUserAccount } from "./actio
 import { RoleDialog } from "./role-dialog";
 import type { UserRow } from "./types";
 import { accountName } from "./user-parts";
+import { needsRecord } from "./user-roles";
 import { useErrorMessage } from "./use-error-message";
 
 /** The menu of an account, and the windows it opens. */
@@ -95,17 +96,21 @@ export function UserActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => onRelink(user.role)}>
-            <Link2 className="size-4" />
-            {t("actionRelink")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={isSelf}
-            onSelect={() => setDialog("role")}
-          >
-            <ShieldUser className="size-4" />
-            {t("actionChangeRole")}
-          </DropdownMenuItem>
+          {needsRecord(user.role) && (
+            <>
+              <DropdownMenuItem onSelect={() => onRelink(user.role)}>
+                <Link2 className="size-4" />
+                {t("actionRelink")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={isSelf}
+                onSelect={() => setDialog("role")}
+              >
+                <ShieldUser className="size-4" />
+                {t("actionChangeRole")}
+              </DropdownMenuItem>
+            </>
+          )}
           <DropdownMenuItem onSelect={() => setDialog("password")}>
             <KeyRound className="size-4" />
             {t("actionResetPassword")}

@@ -144,7 +144,7 @@ export async function inviteInspector(values: InspectorValues) {
         inspectorAccess: {
           create: {
             startsOn: new Date(v.startsOn),
-            endsOn: new Date(v.endsOn),
+            endsOn: v.endsOn ? new Date(v.endsOn) : null,
             grantedById: profile.id,
           },
         },
@@ -152,7 +152,7 @@ export async function inviteInspector(values: InspectorValues) {
     });
     await logAudit(profile, "create", "inspector_access", user.id, {
       startsOn: v.startsOn,
-      endsOn: v.endsOn,
+      endsOn: v.endsOn || null,
     });
   } catch (e) {
     if (
@@ -166,12 +166,12 @@ export async function inviteInspector(values: InspectorValues) {
   return done();
 }
 
-/** New last day; null closes the access at once. The account stays, so that
- *  the journal still says who read. */
+/** New last day, or none when empty; null closes the access at once. The
+ *  account stays, so that the journal still says who read. */
 export async function setInspectorEnd(userId: string, endsOn: string | null) {
   const profile = await manager();
   if (!profile) return FORBIDDEN;
-  if (endsOn !== null && !z.iso.date().safeParse(endsOn).success) return INVALID;
+  if (endsOn && !z.iso.date().safeParse(endsOn).success) return INVALID;
   const user = await prisma.user.findFirst({
     where: {
       id: userId,
@@ -184,17 +184,17 @@ export async function setInspectorEnd(userId: string, endsOn: string | null) {
   if (endsOn === null) {
     await prisma.inspectorAccess.deleteMany({ where: { userId } });
   } else {
-    const end = new Date(endsOn);
+    const end = endsOn ? new Date(endsOn) : null;
     const start = user.inspectorAccess?.startsOn ?? new Date();
-    if (end < start && user.inspectorAccess) return INVALID;
+    if (end && end < start && user.inspectorAccess) return INVALID;
     await prisma.inspectorAccess.upsert({
       where: { userId },
       create: { userId, startsOn: start, endsOn: end, grantedById: profile.id },
       update: { endsOn: end, grantedById: profile.id },
     });
   }
-  await logAudit(profile, endsOn ? "extend" : "revoke", "inspector_access", userId, {
-    endsOn,
+  await logAudit(profile, endsOn === null ? "revoke" : "extend", "inspector_access", userId, {
+    endsOn: endsOn || null,
   });
   return done();
 }

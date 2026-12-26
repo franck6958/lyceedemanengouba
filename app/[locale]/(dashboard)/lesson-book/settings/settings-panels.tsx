@@ -262,17 +262,18 @@ export function LeadsPanel({
 
 export function InspectorsPanel({
   today,
-  proposedEnd,
   inspectors,
 }: {
   today: string;
-  proposedEnd: string;
   inspectors: {
     id: string;
     name: string;
     email: string;
     startsOn: string;
+    /** Empty: no last day. */
     endsOn: string;
+    /** False once the school has closed the access. */
+    granted: boolean;
   }[];
 }) {
   const t = useTranslations("lessonBook");
@@ -287,7 +288,7 @@ export function InspectorsPanel({
       {inspectors.length > 0 && (
         <ul className="mb-5 divide-y rounded-xl border">
           {inspectors.map((i) => {
-            const open = !!i.endsOn && i.endsOn >= today;
+            const open = i.granted && (!i.endsOn || i.endsOn >= today);
             return (
               <li key={i.id} className="flex flex-wrap items-end gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1 basis-60">
@@ -297,10 +298,12 @@ export function InspectorsPanel({
                   </p>
                   <p>
                     {open
-                      ? t("settings.access", {
-                          from: day(i.startsOn),
-                          to: day(i.endsOn),
-                        })
+                      ? i.endsOn
+                        ? t("settings.access", {
+                            from: day(i.startsOn),
+                            to: day(i.endsOn),
+                          })
+                        : t("settings.accessOpen", { from: day(i.startsOn) })
                       : t("settings.closed")}
                   </p>
                 </div>
@@ -317,9 +320,8 @@ export function InspectorsPanel({
                       key={i.endsOn}
                       name="end"
                       type="date"
-                      required
                       min={today}
-                      defaultValue={open ? i.endsOn : proposedEnd}
+                      defaultValue={open ? i.endsOn : ""}
                     />
                   </Field>
                   <Button type="submit" variant="outline" disabled={isPending}>
@@ -397,14 +399,11 @@ export function InspectorsPanel({
                 defaultValue={today}
               />
             </Field>
-            <Field label={t("settings.lastDay")}>
-              <Input
-                name="endsOn"
-                type="date"
-                required
-                min={today}
-                defaultValue={proposedEnd}
-              />
+            <Field
+              label={t("settings.lastDay")}
+              hint={t("settings.lastDayHint")}
+            >
+              <Input name="endsOn" type="date" min={today} />
             </Field>
           </div>
         </div>

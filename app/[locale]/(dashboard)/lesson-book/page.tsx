@@ -26,7 +26,11 @@ export default async function DayPage({
   if (profile.role !== "enseignant") {
     return redirect({
       href:
-        profile.role === "censeur" ? "/lesson-book/visas" : "/lesson-book/week",
+        profile.role === "censeur"
+          ? "/lesson-book/visas"
+          : profile.role === "inspecteur"
+            ? "/lesson-book/teachers"
+            : "/lesson-book/week",
       locale,
     });
   }

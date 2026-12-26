@@ -48,7 +48,7 @@ Il n'a ni signature, ni visa, ni progression, ni taux, ni saisie hors connexion.
 |---|---|
 | Délai avant « En retard » | 24 h après la fin du cours. **À VALIDER** |
 | Calcul d'une heure de cours | Durée réelle, début à fin. **À VALIDER** si une période de 50 ou 55 min compte pour 1 h |
-| Durée d'accès d'un inspecteur | Date de fin obligatoire, 7 jours proposés. **À VALIDER** |
+| Durée d'accès d'un inspecteur | Sans limite, ou jusqu'à une date de fin facultative. L'établissement crée le compte et peut le fermer à tout moment |
 | Programmes, modules, familles de situations, volumes horaires | Vides, importés par fichier CSV, dont le modèle s'ouvre dans Excel. **À VALIDER** par les animateurs pédagogiques |
 | Mentions de l'en-tête officiel bilingue | Reprises du bulletin existant. **À VALIDER** pour ce document |
 | Enseignement technique | Prévu dans le modèle (situations de travail), désactivé tant qu'aucune section technique n'existe |
@@ -146,7 +146,7 @@ Quatre règles s'ajoutent :
 - Les droits sont contrôlés dans chaque action serveur, pas seulement par l'affichage des boutons.
 - Personne ne vise sa propre séance, même s'il cumule deux fonctions.
 - Observations, difficultés, remédiation et remarques du censeur ne sont jamais envoyées aux élèves ni aux parents.
-- L'accès d'un inspecteur est vérifié à chaque requête : il s'arrête à la date de fin, même si sa session est ouverte.
+- L'accès d'un inspecteur est vérifié à chaque requête : il s'arrête quand l'établissement le ferme, ou à sa date de fin s'il en a une, même si sa session est ouverte. Il commence sur la liste de tous les enseignants et ouvre le cahier de chacun.
 
 Le censeur n'a pas l'export PDF, car le brief le réserve au chef d'établissement. L'export par l'enseignant de son propre cahier est une proposition.
 

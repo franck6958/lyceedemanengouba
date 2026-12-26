@@ -11,6 +11,7 @@ import {
   RELATIONSHIP_LABELS,
   STAFF_POSITIONS,
 } from "@/lib/accounts";
+import { schoolToday } from "@/lib/attendance";
 import { logAudit } from "@/lib/audit";
 import { passwordSchema } from "@/lib/validation/auth";
 import {
@@ -45,7 +46,13 @@ export async function createUserAccount(values: CreateUserAccountValues) {
 
   // Only ever persist the link that belongs to the selected role, so a link
   // left over in the form from a previous role choice can't leak through.
-  const isStaff = role !== "eleve" && role !== "parent";
+  const isInspector = role === "inspecteur";
+  const isStaff = role !== "eleve" && role !== "parent" && !isInspector;
+  const today = schoolToday();
+  const endsOn = parsed.data.ends_on;
+  if (isInspector && endsOn && endsOn < today) {
+    return { error: "invalid" as const };
+  }
   let userId: string;
   let newStaffId: string | null = null;
   try {
@@ -79,6 +86,18 @@ export async function createUserAccount(values: CreateUserAccountValues) {
           staffId,
           studentId: role === "eleve" ? parsed.data.student_id || null : null,
           guardianId: role === "parent" ? parsed.data.guardian_id || null : null,
+          ...(isInspector
+            ? {
+                displayName: parsed.data.display_name,
+                inspectorAccess: {
+                  create: {
+                    startsOn: new Date(today),
+                    endsOn: endsOn ? new Date(endsOn) : null,
+                    grantedById: profile.id,
+                  },
+                },
+              }
+            : {}),
         },
       });
       return { userId: user.id, newStaffId: createsStaff ? staffId : null };
@@ -90,7 +109,10 @@ export async function createUserAccount(values: CreateUserAccountValues) {
   }
 
   if (newStaffId) await logAudit(profile, "create", "staff", newStaffId);
-  await logAudit(profile, "create", "user_account", userId, { role });
+  await logAudit(profile, "create", "user_account", userId, {
+    role,
+    ...(isInspector ? { endsOn: endsOn || null } : {}),
+  });
   revalidatePath("/", "layout");
   return { success: true as const };
 }
@@ -220,6 +242,8 @@ export async function relinkUserAccount(userId: string, linkId: string) {
   const user = await findScopedUser(profile, userId);
   if (!user) return { error: "not_found" as const };
   if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
+  // Inspectors do not belong to the staff.
+  if (user.role === "inspecteur") return { error: "invalid" as const };
 
   const field = linkFieldForRole(user.role);
   const scope = { establishmentId: profile.establishmentId };
@@ -268,7 +292,9 @@ export async function createLinkedRecord(
   if (!user) return { error: "not_found" as const };
   if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
   // Pupils are created by enrolling them, never from their account.
-  if (user.role === "eleve") return { error: "invalid" as const };
+  if (user.role === "eleve" || user.role === "inspecteur") {
+    return { error: "invalid" as const };
+  }
 
   const isParent = user.role === "parent";
   const { relationship } = parsed.data;

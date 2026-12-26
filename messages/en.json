@@ -1430,7 +1430,10 @@
       "loadErrorTitle": "Could not load the users",
       "loadErrorText": "Check your connection, then try again.",
       "retry": "Try again",
-      "deleteTitle": "Delete the account of {name}?"
+      "deleteTitle": "Delete the account of {name}?",
+      "inspectorName": "Inspector's name",
+      "inspectorEnd": "Last day of access (optional)",
+      "inspectorHint": "Read-only access to every teacher's lesson book, and nothing else. Without a date, the access stays open until you close it in Lesson book, Settings."
     },
     "stamps": {
       "title": "Signature and seal",
@@ -2289,7 +2292,8 @@
       "visas": "Approvals",
       "overdue": "To catch up",
       "syllabus": "Syllabuses",
-      "settings": "Settings"
+      "settings": "Settings",
+      "teachers": "Teachers"
     },
     "states": {
       "draft": "Draft",
@@ -2631,7 +2635,7 @@
       "leads": "Subject heads",
       "leadsHint": "A subject head reads and comments on the signed sessions of the subject, and manages its syllabus.",
       "inspectors": "Inspector access",
-      "inspectorsHint": "Read-only access to the lesson book, closed automatically after the last day.",
+      "inspectorsHint": "Read-only accounts: the inspector sees every teacher's lesson book, and nothing else. You can close the access at any time.",
       "access": "Access from {from} to {to}",
       "closed": "Access closed",
       "lastDay": "Last day",
@@ -2645,7 +2649,9 @@
       "email": "Email address",
       "password": "Temporary password",
       "passwordHint": "To be given to the inspector: at least 8 characters, with letters and digits.",
-      "invite": "Create the access"
+      "invite": "Create the access",
+      "accessOpen": "Access since {from}, no end date",
+      "lastDayHint": "Empty: no limit."
     },
     "toDo": "Homework to do",
     "nothingToDo": "No homework due for now.",
@@ -2662,6 +2668,16 @@
       "lesson": "Lesson",
       "content": "Content and homework",
       "state": "Status"
+    },
+    "teachers": {
+      "teaches": "Subjects and classes",
+      "sessions": "Sessions",
+      "last": "Last session",
+      "signed": "{count} signed",
+      "visaed": "{count} of them approved",
+      "late": "{count} late",
+      "emptyTitle": "No signed session",
+      "empty": "Sessions appear here once the teacher has signed them."
     }
   },
   "voiceGrades": {

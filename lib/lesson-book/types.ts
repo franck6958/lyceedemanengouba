@@ -87,6 +87,17 @@ export type ProgressLine = {
   teachers: string[];
   rates: Rates;
 };
+/** A teacher and the state of their book. */
+export type TeacherBook = {
+  id: string;
+  name: string;
+  /** "Mathématiques : 6ème, 5ème" */
+  teaches: string[];
+  signed: number;
+  visaed: number;
+  late: number;
+  lastDate: string | null;
+};
 export type VisaFlag = "duration" | "offTimetable" | "skipped";
 export type VisaRow = SessionRow & {
   flags: { kind: VisaFlag; detail: string }[];

@@ -35,7 +35,7 @@ import type {
 import { useErrorMessage } from "./use-error-message";
 import { UserActions } from "./user-actions";
 import { accountName, UserBadges, UserIdentity, UserLink } from "./user-parts";
-import { manageableRoles, ROLES } from "./user-roles";
+import { manageableRoles, needsRecord, ROLES } from "./user-roles";
 
 const ALL = "all";
 const COLUMNS = ["user", "role", "link"] as const;
@@ -94,7 +94,7 @@ export function UsersManager({
     const words = fold(query).split(/\s+/).filter(Boolean);
     const found = users.filter((u) => {
       if (roleFilter !== ALL && u.role !== roleFilter) return false;
-      if (unlinkedOnly && u.linkedTo) return false;
+      if (unlinkedOnly && (u.linkedTo || !needsRecord(u.role))) return false;
       const text = fold(`${u.email ?? ""} ${accountName(u)}`);
       return words.every((w) => text.includes(w));
     });
@@ -103,7 +103,12 @@ export function UsersManager({
     const keyOf = {
       user: accountName,
       role: (u: UserRow) => tRoles(u.role),
-      link: (u: UserRow) => t(u.linkedTo ? `record.${u.linkedTo}` : "unlinked"),
+      link: (u: UserRow) => 
+        u.linkedTo
+          ? t(`record.${u.linkedTo}`)
+          : needsRecord(u.role)
+            ? t("unlinked")
+            : "",
     }[sort.column];
     const way = sort.descending ? -1 : 1;
     return found.sort(
@@ -114,7 +119,9 @@ export function UsersManager({
   }, [users, query, roleFilter, unlinkedOnly, sort, locale, t, tRoles]);
   const { rows, toFirstPage, pager } = usePaged(matches, pageSize);
 
-  const unlinkedCount = users.filter((u) => !u.linkedTo).length;
+  const unlinkedCount = users.filter(
+    (u) => !u.linkedTo && needsRecord(u.role)
+  ).length;
   const untouched =
     query === "" && roleFilter === ALL && !unlinkedOnly && sort === null;
   const resetAll = () => {

@@ -1430,7 +1430,10 @@
       "loadErrorTitle": "Impossible de charger les utilisateurs",
       "loadErrorText": "Vérifiez votre connexion, puis réessayez.",
       "retry": "Réessayer",
-      "deleteTitle": "Supprimer le compte de {name} ?"
+      "deleteTitle": "Supprimer le compte de {name} ?",
+      "inspectorName": "Nom de l'inspecteur",
+      "inspectorEnd": "Dernier jour d'accès (facultatif)",
+      "inspectorHint": "Lecture seule des cahiers de tous les enseignants, et rien d'autre. Sans date, l'accès reste ouvert jusqu'à ce que vous le fermiez dans Cahier de textes, Réglages."
     },
     "stamps": {
       "title": "Signature et cachet",
@@ -2289,7 +2292,8 @@
       "visas": "Visas",
       "overdue": "À régulariser",
       "syllabus": "Programmes",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "teachers": "Enseignants"
     },
     "states": {
       "draft": "Brouillon",
@@ -2631,7 +2635,7 @@
       "leads": "Animateurs pédagogiques",
       "leadsHint": "Un animateur lit et commente les séances signées de sa matière, et gère son programme.",
       "inspectors": "Accès des inspecteurs",
-      "inspectorsHint": "Lecture seule du cahier de textes, fermée automatiquement après le dernier jour.",
+      "inspectorsHint": "Comptes en lecture seule : l'inspecteur voit les cahiers de tous les enseignants, et rien d'autre. Vous pouvez fermer l'accès à tout moment.",
       "access": "Accès du {from} au {to}",
       "closed": "Accès fermé",
       "lastDay": "Dernier jour",
@@ -2645,7 +2649,9 @@
       "email": "Adresse e-mail",
       "password": "Mot de passe provisoire",
       "passwordHint": "À transmettre à l'inspecteur : 8 caractères au moins, avec des lettres et des chiffres.",
-      "invite": "Créer l'accès"
+      "invite": "Créer l'accès",
+      "accessOpen": "Accès depuis le {from}, sans date de fin",
+      "lastDayHint": "Vide : sans limite."
     },
     "toDo": "Devoirs à faire",
     "nothingToDo": "Aucun devoir à rendre pour le moment.",
@@ -2662,6 +2668,16 @@
       "lesson": "Leçon",
       "content": "Contenu et travail",
       "state": "État"
+    },
+    "teachers": {
+      "teaches": "Matières et classes",
+      "sessions": "Séances",
+      "last": "Dernière séance",
+      "signed": "{count, plural, one {# signée} other {# signées}}",
+      "visaed": "dont {count, plural, one {# visée} other {# visées}}",
+      "late": "{count} en retard",
+      "emptyTitle": "Aucune séance signée",
+      "empty": "Les séances apparaissent ici dès que l'enseignant les a signées."
     }
   },
   "voiceGrades": {

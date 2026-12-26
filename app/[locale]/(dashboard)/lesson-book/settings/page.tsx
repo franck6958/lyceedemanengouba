@@ -2,7 +2,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { schoolToday } from "@/lib/attendance";
 import { requireRole } from "@/lib/auth/session";
 import { getSettings } from "@/lib/lesson-book/queries";
-import { addDays } from "@/lib/lesson-book/rules";
 import { prisma } from "@/lib/prisma";
 import {
   InspectorsPanel,
@@ -107,13 +106,13 @@ export default async function LessonBookSettingsPage() {
       />
       <InspectorsPanel
         today={today}
-        proposedEnd={addDays(today, 7)}
         inspectors={inspectors.map((i) => ({
           id: i.id,
           name: i.displayName ?? i.email,
           email: i.email,
           startsOn: iso(i.inspectorAccess?.startsOn ?? null),
           endsOn: iso(i.inspectorAccess?.endsOn ?? null),
+          granted: !!i.inspectorAccess,
         }))}
       />
     </>

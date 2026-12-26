@@ -13,6 +13,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { LinkPending } from "@/components/link-pending";
 import { Link } from "@/i18n/navigation";
 import { fold } from "@/lib/fold";
@@ -49,6 +57,7 @@ export function StudentBalances({
 }) {
   const t = useTranslations("fees");
   const tCommon = useTranslations("common");
+  const tColumns = useTranslations("columns");
   const format = useFormatter();
   const [query, setQuery] = useState("");
   const [classId, setClassId] = useState(ALL);
@@ -144,80 +153,108 @@ export function StudentBalances({
           {rows.length === 0 ? t("noStudents") : tCommon("noResults")}
         </p>
       ) : (
-        <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
-          {pageItems.map((r) => {
-            const settled = FILTERS.settled(r);
-            const percent =
-              r.totalDue > 0
-                ? Math.min(100, Math.floor((r.totalPaid / r.totalDue) * 100))
-                : 0;
-            return (
-              <li key={r.id}>
-                <Link
-                  href={`/students/${r.id}?tab=fees`}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-brand-soft sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_11rem_1rem]"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold wrap-break-word">
-                      {r.name}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {r.class?.name ?? t("notEnrolled")}
-                    </span>
-                  </span>
-                  <span className="flex flex-col gap-1.5 max-md:order-last max-md:col-span-2">
+        <Table className="table-fixed">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{tColumns("student")}</TableHead>
+              <TableHead className="w-56 max-lg:hidden">{t("class")}</TableHead>
+              <TableHead className="w-72 max-md:hidden">{tColumns("paid")}</TableHead>
+              <TableHead className="w-44 text-right max-md:w-36">
+                {t("balance")}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {pageItems.map((r) => {
+              const settled = FILTERS.settled(r);
+              const percent =
+                r.totalDue > 0
+                  ? Math.min(100, Math.floor((r.totalPaid / r.totalDue) * 100))
+                  : 0;
+              const className = r.class?.name ?? t("notEnrolled");
+              const paid = (
+                <>
+                  <span
+                    aria-hidden
+                    className="block h-1.5 overflow-hidden rounded-full bg-muted"
+                  >
                     <span
-                      aria-hidden
-                      className="h-1.5 overflow-hidden rounded-full bg-muted"
+                      className="block h-full rounded-full bg-success"
+                      style={{ width: `${percent}%` }}
+                    />
+                  </span>
+                  <span className="mt-1.5 block text-xs text-muted-foreground tabular-nums">
+                    {t("paidOf", {
+                      paid: money(r.totalPaid),
+                      due: money(r.totalDue),
+                    })}
+                  </span>
+                </>
+              );
+              return (
+                <TableRow key={r.id} className="relative">
+                  <TableCell className="whitespace-normal">
+                    <Link
+                      href={`/students/${r.id}?tab=fees`}
+                      className="flex items-center gap-3 outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
                     >
-                      <span
-                        className="block h-full rounded-full bg-success"
-                        style={{ width: `${percent}%` }}
-                      />
-                    </span>
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {t("paidOf", {
-                        paid: money(r.totalPaid),
-                        due: money(r.totalDue),
-                      })}
-                    </span>
-                  </span>
-                  <span className="flex flex-col items-end gap-1 text-right">
-                    {settled && r.balance === 0 ? (
-                      <Badge className="bg-success/10 px-3 py-1 text-success">
-                        {t("settled")}
-                      </Badge>
-                    ) : (
-                      <>
-                        <span className="text-xs text-muted-foreground">
-                          {t(r.balance < 0 ? "credit" : "balance")}
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold wrap-break-word">
+                          {r.name}
                         </span>
-                        <span
-                          className={cn(
-                            "text-sm font-bold whitespace-nowrap tabular-nums",
-                            r.balance < 0 && "text-success"
-                          )}
-                        >
-                          {money(Math.abs(r.balance))}
+                        <span className="block text-xs text-muted-foreground lg:hidden">
+                          {className}
                         </span>
-                      </>
-                    )}
-                    {r.overdue > 0 && (
-                      <span className="text-xs font-medium text-destructive tabular-nums">
-                        {t("overdueAmount", { amount: money(r.overdue) })}
                       </span>
-                    )}
-                  </span>
-                  <span className="text-muted-foreground max-md:hidden">
-                    <LinkPending>
-                      <ChevronRight aria-hidden className="size-4" />
-                    </LinkPending>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                      <span className="text-muted-foreground max-md:hidden">
+                        <LinkPending>
+                          <ChevronRight aria-hidden className="size-4" />
+                        </LinkPending>
+                      </span>
+                    </Link>
+                    <span className="mt-2 block md:hidden">{paid}</span>
+                  </TableCell>
+                  <TableCell className="whitespace-normal max-lg:hidden">
+                    {className}
+                  </TableCell>
+                  <TableCell className="whitespace-normal max-md:hidden">
+                    {paid}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-normal">
+                    <span className="flex flex-col items-end gap-1">
+                      {settled && r.balance === 0 ? (
+                        <Badge className="bg-success/10 text-success">
+                          {t("settled")}
+                        </Badge>
+                      ) : (
+                        <>
+                          {r.balance < 0 && (
+                            <span className="text-xs text-muted-foreground">
+                              {t("credit")}
+                            </span>
+                          )}
+                          <span
+                            className={cn(
+                              "font-bold whitespace-nowrap tabular-nums",
+                              r.balance < 0 && "text-success"
+                            )}
+                          >
+                            {money(Math.abs(r.balance))}
+                          </span>
+                        </>
+                      )}
+                      {r.overdue > 0 && (
+                        <span className="text-xs font-medium text-destructive tabular-nums">
+                          {t("overdueAmount", { amount: money(r.overdue) })}
+                        </span>
+                      )}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       )}
 
       {matches.length > 0 && <Pager {...pager} />}

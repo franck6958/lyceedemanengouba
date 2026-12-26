@@ -2746,5 +2746,19 @@
     "sendPending": "{count, plural, one {Envoyer # document en attente} other {Envoyer # documents en attente}}",
     "resent": "{count, plural, one {# document envoyé.} other {# documents envoyés.}}",
     "error": "Action impossible. Veuillez réessayer."
+  },
+  "columns": {
+    "number": "Numéro",
+    "student": "Élève",
+    "paid": "Versements",
+    "grade": "Note",
+    "attendance": "Présence",
+    "decision": "Décision",
+    "nextClass": "Nouvelle classe",
+    "distinction": "Distinction",
+    "average": "Moyenne",
+    "consent": "Accord des parents",
+    "sending": "Envoi",
+    "document": "Document"
   }
 }

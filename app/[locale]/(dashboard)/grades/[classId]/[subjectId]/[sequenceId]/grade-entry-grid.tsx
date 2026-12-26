@@ -7,6 +7,14 @@ import { LoaderCircle, Save } from "lucide-react";
 import { RingGauge } from "@/components/ring-gauge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { saveGrades } from "../../../actions";
 import { VoiceDictation } from "./voice-dictation";
@@ -42,6 +50,7 @@ export function GradeEntryGrid({
   students: StudentRow[];
 }) {
   const t = useTranslations("gradeEntry");
+  const tColumns = useTranslations("columns");
   const locale = useLocale();
   const format = useFormatter();
   const [isPending, startTransition] = useTransition();
@@ -199,70 +208,84 @@ export function GradeEntryGrid({
           onUndo={type}
           onTurn={setDictated}
         />
-        <ol className="divide-y rounded-2xl border bg-card shadow-sm">
-          {rows.map((r, i) => (
-            <li
-              key={r.id}
-              className={cn(
-                "flex items-center gap-3 px-4 py-2.5 transition-colors focus-within:bg-brand-soft sm:px-5",
-                dictated === r.id && "bg-brand-soft"
-              )}
-            >
-              <span
-                aria-hidden
-                className="w-6 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
+        <Table className="table-fixed">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-12 pr-0 text-right">
+                <span className="sr-only">{tColumns("number")}</span>
+              </TableHead>
+              <TableHead>{tColumns("student")}</TableHead>
+              <TableHead className="w-40 text-right">
+                {tColumns("grade")}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r, i) => (
+              <TableRow
+                key={r.id}
+                className={cn(
+                  "focus-within:bg-brand-soft",
+                  dictated === r.id && "bg-brand-soft"
+                )}
               >
-                {i + 1}
-              </span>
-              <label htmlFor={`score-${r.id}`} className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold wrap-break-word">
-                  {r.name}
-                </span>
-                <span
-                  id={`note-${r.id}`}
-                  className={cn(
-                    "block text-xs",
-                    r.score === undefined
-                      ? "font-medium text-destructive"
-                      : "text-muted-foreground"
-                  )}
-                >
-                  {r.score === undefined ? t("invalid") : r.matricule}
-                </span>
-              </label>
-              {r.changed && r.score !== undefined && (
-                <span
-                  aria-hidden
-                  title={t("unsaved", { count: 1 })}
-                  className="size-2 shrink-0 rounded-full bg-warning"
-                />
-              )}
-              <span className="flex shrink-0 items-center gap-2">
-                <Input
-                  id={`score-${r.id}`}
-                  // Not a number field: scrolling over it would change grades.
-                  inputMode="decimal"
-                  autoComplete="off"
-                  maxLength={5}
-                  value={typed[r.id]}
-                  aria-invalid={r.score === undefined}
-                  aria-describedby={`note-${r.id}`}
-                  onChange={(e) => type(r.id, e.target.value)}
-                  onKeyDown={(e) => onKeyDown(e, i)}
-                  className={cn(
-                    "h-11 w-20 bg-card text-center text-base font-bold tabular-nums",
-                    typeof r.score === "number" &&
-                      r.score < 10 &&
-                      "text-destructive"
-                  )}
-                />
-                <span aria-hidden className="text-sm text-muted-foreground">
-                  / 20
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
+                <TableCell className="py-2 pr-0 text-right text-xs text-muted-foreground tabular-nums">
+                  {i + 1}
+                </TableCell>
+                <TableCell className="py-2 whitespace-normal">
+                  <label htmlFor={`score-${r.id}`} className="block">
+                    <span className="block font-semibold wrap-break-word">
+                      {r.name}
+                    </span>
+                    <span
+                      id={`note-${r.id}`}
+                      className={cn(
+                        "block text-xs",
+                        r.score === undefined
+                          ? "font-medium text-destructive"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      {r.score === undefined ? t("invalid") : r.matricule}
+                    </span>
+                  </label>
+                </TableCell>
+                <TableCell className="py-2 pl-0">
+                  <span className="flex items-center justify-end gap-2">
+                    {r.changed && r.score !== undefined && (
+                      <span
+                        aria-hidden
+                        title={t("unsaved", { count: 1 })}
+                        className="size-2 shrink-0 rounded-full bg-warning"
+                      />
+                    )}
+                    <Input
+                      id={`score-${r.id}`}
+                      // Not a number field: scrolling over it would change grades.
+                      inputMode="decimal"
+                      autoComplete="off"
+                      maxLength={5}
+                      value={typed[r.id]}
+                      aria-invalid={r.score === undefined}
+                      aria-describedby={`note-${r.id}`}
+                      onChange={(e) => type(r.id, e.target.value)}
+                      onKeyDown={(e) => onKeyDown(e, i)}
+                      className={cn(
+                        "h-11 w-20 bg-card text-center text-base font-bold tabular-nums",
+                        typeof r.score === "number" &&
+                          r.score < 10 &&
+                          "text-destructive"
+                      )}
+                    />
+                    <span aria-hidden className="text-muted-foreground">
+                      / 20
+                    </span>
+                  </span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
 
         <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 pl-4 shadow-lg lg:bottom-4">
           <div className="min-w-0 text-sm">

@@ -5,6 +5,14 @@ import { ChildAvatar } from "@/components/child-links";
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { INTERNAL_ROLES, requireRole } from "@/lib/auth/session";
 import {
@@ -29,10 +37,11 @@ export default async function HonourRollPage({
   searchParams: Promise<{ term?: string }>;
 }) {
   const profile = await requireRole(...INTERNAL_ROLES);
-  const [{ id }, { term: termId }, t, format] = await Promise.all([
+  const [{ id }, { term: termId }, t, tColumns, format] = await Promise.all([
     params,
     searchParams,
     getTranslations("honourRoll"),
+    getTranslations("columns"),
     getFormatter(),
   ]);
   const klass = await prisma.class.findFirst({
@@ -116,31 +125,67 @@ export default async function HonourRollPage({
               {t("missingConsent", { count: students.length - shown })}
             </p>
           )}
-          <ul className="divide-y rounded-2xl border bg-card shadow-sm">
-            {students.map((s, i) => (
-              <li
-                key={s.id}
-                className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-6"
-              >
-                <ChildAvatar child={s} tone={i} />
-                <div className="min-w-0 flex-1 basis-44">
-                  <p className="font-semibold wrap-break-word">
-                    {s.lastName} {s.firstName}
-                  </p>
-                  <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
-                    {s.average !== null &&
-                      `${format.number(s.average, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / 20`}
-                  </p>
-                </div>
-                <PaperConsent
-                  studentId={s.id}
-                  name={`${s.lastName} ${s.firstName}`}
-                  consent={s.posterConsent}
-                />
-              </li>
-            ))}
-          </ul>
+          <Table className="md:table-fixed">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="max-md:rounded-r-[0.875rem]">
+                  {tColumns("student")}
+                </TableHead>
+                <TableHead className="w-48 max-md:hidden">
+                  {tColumns("distinction")}
+                </TableHead>
+                <TableHead className="w-32 text-right max-md:hidden">
+                  {tColumns("average")}
+                </TableHead>
+                <TableHead className="w-60 max-md:hidden">
+                  {tColumns("consent")}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {students.map((s, i) => {
+                const average =
+                  s.average === null
+                    ? "—"
+                    : `${format.number(s.average, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / 20`;
+                return (
+                  // On a phone, the parents' answer goes under the name.
+                  <TableRow
+                    key={s.id}
+                    className="max-md:flex max-md:flex-col"
+                  >
+                    <TableCell className="whitespace-normal max-md:pb-0">
+                      <div className="flex items-center gap-3">
+                        <ChildAvatar child={s} tone={i} />
+                        <div className="min-w-0">
+                          <p className="font-semibold wrap-break-word">
+                            {s.lastName} {s.firstName}
+                          </p>
+                          <p className="flex flex-wrap items-center gap-2 text-muted-foreground md:hidden">
+                            <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
+                            {average}
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="max-md:hidden">
+                      <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums max-md:hidden">
+                      {average}
+                    </TableCell>
+                    <TableCell className="whitespace-normal">
+                      <PaperConsent
+                        studentId={s.id}
+                        name={`${s.lastName} ${s.firstName}`}
+                        consent={s.posterConsent}
+                      />
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
         </>
       )}
     </div>

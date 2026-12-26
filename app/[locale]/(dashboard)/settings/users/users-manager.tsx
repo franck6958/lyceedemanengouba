@@ -281,8 +281,9 @@ export function UsersManager({
         </EmptyState>
       ) : (
         <>
-          {/* Clipped, not hidden: the titles could not stick otherwise. */}
-          <div className="overflow-clip rounded-2xl border bg-card shadow-sm max-md:hidden">
+          {/* The frame of <Table>, without its scroll: the titles could not
+              stick to the page otherwise. */}
+          <div className="rounded-2xl border bg-card p-2 shadow-sm max-md:hidden">
             <table className="w-full table-fixed text-sm">
               <TableHeader>
                 <TableRow>
@@ -372,7 +373,7 @@ export function UsersManager({
 
 /** Column titles stay under the top bar (h-20) while the page scrolls. */
 const STICKY =
-  "sticky top-20 z-10 rounded-none! shadow-[0_1px_0_var(--border)]";
+  "sticky top-20 z-10";
 
 const WIDTHS: Record<Column, string> = {
   user: "w-[34%] xl:w-[42%]",

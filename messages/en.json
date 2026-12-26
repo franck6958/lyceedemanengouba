@@ -2746,5 +2746,19 @@
     "sendPending": "{count, plural, one {Send # waiting document} other {Send # waiting documents}}",
     "resent": "{count, plural, one {# document sent.} other {# documents sent.}}",
     "error": "This could not be done. Please try again."
+  },
+  "columns": {
+    "number": "Number",
+    "student": "Student",
+    "paid": "Payments",
+    "grade": "Grade",
+    "attendance": "Attendance",
+    "decision": "Decision",
+    "nextClass": "New class",
+    "distinction": "Distinction",
+    "average": "Average",
+    "consent": "Parents' consent",
+    "sending": "Sending",
+    "document": "Document"
   }
 }

@@ -15,6 +15,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { saveOutcomes } from "../actions";
 
@@ -73,6 +81,7 @@ export function OutcomeForm({
 }) {
   const t = useTranslations("nextYear");
   const format = useFormatter();
+  const tColumns = useTranslations("columns");
   const [isPending, startTransition] = useTransition();
   const [upTo, setUpTo] = useState(isLastLevel ? NONE : (promotedTo ?? ""));
   const [again, setAgain] = useState(repeatingIn ?? "");
@@ -184,90 +193,113 @@ export function OutcomeForm({
         </p>
       </section>
 
-      <ul className="divide-y rounded-2xl border bg-card shadow-sm">
-        {rows.map((r) => {
-          const { outcome } = choices[r.enrollmentId];
-          const target = targetOf(r);
-          return (
-            <li
-              key={r.enrollmentId}
-              className="flex flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold wrap-break-word">{r.name}</p>
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                  {r.matricule} ·{" "}
-                  {r.average === null
-                    ? t("noAverage")
-                    : t("average", {
-                        average: format.number(r.average, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        }),
-                      })}
-                  {r.council && (
-                    <Badge variant="secondary">{t(`council.${r.council}`)}</Badge>
-                  )}
-                  {r.saved && (
-                    <Badge className="chip-mint border-transparent">
-                      {t("recorded")}
-                    </Badge>
-                  )}
-                </p>
-              </div>
-              <div
-                role="radiogroup"
-                aria-label={t("outcomeOf", { name: r.name })}
-                className="grid grid-cols-[1fr_1fr_1.4fr] gap-2 lg:w-[29rem]"
+      <Table className="lg:table-fixed">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="max-lg:rounded-r-[0.875rem]">
+              {tColumns("student")}
+            </TableHead>
+            <TableHead className="w-[30rem] max-lg:hidden">
+              {tColumns("decision")}
+            </TableHead>
+            <TableHead className="w-60 max-lg:hidden">
+              {tColumns("nextClass")}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((r) => {
+            const { outcome } = choices[r.enrollmentId];
+            const target = targetOf(r);
+            return (
+              // Below a wide screen, the choices go under the name.
+              <TableRow
+                key={r.enrollmentId}
+                className="max-lg:flex max-lg:flex-col"
               >
-                {CHOICES.map(({ id, icon: Icon, on }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={outcome === id}
-                    disabled={isPending}
-                    onClick={() => change(r.enrollmentId, { outcome: id })}
-                    className={cn(
-                      "flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition-colors max-sm:flex-col max-sm:gap-0.5 max-sm:py-1.5 max-sm:text-xs",
-                      outcome === id
-                        ? on
-                        : "text-muted-foreground hover:bg-muted"
+                <TableCell className="whitespace-normal max-lg:pb-0">
+                  <p className="font-semibold wrap-break-word">{r.name}</p>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                    {r.matricule} ·{" "}
+                    {r.average === null
+                      ? t("noAverage")
+                      : t("average", {
+                          average: format.number(r.average, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          }),
+                        })}
+                    {r.council && (
+                      <Badge variant="secondary">{t(`council.${r.council}`)}</Badge>
                     )}
-                  >
-                    <Icon aria-hidden className="size-4 shrink-0" />
-                    {t(`outcomes.${id}`)}
-                  </button>
-                ))}
-              </div>
-              <div className={cn("lg:w-52", !outcome && "max-lg:hidden")}>
-                {outcome && outcome !== "leaving" ? (
-                  <Select
-                    value={target}
-                    disabled={isPending}
-                    onValueChange={(value) =>
-                      change(r.enrollmentId, { target: value })
-                    }
-                  >
-                    <SelectTrigger
-                      aria-label={t("classOf", { name: r.name })}
-                      aria-invalid={!target}
-                      className="w-full data-[size=default]:h-11"
-                    >
-                      <SelectValue placeholder={t("chooseClass")} />
-                    </SelectTrigger>
-                    {options(outcome === "promoted")}
-                  </Select>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {outcome ? t("notEnrolled") : t("toDecide")}
+                    {r.saved && (
+                      <Badge className="chip-mint border-transparent">
+                        {t("recorded")}
+                      </Badge>
+                    )}
                   </p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                </TableCell>
+                <TableCell>
+                  <div
+                    role="radiogroup"
+                    aria-label={t("outcomeOf", { name: r.name })}
+                    className="grid grid-cols-[1fr_1fr_1.4fr] gap-2"
+                  >
+                    {CHOICES.map(({ id, icon: Icon, on }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={outcome === id}
+                        disabled={isPending}
+                        onClick={() => change(r.enrollmentId, { outcome: id })}
+                        className={cn(
+                          "flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition-colors max-sm:flex-col max-sm:gap-0.5 max-sm:py-1.5 max-sm:text-xs",
+                          outcome === id
+                            ? on
+                            : "text-muted-foreground hover:bg-muted"
+                        )}
+                      >
+                        <Icon aria-hidden className="size-4 shrink-0" />
+                        {t(`outcomes.${id}`)}
+                      </button>
+                    ))}
+                  </div>
+                </TableCell>
+                <TableCell
+                  className={cn(
+                    "whitespace-normal max-lg:pt-0",
+                    !outcome && "max-lg:hidden"
+                  )}
+                >
+                  {outcome && outcome !== "leaving" ? (
+                    <Select
+                      value={target}
+                      disabled={isPending}
+                      onValueChange={(value) =>
+                        change(r.enrollmentId, { target: value })
+                      }
+                    >
+                      <SelectTrigger
+                        aria-label={t("classOf", { name: r.name })}
+                        aria-invalid={!target}
+                        className="w-full data-[size=default]:h-11"
+                      >
+                        <SelectValue placeholder={t("chooseClass")} />
+                      </SelectTrigger>
+                      {options(outcome === "promoted")}
+                    </Select>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {outcome ? t("notEnrolled") : t("toDecide")}
+                    </p>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
 
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-lg max-md:bottom-24">
         <div className="text-sm">

@@ -2,6 +2,14 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import {
   ADMIN_ROLES,
@@ -24,9 +32,10 @@ export async function CertificatesPanel({
   term: { id: string; name: string };
 }) {
   const key = { classId: klass.id, termId: term.id };
-  const [t, format, locale, validation, stamps, ungraded, honours] =
+  const [t, tColumns, format, locale, validation, stamps, ungraded, honours] =
     await Promise.all([
       getTranslations("honourCertificates"),
+      getTranslations("columns"),
       getFormatter(),
       getLocale(),
       prisma.gradeValidation.findUnique({ where: { classId_termId: key } }),
@@ -71,6 +80,7 @@ export async function CertificatesPanel({
   ).length;
 
   return (
+    <>
     <section className="rounded-2xl border bg-card shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <div className="min-w-0 flex-1 basis-64">
@@ -132,46 +142,76 @@ export async function CertificatesPanel({
           {t("missingGrades", { subjects: missing })}
         </p>
       )}
-
-      {honours.length > 0 && (
-        <ul className="divide-y border-t">
+    </section>
+    {honours.length > 0 && (
+      <Table className="table-fixed">
+        <TableHeader>
+          <TableRow>
+            <TableHead>{tColumns("student")}</TableHead>
+            <TableHead className="w-32 text-right max-md:hidden">
+              {tColumns("average")}
+            </TableHead>
+            <TableHead className="w-60 max-md:hidden">
+              {tColumns("sending")}
+            </TableHead>
+            <TableHead className="w-28 max-md:w-24">
+              {tColumns("document")}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {honours.map((h) => {
             const name = `${h.student.lastName} ${h.student.firstName}`;
-            return (
-              <li
-                key={h.id}
-                className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6"
+            const average = `${certificateAverage(Number(h.average))} / 20`;
+            const sending = (
+              <Badge
+                variant={h.sentAt ? "default" : "secondary"}
+                className="shrink whitespace-normal"
               >
-                <p className="min-w-0 flex-1 basis-44 font-semibold wrap-break-word">
-                  {name}
-                </p>
-                <span className="text-sm tabular-nums">
-                  {certificateAverage(Number(h.average))} / 20
-                </span>
-                <Badge variant={h.sentAt ? "default" : "secondary"}>
-                  {t(
-                    h.sentAt
-                      ? "sent"
-                      : h.student._count.guardians > 0
-                        ? "notSent"
-                        : "noParent"
-                  )}
-                </Badge>
-                <a
-                  href={`/students/${h.studentId}/honour-certificate?termId=${term.id}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={t("open", { name })}
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-ink hover:underline"
-                >
-                  <FileText aria-hidden className="size-4" />
-                  PDF
-                </a>
-              </li>
+                {t(
+                  h.sentAt
+                    ? "sent"
+                    : h.student._count.guardians > 0
+                      ? "notSent"
+                      : "noParent"
+                )}
+              </Badge>
+            );
+            return (
+              <TableRow key={h.id}>
+                <TableCell className="whitespace-normal">
+                  <span className="block font-semibold wrap-break-word">
+                    {name}
+                  </span>
+                  <span className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground tabular-nums md:hidden">
+                    {average}
+                    {sending}
+                  </span>
+                </TableCell>
+                <TableCell className="text-right tabular-nums max-md:hidden">
+                  {average}
+                </TableCell>
+                <TableCell className="whitespace-normal max-md:hidden">
+                  {sending}
+                </TableCell>
+                <TableCell className="py-1">
+                  <a
+                    href={`/students/${h.studentId}/honour-certificate?termId=${term.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={t("open", { name })}
+                    className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-ink hover:underline"
+                  >
+                    <FileText aria-hidden className="size-4" />
+                    PDF
+                  </a>
+                </TableCell>
+              </TableRow>
             );
           })}
-        </ul>
-      )}
-    </section>
+        </TableBody>
+      </Table>
+    )}
+    </>
   );
 }

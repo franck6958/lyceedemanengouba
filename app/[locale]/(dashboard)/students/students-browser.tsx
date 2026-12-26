@@ -25,6 +25,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { StudentPhoto } from "@/components/child-links";
 import { LinkPending } from "@/components/link-pending";
 import { Link } from "@/i18n/navigation";
@@ -310,7 +318,9 @@ function StudentList({
 }) {
   const t = useTranslations("students");
   const tCommon = useTranslations("common");
+  const tColumns = useTranslations("columns");
   const format = useFormatter();
+  const withClass = students.some((s) => classOf(s));
   const confirm = useConfirm();
   const [editing, setEditing] = useState<StudentRow | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -334,103 +344,129 @@ function StudentList({
 
   return (
     <>
-      <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
-        {students.map((s) => {
-          const name = `${s.lastName} ${s.firstName}`;
-          const className = classOf(s);
-          return (
-            <li
-              key={s.id}
-              className="flex items-center transition-colors hover:bg-brand-soft"
-            >
-              <Link
-                href={`/students/${s.id}`}
-                className="flex min-w-0 flex-1 items-center gap-3 py-3.5 pl-4 sm:gap-4 sm:pl-6"
-              >
-                {s.photoUrl ? (
-                  <StudentPhoto src={s.photoUrl} className="size-10 rounded-full" />
-                ) : (
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold",
-                      s.gender === "M" ? "chip-aqua" : "chip-lavender"
-                    )}
+      <Table className="table-fixed">
+        <TableHeader>
+          <TableRow>
+            <TableHead className={canManage ? undefined : "max-md:rounded-r-[0.875rem]"}>
+              {tColumns("student")}
+            </TableHead>
+            <TableHead className="w-48 max-md:hidden">{t("dob")}</TableHead>
+            {withClass && (
+              <TableHead className="w-52 max-md:hidden">{t("class")}</TableHead>
+            )}
+            {canManage && (
+              <TableHead className="w-28 text-right max-md:w-24 max-md:pl-0">
+                {tCommon("actions")}
+              </TableHead>
+            )}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {students.map((s) => {
+            const name = `${s.lastName} ${s.firstName}`;
+            const className = classOf(s);
+            const born =
+              s.dob &&
+              format.dateTime(s.dob, {
+                dateStyle: "long",
+                // Calendar dates are stored at midnight UTC.
+                timeZone: "UTC",
+              });
+            return (
+              <TableRow key={s.id} className="relative">
+                <TableCell className="whitespace-normal">
+                  <Link
+                    href={`/students/${s.id}`}
+                    className="flex items-center gap-3 outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
                   >
-                    {`${s.lastName.charAt(0)}${s.firstName.charAt(0)}`.toUpperCase()}
-                  </span>
-                )}
-                <span className="grid min-w-0 flex-1 items-center gap-x-4 gap-y-0.5 md:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]">
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold wrap-break-word">
-                      {name}
+                    {s.photoUrl ? (
+                      <StudentPhoto
+                        src={s.photoUrl}
+                        className="size-10 rounded-full"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold",
+                          s.gender === "M" ? "chip-aqua" : "chip-lavender"
+                        )}
+                      >
+                        {`${s.lastName.charAt(0)}${s.firstName.charAt(0)}`.toUpperCase()}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold wrap-break-word">
+                        {name}
+                      </span>
+                      <span className="block text-xs break-all text-muted-foreground">
+                        {s.matricule}
+                      </span>
+                      {/* On a phone, the other columns fold under the name. */}
+                      {born && (
+                        <span className="block text-xs text-muted-foreground md:hidden">
+                          {born}
+                        </span>
+                      )}
+                      {className && (
+                        <Badge variant="secondary" className="mt-1 md:hidden">
+                          {className}
+                        </Badge>
+                      )}
                     </span>
-                    <span className="block text-xs break-all text-muted-foreground">
-                      {s.matricule}
+                    <span
+                      className={cn(
+                        "text-muted-foreground",
+                        canManage && "max-sm:hidden"
+                      )}
+                    >
+                      <LinkPending>
+                        <ChevronRight aria-hidden className="size-4" />
+                      </LinkPending>
                     </span>
-                  </span>
-                  <span className="text-xs text-muted-foreground md:text-sm">
-                    {s.dob &&
-                      format.dateTime(s.dob, {
-                        dateStyle: "long",
-                        // Calendar dates are stored at midnight UTC.
-                        timeZone: "UTC",
-                      })}
-                  </span>
-                  {className && (
+                  </Link>
+                </TableCell>
+                <TableCell className="max-md:hidden">{born || "—"}</TableCell>
+                {withClass && (
+                  <TableCell className="whitespace-normal max-md:hidden">
                     <Badge
                       variant="secondary"
-                      className="mt-1 justify-self-start px-3 py-1 md:hidden"
+                      className="shrink whitespace-normal"
                     >
                       {className}
                     </Badge>
-                  )}
-                </span>
-                {className && (
-                  // Same width on every row, so that the dates line up.
-                  <span className="flex w-48 justify-end max-md:hidden">
-                    <Badge variant="secondary" className="px-3 py-1">
-                      {className}
-                    </Badge>
-                  </span>
+                  </TableCell>
                 )}
-                <span
-                  className={cn(
-                    "text-muted-foreground",
-                    canManage ? "max-sm:hidden" : "pr-4 sm:pr-6"
-                  )}
-                >
-                  <LinkPending>
-                    <ChevronRight aria-hidden className="size-4" />
-                  </LinkPending>
-                </span>
-              </Link>
-              {canManage && (
-                <div className="flex shrink-0 pr-2 pl-1 sm:pr-4">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`${tCommon("edit")} : ${name}`}
-                    onClick={() => setEditing(s)}
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`${tCommon("delete")} : ${name}`}
-                    disabled={isPending}
-                    onClick={() => remove(s)}
-                    className="text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                {canManage && (
+                  <TableCell className="text-right max-md:px-1">
+                    {/* Above the link that covers the row. */}
+                    <span className="relative z-10 inline-flex">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`${tCommon("edit")} : ${name}`}
+                        onClick={() => setEditing(s)}
+                      >
+                        <Pencil className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`${tCommon("delete")} : ${name}`}
+                        disabled={isPending}
+                        onClick={() => remove(s)}
+                        className="text-destructive hover:text-destructive"
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </span>
+                  </TableCell>
+                )}
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
       {editing && (
         <StudentDialog
           key={editing.id}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Clock, LoaderCircle, Save, ScanLine, X } from "lucide-react";
@@ -15,6 +15,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { saveAbsences } from "../../actions";
 
@@ -83,6 +91,7 @@ export function AttendanceGrid({
     lesson?.teacherAbsent ?? false
   );
   const [savedTeacherAbsent, setSavedTeacherAbsent] = useState(teacherAbsent);
+  const tColumns = useTranslations("columns");
   const [isPending, startTransition] = useTransition();
 
   const update = (id: string, patch: Partial<StudentRow>) => {
@@ -165,121 +174,145 @@ export function AttendanceGrid({
           {t("teacherAbsent", { name: lesson.teacher })}
         </label>
       )}
-      <ol className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
-        {students.map((s, i) => (
-          <li
-            key={s.id}
-            className={cn(
-              "flex flex-col gap-3 px-4 py-3 transition-colors sm:px-5",
+      <Table className="sm:table-fixed">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-12 pr-0 text-right max-sm:hidden">
+              <span className="sr-only">{tColumns("number")}</span>
+            </TableHead>
+            <TableHead className="max-sm:rounded-[0.875rem]">
+              {tColumns("student")}
+            </TableHead>
+            <TableHead className="w-88 max-sm:hidden">
+              {tColumns("attendance")}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {students.map((s, i) => {
+            const tone = cn(
               s.absent && "bg-destructive/5",
               s.late && "bg-warning/5"
-            )}
-          >
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              <div className="flex min-w-0 gap-3">
-                <span
-                  aria-hidden
-                  className="w-6 shrink-0 pt-0.5 text-right text-xs text-muted-foreground tabular-nums"
+            );
+            return (
+              <Fragment key={s.id}>
+                {/* On a phone, the choice goes under the name. */}
+                <TableRow
+                  className={cn(
+                    "max-sm:flex max-sm:flex-col",
+                    tone,
+                    s.absent && "border-0"
+                  )}
                 >
-                  {i + 1}
-                </span>
-                <div className="min-w-0">
-                  <p id={`name-${s.id}`} className="font-semibold wrap-break-word">
-                    {s.name}
-                  </p>
-                  {s.gate && (
-                    <p
-                      className={cn(
-                        "flex items-center gap-1 text-xs font-medium",
-                        s.gate === "missed" ? "text-warning" : "text-success"
+                  <TableCell className="pr-0 text-right text-xs text-muted-foreground tabular-nums max-sm:hidden">
+                    {i + 1}
+                  </TableCell>
+                  <TableCell className="whitespace-normal max-sm:pb-0">
+                    <div className="min-w-0">
+                      <p id={`name-${s.id}`} className="font-semibold wrap-break-word">
+                        {s.name}
+                      </p>
+                      {s.gate && (
+                        <p
+                          className={cn(
+                            "flex items-center gap-1 text-xs font-medium",
+                            s.gate === "missed" ? "text-warning" : "text-success"
+                          )}
+                        >
+                          <ScanLine aria-hidden className="size-3.5" />
+                          {s.gate === "missed"
+                            ? t("gateMissed")
+                            : t("gatePassed", { time: s.gate })}
+                        </p>
                       )}
-                    >
-                      <ScanLine aria-hidden className="size-3.5" />
-                      {s.gate === "missed"
-                        ? t("gateMissed")
-                        : t("gatePassed", { time: s.gate })}
-                    </p>
-                  )}
-                  {s.missedBefore && (
-                    <p className="text-xs font-medium text-warning">
-                      {t("missedBefore")}
-                    </p>
-                  )}
-                  {s.parents.length === 0 ? (
-                    <p className="text-xs font-medium text-destructive">
-                      {t("noParent")}
-                    </p>
-                  ) : (
-                    <p className="text-xs wrap-break-word text-muted-foreground">
-                      {s.parents
-                        .map((p) =>
-                          p.hasAccount
-                            ? p.name
-                            : t("withoutAccount", { name: p.name })
-                        )
-                        .join(" · ")}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div
-                role="radiogroup"
-                aria-labelledby={`name-${s.id}`}
-                className="grid shrink-0 grid-cols-3 gap-1 rounded-xl border bg-card p-1 sm:ml-0 min-[380px]:max-sm:ml-9"
-              >
-                {STATUSES.map(({ id: status, icon: Icon, tone }) => {
-                  const checked = statusOf(s) === status;
-                  return (
-                    <label
-                      key={status}
-                      className={cn(
-                        "flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 sm:px-3",
-                        checked && tone
+                      {s.missedBefore && (
+                        <p className="text-xs font-medium text-warning">
+                          {t("missedBefore")}
+                        </p>
                       )}
+                      {s.parents.length === 0 ? (
+                        <p className="text-xs font-medium text-destructive">
+                          {t("noParent")}
+                        </p>
+                      ) : (
+                        <p className="text-xs wrap-break-word text-muted-foreground">
+                          {s.parents
+                            .map((p) =>
+                              p.hasAccount
+                                ? p.name
+                                : t("withoutAccount", { name: p.name })
+                            )
+                            .join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby={`name-${s.id}`}
+                      className="grid grid-cols-3 gap-1 rounded-xl border bg-card p-1"
                     >
-                      <input
-                        type="radio"
-                        name={`status-${s.id}`}
-                        checked={checked}
-                        onChange={() =>
-                          update(s.id, {
-                            absent: status === "absent",
-                            late: status === "late",
-                          })
-                        }
-                        className="sr-only"
-                      />
-                      <Icon aria-hidden className="size-4 max-sm:hidden" />
-                      {t(`status.${status}`)}
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-            {s.absent && (
-              <div className="ml-9 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-                <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2.5 text-sm font-medium">
-                  <Checkbox
-                    checked={s.justified}
-                    onCheckedChange={(checked) =>
-                      update(s.id, { justified: checked === true })
-                    }
-                  />
-                  {t("justified")}
-                </label>
-                <Input
-                  value={s.justification}
-                  onChange={(e) =>
-                    update(s.id, { justification: e.target.value })
-                  }
-                  aria-label={t("reasonOf", { name: s.name })}
-                  placeholder={t("reason")}
-                />
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
+                      {STATUSES.map(({ id: status, icon: Icon, tone }) => {
+                        const checked = statusOf(s) === status;
+                        return (
+                          <label
+                            key={status}
+                            className={cn(
+                              "flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 sm:px-3",
+                              checked && tone
+                            )}
+                          >
+                            <input
+                              type="radio"
+                              name={`status-${s.id}`}
+                              checked={checked}
+                              onChange={() =>
+                                update(s.id, {
+                                  absent: status === "absent",
+                                  late: status === "late",
+                                })
+                              }
+                              className="sr-only"
+                            />
+                            <Icon aria-hidden className="size-4 max-sm:hidden" />
+                            {t(`status.${status}`)}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </TableCell>
+                </TableRow>
+                {s.absent && (
+                  <TableRow className={tone}>
+                    <TableCell colSpan={3} className="pt-0 whitespace-normal">
+                      <div className="flex sm:pl-12 flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+                        <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2.5 text-sm font-medium">
+                          <Checkbox
+                            checked={s.justified}
+                            onCheckedChange={(checked) =>
+                              update(s.id, { justified: checked === true })
+                            }
+                          />
+                          {t("justified")}
+                        </label>
+                        <Input
+                          value={s.justification}
+                          onChange={(e) =>
+                            update(s.id, { justification: e.target.value })
+                          }
+                          aria-label={t("reasonOf", { name: s.name })}
+                          placeholder={t("reason")}
+                        />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </Fragment>
+            );
+          })}
+        </TableBody>
+      </Table>
 
       <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 pl-4 shadow-lg lg:bottom-4">
         <div className="min-w-0 text-sm">

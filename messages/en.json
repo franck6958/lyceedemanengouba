@@ -2548,7 +2548,6 @@
     "allDone": "No unfilled session and none waiting for approval.",
     "lateTitle": "Sessions not signed in time",
     "waitingVisa": "Sessions waiting for approval",
-    "cut": "First {shown} of {count}. Use the filters to see the others.",
     "rates": {
       "hours": "Hours taught",
       "program": "Syllabus coverage",

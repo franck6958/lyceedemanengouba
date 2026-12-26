@@ -1,18 +1,10 @@
 import { ArrowLeft, BookX, ChevronLeft, ChevronRight } from "lucide-react";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { BookFilters } from "@/components/lesson-book/filters";
 import { SessionList } from "@/components/lesson-book/session-list";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Link, redirect } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { filtersOf, hrefOf } from "@/lib/lesson-book/page";
@@ -21,20 +13,19 @@ import {
   getTeacherBook,
   getTeacherBooks,
 } from "@/lib/lesson-book/queries";
-
-const SIZE = 30;
+import { PAGE_SIZE } from "@/lib/page-size";
+import { TeacherTable } from "./teacher-table";
 
 /** Where an inspector starts: every teacher, then the whole book of one. */
 export default async function TeachersPage({
   searchParams,
 }: PageProps<"/[locale]/lesson-book/teachers">) {
   const profile = await requireRole("inspecteur");
-  const [query, t, tCommon, locale, format] = await Promise.all([
+  const [query, t, tCommon, locale] = await Promise.all([
     searchParams,
     getTranslations("lessonBook"),
     getTranslations("common"),
     getLocale(),
-    getFormatter(),
   ]);
   const { classId, subjectId, staffId } = filtersOf(query);
   const filters = { classId, subjectId };
@@ -72,7 +63,7 @@ export default async function TeachersPage({
 
   if (only) {
     const asked = Number(query.page);
-    const pages = Math.max(1, Math.ceil((only.signed + only.visaed) / SIZE));
+    const pages = Math.max(1, Math.ceil((only.signed + only.visaed) / PAGE_SIZE));
     const page = Number.isInteger(asked)
       ? Math.min(Math.max(asked, 1), pages)
       : 1;
@@ -82,7 +73,7 @@ export default async function TeachersPage({
       only.id,
       filters,
       page,
-      SIZE
+      PAGE_SIZE
     );
     return (
       <>
@@ -113,8 +104,8 @@ export default async function TeachersPage({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-muted-foreground tabular-nums">
                 {tCommon("range", {
-                  from: (page - 1) * SIZE + 1,
-                  to: (page - 1) * SIZE + rows.length,
+                  from: (page - 1) * PAGE_SIZE + 1,
+                  to: (page - 1) * PAGE_SIZE + rows.length,
                   total,
                 })}
               </p>
@@ -155,67 +146,13 @@ export default async function TeachersPage({
           text={t("noPairs")}
         />
       ) : (
-        <Table className="table-fixed">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="max-md:rounded-l-[0.875rem]">
-                {t("teacher")}
-              </TableHead>
-              <TableHead className="max-md:hidden">
-                {t("teachers.teaches")}
-              </TableHead>
-              <TableHead className="w-40 max-md:w-28 max-md:rounded-r-[0.875rem]">
-                {t("teachers.sessions")}
-              </TableHead>
-              <TableHead className="w-36 max-md:hidden">
-                {t("teachers.last")}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {books.map((b) => (
-              <TableRow key={b.id} className="relative">
-                <TableCell className="whitespace-normal">
-                  <Link
-                    href={link(b.id)}
-                    className="font-bold wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
-                  >
-                    {b.name}
-                  </Link>
-                  <span className="block text-xs wrap-anywhere text-muted-foreground md:hidden">
-                    {b.teaches.join(" · ")}
-                  </span>
-                </TableCell>
-                <TableCell className="whitespace-normal max-md:hidden">
-                  {b.teaches.map((line) => (
-                    <span key={line} className="block wrap-anywhere">
-                      {line}
-                    </span>
-                  ))}
-                </TableCell>
-                <TableCell className="whitespace-normal">
-                  <span className="block font-semibold tabular-nums">
-                    {t("teachers.signed", { count: b.signed + b.visaed })}
-                  </span>
-                  <span className="block text-xs text-muted-foreground tabular-nums">
-                    {t("teachers.visaed", { count: b.visaed })}
-                  </span>
-                  {late(b.late)}
-                </TableCell>
-                <TableCell className="max-md:hidden">
-                  {b.lastDate
-                    ? format.dateTime(new Date(b.lastDate), {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                        timeZone: "UTC",
-                      })
-                    : "—"}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <TeacherTable
+          // Other filters start again at the first page.
+          key={link()}
+          books={books}
+          classId={classId}
+          subjectId={subjectId}
+        />
       )}
     </>
   );

@@ -20,6 +20,7 @@ import { getFilterOptions, getProgress, getSettings } from "@/lib/lesson-book/qu
 import { canExport, hoursOf, LESSON_BOOK_ROLES } from "@/lib/lesson-book/rules";
 import { prisma } from "@/lib/prisma";
 import { PlanDate } from "./plan-date";
+import { ProgressTable } from "./progress-table";
 
 export default async function ProgressPage({
   searchParams,
@@ -48,8 +49,6 @@ export default async function ProgressPage({
           timeZone: "UTC",
         })
       : "—";
-  const percent = (rate: number | null) =>
-    rate === null ? "—" : `${Math.round(rate * 100)} %`;
   const unit = settings.periodMinutes ? "periodsOf" : "hoursOf";
   const hours = (minutes: number) =>
     format.number(hoursOf(minutes, settings.periodMinutes));
@@ -64,13 +63,7 @@ export default async function ProgressPage({
           subjectId: only.subjectId,
         },
       })) > 0);
-  const link = (classId?: string, subjectId?: string) => {
-    const next = new URLSearchParams();
-    if (classId) next.set("class", classId);
-    if (subjectId) next.set("subject", subjectId);
-    if (filters.sequence) next.set("sequence", String(filters.sequence));
-    return `/lesson-book/progress?${next}`;
-  };
+  const all = filters.sequence ? `?sequence=${filters.sequence}` : "";
   const exportable = canExport(actor, profile.staffId);
   const file = new URLSearchParams();
   if (filters.classId) file.set("class", filters.classId);
@@ -116,7 +109,7 @@ export default async function ProgressPage({
         <>
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild variant="ghost" size="icon" className="size-11">
-              <Link href={link()} aria-label={t("back")}>
+              <Link href={`/lesson-book/progress${all}`} aria-label={t("back")}>
                 <ArrowLeft />
               </Link>
             </Button>
@@ -276,98 +269,13 @@ export default async function ProgressPage({
               <strong>{t("behindPairs", { count: behind.length })}</strong>
             </Notice>
           )}
-          <div className="max-md:hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  {[
-                    t("class"),
-                    t("subject"),
-                    t("rates.hours"),
-                    t("rates.program"),
-                    t("rates.practicals"),
-                    t("rates.attendance"),
-                    t("lateShort"),
-                  ].map((h, i) => (
-                    <TableHead key={h} className={i > 1 ? "text-right" : ""}>
-                      {h}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {lines.map((l) => (
-                  <TableRow
-                    key={`${l.classId}:${l.subjectId}`}
-                    className="relative"
-                  >
-                    <TableCell className="font-bold">{l.className}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      <Link
-                        href={link(l.classId, l.subjectId)}
-                        className="font-semibold outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
-                      >
-                        {l.subject}
-                      </Link>
-                      <span className="block text-xs text-muted-foreground">
-                        {l.teachers.join(", ")}
-                      </span>
-                    </TableCell>
-                    {(["hours", "program", "practicals", "attendance"] as const).map(
-                      (k) => (
-                        <TableCell key={k} className="text-right tabular-nums">
-                          {percent(l.rates[k].rate)}
-                        </TableCell>
-                      )
-                    )}
-                    <TableCell className="text-right tabular-nums">
-                      {l.rates.behind >= threshold ? (
-                        <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold text-destructive">
-                          {l.rates.behind}
-                        </span>
-                      ) : (
-                        l.rates.behind
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <ul className="flex flex-col gap-3 md:hidden">
-            {lines.map((l) => (
-              <li key={`${l.classId}:${l.subjectId}`}>
-                <Link
-                  href={link(l.classId, l.subjectId)}
-                  className="block rounded-2xl border bg-card shadow-sm p-4"
-                >
-                  <span className="block font-bold">
-                    {l.className} · {l.subject}
-                  </span>
-                  <span className="block text-sm text-muted-foreground">
-                    {l.teachers.join(", ")}
-                  </span>
-                  <span className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
-                    {(["hours", "program", "practicals", "attendance"] as const).map(
-                      (k) => (
-                        <span key={k} className="flex flex-col">
-                          <span className="text-sm">{t(`rates.${k}`)}</span>
-                          <strong className="tabular-nums">
-                            {percent(l.rates[k].rate)}
-                          </strong>
-                        </span>
-                      )
-                    )}
-                  </span>
-                  {l.rates.behind >= threshold && (
-                    <span className="mt-2 inline-block rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold text-destructive">
-                      {t("behind", { count: l.rates.behind })}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ProgressTable
+            // Other filters start again at the first page.
+            key={JSON.stringify(filters)}
+            lines={lines}
+            threshold={threshold}
+            sequence={filters.sequence}
+          />
         </>
       )}
       <p className="text-sm text-muted-foreground">

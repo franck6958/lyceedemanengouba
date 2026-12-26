@@ -2548,7 +2548,6 @@
     "allDone": "Aucune séance non remplie ni en attente de visa.",
     "lateTitle": "Séances non signées dans les délais",
     "waitingVisa": "Séances en attente de visa",
-    "cut": "{shown} premières sur {count}. Filtrez pour voir les autres.",
     "rates": {
       "hours": "Couverture horaire",
       "program": "Couverture du programme",

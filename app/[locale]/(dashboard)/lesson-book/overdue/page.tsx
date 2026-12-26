@@ -2,15 +2,12 @@ import { CircleCheck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { BookFilters } from "@/components/lesson-book/filters";
-import { SessionList } from "@/components/lesson-book/session-list";
+import { PagedSessions } from "@/components/lesson-book/paged-sessions";
 import { requireRole } from "@/lib/auth/session";
 import { filtersOf, hrefOf } from "@/lib/lesson-book/page";
 import { getFilterOptions, getLateSessions } from "@/lib/lesson-book/queries";
 import { LESSON_BOOK_ROLES } from "@/lib/lesson-book/rules";
 import type { SessionRow } from "@/lib/lesson-book/types";
-
-/** Longer lists are cut, and say so. */
-const SHOWN = 100;
 
 export default async function OverduePage({
   searchParams,
@@ -22,8 +19,9 @@ export default async function OverduePage({
     getLocale(),
   ]);
   const teacher = profile.role === "enseignant";
+  const filters = filtersOf(query);
   const [{ late, waiting }, options] = await Promise.all([
-    getLateSessions(profile, locale, filtersOf(query)),
+    getLateSessions(profile, locale, filters),
     getFilterOptions(profile, locale),
   ]);
   const list = (rows: SessionRow[], title: string) => (
@@ -34,20 +32,18 @@ export default async function OverduePage({
       {rows.length === 0 ? (
         <p className="text-muted-foreground">{t("nothing")}</p>
       ) : (
-        <SessionList
-          rows={rows.slice(0, SHOWN)}
-          hrefs={rows
-            .slice(0, SHOWN)
-            // Someone else's draft is theirs until it is signed.
-            .map((r) => (r.own || (r.noteId && r.state !== "late") ? hrefOf(r) : null))}
+        <PagedSessions
+          // Other filters start again at the first page.
+          key={JSON.stringify(filters)}
+          label={title}
+          rows={rows}
+          // Someone else's draft is theirs until it is signed.
+          hrefs={rows.map((r) =>
+            r.own || (r.noteId && r.state !== "late") ? hrefOf(r) : null
+          )}
           showDate
           showTeacher={!teacher || rows.some((r) => !r.own)}
         />
-      )}
-      {rows.length > SHOWN && (
-        <p className="text-muted-foreground">
-          {t("cut", { shown: SHOWN, count: rows.length })}
-        </p>
       )}
     </section>
   );

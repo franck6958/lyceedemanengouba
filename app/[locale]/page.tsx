@@ -361,10 +361,6 @@ export default async function HomePage({
       : []),
     ...FACTS,
   ];
-  const names = new Intl.DisplayNames(locale, { type: "language" });
-  const languages = new Intl.ListFormat(locale).format(
-    routing.locales.map((l) => names.of(l) ?? l)
-  );
 
   return (
     <div className="min-h-svh bg-background max-md:pb-20">
@@ -469,7 +465,7 @@ export default async function HomePage({
                 )}
               >
                 <dt className="text-sm font-medium text-foreground">
-                  {t(`facts.${key}`, { languages })}
+                  {t(`facts.${key}`)}
                 </dt>
                 <dd className="text-4xl font-bold tracking-tight text-foreground">
                   <CountUp value={value} locale={locale} />
@@ -494,7 +490,7 @@ export default async function HomePage({
                 className="flex flex-col-reverse gap-2"
               >
                 <dt className="text-xs font-medium text-muted-foreground sm:text-sm">
-                  {t(`facts.${key}`, { languages })}
+                  {t(`facts.${key}`)}
                 </dt>
                 <dd className="mx-auto w-fit bg-grad-brand bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
                   <CountUp value={value} locale={locale} />

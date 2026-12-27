@@ -1695,6 +1695,12 @@
       "roles": "种访问身份",
       "languages": "种语言：{languages}"
     },
+    "video": {
+      "title": "应用画面一览",
+      "text": "从校门到班级评议会，展示 LYMANKONG 的部分界面。",
+      "label": "无声视频：课堂点名、实时监控、教师签到、班级评议会和家长空间。",
+      "note": "真实界面，虚构数据。"
+    },
     "features": {
       "title": "学校所需的一切，集中在一处",
       "text": "信息只需录入一次，相关人员即可查看。",
@@ -2486,8 +2492,8 @@
     "saveDraft": "保留为草稿",
     "delete": "删除",
     "deleteTitle": "要删除此草稿吗？",
-    "deleteText": "该记录的内容将会丢失。",
-    "deleted": "草稿已删除。",
+    "deleteText": "此草稿将移入回收站，30 天内可以恢复。",
+    "deleted": "草稿已移入回收站。",
     "draftSaved": "草稿已保存。",
     "signedToast": "记录已签名。",
     "recovered": "这是您在此设备上正在写的文字，尚未保存。",
@@ -3223,18 +3229,21 @@
     "eraseText": {
       "student": "其档案、成绩、缺勤和付款记录将全部丢失，任何人都无法找回。",
       "user": "该账户及其消息将丢失，任何人都无法找回。",
-      "announcement": "该公告将丢失，任何人都无法找回。"
+      "announcement": "该公告将丢失，任何人都无法找回。",
+      "lesson_note": "该记录的内容将会丢失，任何人都无法找回。"
     },
     "kinds": {
       "all": "全部",
       "student": "学生",
       "user": "账户",
-      "announcement": "公告"
+      "announcement": "公告",
+      "lesson_note": "教学日志"
     },
     "one": {
       "student": "学生",
       "user": "账户",
-      "announcement": "公告"
+      "announcement": "公告",
+      "lesson_note": "课程草稿"
     },
     "empty": "回收站是空的",
     "emptyText": "您删除的内容会出现在这里。",
@@ -3246,7 +3255,9 @@
       "matricule_taken": "无法恢复：该学号现已属于另一名学生。",
       "already_linked": "无法恢复：此人现已有另一个账户。",
       "audience_gone": "无法恢复：该公告所属的班级或部已不存在。",
-      "failed": "恢复未成功，未作任何更改。"
+      "failed": "恢复未成功，未作任何更改。",
+      "lesson_taken": "无法恢复：这节课已有另一条记录。",
+      "class_gone": "无法恢复：该记录所属的班级或科目已不存在。"
     }
   },
   "intendance": {

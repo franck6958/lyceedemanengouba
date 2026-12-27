@@ -355,7 +355,7 @@ export const NAV_ITEMS: NavItem[] = [
       "secretariat",
       "enseignant",
     ],
-    updatedAt: "2026-12-27T21:52:00Z",
+    updatedAt: "2026-12-27T22:19:00Z",
   },
   {
     href: "/settings/establishment",

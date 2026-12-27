@@ -16,6 +16,7 @@ import {
   listTrash,
   restoreItem,
   trashAnnouncement,
+  trashLessonDraft,
   trashStudent,
   trashUser,
 } from "./trash";
@@ -441,4 +442,74 @@ test("after 30 days only what must be kept is left", async () => {
   assert.equal(log?.entityId, old);
   const listed = await listTrash(people.admin);
   assert.deepEqual(listed.map((i) => i.daysLeft).sort(), [1, null]);
+  await prisma.trashItem.deleteMany();
+});
+
+test("a draft of the lesson book comes back whole, unless its place is taken", async () => {
+  const staff = await prisma.staff.create({
+    data: { establishmentId: school, firstName: "D", lastName: "TEST", position: "P" },
+  });
+  const author = await person("enseignant", "author", { staffId: staff.id });
+  const draft = (over = {}) =>
+    prisma.lessonNote.create({
+      data: {
+        establishmentId: school,
+        classId: klass,
+        subjectId: subject,
+        staffId: staff.id,
+        date: new Date("2026-12-07"),
+        startTime: "08:00",
+        endTime: "10:00",
+        lesson: "Pythagore",
+        steps: { rule: "BC² = AB² + AC²" },
+        clientId: randomUUID(),
+        ...over,
+      },
+    });
+  const note = await draft();
+  await prisma.lessonRevision.create({
+    data: { noteId: note.id, authorId: author.id, reason: "conflict", content: { lesson: "x" } },
+  });
+
+  const before = await snapshot();
+  assert.equal(await trashLessonDraft(author, note.id), true);
+  assert.equal(await prisma.lessonNote.count({ where: { id: note.id } }), 0);
+  const [listed] = await listTrash(author);
+  assert.equal(listed.title, "Maths · 3e A");
+  assert.equal(listed.detail, "07/12/2026 · 08:00–10:00");
+  assert.equal(listed.daysLeft, 30);
+  assert.deepEqual(await listTrash(people.teacher), []);
+  assert.deepEqual(await listTrash(people.registrar), []);
+  assert.equal((await listTrash(people.principal)).length, 1);
+  assert.deepEqual(await restoreItem(people.teacher, listed.id), { error: "gone" });
+  assert.ok("item" in (await restoreItem(author, listed.id)));
+  assert.deepEqual(await snapshot(), before);
+
+  await trashLessonDraft(author, note.id);
+  const again = await draft();
+  const item = await inTrash(note.id);
+  assert.deepEqual(await restoreItem(author, item), { error: "lesson_taken" });
+  await prisma.lessonNote.delete({ where: { id: again.id } });
+  assert.ok("item" in (await restoreItem(author, item)));
+
+  await prisma.lessonNote.update({ where: { id: note.id }, data: { status: "signed" } });
+  assert.equal(await trashLessonDraft(author, note.id), false);
+  assert.equal(await prisma.lessonNote.count({ where: { id: note.id } }), 1);
+
+  const other = await prisma.class.create({
+    data: {
+      establishmentId: school,
+      sectionId: section,
+      schoolYearId: year,
+      name: "3e X",
+      level: "3e",
+    },
+  });
+  const lost = await draft({ classId: other.id });
+  await trashLessonDraft(author, lost.id);
+  await prisma.class.delete({ where: { id: other.id } });
+  assert.deepEqual(await restoreItem(author, await inTrash(lost.id)), {
+    error: "class_gone",
+  });
+  await prisma.trashItem.deleteMany();
 });

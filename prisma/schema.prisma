@@ -556,6 +556,8 @@ enum TrashKind {
   student
   user
   announcement
+  /// A draft of the lesson book.
+  lesson_note
 }
 
 /// Something deleted that can still be restored (lib/trash.ts). It has really
@@ -568,7 +570,7 @@ model TrashItem {
   /// Its id before the deletion, and again once restored.
   entityId        String
   title           String
-  /// Registration number and class, or e-mail address.
+  /// Registration number and class, e-mail address, or time of the lesson.
   detail          String?
   /// Of a deleted account.
   role            UserRole?
@@ -848,7 +850,7 @@ model MobileMoneyTransaction {
 }
 
 /// Append-only, like every financial entry below: the database refuses any
-/// change or deletion (migration 20261228010000_finance). A mistake is undone by
+/// change or deletion (migration 20261228040000_finance_protection). A mistake is undone by
 /// a second row with the opposite amount, so that sums stay right by themselves.
 model Payment {
   id               String        @id @default(cuid())

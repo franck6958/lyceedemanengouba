@@ -3,6 +3,7 @@ import { logAudit } from "@/lib/audit";
 import type { SessionProfile } from "@/lib/auth/session";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { trashLessonDraft } from "@/lib/trash";
 import {
   reasonSchema,
   remarkSchema,
@@ -273,10 +274,7 @@ export async function archiveVersion(
 export async function deleteDraft(profile: SessionProfile, id: string) {
   const [actor, note] = await Promise.all([getActor(profile), find(profile, id)]);
   if (!note || !canDelete(actor, note)) return { error: "forbidden" as const };
-  const { count } = await prisma.lessonNote.deleteMany({
-    where: { id, status: "draft", staffId: actor.staffId },
-  });
-  if (count === 0) return { error: "forbidden" as const };
+  if (!(await trashLessonDraft(profile, id))) return { error: "forbidden" as const };
   await logAudit(profile, "delete", "lesson_note", id);
   return { ok: true as const };
 }

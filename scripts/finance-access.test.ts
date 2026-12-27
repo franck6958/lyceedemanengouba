@@ -125,8 +125,9 @@ test("a cookie from before the role changed opens nothing more", async () => {
   assert.doesNotMatch(body, AMOUNT);
 });
 
-/** Not about the school: signing in, own language, callbacks with their own key. */
-const OTHER_APIS = /^\/api\/(auth|cron|language|payments)\b/;
+/** Not about the school: signing in, own language, callbacks with their own
+ *  key; and the bursar's own, tested below. */
+const OTHER_APIS = /^\/api\/(auth|cron|language|payments|intendance)\b/;
 
 test("the bursar gets a 403 on every API route of the school", async () => {
   await each(apis.filter((p) => !OTHER_APIS.test(p)), async (path) => {
@@ -265,6 +266,43 @@ test("each other role gets a 403 from every action of the bursar's space", async
       const body = await answer.text();
       assert.ok(answer.status === 403 || body === "{}", `${role} ${exportedName}: ${answer.status}`);
     }
+  }
+});
+
+test("an expense and its proof: written by the bursar, read by them and the administration", async () => {
+  const send = (cookie: string, file: Blob, name: string, amount = 1500) => {
+    const form = new FormData();
+    form.set("expense", JSON.stringify({
+      expense: {
+        category: "supplies", beneficiary: `TEST ${randomUUID()}`, reason: "Test d'accès",
+        amount, method: "cash",
+      },
+      request_key: randomUUID(),
+      again: false,
+    }));
+    form.set("proof", file, name);
+    return get("/api/intendance/expenses", cookie, { method: "POST", body: form });
+  };
+  const pdf = new Blob(["%PDF-1.4 test"]);
+  assert.equal((await send("", pdf, "a.pdf")).status, 401);
+  for (const role of ROLES.filter((r) => r !== "intendant")) {
+    assert.equal((await send(cookies[role], pdf, "a.pdf")).status, 403, role);
+  }
+  assert.equal((await send(cookies.intendant, new Blob(["<html>"]), "a.pdf")).status, 415);
+  assert.equal((await send(cookies.intendant, pdf, "a.pdf", 0)).status, 400);
+  const large = new Blob(["%PDF", new Uint8Array(3_500_000)]);
+  const saved = await send(cookies.intendant, large, "reçu été.pdf");
+  assert.equal(saved.status, 200, await saved.clone().text());
+  const { expense } = await saved.json();
+  const { proofId, recordedByUserId } = await prisma.expense.findUniqueOrThrow({ where: { id: expense.id } });
+  assert.equal(recordedByUserId, ids.intendant);
+  const path = `/api/intendance/proofs/${proofId}`;
+  assert.equal((await get(path, "")).status, 401);
+  for (const role of ROLES) {
+    const allowed = ["super_admin", "direction", "intendant"].includes(role);
+    const answer = await get(path, cookies[role]);
+    assert.equal(answer.status, allowed ? 200 : 403, role);
+    if (allowed) assert.equal((await answer.arrayBuffer()).byteLength, large.size);
   }
 });
 

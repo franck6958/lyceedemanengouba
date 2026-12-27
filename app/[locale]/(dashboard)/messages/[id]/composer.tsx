@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ATTACHMENT_ACCEPT, MAX_ATTACHMENTS } from "@/lib/attachments";
 import { cn } from "@/lib/utils";
 import { FileLabel } from "./attachments";
-import { FileError, type LocalFile, prepareFile } from "./prepare-file";
+import { FileError, type LocalFile, prepareFile } from "@/lib/prepare-file";
 
 /** Where a message is written. Files can also be pasted or dropped on it. */
 export function Composer({

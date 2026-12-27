@@ -15,24 +15,29 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { requestCancellation } from "../../actions";
+import { requestCancellation } from "./actions";
 
 /** A mistake is not corrected here: the administration is asked to cancel it. */
 export function AskCancellation({
-  payment,
+  kind,
+  entry,
 }: {
-  payment: { id: string; receiptNumber: string; amount: number };
+  kind: "payment" | "expense";
+  entry: { id: string; number: string; amount: number };
 }) {
   const t = useTranslations("intendance.cancel");
   const format = useFormatter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [isPending, startTransition] = useTransition();
-  const id = `reason-${payment.id}`;
+  const id = `reason-${entry.id}`;
 
   const send = () =>
     startTransition(async () => {
-      const result = await requestCancellation({ payment_id: payment.id, reason });
+      const result = await requestCancellation({
+        [`${kind}_id`]: entry.id,
+        reason,
+      });
       if ("error" in result) {
         toast.error(
           t(result.error === "finance_already_asked" ? "alreadyAsked" : "error")
@@ -51,7 +56,7 @@ export function AskCancellation({
           variant="ghost"
           size="sm"
           className="h-8 px-2 text-xs text-muted-foreground"
-          aria-label={`${t("ask")} ${payment.receiptNumber}`}
+          aria-label={`${t("ask")} ${entry.number}`}
         >
           {t("ask")}
         </Button>
@@ -60,7 +65,7 @@ export function AskCancellation({
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            {payment.receiptNumber} · {format.number(payment.amount)}&nbsp;FCFA.{" "}
+            {entry.number} · {format.number(entry.amount)}&nbsp;FCFA.{" "}
             {t("hint")}
           </DialogDescription>
         </DialogHeader>

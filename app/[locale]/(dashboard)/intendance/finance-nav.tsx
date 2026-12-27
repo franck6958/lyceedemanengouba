@@ -5,6 +5,7 @@ import {
   ClipboardList,
   HandCoins,
   LayoutDashboard,
+  Receipt,
   TriangleAlert,
 } from "lucide-react";
 import { LinkPending } from "@/components/link-pending";
@@ -15,6 +16,7 @@ const PAGES = [
   { id: "home", href: "/intendance", icon: LayoutDashboard },
   { id: "students", href: "/intendance/scolarite", icon: HandCoins },
   { id: "unpaid", href: "/intendance/impayes", icon: TriangleAlert },
+  { id: "expenses", href: "/intendance/depenses", icon: Receipt },
   { id: "requests", href: "/intendance/demandes", icon: ClipboardList },
 ] as const;
 

@@ -998,6 +998,10 @@
         "teacherExcuses": {
           "title": "{count, plural, one {# teacher explanation to examine} other {# teacher explanations to examine}}",
           "text": "They are waiting for your answer"
+        },
+        "finance": {
+          "title": "{count, plural, one {# request from the bursar} other {# requests from the bursar}}",
+          "text": "Expenses or cancellations to approve"
         }
       },
       "rollCallsTitle": "Today's roll call, class by class",
@@ -3303,7 +3307,8 @@
       "home": "Overview",
       "students": "School fees",
       "unpaid": "Unpaid fees",
-      "requests": "Cancellations"
+      "expenses": "Expenses",
+      "requests": "Requests"
     },
     "record": {
       "arrears": "Earlier years",
@@ -3339,12 +3344,12 @@
     },
     "cancel": {
       "ask": "Ask to cancel",
-      "title": "Ask to cancel the payment",
-      "hint": "The administration will decide. The payment stands until then.",
+      "title": "Ask to cancel",
+      "hint": "The administration will decide. The entry stands until then.",
       "reason": "Reason (at least 5 characters)",
       "send": "Send the request",
       "sent": "Request sent to the administration.",
-      "alreadyAsked": "There is already a request for this payment.",
+      "alreadyAsked": "There is already a request for this entry.",
       "error": "The request was not sent. Try again."
     },
     "reductions": {
@@ -3390,7 +3395,7 @@
     },
     "requests": {
       "title": "Cancellation requests",
-      "hint": "An accepted cancellation adds an opposite entry; the original payment stays visible.",
+      "hint": "An accepted cancellation adds an opposite entry; the original one stays visible.",
       "none": "No request.",
       "pending": "Pending",
       "accepted": "Cancellation accepted",
@@ -3400,12 +3405,78 @@
       "noteNeeded": "Say why the request is refused.",
       "accept": "Accept the cancellation",
       "refuse": "Refuse",
-      "confirmAccept": "Cancel this payment?",
+      "confirmAccept": "Cancel this entry?",
       "confirmRefuse": "Refuse this request?",
-      "acceptHint": "An opposite entry will be added and the student will owe this amount again. This is final.",
-      "refuseHint": "The payment stands. The bursar will see your answer.",
+      "acceptHint": "An opposite entry will be added and the balances recalculated. For a payment, the student will owe this amount again. This is final.",
+      "refuseHint": "The entry stands. The bursar will see your answer.",
       "answered": "This request has already been answered.",
       "error": "This could not be done. Please try again."
+    },
+    "spent": "Spent this school year",
+    "spentDetail": "today {today}; this month {month}",
+    "balance": "Balance for the school year",
+    "balanceDetail": "money in, less expenses",
+    "expenses": {
+      "one": "Expense",
+      "add": "Record an expense",
+      "new": "New expense",
+      "newHint": "It will carry today's date.",
+      "category": "Category",
+      "beneficiary": "Paid to",
+      "reason": "Reason",
+      "reasonHint": "Reason (at least 5 characters)",
+      "reasonNeeded": "Give the reason in at least 5 characters.",
+      "proof": "Proof",
+      "proofLabel": "Proof, required (PDF or photo, 4 MB at most)",
+      "proofNeeded": "Add the bill or the receipt.",
+      "proofType": "File refused: choose a PDF or a photo (JPG, PNG, WebP).",
+      "proofSize": "File too large: 4 MB at most.",
+      "confirm": "Confirm the expense?",
+      "willWait": "This expense will wait for the administration's approval before it counts.",
+      "similar": "The same expense was already recorded today ({number}). Is this really a second one?",
+      "recorded": "Expense recorded",
+      "sentToAdmin": "Expense sent to the administration",
+      "noAnswer": "The server is not answering. Try again: the expense will not be recorded twice.",
+      "dayClosed": "Today's cash is closed: no more expenses can be recorded.",
+      "refused": "Expense refused: nothing was recorded.",
+      "error": "This could not be done. Please try again.",
+      "none": "No expenses.",
+      "sum": "Validated expenses in this selection",
+      "month": "Month",
+      "state": "Status",
+      "cancelled": "Cancelled",
+      "cancels": "Cancels {number}",
+      "validatedBy": "Approved by {name}, {date}.",
+      "refusedBy": "Refused by {name}, {date}.",
+      "waiting": "Expenses to approve",
+      "waitingHint": "They are above the limit and do not count yet.",
+      "threshold": "Above {amount}, the administration approves the expense.",
+      "noThreshold": "Every expense waits for the administration's approval.",
+      "thresholdSet": "Approval limit",
+      "thresholdTitle": "Approval limit for expenses",
+      "thresholdHint": "Up to this amount, the bursar validates alone. Leave empty to approve everything yourself.",
+      "thresholdLabel": "Amount (FCFA)",
+      "thresholdConfirm": "Change the limit?",
+      "thresholdSaved": "Limit saved.",
+      "status": {
+        "pending": "Pending",
+        "validated": "Approved",
+        "refused": "Refused"
+      },
+      "all": {
+        "month": "All months",
+        "category": "All categories",
+        "status": "All statuses"
+      }
+    },
+    "expenseDecision": {
+      "accept": "Approve the expense",
+      "confirmAccept": "Approve this expense?",
+      "confirmRefuse": "Refuse this expense?",
+      "acceptHint": "It will count from today, or tomorrow if the cash is closed. This is final.",
+      "refuseHint": "It will not count. The bursar will see your answer.",
+      "accepted": "Expense approved",
+      "refused": "Expense refused"
     }
   },
   "paymentMethods": {
@@ -3413,6 +3484,17 @@
     "mobile_money": "Mobile Money",
     "bank": "Bank",
     "cheque": "Cheque"
+  },
+  "expenseCategories": {
+    "supplies": "Supplies and stationery",
+    "equipment": "Equipment and furniture",
+    "maintenance": "Maintenance and repairs",
+    "utilities": "Water, electricity, communication",
+    "staff": "Staff and part-time work",
+    "transport": "Transport and travel",
+    "exams": "Exams",
+    "activities": "Activities and events",
+    "other": "Other"
   },
   "signatures": {
     "mySignature": "My signature",

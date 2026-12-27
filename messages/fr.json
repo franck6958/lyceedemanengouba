@@ -998,6 +998,10 @@
         "teacherExcuses": {
           "title": "{count, plural, one {# justificatif d'enseignant à examiner} other {# justificatifs d'enseignants à examiner}}",
           "text": "Ils attendent votre réponse"
+        },
+        "finance": {
+          "title": "{count, plural, one {# demande de l'intendance} other {# demandes de l'intendance}}",
+          "text": "Dépenses ou annulations à valider"
         }
       },
       "rollCallsTitle": "Appel du jour, classe par classe",
@@ -3303,7 +3307,8 @@
       "home": "Tableau de bord",
       "students": "Frais de scolarité",
       "unpaid": "Impayés",
-      "requests": "Annulations"
+      "expenses": "Dépenses",
+      "requests": "Demandes"
     },
     "record": {
       "arrears": "Années précédentes",
@@ -3322,7 +3327,7 @@
       "invalidAmount": "Saisissez un montant entier, supérieur à 0.",
       "check": "Vérifier",
       "confirm": "Confirmer le versement ?",
-      "confirmHint": "Une fois enregistré, il ne peut plus être modifié ni supprimé.",
+      "confirmHint": "Une fois l'écriture enregistrée, elle ne peut plus être modifiée ni supprimée.",
       "leftAfter": "Restera à payer",
       "similar": "Le même montant a déjà été enregistré aujourd'hui pour cet élève (reçu {receipt}). Est-ce bien un second versement ?",
       "tooMuch": "Ce montant dépasse ce qui reste à payer.",
@@ -3339,12 +3344,12 @@
     },
     "cancel": {
       "ask": "Demander l'annulation",
-      "title": "Demander l'annulation du versement",
-      "hint": "L'administration décidera. Le versement reste valable en attendant.",
+      "title": "Demander l'annulation",
+      "hint": "L'administration décidera. L'écriture reste valable en attendant.",
       "reason": "Motif (5 caractères au moins)",
       "send": "Envoyer la demande",
       "sent": "Demande envoyée à l'administration.",
-      "alreadyAsked": "Une demande existe déjà pour ce versement.",
+      "alreadyAsked": "Une demande existe déjà pour cette écriture.",
       "error": "La demande n'a pas été envoyée. Réessayez."
     },
     "reductions": {
@@ -3390,7 +3395,7 @@
     },
     "requests": {
       "title": "Demandes d'annulation",
-      "hint": "Une annulation acceptée ajoute une écriture contraire ; le versement d'origine reste visible.",
+      "hint": "Une annulation acceptée ajoute une écriture contraire ; l'écriture d'origine reste visible.",
       "none": "Aucune demande.",
       "pending": "En attente",
       "accepted": "Annulation acceptée",
@@ -3400,12 +3405,78 @@
       "noteNeeded": "Indiquez pourquoi la demande est refusée.",
       "accept": "Accepter l'annulation",
       "refuse": "Refuser",
-      "confirmAccept": "Annuler ce versement ?",
+      "confirmAccept": "Annuler cette écriture ?",
       "confirmRefuse": "Refuser cette demande ?",
-      "acceptHint": "Une écriture contraire sera ajoutée et l'élève devra de nouveau ce montant. C'est définitif.",
-      "refuseHint": "Le versement reste valable. L'intendant verra votre réponse.",
+      "acceptHint": "Une écriture contraire sera ajoutée et les soldes seront recalculés. Pour un versement, l'élève devra de nouveau ce montant. C'est définitif.",
+      "refuseHint": "L'écriture reste valable. L'intendant verra votre réponse.",
       "answered": "Cette demande a déjà reçu une réponse.",
       "error": "Action impossible. Veuillez réessayer."
+    },
+    "spent": "Dépensé cette année scolaire",
+    "spentDetail": "aujourd'hui {today} ; ce mois-ci {month}",
+    "balance": "Solde de l'année scolaire",
+    "balanceDetail": "encaissements moins dépenses",
+    "expenses": {
+      "one": "Dépense",
+      "add": "Enregistrer une dépense",
+      "new": "Nouvelle dépense",
+      "newHint": "Elle portera la date d'aujourd'hui.",
+      "category": "Catégorie",
+      "beneficiary": "Bénéficiaire",
+      "reason": "Motif",
+      "reasonHint": "Motif (5 caractères au moins)",
+      "reasonNeeded": "Indiquez le motif en 5 caractères au moins.",
+      "proof": "Justificatif",
+      "proofLabel": "Justificatif obligatoire (PDF ou photo, 4 Mo au plus)",
+      "proofNeeded": "Ajoutez la facture ou le reçu.",
+      "proofType": "Fichier refusé : choisissez un PDF ou une photo (JPG, PNG, WebP).",
+      "proofSize": "Fichier trop lourd : 4 Mo au maximum.",
+      "confirm": "Confirmer la dépense ?",
+      "willWait": "Cette dépense attendra la validation de l'administration avant d'être comptée.",
+      "similar": "La même dépense a déjà été enregistrée aujourd'hui ({number}). Est-ce bien une seconde dépense ?",
+      "recorded": "Dépense enregistrée",
+      "sentToAdmin": "Dépense envoyée à l'administration",
+      "noAnswer": "Le serveur ne répond pas. Réessayez : la dépense ne sera pas enregistrée deux fois.",
+      "dayClosed": "La caisse du jour est clôturée : plus aucune dépense ne peut être enregistrée.",
+      "refused": "Dépense refusée : rien n'a été enregistré.",
+      "error": "Action impossible. Veuillez réessayer.",
+      "none": "Aucune dépense.",
+      "sum": "Dépenses validées de cette sélection",
+      "month": "Mois",
+      "state": "État",
+      "cancelled": "Annulée",
+      "cancels": "Annulation de {number}",
+      "validatedBy": "Validée par {name}, {date}.",
+      "refusedBy": "Refusée par {name}, {date}.",
+      "waiting": "Dépenses à valider",
+      "waitingHint": "Elles dépassent le seuil et ne comptent pas encore.",
+      "threshold": "Au-dessus de {amount}, l'administration valide la dépense.",
+      "noThreshold": "Chaque dépense attend la validation de l'administration.",
+      "thresholdSet": "Seuil de validation",
+      "thresholdTitle": "Seuil de validation des dépenses",
+      "thresholdHint": "Jusqu'à ce montant, l'intendant valide seul. Laissez vide pour tout valider vous-même.",
+      "thresholdLabel": "Montant (FCFA)",
+      "thresholdConfirm": "Changer le seuil ?",
+      "thresholdSaved": "Seuil enregistré.",
+      "status": {
+        "pending": "En attente",
+        "validated": "Validée",
+        "refused": "Refusée"
+      },
+      "all": {
+        "month": "Tous les mois",
+        "category": "Toutes les catégories",
+        "status": "Tous les états"
+      }
+    },
+    "expenseDecision": {
+      "accept": "Valider la dépense",
+      "confirmAccept": "Valider cette dépense ?",
+      "confirmRefuse": "Refuser cette dépense ?",
+      "acceptHint": "Elle sera comptée à la date d'aujourd'hui, ou du lendemain si la caisse est clôturée. C'est définitif.",
+      "refuseHint": "Elle ne sera pas comptée. L'intendant verra votre réponse.",
+      "accepted": "Dépense validée",
+      "refused": "Dépense refusée"
     }
   },
   "paymentMethods": {
@@ -3413,6 +3484,17 @@
     "mobile_money": "Mobile Money",
     "bank": "Banque",
     "cheque": "Chèque"
+  },
+  "expenseCategories": {
+    "supplies": "Fournitures et papeterie",
+    "equipment": "Équipement et mobilier",
+    "maintenance": "Entretien et réparations",
+    "utilities": "Eau, électricité, communication",
+    "staff": "Personnel et vacations",
+    "transport": "Transport et missions",
+    "exams": "Examens",
+    "activities": "Activités et événements",
+    "other": "Autre"
   },
   "signatures": {
     "mySignature": "Ma signature",

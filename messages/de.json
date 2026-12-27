@@ -998,6 +998,10 @@
         "teacherExcuses": {
           "title": "{count, plural, one {# Begründung einer Lehrkraft zu prüfen} other {# Begründungen von Lehrkräften zu prüfen}}",
           "text": "Sie warten auf Ihre Antwort"
+        },
+        "finance": {
+          "title": "{count, plural, one {# Antrag des Verwalters} other {# Anträge des Verwalters}}",
+          "text": "Ausgaben oder Stornierungen zu genehmigen"
         }
       },
       "rollCallsTitle": "Die heutige Kontrolle, Klasse für Klasse",
@@ -3303,7 +3307,8 @@
       "home": "Übersicht",
       "students": "Schulgebühren",
       "unpaid": "Offene Beträge",
-      "requests": "Stornierungen"
+      "expenses": "Ausgaben",
+      "requests": "Anträge"
     },
     "record": {
       "arrears": "Frühere Jahre",
@@ -3339,12 +3344,12 @@
     },
     "cancel": {
       "ask": "Stornierung beantragen",
-      "title": "Stornierung der Zahlung beantragen",
-      "hint": "Die Verwaltung entscheidet. Bis dahin bleibt die Zahlung gültig.",
+      "title": "Stornierung beantragen",
+      "hint": "Die Verwaltung entscheidet. Bis dahin bleibt die Buchung gültig.",
       "reason": "Grund (mindestens 5 Zeichen)",
       "send": "Antrag senden",
       "sent": "Antrag an die Verwaltung gesendet.",
-      "alreadyAsked": "Für diese Zahlung gibt es bereits einen Antrag.",
+      "alreadyAsked": "Für diese Buchung gibt es bereits einen Antrag.",
       "error": "Der Antrag wurde nicht gesendet. Versuchen Sie es erneut."
     },
     "reductions": {
@@ -3390,7 +3395,7 @@
     },
     "requests": {
       "title": "Stornierungsanträge",
-      "hint": "Eine genehmigte Stornierung fügt eine Gegenbuchung hinzu; die ursprüngliche Zahlung bleibt sichtbar.",
+      "hint": "Eine genehmigte Stornierung fügt eine Gegenbuchung hinzu; die ursprüngliche bleibt sichtbar.",
       "none": "Keine Anträge.",
       "pending": "Ausstehend",
       "accepted": "Stornierung genehmigt",
@@ -3400,12 +3405,78 @@
       "noteNeeded": "Geben Sie den Grund der Ablehnung an.",
       "accept": "Stornierung genehmigen",
       "refuse": "Ablehnen",
-      "confirmAccept": "Diese Zahlung stornieren?",
+      "confirmAccept": "Diese Buchung stornieren?",
       "confirmRefuse": "Diesen Antrag ablehnen?",
-      "acceptHint": "Eine Gegenbuchung wird hinzugefügt und der Schüler schuldet den Betrag wieder. Das ist endgültig.",
-      "refuseHint": "Die Zahlung bleibt gültig. Der Verwalter sieht Ihre Antwort.",
+      "acceptHint": "Eine Gegenbuchung wird hinzugefügt und die Salden werden neu berechnet. Bei einer Zahlung schuldet der Schüler den Betrag wieder. Das ist endgültig.",
+      "refuseHint": "Die Buchung bleibt gültig. Der Verwalter sieht Ihre Antwort.",
       "answered": "Dieser Antrag wurde bereits beantwortet.",
       "error": "Nicht möglich. Bitte erneut versuchen."
+    },
+    "spent": "In diesem Schuljahr ausgegeben",
+    "spentDetail": "heute {today}; diesen Monat {month}",
+    "balance": "Saldo des Schuljahres",
+    "balanceDetail": "Einnahmen minus Ausgaben",
+    "expenses": {
+      "one": "Ausgabe",
+      "add": "Ausgabe erfassen",
+      "new": "Neue Ausgabe",
+      "newHint": "Sie trägt das heutige Datum.",
+      "category": "Kategorie",
+      "beneficiary": "Empfänger",
+      "reason": "Grund",
+      "reasonHint": "Grund (mindestens 5 Zeichen)",
+      "reasonNeeded": "Geben Sie den Grund mit mindestens 5 Zeichen an.",
+      "proof": "Beleg",
+      "proofLabel": "Beleg, Pflicht (PDF oder Foto, höchstens 4 MB)",
+      "proofNeeded": "Fügen Sie die Rechnung oder Quittung hinzu.",
+      "proofType": "Datei abgelehnt: Wählen Sie ein PDF oder ein Foto (JPG, PNG, WebP).",
+      "proofSize": "Datei zu groß: höchstens 4 MB.",
+      "confirm": "Ausgabe bestätigen?",
+      "willWait": "Diese Ausgabe zählt erst nach der Genehmigung durch die Verwaltung.",
+      "similar": "Dieselbe Ausgabe wurde heute bereits erfasst ({number}). Ist das wirklich eine zweite?",
+      "recorded": "Ausgabe erfasst",
+      "sentToAdmin": "Ausgabe an die Verwaltung gesendet",
+      "noAnswer": "Keine Antwort vom Server. Versuchen Sie es erneut: Die Ausgabe wird nicht doppelt erfasst.",
+      "dayClosed": "Die heutige Kasse ist abgeschlossen: Es können keine Ausgaben mehr erfasst werden.",
+      "refused": "Ausgabe abgelehnt: Es wurde nichts erfasst.",
+      "error": "Nicht möglich. Bitte erneut versuchen.",
+      "none": "Keine Ausgaben.",
+      "sum": "Genehmigte Ausgaben dieser Auswahl",
+      "month": "Monat",
+      "state": "Status",
+      "cancelled": "Storniert",
+      "cancels": "Stornierung von {number}",
+      "validatedBy": "Genehmigt von {name}, {date}.",
+      "refusedBy": "Abgelehnt von {name}, {date}.",
+      "waiting": "Zu genehmigende Ausgaben",
+      "waitingHint": "Sie liegen über der Grenze und zählen noch nicht.",
+      "threshold": "Über {amount} genehmigt die Verwaltung die Ausgabe.",
+      "noThreshold": "Jede Ausgabe muss von der Verwaltung genehmigt werden.",
+      "thresholdSet": "Genehmigungsgrenze",
+      "thresholdTitle": "Genehmigungsgrenze für Ausgaben",
+      "thresholdHint": "Bis zu diesem Betrag entscheidet der Verwalter allein. Leer lassen, um alles selbst zu genehmigen.",
+      "thresholdLabel": "Betrag (FCFA)",
+      "thresholdConfirm": "Grenze ändern?",
+      "thresholdSaved": "Grenze gespeichert.",
+      "status": {
+        "pending": "Ausstehend",
+        "validated": "Genehmigt",
+        "refused": "Abgelehnt"
+      },
+      "all": {
+        "month": "Alle Monate",
+        "category": "Alle Kategorien",
+        "status": "Alle Status"
+      }
+    },
+    "expenseDecision": {
+      "accept": "Ausgabe genehmigen",
+      "confirmAccept": "Diese Ausgabe genehmigen?",
+      "confirmRefuse": "Diese Ausgabe ablehnen?",
+      "acceptHint": "Sie zählt ab heute oder ab morgen, wenn die Kasse abgeschlossen ist. Das ist endgültig.",
+      "refuseHint": "Sie wird nicht gezählt. Der Verwalter sieht Ihre Antwort.",
+      "accepted": "Ausgabe genehmigt",
+      "refused": "Ausgabe abgelehnt"
     }
   },
   "paymentMethods": {
@@ -3413,6 +3484,17 @@
     "mobile_money": "Mobile Money",
     "bank": "Bank",
     "cheque": "Scheck"
+  },
+  "expenseCategories": {
+    "supplies": "Büro- und Schulbedarf",
+    "equipment": "Ausstattung und Möbel",
+    "maintenance": "Wartung und Reparaturen",
+    "utilities": "Wasser, Strom, Kommunikation",
+    "staff": "Personal und Honorare",
+    "transport": "Transport und Dienstreisen",
+    "exams": "Prüfungen",
+    "activities": "Aktivitäten und Veranstaltungen",
+    "other": "Sonstiges"
   },
   "signatures": {
     "mySignature": "Meine Unterschrift",

@@ -8,6 +8,8 @@ import {
   FINANCE_ROLES,
   requireActionProfile,
 } from "@/lib/auth/session";
+import * as cancellations from "@/lib/finance/cancellations";
+import * as expenses from "@/lib/finance/expenses";
 import * as payments from "@/lib/finance/payments";
 import { sendReminders } from "@/lib/finance/reminders";
 import { notifyStudentGuardians, paymentTemplate } from "@/lib/notifications";
@@ -21,6 +23,7 @@ import {
   type PaymentRequest,
   reductionSchema,
   type ReductionValues,
+  thresholdSchema,
 } from "@/lib/validation/finance";
 
 const refresh = () => revalidatePath("/", "layout");
@@ -66,7 +69,7 @@ export async function requestCancellation(values: CancellationValues) {
   const profile = await requireActionProfile(...CASHIER_ROLES);
   const parsed = cancellationSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
-  const result = await payments.requestCancellation(profile, parsed.data);
+  const result = await cancellations.requestCancellation(profile, parsed.data);
   refresh();
   return result;
 }
@@ -75,7 +78,26 @@ export async function decideCancellation(values: DecisionValues) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = decisionSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
-  const result = await payments.decideCancellation(profile, parsed.data);
+  const result = await cancellations.decideCancellation(profile, parsed.data);
+  refresh();
+  return result;
+}
+
+/** An expense above the threshold. */
+export async function decideExpense(values: DecisionValues) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = decisionSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+  const result = await expenses.decideExpense(profile, parsed.data);
+  refresh();
+  return result;
+}
+
+export async function setExpenseThreshold(threshold: number | null) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const parsed = thresholdSchema.safeParse(threshold);
+  if (!parsed.success) return { error: "invalid" as const };
+  const result = await expenses.setExpenseThreshold(profile, parsed.data);
   refresh();
   return result;
 }

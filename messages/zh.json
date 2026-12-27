@@ -998,6 +998,10 @@
         "teacherExcuses": {
           "title": "{count, plural, other {# 份教师说明待审核}}",
           "text": "他们正在等待您的答复"
+        },
+        "finance": {
+          "title": "{count, plural, other {# 项总务申请}}",
+          "text": "待批准的支出或作废"
         }
       },
       "rollCallsTitle": "今天各班的点名",
@@ -3303,7 +3307,8 @@
       "home": "概览",
       "students": "学费",
       "unpaid": "欠费",
-      "requests": "作废申请"
+      "expenses": "支出",
+      "requests": "申请"
     },
     "record": {
       "arrears": "往年",
@@ -3339,12 +3344,12 @@
     },
     "cancel": {
       "ask": "申请作废",
-      "title": "申请作废该付款",
-      "hint": "由行政部门决定。在此之前付款仍然有效。",
+      "title": "申请作废",
+      "hint": "由行政部门决定。在此之前该记录仍然有效。",
       "reason": "原因（至少 5 个字符）",
       "send": "提交申请",
       "sent": "申请已提交给行政部门。",
-      "alreadyAsked": "该付款已有申请。",
+      "alreadyAsked": "该记录已有申请。",
       "error": "申请未提交，请重试。"
     },
     "reductions": {
@@ -3390,7 +3395,7 @@
     },
     "requests": {
       "title": "作废申请",
-      "hint": "批准作废会增加一笔相反记录；原付款仍可见。",
+      "hint": "批准作废会增加一笔相反记录；原记录仍可见。",
       "none": "没有申请。",
       "pending": "待处理",
       "accepted": "已批准作废",
@@ -3400,12 +3405,78 @@
       "noteNeeded": "请说明拒绝原因。",
       "accept": "批准作废",
       "refuse": "拒绝",
-      "confirmAccept": "作废该付款？",
+      "confirmAccept": "作废该记录？",
       "confirmRefuse": "拒绝该申请？",
-      "acceptHint": "将增加一笔相反记录，该学生将重新欠此金额。此操作不可撤销。",
-      "refuseHint": "付款仍然有效。总务将看到您的答复。",
+      "acceptHint": "将增加一笔相反记录并重新计算余额。如为付款，该学生将重新欠此金额。此操作不可撤销。",
+      "refuseHint": "该记录仍然有效。总务将看到您的答复。",
       "answered": "该申请已有答复。",
       "error": "操作失败，请重试。"
+    },
+    "spent": "本学年支出",
+    "spentDetail": "今天 {today}；本月 {month}",
+    "balance": "本学年余额",
+    "balanceDetail": "收款减去支出",
+    "expenses": {
+      "one": "支出",
+      "add": "登记支出",
+      "new": "新支出",
+      "newHint": "日期为今天。",
+      "category": "类别",
+      "beneficiary": "收款人",
+      "reason": "事由",
+      "reasonHint": "事由（至少 5 个字符）",
+      "reasonNeeded": "请用至少 5 个字符说明事由。",
+      "proof": "凭证",
+      "proofLabel": "凭证（必填，PDF 或照片，最大 4 MB）",
+      "proofNeeded": "请添加发票或收据。",
+      "proofType": "文件被拒绝：请选择 PDF 或照片（JPG、PNG、WebP）。",
+      "proofSize": "文件过大：最大 4 MB。",
+      "confirm": "确认该支出？",
+      "willWait": "该支出需经行政部门批准后才计入。",
+      "similar": "今天已登记过相同支出（{number}）。确定是另一笔吗？",
+      "recorded": "支出已登记",
+      "sentToAdmin": "支出已提交行政部门",
+      "noAnswer": "服务器无响应。请重试：支出不会重复登记。",
+      "dayClosed": "今日账目已结：无法再登记支出。",
+      "refused": "支出被拒绝：未登记任何内容。",
+      "error": "操作失败，请重试。",
+      "none": "没有支出。",
+      "sum": "所选范围内已批准的支出",
+      "month": "月份",
+      "state": "状态",
+      "cancelled": "已作废",
+      "cancels": "作废 {number}",
+      "validatedBy": "批准人：{name}，{date}。",
+      "refusedBy": "拒绝人：{name}，{date}。",
+      "waiting": "待批准的支出",
+      "waitingHint": "超出限额，尚未计入。",
+      "threshold": "超过 {amount} 的支出由行政部门批准。",
+      "noThreshold": "每笔支出均需行政部门批准。",
+      "thresholdSet": "批准限额",
+      "thresholdTitle": "支出批准限额",
+      "thresholdHint": "不超过此金额，总务可自行批准。留空则全部由您批准。",
+      "thresholdLabel": "金额（FCFA）",
+      "thresholdConfirm": "更改限额？",
+      "thresholdSaved": "限额已保存。",
+      "status": {
+        "pending": "待处理",
+        "validated": "已批准",
+        "refused": "已拒绝"
+      },
+      "all": {
+        "month": "所有月份",
+        "category": "所有类别",
+        "status": "所有状态"
+      }
+    },
+    "expenseDecision": {
+      "accept": "批准支出",
+      "confirmAccept": "批准该支出？",
+      "confirmRefuse": "拒绝该支出？",
+      "acceptHint": "将计入今天；若今日已结账，则计入次日。此操作不可撤销。",
+      "refuseHint": "不会计入。总务将看到您的答复。",
+      "accepted": "支出已批准",
+      "refused": "支出已拒绝"
     }
   },
   "paymentMethods": {
@@ -3413,6 +3484,17 @@
     "mobile_money": "Mobile Money",
     "bank": "银行",
     "cheque": "支票"
+  },
+  "expenseCategories": {
+    "supplies": "用品与文具",
+    "equipment": "设备与家具",
+    "maintenance": "维护与修理",
+    "utilities": "水电与通讯",
+    "staff": "人员与临时工作",
+    "transport": "交通与出差",
+    "exams": "考试",
+    "activities": "活动",
+    "other": "其他"
   },
   "signatures": {
     "mySignature": "我的签名",

@@ -7,15 +7,34 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { decideCancellation } from "../actions";
+import { decideCancellation, decideExpense } from "../actions";
 
-/** The administration's answer; a refusal says why. */
-export function Decision({ requestId }: { requestId: string }) {
+/** The administration's answer, to a cancellation or to an expense above the
+ *  threshold; a refusal says why. */
+export function Decision({
+  kind,
+  requestId,
+}: {
+  kind: "cancellation" | "expense";
+  requestId: string;
+}) {
   const t = useTranslations("intendance.requests");
+  const tExpense = useTranslations("intendance.expenseDecision");
   const confirm = useConfirm();
   const [note, setNote] = useState("");
   const [isPending, startTransition] = useTransition();
   const id = `note-${requestId}`;
+  const isExpense = kind === "expense";
+  const say = (
+    key:
+      | "accept"
+      | "confirmAccept"
+      | "confirmRefuse"
+      | "acceptHint"
+      | "refuseHint"
+      | "accepted"
+      | "refused"
+  ) => (isExpense ? tExpense(key) : t(key));
 
   const decide = async (accept: boolean) => {
     if (!accept && !note.trim()) {
@@ -23,13 +42,14 @@ export function Decision({ requestId }: { requestId: string }) {
       return;
     }
     const ok = await confirm({
-      title: t(accept ? "confirmAccept" : "confirmRefuse"),
-      description: t(accept ? "acceptHint" : "refuseHint"),
-      destructive: accept,
+      title: say(accept ? "confirmAccept" : "confirmRefuse"),
+      description: say(accept ? "acceptHint" : "refuseHint"),
+      destructive: accept && !isExpense,
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await decideCancellation({
+      const answer = isExpense ? decideExpense : decideCancellation;
+      const result = await answer({
         request_id: requestId,
         accept,
         note: note.trim() || undefined,
@@ -38,7 +58,7 @@ export function Decision({ requestId }: { requestId: string }) {
         toast.error(t(result.error === "answered" ? "answered" : "error"));
         return;
       }
-      toast.success(t(accept ? "accepted" : "refused"));
+      toast.success(say(accept ? "accepted" : "refused"));
     });
   };
 
@@ -58,11 +78,11 @@ export function Decision({ requestId }: { requestId: string }) {
           {t("refuse")}
         </Button>
         <Button
-          variant="destructive"
+          variant={isExpense ? "default" : "destructive"}
           disabled={isPending}
           onClick={() => decide(true)}
         >
-          {t("accept")}
+          {say("accept")}
         </Button>
       </div>
     </div>

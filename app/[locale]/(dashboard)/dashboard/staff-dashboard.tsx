@@ -18,6 +18,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getRollCallsOfTheDay } from "@/lib/school-day";
 import { computeEstablishmentStats } from "@/lib/stats";
+import { countWaiting } from "@/lib/finance/cancellations";
 import { getPendingExcuseCount } from "@/lib/teacher-attendance/queries";
 import { DECIDERS, FOLLOWERS } from "@/lib/teacher-attendance/rules";
 import { cn } from "@/lib/utils";
@@ -292,6 +293,7 @@ async function ToDo({
     holidays,
     teacherAbsences,
     teacherExcuses,
+    finance,
   ] = await Promise.all([
     getTranslations("dashboard.staff"),
     rollCallsOfTheDay(establishmentId),
@@ -326,6 +328,7 @@ async function ToDo({
         })
       : 0,
     DECIDERS.includes(role) ? getPendingExcuseCount(establishmentId) : 0,
+    isAdmin ? countWaiting(establishmentId) : 0,
   ]);
 
   const items = [
@@ -340,6 +343,12 @@ async function ToDo({
       count: requests,
       href: "/settings/users",
       icon: "settingsUsers",
+    },
+    {
+      key: "finance" as const,
+      count: finance,
+      href: "/intendance/demandes",
+      icon: "intendance",
     },
     {
       key: "teacherAbsences" as const,

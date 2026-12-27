@@ -80,3 +80,10 @@ export function financeError(error: unknown) {
   const text = JSON.stringify(error, Object.getOwnPropertyNames(error));
   return CODES.find((code) => text.includes(code)) ?? null;
 }
+
+/** What a caller answers when the database refused; anything else is a fault. */
+export function refusal(error: unknown) {
+  const code = financeError(error);
+  if (code) return { error: code };
+  throw error;
+}

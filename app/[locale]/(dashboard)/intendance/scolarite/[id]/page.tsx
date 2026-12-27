@@ -27,7 +27,7 @@ import { FeesSummary } from "../../../students/[id]/fees-section";
 import { MomoSection } from "../../../students/[id]/momo-section";
 import { Panel, PanelEmpty } from "../../../students/[id]/panel";
 import { AddPayment } from "./add-payment";
-import { AskCancellation } from "./ask-cancellation";
+import { AskCancellation } from "../../ask-cancellation";
 import { Reductions } from "./reductions";
 
 /** What the bursar knows of a student, and nothing else: who they are, their
@@ -232,9 +232,10 @@ export default async function StudentFeesRecord({
                 !p.reversedBy &&
                 p.cancellations.length === 0 && (
                   <AskCancellation
-                    payment={{
+                    kind="payment"
+                    entry={{
                       id: p.id,
-                      receiptNumber: p.receiptNumber,
+                      number: p.receiptNumber,
                       amount: p.amount,
                     }}
                   />

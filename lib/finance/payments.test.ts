@@ -16,14 +16,13 @@ import {
 import type { UserRole } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { assertTestDatabase, emptyTestDatabase } from "@/lib/test-database";
+import { decideCancellation, requestCancellation } from "./cancellations";
 import { writeInBook } from "./ledger";
 import {
   addReduction,
   claimOriginal,
-  decideCancellation,
   recordConfirmedPayment,
   recordPayment,
-  requestCancellation,
   withdrawReduction,
 } from "./payments";
 import { computeLateAmounts, sendReminders } from "./reminders";

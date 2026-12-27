@@ -4,6 +4,8 @@ import {
   CalendarRange,
   HandCoins,
   type LucideIcon,
+  Receipt,
+  Scale,
   Wallet,
 } from "lucide-react";
 import { PortalEmpty } from "@/components/portal-empty";
@@ -12,7 +14,7 @@ import { chipTone } from "@/lib/chip-tone";
 import { getFinanceSummary } from "@/lib/finance/summary";
 import { cn } from "@/lib/utils";
 
-/** Home of the bursar's space: what came in, and what is still owed. */
+/** Home of the bursar's space: what came in and went out, and what is still owed. */
 export default async function FinancePage() {
   const profile = await requireFinance(...FINANCE_ROLES);
   const [t, format, summary] = await Promise.all([
@@ -36,7 +38,7 @@ export default async function FinancePage() {
       </section>
       {summary ? (
         <section className="@container">
-          <div className="grid gap-3 @xl:grid-cols-2 @6xl:grid-cols-4">
+          <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
             {(["today", "month", "total"] as const).map((key, n) => (
               <Figure
                 key={key}
@@ -60,6 +62,23 @@ export default async function FinancePage() {
                     })
                   : t("expected", { amount: money(summary.due) })
               }
+            />
+            <Figure
+              icon={Receipt}
+              tone={chipTone(4)}
+              label={t("spent")}
+              value={money(summary.spent.total)}
+              detail={t("spentDetail", {
+                today: money(summary.spent.today),
+                month: money(summary.spent.month),
+              })}
+            />
+            <Figure
+              icon={Scale}
+              tone={chipTone(5)}
+              label={t("balance")}
+              value={money(summary.balance)}
+              detail={t("balanceDetail")}
             />
           </div>
         </section>

@@ -998,6 +998,10 @@
         "teacherExcuses": {
           "title": "{count, plural, one {# justificación de docente por examinar} other {# justificaciones de docentes por examinar}}",
           "text": "Esperan su respuesta"
+        },
+        "finance": {
+          "title": "{count, plural, one {# solicitud de intendencia} other {# solicitudes de intendencia}}",
+          "text": "Gastos o anulaciones por validar"
         }
       },
       "rollCallsTitle": "La lista de hoy, clase por clase",
@@ -3303,7 +3307,8 @@
       "home": "Resumen",
       "students": "Gastos escolares",
       "unpaid": "Impagos",
-      "requests": "Anulaciones"
+      "expenses": "Gastos",
+      "requests": "Solicitudes"
     },
     "record": {
       "arrears": "Años anteriores",
@@ -3322,7 +3327,7 @@
       "invalidAmount": "Introduzca un importe entero superior a 0.",
       "check": "Verificar",
       "confirm": "¿Confirmar el pago?",
-      "confirmHint": "Una vez registrado, ya no se puede modificar ni eliminar.",
+      "confirmHint": "Una vez registrado el asiento, ya no se puede modificar ni eliminar.",
       "leftAfter": "Quedará por pagar",
       "similar": "Hoy ya se registró el mismo importe para este alumno (recibo {receipt}). ¿Es realmente un segundo pago?",
       "tooMuch": "Este importe supera lo que queda por pagar.",
@@ -3339,12 +3344,12 @@
     },
     "cancel": {
       "ask": "Pedir la anulación",
-      "title": "Pedir la anulación del pago",
-      "hint": "La administración decidirá. Mientras tanto, el pago sigue siendo válido.",
+      "title": "Pedir la anulación",
+      "hint": "La administración decidirá. Mientras tanto, el asiento sigue siendo válido.",
       "reason": "Motivo (al menos 5 caracteres)",
       "send": "Enviar la solicitud",
       "sent": "Solicitud enviada a la administración.",
-      "alreadyAsked": "Ya existe una solicitud para este pago.",
+      "alreadyAsked": "Ya existe una solicitud para este asiento.",
       "error": "La solicitud no se envió. Inténtelo de nuevo."
     },
     "reductions": {
@@ -3390,7 +3395,7 @@
     },
     "requests": {
       "title": "Solicitudes de anulación",
-      "hint": "Una anulación aceptada añade un asiento contrario; el pago original sigue visible.",
+      "hint": "Una anulación aceptada añade un asiento contrario; el original sigue visible.",
       "none": "Ninguna solicitud.",
       "pending": "Pendiente",
       "accepted": "Anulación aceptada",
@@ -3400,12 +3405,78 @@
       "noteNeeded": "Indique por qué se rechaza la solicitud.",
       "accept": "Aceptar la anulación",
       "refuse": "Rechazar",
-      "confirmAccept": "¿Anular este pago?",
+      "confirmAccept": "¿Anular este asiento?",
       "confirmRefuse": "¿Rechazar esta solicitud?",
-      "acceptHint": "Se añadirá un asiento contrario y el alumno volverá a deber este importe. Es definitivo.",
-      "refuseHint": "El pago sigue siendo válido. El intendente verá su respuesta.",
+      "acceptHint": "Se añadirá un asiento contrario y se recalcularán los saldos. Si es un pago, el alumno volverá a deber este importe. Es definitivo.",
+      "refuseHint": "El asiento sigue siendo válido. El intendente verá su respuesta.",
       "answered": "Esta solicitud ya tiene respuesta.",
       "error": "No se pudo realizar. Inténtelo de nuevo."
+    },
+    "spent": "Gastado este año escolar",
+    "spentDetail": "hoy {today}; este mes {month}",
+    "balance": "Saldo del año escolar",
+    "balanceDetail": "cobros menos gastos",
+    "expenses": {
+      "one": "Gasto",
+      "add": "Registrar un gasto",
+      "new": "Nuevo gasto",
+      "newHint": "Llevará la fecha de hoy.",
+      "category": "Categoría",
+      "beneficiary": "Beneficiario",
+      "reason": "Motivo",
+      "reasonHint": "Motivo (al menos 5 caracteres)",
+      "reasonNeeded": "Indique el motivo con al menos 5 caracteres.",
+      "proof": "Justificante",
+      "proofLabel": "Justificante obligatorio (PDF o foto, 4 MB como máximo)",
+      "proofNeeded": "Añada la factura o el recibo.",
+      "proofType": "Archivo rechazado: elija un PDF o una foto (JPG, PNG, WebP).",
+      "proofSize": "Archivo demasiado grande: 4 MB como máximo.",
+      "confirm": "¿Confirmar el gasto?",
+      "willWait": "Este gasto esperará la validación de la administración antes de contabilizarse.",
+      "similar": "El mismo gasto ya se registró hoy ({number}). ¿Es realmente un segundo gasto?",
+      "recorded": "Gasto registrado",
+      "sentToAdmin": "Gasto enviado a la administración",
+      "noAnswer": "El servidor no responde. Inténtelo de nuevo: el gasto no se registrará dos veces.",
+      "dayClosed": "La caja de hoy está cerrada: ya no se pueden registrar gastos.",
+      "refused": "Gasto rechazado: no se registró nada.",
+      "error": "No se pudo realizar. Inténtelo de nuevo.",
+      "none": "Ningún gasto.",
+      "sum": "Gastos validados de esta selección",
+      "month": "Mes",
+      "state": "Estado",
+      "cancelled": "Anulado",
+      "cancels": "Anulación de {number}",
+      "validatedBy": "Validado por {name}, {date}.",
+      "refusedBy": "Rechazado por {name}, {date}.",
+      "waiting": "Gastos por validar",
+      "waitingHint": "Superan el límite y aún no se contabilizan.",
+      "threshold": "Por encima de {amount}, la administración valida el gasto.",
+      "noThreshold": "Cada gasto espera la validación de la administración.",
+      "thresholdSet": "Límite de validación",
+      "thresholdTitle": "Límite de validación de los gastos",
+      "thresholdHint": "Hasta este importe, el intendente valida solo. Déjelo vacío para validarlo todo usted.",
+      "thresholdLabel": "Importe (FCFA)",
+      "thresholdConfirm": "¿Cambiar el límite?",
+      "thresholdSaved": "Límite guardado.",
+      "status": {
+        "pending": "Pendiente",
+        "validated": "Validado",
+        "refused": "Rechazado"
+      },
+      "all": {
+        "month": "Todos los meses",
+        "category": "Todas las categorías",
+        "status": "Todos los estados"
+      }
+    },
+    "expenseDecision": {
+      "accept": "Validar el gasto",
+      "confirmAccept": "¿Validar este gasto?",
+      "confirmRefuse": "¿Rechazar este gasto?",
+      "acceptHint": "Se contabilizará hoy, o mañana si la caja está cerrada. Es definitivo.",
+      "refuseHint": "No se contabilizará. El intendente verá su respuesta.",
+      "accepted": "Gasto validado",
+      "refused": "Gasto rechazado"
     }
   },
   "paymentMethods": {
@@ -3413,6 +3484,17 @@
     "mobile_money": "Mobile Money",
     "bank": "Banco",
     "cheque": "Cheque"
+  },
+  "expenseCategories": {
+    "supplies": "Material y papelería",
+    "equipment": "Equipos y mobiliario",
+    "maintenance": "Mantenimiento y reparaciones",
+    "utilities": "Agua, electricidad, comunicación",
+    "staff": "Personal y suplencias",
+    "transport": "Transporte y misiones",
+    "exams": "Exámenes",
+    "activities": "Actividades y eventos",
+    "other": "Otro"
   },
   "signatures": {
     "mySignature": "Mi firma",

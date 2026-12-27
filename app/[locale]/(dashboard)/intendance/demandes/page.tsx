@@ -3,15 +3,19 @@ import { PortalEmpty } from "@/components/portal-empty";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { ADMIN_ROLES, FINANCE_ROLES, requireFinance } from "@/lib/auth/session";
+import { expenseSelect } from "@/lib/finance/expenses";
 import { prisma } from "@/lib/prisma";
+import { ExpenseList } from "../depenses/expense-list";
 import { Decision } from "./decision";
 
 const ANSWERED = 50;
 
-/** Requests to cancel a payment: those waiting first, then the last answers. */
+/** What the administration answers: expenses above the threshold, then requests
+ *  to cancel an entry, those waiting first. */
 export default async function RequestsPage() {
   const profile = await requireFinance(...FINANCE_ROLES);
   const { establishmentId } = profile;
+  const isAdmin = ADMIN_ROLES.includes(profile.role);
   const include = {
     payment: {
       select: {
@@ -23,22 +27,33 @@ export default async function RequestsPage() {
         student: { select: { id: true, firstName: true, lastName: true } },
       },
     },
+    expense: {
+      select: {
+        number: true,
+        amount: true,
+        method: true,
+        beneficiary: true,
+        createdAt: true,
+        reversedBy: { select: { number: true } },
+      },
+    },
   };
-  const [t, tMethods, format, waiting, answered] = await Promise.all([
+  const [t, tMethods, format, expenses, waiting, answered] = await Promise.all([
     getTranslations("intendance"),
     getTranslations("paymentMethods"),
     getFormatter(),
+    prisma.expense.findMany({
+      where: { establishmentId, status: "pending" },
+      select: expenseSelect,
+      orderBy: { createdAt: "asc" },
+    }),
     prisma.cancellationRequest.findMany({
-      where: { establishmentId, status: "pending", paymentId: { not: null } },
+      where: { establishmentId, status: "pending" },
       include,
       orderBy: { createdAt: "asc" },
     }),
     prisma.cancellationRequest.findMany({
-      where: {
-        establishmentId,
-        status: { not: "pending" },
-        paymentId: { not: null },
-      },
+      where: { establishmentId, status: { not: "pending" } },
       include,
       orderBy: { decidedAt: "desc" },
       take: ANSWERED,
@@ -56,17 +71,45 @@ export default async function RequestsPage() {
     <>
       <section className="rounded-2xl border bg-grad-soft p-6">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {t("requests.title")}
+          {t("pages.requests")}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("requests.hint")}</p>
       </section>
+      {expenses.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <Heading title={t("expenses.waiting")} hint={t("expenses.waitingHint")} />
+          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <ExpenseList
+              expenses={expenses}
+              below={(e) =>
+                isAdmin &&
+                e.recordedByUserId !== profile.id && (
+                  <Decision kind="expense" requestId={e.id} />
+                )
+              }
+            />
+          </div>
+        </section>
+      )}
+      <Heading title={t("requests.title")} hint={t("requests.hint")} />
       {requests.length === 0 ? (
         <PortalEmpty message={t("requests.none")} />
       ) : (
         <ul className="grid items-start gap-4 lg:grid-cols-2">
           {requests.map((r) => {
-            const payment = r.payment!;
-            const name = `${payment.student.lastName} ${payment.student.firstName}`;
+            const { payment, expense } = r;
+            // The database keeps one or the other.
+            const entry = payment
+              ? {
+                  ...payment,
+                  number: payment.receiptNumber,
+                  date: payment.paidAt,
+                  cancelledBy: payment.reversedBy?.receiptNumber,
+                }
+              : {
+                  ...expense!,
+                  date: expense!.createdAt,
+                  cancelledBy: expense!.reversedBy?.number,
+                };
             return (
               <li
                 key={r.id}
@@ -74,25 +117,31 @@ export default async function RequestsPage() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <Link
-                      href={`/intendance/scolarite/${payment.student.id}`}
-                      className="font-bold wrap-break-word hover:underline"
-                    >
-                      {name}
-                    </Link>
+                    {payment ? (
+                      <Link
+                        href={`/intendance/scolarite/${payment.student.id}`}
+                        className="font-bold wrap-break-word hover:underline"
+                      >
+                        {payment.student.lastName} {payment.student.firstName}
+                      </Link>
+                    ) : (
+                      <p className="font-bold wrap-break-word">
+                        {t("expenses.one")} · {expense!.beneficiary}
+                      </p>
+                    )}
                     <p className="text-sm text-muted-foreground">
-                      {payment.receiptNumber} ·{" "}
-                      {tMethods.has(payment.method as "cash")
-                        ? tMethods(payment.method as "cash")
-                        : payment.method}
+                      {entry.number} ·{" "}
+                      {tMethods.has(entry.method as "cash")
+                        ? tMethods(entry.method as "cash")
+                        : entry.method}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {day(payment.paidAt)}
+                      {day(entry.date)}
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-2">
                     <p className="font-bold tabular-nums">
-                      {format.number(payment.amount)}&nbsp;FCFA
+                      {format.number(entry.amount)}&nbsp;FCFA
                     </p>
                     <Badge
                       variant={r.status === "refused" ? "destructive" : "secondary"}
@@ -109,10 +158,10 @@ export default async function RequestsPage() {
                 </div>
                 {r.decidedAt && (
                   <div className="text-sm">
-                    {payment.reversedBy && r.status === "accepted" && (
+                    {entry.cancelledBy && r.status === "accepted" && (
                       <p className="font-semibold">
                         {t("requests.entry", {
-                          number: payment.reversedBy.receiptNumber,
+                          number: entry.cancelledBy,
                         })}
                       </p>
                     )}
@@ -125,13 +174,24 @@ export default async function RequestsPage() {
                   </div>
                 )}
                 {r.status === "pending" &&
-                  ADMIN_ROLES.includes(profile.role) &&
-                  r.requestedByUserId !== profile.id && <Decision requestId={r.id} />}
+                  isAdmin &&
+                  r.requestedByUserId !== profile.id && (
+                    <Decision kind="cancellation" requestId={r.id} />
+                  )}
               </li>
             );
           })}
         </ul>
       )}
     </>
+  );
+}
+
+function Heading({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div>
+      <h2 className="text-lg font-bold tracking-tight">{title}</h2>
+      <p className="text-sm text-muted-foreground">{hint}</p>
+    </div>
   );
 }

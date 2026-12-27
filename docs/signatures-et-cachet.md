@@ -40,6 +40,6 @@ Un document est toujours fabriqué au moment où on l'ouvre : il porte la signat
 
 Chaque utilisation du cachet est notée dans le journal d'audit (`use_seal`), comme les droits donnés et retirés (`grant_seal`, `withdraw_seal`).
 
-## À la fusion avec l'intendance
+## Intendance et comptes fermés
 
-Cette branche ne connaît ni l'intendant ni les comptes fermés. L'intendant apparaîtra de lui-même dans la liste ; ajouter les comptes fermés (`disabledAt`) aux personnes à ne pas proposer.
+L'intendant n'a ni signature ni cachet : aucun de ses documents n'en porte pour l'instant. Un compte fermé n'est pas proposé dans la liste.

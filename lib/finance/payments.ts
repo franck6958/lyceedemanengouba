@@ -6,16 +6,14 @@ import { computeStudentBalance, IN_FORCE } from "@/lib/fees";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type {
-  CancellationValues,
-  DecisionValues,
   PaymentRequest,
   ReductionValues,
 } from "@/lib/validation/finance";
 import {
   actorName,
-  financeError,
   nextNumber,
   openDay,
+  refusal,
   type Tx,
   writeInBook,
 } from "./ledger";
@@ -208,114 +206,6 @@ export async function recordConfirmedPayment(
   return payment;
 }
 
-/** Asks the administration to cancel a payment; nothing changes until then. */
-export async function requestCancellation(
-  profile: SessionProfile,
-  values: CancellationValues
-) {
-  const { establishmentId } = profile;
-  try {
-    return await writeInBook(establishmentId, async (tx) => {
-      const payment = await tx.payment.findFirst({
-        where: { id: values.payment_id, establishmentId },
-        select: { id: true, receiptNumber: true },
-      });
-      if (!payment) return { error: "not_found" as const };
-      const request = await tx.cancellationRequest.create({
-        data: {
-          establishmentId,
-          paymentId: payment.id,
-          reason: values.reason,
-          requestedByUserId: profile.id,
-          requestedByName: await actorName(tx, profile),
-        },
-      });
-      await logAudit(
-        profile,
-        "request",
-        "cancellation",
-        request.id,
-        { receipt: payment.receiptNumber, reason: values.reason },
-        tx
-      );
-      return { success: true as const };
-    });
-  } catch (error) {
-    return refusal(error);
-  }
-}
-
-/**
- * The administration's answer. Accepted, a second entry with the opposite
- * amount is written; the first one stays as it was.
- */
-export async function decideCancellation(
-  profile: SessionProfile,
-  values: DecisionValues
-) {
-  const { establishmentId } = profile;
-  try {
-    return await writeInBook(establishmentId, async (tx) => {
-      const request = await tx.cancellationRequest.findFirst({
-        where: { id: values.request_id, establishmentId },
-        include: { payment: true },
-      });
-      if (!request) return { error: "not_found" as const };
-      if (request.status !== "pending") return { error: "answered" as const };
-      const { payment } = request;
-      if (!payment) return { error: "invalid" as const };
-
-      const name = await actorName(tx, profile);
-      await tx.cancellationRequest.update({
-        where: { id: request.id },
-        data: {
-          status: values.accept ? "accepted" : "refused",
-          decidedByUserId: profile.id,
-          decidedByName: name,
-          decidedAt: new Date(),
-          decisionNote: values.note || null,
-        },
-      });
-      let number: string | null = null;
-      if (values.accept) {
-        number = await nextNumber(tx, establishmentId, "ANN");
-        await tx.payment.create({
-          data: {
-            establishmentId,
-            studentId: payment.studentId,
-            schoolYearId: payment.schoolYearId,
-            amount: -payment.amount,
-            method: payment.method,
-            reference: payment.reference,
-            receiptNumber: number,
-            cashDay: await openDay(tx, establishmentId),
-            reversesId: payment.id,
-            recordedById: profile.staffId,
-            recordedByUserId: profile.id,
-            recordedByName: name,
-          },
-        });
-      }
-      await logAudit(
-        profile,
-        values.accept ? "accept" : "refuse",
-        "cancellation",
-        request.id,
-        {
-          receipt: payment.receiptNumber,
-          amount: payment.amount,
-          ...(number ? { cancelledBy: number } : {}),
-          ...(values.note ? { note: values.note } : {}),
-        },
-        tx
-      );
-      return { success: true as const, number };
-    });
-  } catch (error) {
-    return refusal(error);
-  }
-}
-
 /** Discounts and exemptions of a student for a year, withdrawn ones included. */
 export const getReductions = (studentId: string, schoolYearId: string) =>
   prisma.feeAdjustment.findMany({
@@ -415,10 +305,4 @@ export async function claimOriginal(profile: SessionProfile, paymentId: string) 
     );
     return printed === 0;
   });
-}
-
-function refusal(error: unknown) {
-  const code = financeError(error);
-  if (code) return { error: code };
-  throw error;
 }

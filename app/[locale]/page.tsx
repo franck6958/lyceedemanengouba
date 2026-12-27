@@ -32,7 +32,7 @@ import { SchoolEvening, SchoolLandscape } from "@/components/school-scene";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { LANGUAGE_NAMES, routing } from "@/i18n/routing";
 import { chipTone } from "@/lib/chip-tone";
 import { UserRole } from "@/lib/generated/prisma/enums";
 import { PHONE_BUTTON } from "@/lib/phone-button";
@@ -69,7 +69,6 @@ const QUESTIONS = ["account", "children", "phone", "language"] as const;
 const FACTS = [
   { key: "spaces", icon: LayoutDashboard, value: SPACES.length },
   { key: "roles", icon: Users, value: Object.keys(UserRole).length },
-  { key: "languages", icon: Languages, value: routing.locales.length },
 ] as const;
 
 /** On phones a list of cards becomes one card, split by thin lines. */
@@ -115,6 +114,39 @@ function CountUp({ value, locale }: { value: number; locale: string }) {
         style={{ "--to": value } as CSSProperties}
       />
     </>
+  );
+}
+
+/** Each language in its own words; choosing one shows the page in it. */
+function LanguageLinks({
+  locale,
+  className,
+}: {
+  locale: string;
+  className?: string;
+}) {
+  return (
+    <ul translate="no" className={cn("grid grid-cols-3 gap-2", className)}>
+      {routing.locales.map((l) => (
+        <li key={l}>
+          <Link
+            href="/"
+            locale={l}
+            lang={l}
+            hrefLang={l}
+            aria-current={l === locale || undefined}
+            className={cn(
+              "flex h-11 items-center justify-center rounded-full border px-3 text-sm font-medium transition-colors md:h-10 md:px-4",
+              l === locale
+                ? "border-brand-ink bg-brand-soft font-semibold text-brand-ink"
+                : "bg-card text-foreground hover:border-brand-ink hover:text-brand-ink"
+            )}
+          >
+            {LANGUAGE_NAMES[l]}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -361,10 +393,6 @@ export default async function HomePage({
       : []),
     ...FACTS,
   ];
-  const names = new Intl.DisplayNames(locale, { type: "language" });
-  const languages = new Intl.ListFormat(locale).format(
-    routing.locales.map((l) => names.of(l) ?? l)
-  );
 
   return (
     <div className="min-h-svh bg-background max-md:pb-20">
@@ -464,12 +492,14 @@ export default async function HomePage({
                 key={key}
                 delay={i * 0.12}
                 className={cn(
-                  "relative flex flex-col-reverse justify-end gap-1 rounded-3xl p-4 last:odd:col-span-2",
+                  "relative flex flex-col-reverse justify-end gap-1 rounded-3xl p-4",
+                  // An odd one out fills its row.
+                  i === 0 && facts.length % 2 === 1 && "col-span-2",
                   chipTone(i)
                 )}
               >
                 <dt className="text-sm font-medium text-foreground">
-                  {t(`facts.${key}`, { languages })}
+                  {t(`facts.${key}`)}
                 </dt>
                 <dd className="text-4xl font-bold tracking-tight text-foreground">
                   <CountUp value={value} locale={locale} />
@@ -480,27 +510,59 @@ export default async function HomePage({
                 </dd>
               </Reveal>
             ))}
+            <Reveal
+              delay={facts.length * 0.12}
+              className={cn(
+                "relative col-span-2 flex flex-col rounded-3xl p-4",
+                chipTone(facts.length)
+              )}
+            >
+              <dt className="order-2 mt-1 text-sm font-medium text-foreground">
+                {t("facts.languages")}
+              </dt>
+              <dd className="order-1 text-4xl font-bold tracking-tight text-foreground">
+                <CountUp value={routing.locales.length} locale={locale} />
+                <Languages aria-hidden className="absolute end-4 top-4 size-6" />
+              </dd>
+              <dd className="order-3 mt-4">
+                <LanguageLinks locale={locale} />
+              </dd>
+            </Reveal>
           </dl>
         </section>
         <section
           aria-label={t("facts.label")}
           className="border-y bg-card max-md:hidden"
         >
-          <dl className="mx-auto flex max-w-5xl justify-around gap-4 px-5 py-10 text-center sm:px-8">
+          <dl className="mx-auto flex max-w-7xl flex-wrap items-center justify-around gap-x-6 gap-y-8 px-5 py-10 text-center sm:px-8">
             {facts.map(({ key, value }, i) => (
               <Reveal
                 key={key}
                 delay={i * 0.12}
                 className="flex flex-col-reverse gap-2"
               >
-                <dt className="text-xs font-medium text-muted-foreground sm:text-sm">
-                  {t(`facts.${key}`, { languages })}
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t(`facts.${key}`)}
                 </dt>
                 <dd className="mx-auto w-fit bg-grad-brand bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
                   <CountUp value={value} locale={locale} />
                 </dd>
               </Reveal>
             ))}
+            <Reveal
+              delay={facts.length * 0.12}
+              className="grid grid-cols-[auto_auto] items-center justify-center gap-x-8 gap-y-2 max-lg:w-full max-lg:border-t max-lg:pt-8 lg:border-s lg:ps-10"
+            >
+              <dt className="col-start-1 row-start-2 self-start text-sm font-medium text-muted-foreground">
+                {t("facts.languages")}
+              </dt>
+              <dd className="col-start-1 row-start-1 mx-auto w-fit self-end bg-grad-brand bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
+                <CountUp value={routing.locales.length} locale={locale} />
+              </dd>
+              <dd className="col-start-2 row-span-2 row-start-1">
+                <LanguageLinks locale={locale} />
+              </dd>
+            </Reveal>
           </dl>
         </section>
 

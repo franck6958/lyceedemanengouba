@@ -1682,7 +1682,7 @@
       "students": "students enrolled this year",
       "spaces": "dedicated spaces",
       "roles": "access profiles",
-      "languages": "languages: {languages}"
+      "languages": "languages"
     },
     "video": {
       "title": "See the app at work",

@@ -386,7 +386,8 @@
       "teacher_absence_reminder": "Erinnerung",
       "teacher_absence_update": "Anwesenheit der Lehrkräfte",
       "teacher_excuse_received": "Begründung zu prüfen",
-      "teacher_excuse_answered": "Antwort der Verwaltung"
+      "teacher_excuse_answered": "Antwort der Verwaltung",
+      "seal_update": "Schulsiegel"
     }
   },
   "push": {
@@ -1477,14 +1478,9 @@
     },
     "stamps": {
       "title": "Unterschrift und Siegel",
-      "text": "Sie erscheinen auf jeder Ehrenurkunde. Unterschreiben und stempeln Sie ein weißes Blatt und fotografieren Sie dann beides einzeln aus der Nähe: Das Weiß des Papiers wird automatisch entfernt.",
+      "text": "Sie werden auf Ehrentafeln, Zeugnisse, Schulbescheinigungen und Schülerausweise gedruckt. Unterschreiben und stempeln Sie ein weißes Blatt und fotografieren Sie beides einzeln aus der Nähe: Das Weiß des Papiers wird automatisch entfernt. Sie können auch direkt hier unterschreiben.",
       "signature": "Unterschrift der Schulleitung",
-      "seal": "Siegel der Schule",
-      "empty": "Noch kein Bild",
-      "choose": "Bild auswählen",
-      "replace": "Ersetzen",
-      "saved": "Bild gespeichert.",
-      "invalid": "Dieses Bild ist nicht verwendbar. Versuchen Sie ein schärferes Foto auf weißem Papier."
+      "seal": "Siegel der Schule"
     }
   },
   "portal": {
@@ -3266,5 +3262,39 @@
       "student_gone": "Wiederherstellen nicht möglich: Der Schüler existiert nicht mehr oder liegt im Papierkorb. Holen Sie zuerst den Schüler zurück.",
       "slot_taken": "Wiederherstellen nicht möglich: Klasse, Lehrkraft oder Raum ist zu dieser Zeit inzwischen belegt."
     }
+  },
+  "signatures": {
+    "mySignature": "Meine Unterschrift",
+    "myStamp": "Mein persönlicher Stempel",
+    "myText": "Sie wird neben Ihrem Namen auf Zeugnissen und im Klassenbuch gedruckt. Nur Sie können sie speichern oder ändern.",
+    "haveSeal": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird auf die Dokumente gedruckt, die Sie in der Anwendung erstellen.",
+    "haveSealTeacher": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird auf die Zeugnisse und Schülerausweise der Klasse gedruckt, die Sie als Klassenlehrkraft leiten.",
+    "schoolLink": "Unterschrift der Schulleitung und Schulsiegel",
+    "signHere": "Hier unterschreiben",
+    "import": "Foto importieren",
+    "remove": "Löschen",
+    "empty": "Noch kein Bild",
+    "saved": "Gespeichert.",
+    "removed": "Gelöscht.",
+    "invalid": "Bild nicht verwendbar. Versuchen Sie ein schärferes Foto auf weißem Papier.",
+    "error": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "padTitle": "Unterschreiben Sie im Feld",
+    "padText": "Mit dem Finger auf dem Handy, mit der Maus am Computer.",
+    "padHere": "Hier unterschreiben",
+    "clear": "Leeren",
+    "save": "Speichern",
+    "entrust": "Siegel anvertrauen",
+    "entrustText": "Die angekreuzten Personen drucken das Siegel auf die Dokumente, die sie erstellen; die Schulbescheinigung trägt auch Ihre Unterschrift. Sie erhalten das Bild nie, und Sie können das Häkchen jederzeit entfernen.",
+    "sealFirst": "Importieren Sie zuerst das Schulsiegel.",
+    "holders": "{count, plural, one {# Person kann das Siegel neben der Schulleitung verwenden.} other {# Personen können das Siegel neben der Schulleitung verwenden.}}",
+    "noHolders": "Nur die Schulleitung kann das Siegel verwenden.",
+    "searchPeople": "Name, Funktion oder Klasse suchen",
+    "mainTeacher": "Klassenlehrkraft",
+    "teacherRule": "Eine Lehrkraft verwendet das Siegel nur für die Klasse, die sie als Klassenlehrkraft leitet.",
+    "grantsSaved": "Änderungen gespeichert.",
+    "grantedTitle": "Ihnen wurde das Schulsiegel anvertraut",
+    "grantedBody": "Es wird nun auf die Dokumente gedruckt, die Sie in der Anwendung erstellen. Jede Verwendung wird festgehalten.",
+    "withdrawnTitle": "Das Schulsiegel ist Ihnen nicht mehr anvertraut",
+    "withdrawnBody": "Ihre Dokumente werden nun ohne Siegel gedruckt."
   }
 }

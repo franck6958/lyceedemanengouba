@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { certificateUrl } from "@/lib/document-token";
 import { formatDate } from "@/lib/format";
+import { takeSchoolStamps } from "@/lib/signatures";
 import { CertificateDocument } from "./certificate-document";
 
 export async function GET(
@@ -41,6 +42,13 @@ export async function GET(
     timeZone: "Africa/Douala",
   }).format(now);
 
+  const stamps = await takeSchoolStamps(
+    profile,
+    enrollment.class,
+    "certificate",
+    id,
+    { matricule: student.matricule }
+  );
   const buffer = await renderToBuffer(
     createElement(CertificateDocument, {
       lang,
@@ -59,6 +67,7 @@ export async function GET(
           now
         )
       ),
+      ...stamps,
     }) as unknown as ReactElement<DocumentProps>
   );
 
@@ -66,6 +75,7 @@ export async function GET(
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="certificat-${student.matricule}.pdf"`,
+      "Cache-Control": "private, no-store",
     },
   });
 }

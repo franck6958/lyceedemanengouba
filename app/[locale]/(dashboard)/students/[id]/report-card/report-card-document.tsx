@@ -1,5 +1,6 @@
 import {
   Document,
+  Image as Picture,
   Page,
   StyleSheet,
   Text,
@@ -259,7 +260,13 @@ export type ReportCardDocumentProps = {
   bulletinFooter: string | null;
 };
 
-function ReportCardPage(props: ReportCardDocumentProps) {
+type Marks = {
+  /** By staff record. */
+  signatures: Map<string, Buffer>;
+  seal?: Buffer;
+};
+
+function ReportCardPage(props: ReportCardDocumentProps & Marks) {
   const { lang, data } = props;
   const t = LABELS[lang];
   const num = (n: number | null) =>
@@ -268,7 +275,9 @@ function ReportCardPage(props: ReportCardDocumentProps) {
 
   // Rows shrink so that even a long subject list stays on a single page.
   const rowCount = data.groups.reduce((n, g) => n + g.rows.length + 1, 0);
-  const rowHeight = Math.max(8, Math.min(16, 295 / Math.max(rowCount, 1)));
+  // Signatures need some height, when the list leaves room for it.
+  const tallest = props.signatures.size > 0 ? 21 : 16;
+  const rowHeight = Math.max(8, Math.min(tallest, 295 / Math.max(rowCount, 1)));
   const rowFont = rowHeight < 11 ? 6 : 7.5;
   const seqWidth = COLUMNS.sequences / Math.max(data.sequences.length, 1);
   const seqWeight =
@@ -283,6 +292,7 @@ function ReportCardPage(props: ReportCardDocumentProps) {
     points: number | null;
     rank: string;
     teacher: string;
+    signatures?: Buffer[];
   }) => (
     <>
       {v.scores.map((score, i) => (
@@ -305,10 +315,35 @@ function ReportCardPage(props: ReportCardDocumentProps) {
       <View style={[s.cell, { width: COLUMNS.mention }]}>
         <Text>{remarkFor(v.average)}</Text>
       </View>
-      <View style={[s.cell, s.last, { width: COLUMNS.teacher }]}>
-        <Text style={{ maxLines: 1, textOverflow: "ellipsis", fontSize: 6.5 }}>
+      <View
+        style={[
+          s.cell,
+          s.last,
+          s.row,
+          {
+            width: COLUMNS.teacher,
+            alignItems: "center",
+            justifyContent: "flex-start",
+          },
+        ]}
+      >
+        <Text
+          style={{ flex: 1, maxLines: 1, textOverflow: "ellipsis", fontSize: 6.5 }}
+        >
           {v.teacher}
         </Text>
+        {v.signatures?.map((data, i) => (
+          <Picture
+            key={i}
+            src={{ data, format: "png" }}
+            style={{
+              width: v.signatures!.length > 1 ? 30 : 56,
+              height: rowHeight - 1.5,
+              marginLeft: 2,
+              objectFit: "contain",
+            }}
+          />
+        ))}
       </View>
     </>
   );
@@ -332,6 +367,13 @@ function ReportCardPage(props: ReportCardDocumentProps) {
             points: r.average !== null ? r.average * r.coefficient : null,
             rank: r.rank !== null ? String(r.rank) : "",
             teacher: r.teachers.join(", "),
+            // Nobody has signed for a subject without a mark.
+            signatures:
+              r.average === null
+                ? []
+                : r.teacherIds
+                    .flatMap((id) => props.signatures.get(id) ?? [])
+                    .slice(0, 2),
           })}
         </View>
       ))}
@@ -675,6 +717,14 @@ function ReportCardPage(props: ReportCardDocumentProps) {
                       .join(" ")}
                   </Text>
                   <Text style={[s.center, { marginTop: 5 }]}>{t.head}</Text>
+                  {props.seal && (
+                    <View style={{ height: 40, alignItems: "center" }}>
+                      <Picture
+                        src={{ data: props.seal, format: "png" }}
+                        style={{ width: 90, height: 40, objectFit: "contain" }}
+                      />
+                    </View>
+                  )}
                 </View>
                 <PdfQr url={props.checkUrl} caption={t.scan} size={58} />
               </View>
@@ -703,14 +753,15 @@ function ReportCardPage(props: ReportCardDocumentProps) {
 export function ReportCardDocument({
   title,
   cards,
+  ...marks
 }: {
   title: string;
   cards: ReportCardDocumentProps[];
-}) {
+} & Marks) {
   return (
     <Document title={title}>
       {cards.map((card) => (
-        <ReportCardPage key={card.matricule} {...card} />
+        <ReportCardPage key={card.matricule} {...card} {...marks} />
       ))}
     </Document>
   );

@@ -15,6 +15,9 @@ import { getPublicHolidays } from "@/lib/public-holidays";
 import { EstablishmentForm } from "./establishment-form";
 import { HolidaysManager } from "./holidays-manager";
 import { SchoolYears } from "./school-years";
+import { canReceiveSeal } from "@/lib/seal-rules";
+import { pngUrl } from "@/lib/signatures";
+import { nameSelect, userDisplayName } from "@/lib/user-name";
 import { getStamps } from "@/lib/school-stamps";
 import { SectionsManager } from "./sections-manager";
 import { StampsManager } from "./stamps-manager";
@@ -23,6 +26,8 @@ export default async function EstablishmentSettingsPage() {
   const profile = await requireRole(...ADMIN_ROLES);
   const t = await getTranslations("settings.establishment");
   const tStamps = await getTranslations("settings.stamps");
+  const tRoles = await getTranslations("roles");
+  const tSign = await getTranslations("signatures");
   const locale = await getLocale();
   // Holidays are recorded in both languages whatever the reader's own.
   const [tFr, tEn] = await Promise.all([
@@ -30,7 +35,7 @@ export default async function EstablishmentSettingsPage() {
     getTranslations({ locale: "en", namespace: "holidays.public" }),
   ]);
 
-  const [establishment, schoolYears, sections, stamps] = await Promise.all([
+  const [establishment, schoolYears, sections, stamps, accounts] = await Promise.all([
     prisma.establishment.findUnique({
       where: { id: profile.establishmentId },
     }),
@@ -43,9 +48,51 @@ export default async function EstablishmentSettingsPage() {
       orderBy: { code: "asc" },
     }),
     getStamps(profile.establishmentId),
+    prisma.user.findMany({
+      where: { establishmentId: profile.establishmentId },
+      select: {
+        id: true,
+        role: true,
+        sealGrant: { select: { userId: true } },
+        ...nameSelect,
+        staff: {
+          select: {
+            firstName: true,
+            lastName: true,
+            position: true,
+            mainClasses: {
+              where: { schoolYear: { isCurrent: true } },
+              select: { name: true },
+              orderBy: { name: "asc" },
+            },
+          },
+        },
+      },
+    }),
   ]);
-  const dataUrl = (png?: Buffer) =>
-    png ? `data:image/png;base64,${png.toString("base64")}` : null;
+  const people = accounts
+    .filter((u) => canReceiveSeal(u.role))
+    .map((u) => {
+      const classes = u.staff?.mainClasses.map((c) => c.name) ?? [];
+      return {
+        id: u.id,
+        name: userDisplayName(u),
+        duty:
+          u.role !== "enseignant"
+            ? u.staff?.position.trim() || tRoles(u.role)
+            : classes.length > 0
+              ? tSign("mainTeacher")
+              : tRoles("enseignant"),
+        classes: u.role === "enseignant" ? classes : [],
+        granted: u.sealGrant !== null,
+      };
+    })
+    // Main teachers first among teachers: they are the ones who need it.
+    .sort(
+      (a, b) =>
+        Number(b.classes.length > 0) - Number(a.classes.length > 0) ||
+        a.name.localeCompare(b.name, locale)
+    );
 
   // Holidays of past years are of no use here any more.
   const currentYear = schoolYears.find((y) => y.isCurrent);
@@ -108,9 +155,10 @@ export default async function EstablishmentSettingsPage() {
         <CardContent>
           <StampsManager
             images={{
-              signature: dataUrl(stamps.signature),
-              seal: dataUrl(stamps.seal),
+              signature: pngUrl(stamps.signature),
+              seal: pngUrl(stamps.seal),
             }}
+            people={people}
           />
         </CardContent>
       </Card>

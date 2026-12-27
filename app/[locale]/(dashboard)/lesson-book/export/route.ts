@@ -9,6 +9,7 @@ import { getActor } from "@/lib/lesson-book/actor";
 import { filtersOf } from "@/lib/lesson-book/page";
 import { getProgress, getRegister, getSettings } from "@/lib/lesson-book/queries";
 import { canExport, hoursOf, LESSON_BOOK_ROLES } from "@/lib/lesson-book/rules";
+import { getStaffMarks, getUserMarks } from "@/lib/signatures";
 import { RegisterDocument } from "./register-document";
 
 /** The register of a class on paper: signed sessions only. */
@@ -40,6 +41,10 @@ export async function GET(
   if (!register) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
+  const [teachers, reviewers] = await Promise.all([
+    getStaffMarks(register.notes.flatMap((n) => n.staffId ?? [])),
+    getUserMarks(register.notes.flatMap((n) => n.visa?.byId ?? [])),
+  ]);
   const t = createTranslator({ locale, messages, namespace: "lessonBook" });
   const format = createFormatter({
     locale: locale === "en" ? "en-GB" : "fr-FR",
@@ -107,8 +112,14 @@ export async function GET(
             ? `${n.enrolledCount - n.absentCount}/${n.enrolledCount}`
             : "—",
         signed: n.signedAt ? at(n.signedAt) : "",
+        marks: (n.signedAt && n.staffId && teachers.get(n.staffId)) || {},
         visaed: n.visa
-          ? { by: n.visa.by, at: at(n.visa.at), remark: n.visa.remark }
+          ? {
+              by: n.visa.by,
+              at: at(n.visa.at),
+              remark: n.visa.remark,
+              marks: (n.visa.byId && reviewers.get(n.visa.byId)) || {},
+            }
           : null,
       })),
       rates: lines.map((l) => ({

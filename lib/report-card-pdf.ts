@@ -5,6 +5,7 @@ import {
   ReportCardDocument,
   type ReportCardDocumentProps,
 } from "@/app/[locale]/(dashboard)/students/[id]/report-card/report-card-document";
+import { getStaffMarks } from "@/lib/signatures";
 import { reportCardUrl } from "@/lib/document-token";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -32,12 +33,13 @@ const printDate = (date: Date) =>
 /**
  * Report cards of one or more students of the SAME class, one page each, in
  * the given order. Access must be checked by the caller. Null when the term
- * does not belong to the class.
+ * does not belong to the class. `seal` is for those who may use it only.
  */
 export async function renderReportCards(
   enrollments: ReportCardEnrollment[],
   termId: string,
-  title: string
+  title: string,
+  seal?: Buffer
 ): Promise<Uint8Array<ArrayBuffer> | null> {
   if (enrollments.length === 0) return null;
   const { class: cls, schoolYear } = enrollments[0];
@@ -73,6 +75,16 @@ export async function renderReportCards(
   if (!data) return null;
 
   const { mainTeacher, establishment } = cls;
+  const marks = await getStaffMarks(
+    [...data.values()].flatMap((d) =>
+      d.groups.flatMap((g) => g.rows.flatMap((r) => r.teacherIds))
+    )
+  );
+  const signatures = new Map(
+    [...marks].flatMap(([id, { signature }]) =>
+      signature ? [[id, signature] as const] : []
+    )
+  );
   const issuedAt = printDate(new Date());
 
   const cards = enrollments.map(({ id, student, status }): ReportCardDocumentProps => {
@@ -125,6 +137,8 @@ export async function renderReportCards(
     createElement(ReportCardDocument, {
       title,
       cards,
+      signatures,
+      seal,
     }) as unknown as ReactElement<DocumentProps>
   );
   return new Uint8Array(buffer);

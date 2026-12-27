@@ -518,8 +518,6 @@ export default async function HomePage({
               src="/video/lymankong.mp4"
               poster="/video/lymankong.jpg"
               label={t("video.label")}
-              play={t("video.play")}
-              pause={t("video.pause")}
             />
             <p className="mt-3 text-center text-xs text-muted-foreground">
               {t("video.note")}

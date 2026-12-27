@@ -13,6 +13,8 @@ export type ReportCardRow = {
   coefficient: number;
   rank: number | null;
   teachers: string[];
+  /** Their staff records, in the same order. */
+  teacherIds: string[];
 };
 
 export type ReportCardGroup = {
@@ -189,6 +191,9 @@ export async function computeReportCards(
         teachers: assignments
           .filter((a) => a.subjectId === cs.subjectId)
           .map((a) => `${a.staff.lastName} ${a.staff.firstName}`),
+        teacherIds: assignments
+          .filter((a) => a.subjectId === cs.subjectId)
+          .map((a) => a.staffId),
       };
     });
 

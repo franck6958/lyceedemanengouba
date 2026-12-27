@@ -6,6 +6,7 @@ import { getSessionProfile } from "@/lib/auth/session";
 import { safeFilename } from "@/lib/exports";
 import { prisma } from "@/lib/prisma";
 import { canDownloadCards, getClassCards } from "@/lib/school-cards";
+import { takeSchoolStamps } from "@/lib/signatures";
 import { TEST_PHOTO_DATA } from "@/lib/test-photos";
 import { SchoolCardsDocument } from "./school-cards-document";
 
@@ -52,8 +53,12 @@ export async function GET(
     ).map((photo) => [photo.studentId, Buffer.from(photo.data)])
   );
 
+  const { seal } = await takeSchoolStamps(profile, klass, "school_cards", classId, {
+    class: klass.name,
+  });
   const pdf = await renderToBuffer(
     createElement(SchoolCardsDocument, {
+      seal,
       title: `Cartes scolaires - ${klass.name}`,
       cards: cards.map((card) => ({
         ...card,

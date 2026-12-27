@@ -1,5 +1,7 @@
 export const STAMP_MAX_BYTES = 700_000;
 const MAX_SIDE = 700;
+/** A personal signature is printed small, and many times on a page. */
+export const SIGNATURE_MAX_SIDE = 360;
 
 export const isPng = (bytes: Uint8Array) =>
   [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every(
@@ -11,7 +13,10 @@ export const isPng = (bytes: Uint8Array) =>
  * cropped PNG whose paper is transparent. A picture that already has a
  * transparent background is only cropped. Null when nothing is left of it.
  */
-export async function inkToPng(file: File): Promise<Blob | null> {
+export async function inkToPng(
+  file: Blob,
+  maxSide = MAX_SIDE
+): Promise<Blob | null> {
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -19,7 +24,7 @@ export async function inkToPng(file: File): Promise<Blob | null> {
     await image.decode();
     const scale = Math.min(
       1,
-      MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight)
+      maxSide / Math.max(image.naturalWidth, image.naturalHeight)
     );
     const width = Math.max(1, Math.round(image.naturalWidth * scale));
     const height = Math.max(1, Math.round(image.naturalHeight * scale));

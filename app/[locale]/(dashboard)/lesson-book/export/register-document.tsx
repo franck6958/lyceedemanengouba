@@ -2,12 +2,14 @@ import path from "node:path";
 import {
   Document,
   Font,
+  Image as Picture,
   Page,
   StyleSheet,
   Text,
   View,
 } from "@react-pdf/renderer";
 import { SCHOOL } from "@/lib/school";
+import type { Marks } from "@/lib/signatures";
 import { SchoolEmblem } from "../../students/[id]/report-card/school-emblem";
 
 const font = (file: string) => path.join(process.cwd(), "assets", "fonts", file);
@@ -60,7 +62,13 @@ type Props = {
     homework: string;
     present: string;
     signed: string;
-    visaed: { by: string; at: string; remark: string | null } | null;
+    marks: Marks;
+    visaed: {
+      by: string;
+      at: string;
+      remark: string | null;
+      marks: Marks;
+    } | null;
   }[];
   rates: { subject: string; text: string }[];
 };
@@ -112,6 +120,22 @@ const s = StyleSheet.create({
   },
 });
 const WIDTHS = ["9%", "20%", "29%", "14%", "6%", "10%", "12%"];
+
+/** A signature and a stamp, under the name they belong to. */
+const Signed = ({ marks }: { marks: Marks }) => (
+  <View style={{ flexDirection: "row", gap: 2 }}>
+    {[marks.signature, marks.seal].map(
+      (data, i) =>
+        data && (
+          <Picture
+            key={i}
+            src={{ data, format: "png" }}
+            style={{ width: i ? 28 : 44, height: 26, objectFit: "contain" }}
+          />
+        )
+    )}
+  </View>
+);
 
 export function RegisterDocument(p: Props) {
   const l = p.labels;
@@ -216,11 +240,13 @@ export function RegisterDocument(p: Props) {
               <View key="s">
                 <Text style={s.bold}>{r.teacher}</Text>
                 <Text>{r.signed}</Text>
+                <Signed marks={r.marks} />
               </View>,
               r.visaed && (
                 <View key="v">
                   <Text style={s.bold}>{r.visaed.by}</Text>
                   <Text>{r.visaed.at}</Text>
+                  <Signed marks={r.visaed.marks} />
                   {r.visaed.remark && <Text>{r.visaed.remark}</Text>}
                 </View>
               ),

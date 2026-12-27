@@ -1,10 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import {
-  COUNCIL_ROLES,
-  REGISTRAR_ROLES,
-  type SessionProfile,
-} from "@/lib/auth/session";
+import { COUNCIL_ROLES, type SessionProfile } from "@/lib/auth/session";
 
 /** Audit entry that records a class's report cards being sent to parents. */
 export const REPORT_CARDS_SENT = "class_report_cards";
@@ -15,7 +11,7 @@ export function canPrintClassReportCards(
   profile: SessionProfile,
   klass: { mainTeacherId: string | null }
 ): boolean {
-  if ([...COUNCIL_ROLES, ...REGISTRAR_ROLES].includes(profile.role)) return true;
+  if (COUNCIL_ROLES.includes(profile.role)) return true;
   return (
     profile.role === "enseignant" &&
     profile.staffId !== null &&

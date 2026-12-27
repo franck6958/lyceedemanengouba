@@ -14,7 +14,6 @@ export async function setPosterConsent(studentId: string, consent: boolean) {
     "super_admin",
     "direction",
     "censeur",
-    "secretariat",
     "enseignant"
   );
   const allowed =

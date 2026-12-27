@@ -9,7 +9,6 @@ const roleSchema = z.enum([
   "super_admin",
   "direction",
   "censeur",
-  "secretariat",
   "enseignant",
   "intendant",
   "eleve",

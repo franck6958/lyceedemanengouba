@@ -11,6 +11,7 @@ enum UserRole {
   super_admin
   direction
   censeur
+  /// Retired: closed accounts only (lib/roles.ts).
   secretariat
   enseignant
   eleve

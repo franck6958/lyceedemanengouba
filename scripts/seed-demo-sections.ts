@@ -290,7 +290,6 @@ async function main() {
       const wanted: { name: string; role: UserRole; staffId?: string; studentId?: string; guardianId?: string }[] = [
         { name: "direction", role: "direction", staffId: principal?.id },
         { name: "censeur", role: "censeur", staffId: censor?.id },
-        { name: "secretariat", role: "secretariat", staffId: secretary?.id },
         { name: "enseignant", role: "enseignant", staffId: teacherLink?.staffId },
         { name: "eleve", role: "eleve", studentId: pupil?.id },
         { name: "parent", role: "parent", guardianId: family?.id },
@@ -570,7 +569,7 @@ async function main() {
         const threads: { subject: string; days: number; extra?: string[]; unread?: boolean; messages: [string, string][] }[] = [
           { subject: "Absence de mon enfant lundi", days: 12, messages: [
             ["parent", "Bonjour, mon enfant était souffrant lundi. Je vous transmets le certificat médical."],
-            ["secretariat", "Bonjour, merci. L'absence sera justifiée dès réception du certificat."],
+            ["censeur", "Bonjour, merci. L'absence sera justifiée dès réception du certificat."],
             ["parent", "Merci beaucoup, je le dépose demain matin."]] },
           { subject: "Rendez-vous avec le professeur de mathématiques", days: 6, unread: true, messages: [
             ["parent", "Bonjour, serait-il possible de vous rencontrer au sujet des notes de ce trimestre ?"],
@@ -582,9 +581,6 @@ async function main() {
             ["direction", "Merci de vérifier que toutes les notes du premier trimestre sont saisies."],
             ["enseignant", "Les notes de mathématiques de mes classes sont complètes."],
             ["censeur", "Il reste quelques élèves absents aux évaluations. Je fais le point avec les enseignants."]] },
-          { subject: "Relance des frais de scolarité", days: 4, extra: admins, unread: true, messages: [
-            ["secretariat", "La liste des élèves en retard de paiement est à jour dans la rubrique Frais."],
-            ["direction", "Bien reçu. Préparez les relances pour la rentrée de janvier."]] },
         ];
         let count = 0;
         for (const th of threads) {

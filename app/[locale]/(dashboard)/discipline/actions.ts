@@ -182,7 +182,6 @@ export async function saveAbsences(values: AbsencesBatchValues) {
     "super_admin",
     "direction",
     "censeur",
-    "secretariat",
     "enseignant"
   );
   const parsed = absencesBatchSchema.safeParse(values);

@@ -9,7 +9,6 @@ import {
   requireRole,
   ADMIN_ROLES,
   COUNCIL_ROLES,
-  REGISTRAR_ROLES,
 } from "@/lib/auth/session";
 import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
 import { getReductions, getStudentPayments } from "@/lib/finance/payments";
@@ -73,11 +72,10 @@ export default async function StudentDetailPage({
     "super_admin",
     "direction",
     "censeur",
-    "secretariat",
     "enseignant"
   );
   const { establishmentId } = profile;
-  const canManage = REGISTRAR_ROLES.includes(profile.role);
+  const canManage = ADMIN_ROLES.includes(profile.role);
   const canSeeFees = ADMIN_ROLES.includes(profile.role);
   const canManageCouncil = COUNCIL_ROLES.includes(profile.role);
 

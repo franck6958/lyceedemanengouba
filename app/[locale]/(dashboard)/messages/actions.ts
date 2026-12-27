@@ -21,7 +21,6 @@ const ALL_ROLES: UserRole[] = [
   "super_admin",
   "direction",
   "censeur",
-  "secretariat",
   "enseignant",
   "eleve",
   "parent",

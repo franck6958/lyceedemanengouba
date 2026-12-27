@@ -2,7 +2,7 @@ import { createElement, type ReactElement } from "react";
 import { NextResponse, type NextRequest } from "next/server";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { prisma } from "@/lib/prisma";
-import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { certificateUrl } from "@/lib/document-token";
 import { formatDate } from "@/lib/format";
 import { takeSchoolStamps } from "@/lib/signatures";
@@ -13,7 +13,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const profile = await requireRole(...REGISTRAR_ROLES);
+  const profile = await requireRole(...ADMIN_ROLES);
 
   const student = await prisma.student.findFirst({
     where: { id, establishmentId: profile.establishmentId },

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { UserRole } from "@/lib/generated/prisma/client";
+import { RETIRED_ROLES } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 /** Every pair reaches a 4.5:1 contrast. Orange is kept for "not linked". */
@@ -52,13 +53,15 @@ const ROLE_LOOKS: Record<UserRole, { icon: LucideIcon; tone: string }> = {
   },
 };
 
-export const ROLES = Object.keys(ROLE_LOOKS) as UserRole[];
+export const ROLES = (Object.keys(ROLE_LOOKS) as UserRole[]).filter(
+  (role) => !RETIRED_ROLES.includes(role)
+);
 
 /** Only a super administrator gives or changes that role. An account is an
  *  inspector's from the start: nobody becomes one. */
 export const manageableRoles = (canManageSuperAdmins: boolean) =>
   ROLES.filter(
-    (role): role is Exclude<UserRole, "inspecteur"> =>
+    (role): role is Exclude<UserRole, "inspecteur" | "secretariat"> =>
       role !== "inspecteur" && (canManageSuperAdmins || role !== "super_admin")
   );
 

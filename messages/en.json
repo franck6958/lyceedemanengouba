@@ -232,7 +232,7 @@
       "generic": "Could not update the password. Please try again."
     },
     "parentTitle": "Your details as a parent",
-    "parentSubtitle": "To correct your name or phone number, contact the registrar's office.",
+    "parentSubtitle": "To correct your name or phone number, contact the principal's office.",
     "name": "Full name",
     "phone": "Phone",
     "children": "Your children"
@@ -964,7 +964,6 @@
       "justifiedNote": "Since the start of the year",
       "noAbsences": "No absences",
       "classes": "Classes",
-      "seeClasses": "See the classes",
       "toDoTitle": "To do",
       "toDoEmpty": "Nothing waiting. Everything is up to date.",
       "toDo": {
@@ -1403,6 +1402,7 @@
         "student_linked": "This student already has an account.",
         "guardian_linked": "This guardian already has an account.",
         "weak_password": "Password too weak: at least 8 characters with letters and digits.",
+        "retired_role": "The registrar role no longer exists. Give this account another role first.",
         "self_role": "You cannot change your own role.",
         "self_disable": "You cannot disable your own account.",
         "self_delete": "You cannot delete your own account.",
@@ -1503,7 +1503,7 @@
     "student": "Student",
     "class": "Class",
     "matricule": "Student ID",
-    "noChildren": "No student is linked to your account yet. Please contact the school's registrar office.",
+    "noChildren": "No student is linked to your account yet. Please contact the principal's office.",
     "noEnrollment": "No active enrolment for this school year.",
     "noYear": "No active school year.",
     "results": {
@@ -1603,7 +1603,7 @@
       "absenceHours": "{hours, number} h on report cards",
       "title": "My children",
       "subtitle": "{count, plural, =0 {No child linked} one {# child linked to your account} other {# children linked to your account}}",
-      "none": "No child is linked to your account yet. Please contact the school's registrar office.",
+      "none": "No child is linked to your account yet. Please contact the principal's office.",
       "notEnrolled": "Not enrolled yet this year",
       "class": "Class",
       "section": "Section",
@@ -1913,7 +1913,7 @@
     },
     "completeCard": "Complete",
     "download": "Download PDF",
-    "checkText": "Complete them in the student's record; the photo is added by the registrar or the principal. Printed now, they will show a dash or an empty photo frame.",
+    "checkText": "Complete them in the student's record; the photo is added by the principal's office. Printed now, they will show a dash or an empty photo frame.",
     "downloadAll": "{count, plural, one {Download the card anyway} other {Download all # cards anyway}}",
     "downloadComplete": "{count, plural, one {Only the complete card} other {Only the # complete ones}}",
     "testPhotos": "Test site: students without a photo are shown with a sample one, on the card and in the PDF."

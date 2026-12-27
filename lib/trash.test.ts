@@ -141,7 +141,6 @@ before(async () => {
   ).id;
   await person("super_admin", "admin");
   await person("direction", "principal");
-  await person("secretariat", "registrar");
   await person("censeur", "censor");
   await person("enseignant", "teacher");
 });
@@ -190,15 +189,15 @@ test("a student comes back with grades, photo, family and account", async () => 
   });
 
   const before = await snapshot();
-  assert.equal(await trashStudent(people.registrar, id), true);
+  assert.equal(await trashStudent(people.principal, id), true);
   assert.equal(await prisma.student.count({ where: { id } }), 0);
-  assert.equal(await trashStudent(people.registrar, id), false);
+  assert.equal(await trashStudent(people.principal, id), false);
 
-  const [listed] = await listTrash(people.registrar);
+  const [listed] = await listTrash(people.principal);
   assert.equal(listed.daysLeft, null, "grades keep it for good");
   assert.match(listed.detail!, /^M-.* · 3e A$/);
 
-  assert.ok("item" in (await restoreItem(people.registrar, listed.id)));
+  assert.ok("item" in (await restoreItem(people.principal, listed.id)));
   assert.deepEqual(await snapshot(), before);
   assert.equal(await prisma.trashItem.count(), 0);
   assert.equal(await prisma.trashRow.count(), 0);
@@ -387,18 +386,17 @@ test("each role sees and does only what it may", async () => {
   assert.equal((await titles("principal")).length, 4);
   assert.deepEqual(await titles("teacher"), ["teacher"]);
   assert.deepEqual(await titles("censor"), ["censor"]);
-  assert.deepEqual(await titles("registrar"), ["TEST Seen"]);
   assert.equal(
-    (await listTrash(people.registrar)).find((i) => i.kind === "student")?.daysLeft,
+    (await listTrash(people.principal)).find((i) => i.kind === "student")?.daysLeft,
     30
   );
 
   assert.deepEqual(await restoreItem(people.teacher, byCensor), { error: "gone" });
-  assert.deepEqual(await restoreItem(people.registrar, bossItem), { error: "gone" });
+  assert.deepEqual(await restoreItem(people.censor, bossItem), { error: "gone" });
   assert.deepEqual(await restoreItem(people.principal, bossItem), { error: "forbidden" });
   assert.deepEqual(await eraseItem(people.principal, bossItem), { error: "forbidden" });
   assert.deepEqual(await eraseItem(people.teacher, byTeacher), { error: "forbidden" });
-  assert.deepEqual(await eraseItem(people.registrar, await inTrash(student)), {
+  assert.deepEqual(await eraseItem(people.censor, await inTrash(student)), {
     error: "forbidden",
   });
 
@@ -484,7 +482,7 @@ test("a draft of the lesson book comes back whole, unless its place is taken", a
   assert.equal(listed.detail, "07/12/2026 · 08:00–10:00");
   assert.equal(listed.daysLeft, 30);
   assert.deepEqual(await listTrash(people.teacher), []);
-  assert.deepEqual(await listTrash(people.registrar), []);
+  assert.deepEqual(await listTrash(people.censor), []);
   assert.equal((await listTrash(people.principal)).length, 1);
   assert.deepEqual(await restoreItem(people.teacher, listed.id), { error: "gone" });
   assert.ok("item" in (await restoreItem(author, listed.id)));
@@ -534,7 +532,7 @@ test("a lesson applies again from today, without counting its past twice", async
   const lesson = await prisma.lesson.create({
     data: { ...slot, staffId: staff.id, room: "B1", validFrom: null },
   });
-  assert.equal(await trashLesson(people.registrar, lesson.id), true);
+  assert.equal(await trashLesson(people.principal, lesson.id), true);
   const today = new Date(schoolToday());
   const yesterday = new Date(today.getTime() - DAY);
   const past = await prisma.pastLesson.findMany({ where: { classId: klass } });
@@ -542,7 +540,7 @@ test("a lesson applies again from today, without counting its past twice", async
     past.map((l) => [l.validFrom, l.validTo, l.staffId]),
     [[null, yesterday, staff.id]]
   );
-  const [listed] = await listTrash(people.registrar);
+  const [listed] = await listTrash(people.principal);
   assert.equal(listed.title, "Maths · 3e A");
   assert.equal(listed.detail, "mardi · 08:00–10:00");
   assert.deepEqual(await listTrash(people.censor), []);
@@ -551,9 +549,9 @@ test("a lesson applies again from today, without counting its past twice", async
   const other = await prisma.lesson.create({
     data: { ...slot, startTime: "09:00", endTime: "11:00" },
   });
-  assert.deepEqual(await restoreItem(people.registrar, listed.id), { error: "slot_taken" });
+  assert.deepEqual(await restoreItem(people.principal, listed.id), { error: "slot_taken" });
   await prisma.lesson.delete({ where: { id: other.id } });
-  assert.ok("item" in (await restoreItem(people.registrar, listed.id)));
+  assert.ok("item" in (await restoreItem(people.principal, listed.id)));
   assert.deepEqual(await prisma.lesson.findUnique({ where: { id: lesson.id } }), {
     ...lesson,
     validFrom: today,
@@ -561,7 +559,7 @@ test("a lesson applies again from today, without counting its past twice", async
   assert.equal(await prisma.pastLesson.count({ where: { classId: klass } }), 1);
 
   // Deleted again the same day: it was not given in between.
-  await trashLesson(people.registrar, lesson.id);
+  await trashLesson(people.principal, lesson.id);
   assert.equal(await prisma.pastLesson.count({ where: { classId: klass } }), 1);
   await prisma.trashItem.deleteMany();
 });
@@ -593,11 +591,10 @@ test("a calendar date and a holiday come back, for those who manage them", async
   const exam = "Examen blanc · 01/02/2027 – 03/02/2027 · 3e A";
   assert.deepEqual(await seen("principal"), ["Fête · 11/02/2027", exam]);
   assert.deepEqual(await seen("censor"), [exam]);
-  assert.deepEqual(await seen("registrar"), [exam]);
   assert.deepEqual(await seen("teacher"), []);
   const party = await inTrash(holiday.id);
-  assert.deepEqual(await restoreItem(people.registrar, party), { error: "gone" });
-  assert.ok("item" in (await restoreItem(people.registrar, await inTrash(event.id))));
+  assert.deepEqual(await restoreItem(people.censor, party), { error: "gone" });
+  assert.ok("item" in (await restoreItem(people.censor, await inTrash(event.id))));
   assert.ok("item" in (await restoreItem(people.principal, party)));
   assert.deepEqual(await snapshot(), before);
 });
@@ -622,12 +619,11 @@ test("an instalment comes back once its student is there", async () => {
   assert.match(listed.detail!, /^25\s000 FCFA · 15\/01\/2027$/);
   // Amounts are not for them.
   assert.deepEqual(await listTrash(people.censor), []);
-  assert.deepEqual(await listTrash(people.registrar), []);
-  assert.deepEqual(await restoreItem(people.registrar, item), { error: "gone" });
+  assert.deepEqual(await restoreItem(people.censor, item), { error: "gone" });
 
-  await trashStudent(people.registrar, id);
+  await trashStudent(people.principal, id);
   assert.deepEqual(await restoreItem(people.principal, item), { error: "student_gone" });
-  await restoreItem(people.registrar, await inTrash(id));
+  await restoreItem(people.principal, await inTrash(id));
   assert.ok("item" in (await restoreItem(people.principal, item)));
   assert.deepEqual(await snapshot(), before);
 });

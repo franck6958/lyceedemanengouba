@@ -83,7 +83,7 @@
       "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern.",
       "submit": "Meinen Antrag senden",
       "approvalNote": "Ihr Konto wird erst geöffnet, wenn die Schule zugestimmt hat.",
-      "pupilNote": "Schüler? Fragen Sie im Sekretariat nach Ihren Zugangsdaten.",
+      "pupilNote": "Schüler? Fragen Sie die Schulleitung nach Ihren Zugangsdaten.",
       "sentTitle": "Antrag gesendet!",
       "sentText": "Die Schule prüft Ihre Angaben. Sobald sie zugestimmt hat, melden Sie sich mit dieser Adresse und dem eben gewählten Passwort an.",
       "backToSignIn": "Zurück zur Anmeldung",
@@ -232,7 +232,7 @@
       "generic": "Das Passwort konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
     },
     "parentTitle": "Ihre Angaben als Elternteil",
-    "parentSubtitle": "Um Ihren Namen oder Ihre Telefonnummer zu ändern, wenden Sie sich an das Sekretariat.",
+    "parentSubtitle": "Um Ihren Namen oder Ihre Telefonnummer zu ändern, wenden Sie sich an die Schulleitung.",
     "name": "Vollständiger Name",
     "phone": "Telefon",
     "children": "Ihre Kinder"
@@ -964,7 +964,6 @@
       "justifiedNote": "Seit Beginn des Schuljahres",
       "noAbsences": "Keine Abwesenheiten",
       "classes": "Klassen",
-      "seeClasses": "Klassen ansehen",
       "toDoTitle": "Zu erledigen",
       "toDoEmpty": "Nichts offen. Alles ist auf dem neuesten Stand.",
       "toDo": {
@@ -1072,7 +1071,7 @@
     "home": {
       "myWeek": "Meine Woche",
       "myTitle": "Wie stehe ich da?",
-      "noStudent": "Ihr Konto ist noch mit keiner Schülerakte verknüpft. Bitte wenden Sie sich an das Sekretariat.",
+      "noStudent": "Ihr Konto ist noch mit keiner Schülerakte verknüpft. Bitte wenden Sie sich an die Schulleitung.",
       "lessonsTitle": "Mein Unterricht",
       "lessonsToday": "Mein Unterricht heute",
       "lessonsTomorrow": "Mein Unterricht morgen",
@@ -1086,7 +1085,7 @@
       "write": "An die Schule schreiben",
       "childrenTitle": "Wie geht es meinen Kindern?",
       "childrenLink": "Ihre vollständigen Akten ansehen",
-      "noChildren": "Noch ist kein Kind mit Ihrem Konto verknüpft. Bitte wenden Sie sich an das Sekretariat.",
+      "noChildren": "Noch ist kein Kind mit Ihrem Konto verknüpft. Bitte wenden Sie sich an die Schulleitung.",
       "notEnrolled": "Dieses Jahr noch nicht eingeschrieben",
       "results": "Durchschnitt",
       "attendance": "Abwesenheiten",
@@ -1403,6 +1402,7 @@
         "student_linked": "Dieser Schüler hat bereits ein Konto.",
         "guardian_linked": "Diese erziehungsberechtigte Person hat bereits ein Konto.",
         "weak_password": "Passwort zu schwach: mindestens 8 Zeichen mit Buchstaben und Ziffern.",
+        "retired_role": "Die Rolle Sekretariat gibt es nicht mehr. Geben Sie diesem Konto zuerst eine andere Rolle.",
         "self_role": "Sie können Ihre eigene Rolle nicht ändern.",
         "self_disable": "Sie können Ihr eigenes Konto nicht deaktivieren.",
         "self_delete": "Sie können Ihr eigenes Konto nicht löschen.",
@@ -1503,7 +1503,7 @@
     "student": "Schüler",
     "class": "Klasse",
     "matricule": "Schülernummer",
-    "noChildren": "Noch ist kein Schüler mit Ihrem Konto verknüpft. Bitte wenden Sie sich an das Sekretariat der Schule.",
+    "noChildren": "Noch ist kein Schüler mit Ihrem Konto verknüpft. Bitte wenden Sie sich an die Schulleitung.",
     "noEnrollment": "Keine aktive Einschreibung in diesem Schuljahr.",
     "noYear": "Kein aktives Schuljahr.",
     "results": {
@@ -1603,7 +1603,7 @@
       "absenceHours": "{hours, number} Std. auf den Zeugnissen",
       "title": "Meine Kinder",
       "subtitle": "{count, plural, =0 {Kein Kind verknüpft} one {# Kind mit Ihrem Konto verknüpft} other {# Kinder mit Ihrem Konto verknüpft}}",
-      "none": "Noch ist kein Kind mit Ihrem Konto verknüpft. Bitte wenden Sie sich an das Sekretariat der Schule.",
+      "none": "Noch ist kein Kind mit Ihrem Konto verknüpft. Bitte wenden Sie sich an die Schulleitung.",
       "notEnrolled": "Dieses Jahr noch nicht eingeschrieben",
       "class": "Klasse",
       "section": "Sektion",
@@ -1790,7 +1790,7 @@
       "title": "Antworten auf Ihre Fragen",
       "account": {
         "q": "Wie bekomme ich ein Konto?",
-        "a": "Wählen Sie auf der Anmeldeseite „Konto erstellen“ und dann Elternteil, Lehrkraft oder Verwaltung. Ihr Zugang wird geöffnet, sobald die Schule den Antrag annimmt. Schüler erhalten ihre Zugangsdaten im Sekretariat."
+        "a": "Wählen Sie auf der Anmeldeseite „Konto erstellen“ und dann Elternteil, Lehrkraft oder Verwaltung. Ihr Zugang wird geöffnet, sobald die Schule den Antrag annimmt. Schüler erhalten ihre Zugangsdaten von der Schulleitung."
       },
       "children": {
         "q": "Ich habe mehrere Kinder an der Schule. Brauche ich mehrere Konten?",
@@ -1913,7 +1913,7 @@
     },
     "completeCard": "Vollständig",
     "download": "PDF herunterladen",
-    "checkText": "Ergänzen Sie sie in der Schülerakte; das Foto fügt das Sekretariat oder die Schulleitung hinzu. Jetzt gedruckt zeigen sie einen Strich oder einen leeren Fotorahmen.",
+    "checkText": "Ergänzen Sie sie in der Schülerakte; das Foto fügt die Schulleitung hinzu. Jetzt gedruckt zeigen sie einen Strich oder einen leeren Fotorahmen.",
     "downloadAll": "{count, plural, one {Ausweis trotzdem herunterladen} other {Alle # Ausweise trotzdem herunterladen}}",
     "downloadComplete": "{count, plural, one {Nur den vollständigen Ausweis} other {Nur die # vollständigen}}",
     "testPhotos": "Testseite: Schüler ohne Foto werden mit einem Beispielfoto gezeigt, auf dem Ausweis und im PDF."
@@ -2487,8 +2487,8 @@
     "chooseClassTitle": "Klasse oder Lehrkraft wählen",
     "chooseClass": "Die Woche wird für jeweils eine Klasse oder eine Lehrkraft angezeigt.",
     "noRecordTitle": "Konto ohne Lehrkraftakte",
-    "noRecord": "Das Sekretariat muss Ihr Konto mit Ihrer Personalakte verknüpfen.",
-    "noAssignment": "Ihnen ist kein Fach zugewiesen. Wenden Sie sich an das Sekretariat.",
+    "noRecord": "Die Schulleitung muss Ihr Konto mit Ihrer Personalakte verknüpfen.",
+    "noAssignment": "Ihnen ist kein Fach zugewiesen. Wenden Sie sich an die Schulleitung.",
     "noPairsTitle": "Keine Klasse anzuzeigen",
     "noPairs": "Mit diesen Filtern ist kein Fach zugewiesen.",
     "notYoursTitle": "Klasse Ihnen nicht zugewiesen",

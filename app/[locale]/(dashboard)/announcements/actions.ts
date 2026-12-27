@@ -46,7 +46,6 @@ async function alertReaders(
     "super_admin",
     "direction",
     "censeur",
-    "secretariat",
     "enseignant",
   ];
   let studentIds: string[] = [];

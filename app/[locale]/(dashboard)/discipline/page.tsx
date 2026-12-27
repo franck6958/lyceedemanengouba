@@ -25,7 +25,6 @@ export default async function DisciplinePage({
     "super_admin",
     "direction",
     "censeur",
-    "secretariat",
     "enseignant"
   );
   const { establishmentId } = profile;

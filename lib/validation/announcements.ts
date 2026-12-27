@@ -10,7 +10,6 @@ export const announcementSchema = z.object({
       "super_admin",
       "direction",
       "censeur",
-      "secretariat",
       "enseignant",
       "eleve",
       "parent",

@@ -5,7 +5,7 @@ import type { SessionProfile } from "@/lib/auth/session";
 import type { Prisma, TrashKind } from "@/lib/generated/prisma/client";
 import { localName } from "@/lib/names";
 import { prisma } from "@/lib/prisma";
-import { ADMIN_ROLES, CALENDAR_ROLES, REGISTRAR_ROLES } from "@/lib/roles";
+import { ADMIN_ROLES, CALENDAR_ROLES } from "@/lib/roles";
 import { findLessonConflict } from "@/lib/timetable";
 import { nameSelect, userDisplayName } from "@/lib/user-name";
 
@@ -408,8 +408,6 @@ function visibleTo(profile: SessionProfile): Prisma.TrashItemWhereInput {
     deletedById: profile.id,
   };
   const shared: TrashKind[] = [];
-  // Not the instalments: money is for the direction and the bursar.
-  if (REGISTRAR_ROLES.includes(profile.role)) shared.push("student", "lesson");
   if (CALENDAR_ROLES.includes(profile.role)) shared.push("school_event");
   return { ...where, OR: [own, { kind: { in: shared } }] };
 }

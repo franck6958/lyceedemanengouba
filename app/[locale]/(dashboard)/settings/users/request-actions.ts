@@ -16,6 +16,7 @@ import {
 } from "@/lib/auth/session";
 import { tellDecision } from "@/lib/auth/request-decision";
 import type { UserRole } from "@/lib/generated/prisma/client";
+import { RETIRED_ROLES } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { NEW_STAFF as NEW_RECORD } from "@/lib/validation/users";
 
@@ -23,6 +24,7 @@ import { NEW_STAFF as NEW_RECORD } from "@/lib/validation/users";
 function canAccept(profile: SessionProfile, role: UserRole): boolean {
   return (
     canManageRole(profile, role) &&
+    !RETIRED_ROLES.includes(role) &&
     (role !== "direction" || profile.role === "super_admin")
   );
 }

@@ -232,7 +232,7 @@
       "generic": "密码未能更新，请重试。"
     },
     "parentTitle": "您的家长信息",
-    "parentSubtitle": "如需更正姓名或电话，请联系教务秘书处。",
+    "parentSubtitle": "如需更正姓名或电话，请联系校领导。",
     "name": "全名",
     "phone": "电话",
     "children": "您的孩子"
@@ -964,7 +964,6 @@
       "justifiedNote": "自学年开始以来",
       "noAbsences": "没有缺勤",
       "classes": "班级",
-      "seeClasses": "查看班级",
       "toDoTitle": "待办事项",
       "toDoEmpty": "没有待办事项，一切已处理完毕。",
       "toDo": {
@@ -1403,6 +1402,7 @@
         "student_linked": "该学生已有账户。",
         "guardian_linked": "该监护人已有账户。",
         "weak_password": "密码强度不足：至少 8 个字符，须包含字母和数字。",
+        "retired_role": "教务秘书处角色已取消。请先为该账户分配其他角色。",
         "self_role": "您不能更改自己的身份。",
         "self_disable": "您不能停用自己的账户。",
         "self_delete": "您不能删除自己的账户。",
@@ -1503,7 +1503,7 @@
     "student": "学生",
     "class": "班级",
     "matricule": "学号",
-    "noChildren": "尚无学生关联到您的账户，请联系学校教务秘书处。",
+    "noChildren": "尚无学生关联到您的账户，请联系校领导。",
     "noEnrollment": "本学年没有有效注册。",
     "noYear": "没有有效学年。",
     "results": {
@@ -1603,7 +1603,7 @@
       "absenceHours": "成绩单上记录 {hours, number} 小时",
       "title": "我的孩子",
       "subtitle": "{count, plural, =0 {没有关联的孩子} other {# 个孩子已关联到您的账户}}",
-      "none": "尚无孩子关联到您的账户，请联系学校教务秘书处。",
+      "none": "尚无孩子关联到您的账户，请联系校领导。",
       "notEnrolled": "本学年尚未注册",
       "class": "班级",
       "section": "部别",
@@ -1913,7 +1913,7 @@
     },
     "completeCard": "完整",
     "download": "下载 PDF",
-    "checkText": "请在学生档案中补充；照片由教务秘书处或校领导添加。如现在打印，将显示短横线或空白照片框。",
+    "checkText": "请在学生档案中补充；照片由校领导添加。如现在打印，将显示短横线或空白照片框。",
     "downloadAll": "{count, plural, one {仍然下载该学生证} other {仍然下载全部 # 张学生证}}",
     "downloadComplete": "{count, plural, one {仅下载完整的学生证} other {仅下载 # 张完整的学生证}}",
     "testPhotos": "测试网站：没有照片的学生会在学生证和 PDF 中显示示例照片。"

@@ -83,7 +83,7 @@
       "passwordHint": "8 caractères au moins, avec lettres et chiffres.",
       "submit": "Envoyer ma demande",
       "approvalNote": "Votre compte ne s'ouvrira qu'après l'accord du lycée.",
-      "pupilNote": "Élève ? Demandez vos identifiants au secrétariat du lycée.",
+      "pupilNote": "Élève ? Demandez vos identifiants à la direction du lycée.",
       "sentTitle": "Demande envoyée !",
       "sentText": "Le lycée va vérifier vos informations. Dès qu'il aura accepté, connectez-vous avec cette adresse et le mot de passe que vous venez de choisir.",
       "backToSignIn": "Retour à la connexion",
@@ -232,7 +232,7 @@
       "generic": "Impossible de mettre à jour le mot de passe. Veuillez réessayer."
     },
     "parentTitle": "Vos informations de parent",
-    "parentSubtitle": "Pour corriger votre nom ou votre téléphone, adressez-vous au secrétariat.",
+    "parentSubtitle": "Pour corriger votre nom ou votre téléphone, adressez-vous à la direction.",
     "name": "Nom complet",
     "phone": "Téléphone",
     "children": "Vos enfants"
@@ -964,7 +964,6 @@
       "justifiedNote": "Depuis la rentrée",
       "noAbsences": "Aucune absence",
       "classes": "Classes",
-      "seeClasses": "Voir les classes",
       "toDoTitle": "À traiter",
       "toDoEmpty": "Rien en attente. Tout est à jour.",
       "toDo": {
@@ -1072,7 +1071,7 @@
     "home": {
       "myWeek": "Ma semaine",
       "myTitle": "Où en suis-je ?",
-      "noStudent": "Votre compte n'est pas encore relié à une fiche d'élève. Adressez-vous au secrétariat du lycée.",
+      "noStudent": "Votre compte n'est pas encore relié à une fiche d'élève. Adressez-vous à la direction du lycée.",
       "lessonsTitle": "Mes cours",
       "lessonsToday": "Mes cours aujourd'hui",
       "lessonsTomorrow": "Mes cours demain",
@@ -1086,7 +1085,7 @@
       "write": "Écrire au lycée",
       "childrenTitle": "Où en sont mes enfants ?",
       "childrenLink": "Voir leurs fiches complètes",
-      "noChildren": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous au secrétariat du lycée.",
+      "noChildren": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous à la direction du lycée.",
       "notEnrolled": "Pas encore inscrit cette année",
       "results": "Moyenne",
       "attendance": "Absences",
@@ -1403,6 +1402,7 @@
         "student_linked": "Cet élève a déjà un compte.",
         "guardian_linked": "Ce tuteur a déjà un compte.",
         "weak_password": "Mot de passe trop faible : au moins 8 caractères avec lettres et chiffres.",
+        "retired_role": "Le rôle Secrétariat n'existe plus. Donnez d'abord un autre rôle à ce compte.",
         "self_role": "Vous ne pouvez pas changer votre propre rôle.",
         "self_disable": "Vous ne pouvez pas désactiver votre propre compte.",
         "self_delete": "Vous ne pouvez pas supprimer votre propre compte.",
@@ -1503,7 +1503,7 @@
     "student": "Élève",
     "class": "Classe",
     "matricule": "Matricule",
-    "noChildren": "Aucun élève n'est rattaché à votre compte. Veuillez contacter le secrétariat de l'établissement.",
+    "noChildren": "Aucun élève n'est rattaché à votre compte. Veuillez contacter la direction de l'établissement.",
     "noEnrollment": "Aucune inscription active pour cette année scolaire.",
     "noYear": "Aucune année scolaire active.",
     "results": {
@@ -1603,7 +1603,7 @@
       "absenceHours": "{hours, number} h au bulletin",
       "title": "Mes enfants",
       "subtitle": "{count, plural, =0 {Aucun enfant rattaché} one {# enfant rattaché à votre compte} other {# enfants rattachés à votre compte}}",
-      "none": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous au secrétariat du lycée.",
+      "none": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous à la direction du lycée.",
       "notEnrolled": "Pas encore inscrit cette année",
       "class": "Classe",
       "section": "Section",
@@ -1790,7 +1790,7 @@
       "title": "Vos questions, nos réponses",
       "account": {
         "q": "Comment obtenir un compte ?",
-        "a": "Sur la page de connexion, choisissez « Créer un compte », puis Parent, Enseignant ou Administration. Votre accès s'ouvre dès que le lycée a accepté la demande. Les élèves reçoivent leurs identifiants auprès du secrétariat."
+        "a": "Sur la page de connexion, choisissez « Créer un compte », puis Parent, Enseignant ou Administration. Votre accès s'ouvre dès que le lycée a accepté la demande. Les élèves reçoivent leurs identifiants auprès de la direction."
       },
       "children": {
         "q": "J'ai plusieurs enfants au lycée, me faut-il plusieurs comptes ?",
@@ -1913,7 +1913,7 @@
     },
     "completeCard": "Compléter",
     "download": "Télécharger en PDF",
-    "checkText": "Complétez-les dans la fiche de l'élève ; la photo est ajoutée par le secrétariat ou la direction. Imprimées maintenant, elles porteront un tiret ou un cadre photo vide.",
+    "checkText": "Complétez-les dans la fiche de l'élève ; la photo est ajoutée par la direction. Imprimées maintenant, elles porteront un tiret ou un cadre photo vide.",
     "downloadAll": "{count, plural, one {Télécharger quand même la carte} other {Télécharger les # cartes quand même}}",
     "downloadComplete": "{count, plural, one {Seulement la carte complète} other {Seulement les # complètes}}",
     "testPhotos": "Site en test : les élèves sans photo portent une photo d'exemple, sur la carte comme sur le PDF."

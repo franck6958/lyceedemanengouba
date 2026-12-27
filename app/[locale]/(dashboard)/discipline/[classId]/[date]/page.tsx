@@ -37,7 +37,6 @@ export default async function AttendancePage({
     "super_admin",
     "direction",
     "censeur",
-    "secretariat",
     "enseignant"
   );
 

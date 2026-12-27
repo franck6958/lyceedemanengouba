@@ -6,7 +6,6 @@ import { passwordSchema } from "@/lib/validation/auth";
 export const ADMINISTRATION_ROLES = [
   "direction",
   "censeur",
-  "secretariat",
 ] as const;
 export const REQUESTABLE_ROLES = [
   "parent",

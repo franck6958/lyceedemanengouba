@@ -15,7 +15,6 @@ export {
   COUNCIL_ROLES,
   FINANCE_ROLES,
   INTERNAL_ROLES,
-  REGISTRAR_ROLES,
 } from "@/lib/roles";
 
 export type SessionProfile = {

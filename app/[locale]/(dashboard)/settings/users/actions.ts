@@ -13,6 +13,7 @@ import {
 } from "@/lib/accounts";
 import { schoolToday } from "@/lib/attendance";
 import { logAudit } from "@/lib/audit";
+import { RETIRED_ROLES } from "@/lib/roles";
 import { trashUser } from "@/lib/trash";
 import { passwordSchema } from "@/lib/validation/auth";
 import {
@@ -172,6 +173,11 @@ export async function setUserDisabled(userId: string, disabled: boolean) {
   const user = await findScopedUser(profile, userId);
   if (!user) return { error: "not_found" as const };
   if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
+
+  // It would not sign in: it needs another role first.
+  if (disabled !== true && RETIRED_ROLES.includes(user.role)) {
+    return { error: "retired_role" as const };
+  }
 
   await prisma.user.update({
     where: { id: userId },

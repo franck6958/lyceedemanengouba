@@ -19,7 +19,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const COOKIE = "authjs.session-token";
 const PASSWORD_HASH = "access-test";
 const ROLES: UserRole[] = [
-  "super_admin", "direction", "censeur", "secretariat", "enseignant",
+  "super_admin", "direction", "censeur", "enseignant",
   "inspecteur", "eleve", "parent", "intendant",
 ];
 const cookies = {} as Record<UserRole, string>;
@@ -160,16 +160,33 @@ test("nobody but the administration and the bursar opens the bursar's space", as
   assert.equal((await get("/fr/intendance", "")).status, 307, "signed out");
 });
 
-test("the registrar's office no longer sees any money", async () => {
-  // The page sends them home once it has started to load.
-  const fees = await (await get("/fr/fees", cookies.secretariat)).text();
-  assert.doesNotMatch(fees, AMOUNT);
+test("an account left with the retired secretariat role opens nothing", async () => {
+  // Even one that nobody closed: open in the database, with a valid cookie.
+  const user = await prisma.user.create({
+    data: {
+      establishmentId, role: "secretariat", email: `access-old-${randomUUID()}@example.test`,
+      passwordHash: PASSWORD_HASH,
+    },
+  });
+  const cookie = await session(user.id, "secretariat");
+  const student = await prisma.student.findFirstOrThrow({ where: { establishmentId } });
+  assert.equal((await get("/api/search?q=martin", cookie)).status, 401);
+  for (const path of ["/fr/dashboard", "/fr/students", `/fr/students/${student.id}`, "/fr/fees"]) {
+    const body = await (await get(path, cookie)).text();
+    assert.doesNotMatch(body, AMOUNT, path);
+    assert.ok(!body.includes(student.matricule), path);
+  }
+  const { status } = await get("/fr/intendance", cookie);
+  assert.ok([307, 403].includes(status), `${status}`);
+});
+
+test("only the bursar's office and the family open a receipt", async () => {
   const payment = await prisma.payment.findFirst({ where: { establishmentId } });
   if (!payment) return;
-  assert.equal((await get(`/fr/receipts/${payment.id}`, cookies.secretariat)).status, 403);
+  assert.equal((await get(`/fr/receipts/${payment.id}`, cookies.censeur)).status, 403);
   assert.equal((await get(`/fr/receipts/${payment.id}`, cookies.enseignant)).status, 403);
   assert.equal((await get(`/fr/receipts/${payment.id}`, cookies.intendant)).status, 200);
-  const student = await (await get(`/fr/students/${payment.studentId}`, cookies.secretariat)).text();
+  const student = await (await get(`/fr/students/${payment.studentId}`, cookies.censeur)).text();
   assert.doesNotMatch(student, AMOUNT);
 });
 

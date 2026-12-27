@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import { isJpeg } from "@/lib/jpeg";
 import { hasFinancialEntries, trashStudent } from "@/lib/trash";
@@ -24,7 +24,7 @@ const failure = (error: unknown) =>
     : ("failed" as const);
 
 export async function createStudent(values: StudentValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = studentSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
@@ -71,7 +71,7 @@ export async function createStudent(values: StudentValues) {
 }
 
 export async function updateStudent(values: UpdateStudentValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = updateStudentSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
@@ -129,7 +129,7 @@ const MAX_PHOTO_BYTES = 200_000;
 
 /** Sets the photo of the student's school card; without one, removes it. */
 export async function saveStudentPhoto(studentId: string, formData: FormData) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const student = await prisma.student.findFirst({
     where: { id: studentId, establishmentId: profile.establishmentId },
     select: { id: true },
@@ -163,7 +163,7 @@ export async function saveStudentPhoto(studentId: string, formData: FormData) {
 }
 
 export async function deleteStudent(studentId: string) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
 
   const student = await prisma.student.findFirst({
     where: { id: studentId, establishmentId: profile.establishmentId },
@@ -188,7 +188,7 @@ export async function deleteStudent(studentId: string) {
 }
 
 export async function addGuardian(values: GuardianValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = guardianSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
@@ -228,7 +228,7 @@ export async function addGuardian(values: GuardianValues) {
 }
 
 export async function updateEnrollmentStatus(values: EnrollmentStatusValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = enrollmentStatusSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 

@@ -9,6 +9,7 @@ import { forgetGoogleProfile, rememberGoogleProfile } from "@/lib/auth/google-si
 import { passesTurnstile } from "@/lib/auth/turnstile";
 import type { User as Account } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { RETIRED_ROLES } from "@/lib/roles";
 import { loginSchema } from "@/lib/validation/auth";
 
 // Brute-force protection: lock an account for LOCK_MINUTES after
@@ -23,6 +24,10 @@ const LOCK_MINUTES = 15;
 function credentialVersion(passwordHash: string): string {
   return createHash("sha256").update(passwordHash).digest("base64url");
 }
+
+/** Closed by the school, or left with a role that no longer exists. */
+const isClosed = (account: Pick<Account, "disabledAt" | "role">) =>
+  account.disabledAt !== null || RETIRED_ROLES.includes(account.role);
 
 /** What the session keeps of an account. */
 function sessionUser(user: Account) {
@@ -106,7 +111,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user) return null;
 
         // Closed by the administration.
-        if (user.disabledAt) return null;
+        if (isClosed(user)) return null;
 
         // Reject while the account is temporarily locked.
         if (user.lockedUntil && user.lockedUntil > new Date()) return null;
@@ -162,7 +167,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return "/login?error=google";
       }
       const found = await findGoogleAccount(profile.sub, email);
-      if (found?.disabledAt) return "/login?error=google";
+      if (found && isClosed(found)) return "/login?error=google";
       if (found) {
         // The session is made from this object, right after.
         Object.assign(user, sessionUser(found));
@@ -216,7 +221,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       });
       if (
         !account ||
-        account.disabledAt ||
+        isClosed(account) ||
         (account.role === "inspecteur" &&
           !inspectorMayEnter(account.inspectorAccess)) ||
         token.credentialVersion !== credentialVersion(account.passwordHash)

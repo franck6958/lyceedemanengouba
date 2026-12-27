@@ -53,6 +53,7 @@ export default async function EstablishmentSettingsPage() {
       select: {
         id: true,
         role: true,
+        disabledAt: true,
         sealGrant: { select: { userId: true } },
         ...nameSelect,
         staff: {
@@ -71,7 +72,8 @@ export default async function EstablishmentSettingsPage() {
     }),
   ]);
   const people = accounts
-    .filter((u) => canReceiveSeal(u.role))
+    // A closed account keeps its line while it still has the seal.
+    .filter((u) => canReceiveSeal(u.role) && (!u.disabledAt || u.sealGrant))
     .map((u) => {
       const classes = u.staff?.mainClasses.map((c) => c.name) ?? [];
       return {

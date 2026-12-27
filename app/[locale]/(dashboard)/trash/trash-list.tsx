@@ -7,6 +7,7 @@ import {
   GraduationCap,
   type LucideIcon,
   Megaphone,
+  NotebookText,
   RotateCcw,
   SearchX,
   Trash2,
@@ -42,6 +43,7 @@ const KINDS: Record<Item["kind"], { icon: LucideIcon; chip: string }> = {
   student: { icon: GraduationCap, chip: "chip-aqua" },
   user: { icon: UserCog, chip: "chip-lavender" },
   announcement: { icon: Megaphone, chip: "chip-mint" },
+  lesson_note: { icon: NotebookText, chip: "chip-periwinkle" },
 };
 const ALL = "all";
 /** From here on, the days left are shown in red. */

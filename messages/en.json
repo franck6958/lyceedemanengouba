@@ -2483,8 +2483,8 @@
     "saveDraft": "Keep as draft",
     "delete": "Delete",
     "deleteTitle": "Delete this draft?",
-    "deleteText": "The content of this session will be lost.",
-    "deleted": "Draft deleted.",
+    "deleteText": "This draft will go to the trash: you can restore it for 30 days.",
+    "deleted": "Draft moved to the trash.",
     "draftSaved": "Draft saved.",
     "signedToast": "Session signed.",
     "recovered": "This is the text you were writing on this device. It has not been saved yet.",
@@ -3220,18 +3220,21 @@
     "eraseText": {
       "student": "Their record, grades, absences and payments will be lost. Nobody will be able to recover them.",
       "user": "This account and its messages will be lost. Nobody will be able to recover them.",
-      "announcement": "This announcement will be lost. Nobody will be able to recover it."
+      "announcement": "This announcement will be lost. Nobody will be able to recover it.",
+      "lesson_note": "The content of this session will be lost. Nobody will be able to recover it."
     },
     "kinds": {
       "all": "Everything",
       "student": "Students",
       "user": "Accounts",
-      "announcement": "Announcements"
+      "announcement": "Announcements",
+      "lesson_note": "Lesson book"
     },
     "one": {
       "student": "Student",
       "user": "Account",
-      "announcement": "Announcement"
+      "announcement": "Announcement",
+      "lesson_note": "Session draft"
     },
     "empty": "The trash is empty",
     "emptyText": "What you delete will arrive here.",
@@ -3243,7 +3246,9 @@
       "matricule_taken": "Cannot restore: this registration number now belongs to another student.",
       "already_linked": "Cannot restore: this person now has another account.",
       "audience_gone": "Cannot restore: the class or section of this announcement no longer exists.",
-      "failed": "The restoration did not work. Nothing was changed."
+      "failed": "The restoration did not work. Nothing was changed.",
+      "lesson_taken": "Cannot restore: another session is already recorded for this lesson.",
+      "class_gone": "Cannot restore: the class or subject of this session no longer exists."
     }
   }
 }

@@ -2483,8 +2483,8 @@
     "saveDraft": "Conservar como borrador",
     "delete": "Eliminar",
     "deleteTitle": "¿Eliminar este borrador?",
-    "deleteText": "Se perderá el contenido de esta sesión.",
-    "deleted": "Borrador eliminado.",
+    "deleteText": "Este borrador irá a la papelera: podrá restaurarlo durante 30 días.",
+    "deleted": "Borrador enviado a la papelera.",
     "draftSaved": "Borrador guardado.",
     "signedToast": "Sesión firmada.",
     "recovered": "Este es el texto que estaba escribiendo en este dispositivo. Aún no se ha guardado.",
@@ -3220,18 +3220,21 @@
     "eraseText": {
       "student": "Se perderán su expediente, sus notas, sus ausencias y sus pagos. Nadie podrá recuperarlos.",
       "user": "Se perderán esta cuenta y sus mensajes. Nadie podrá recuperarlos.",
-      "announcement": "Se perderá este anuncio. Nadie podrá recuperarlo."
+      "announcement": "Se perderá este anuncio. Nadie podrá recuperarlo.",
+      "lesson_note": "Se perderá el contenido de esta sesión. Nadie podrá recuperarlo."
     },
     "kinds": {
       "all": "Todo",
       "student": "Alumnos",
       "user": "Cuentas",
-      "announcement": "Anuncios"
+      "announcement": "Anuncios",
+      "lesson_note": "Libro de clase"
     },
     "one": {
       "student": "Alumno",
       "user": "Cuenta",
-      "announcement": "Anuncio"
+      "announcement": "Anuncio",
+      "lesson_note": "Borrador de sesión"
     },
     "empty": "La papelera está vacía",
     "emptyText": "Lo que elimine llegará aquí.",
@@ -3243,7 +3246,9 @@
       "matricule_taken": "No se puede restaurar: esta matrícula es ahora de otro alumno.",
       "already_linked": "No se puede restaurar: esta persona tiene ahora otra cuenta.",
       "audience_gone": "No se puede restaurar: la clase o la sección de este anuncio ya no existe.",
-      "failed": "La restauración no ha funcionado. No se ha cambiado nada."
+      "failed": "La restauración no ha funcionado. No se ha cambiado nada.",
+      "lesson_taken": "No se puede restaurar: ya hay otra sesión anotada para esta clase.",
+      "class_gone": "No se puede restaurar: la clase o la asignatura de esta sesión ya no existe."
     }
   }
 }

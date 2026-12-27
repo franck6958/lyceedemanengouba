@@ -2483,8 +2483,8 @@
     "saveDraft": "Als Entwurf behalten",
     "delete": "Löschen",
     "deleteTitle": "Diesen Entwurf löschen?",
-    "deleteText": "Der Inhalt dieses Eintrags geht verloren.",
-    "deleted": "Entwurf gelöscht.",
+    "deleteText": "Dieser Entwurf kommt in den Papierkorb und kann 30 Tage lang wiederhergestellt werden.",
+    "deleted": "Entwurf in den Papierkorb verschoben.",
     "draftSaved": "Entwurf gespeichert.",
     "signedToast": "Eintrag unterschrieben.",
     "recovered": "Das ist der Text, den Sie auf diesem Gerät geschrieben haben. Er wurde noch nicht gespeichert.",
@@ -3220,18 +3220,21 @@
     "eraseText": {
       "student": "Akte, Noten, Abwesenheiten und Zahlungen gehen verloren. Niemand kann sie zurückholen.",
       "user": "Dieses Konto und seine Nachrichten gehen verloren. Niemand kann sie zurückholen.",
-      "announcement": "Diese Mitteilung geht verloren. Niemand kann sie zurückholen."
+      "announcement": "Diese Mitteilung geht verloren. Niemand kann sie zurückholen.",
+      "lesson_note": "Der Inhalt dieses Eintrags geht verloren. Niemand kann ihn zurückholen."
     },
     "kinds": {
       "all": "Alles",
       "student": "Schüler",
       "user": "Konten",
-      "announcement": "Mitteilungen"
+      "announcement": "Mitteilungen",
+      "lesson_note": "Klassenbuch"
     },
     "one": {
       "student": "Schüler",
       "user": "Konto",
-      "announcement": "Mitteilung"
+      "announcement": "Mitteilung",
+      "lesson_note": "Entwurf (Klassenbuch)"
     },
     "empty": "Der Papierkorb ist leer",
     "emptyText": "Was Sie löschen, kommt hierher.",
@@ -3243,7 +3246,9 @@
       "matricule_taken": "Wiederherstellen nicht möglich: Diese Matrikelnummer gehört jetzt einem anderen Schüler.",
       "already_linked": "Wiederherstellen nicht möglich: Diese Person hat jetzt ein anderes Konto.",
       "audience_gone": "Wiederherstellen nicht möglich: Die Klasse oder Abteilung dieser Mitteilung existiert nicht mehr.",
-      "failed": "Das Wiederherstellen hat nicht funktioniert. Es wurde nichts geändert."
+      "failed": "Das Wiederherstellen hat nicht funktioniert. Es wurde nichts geändert.",
+      "lesson_taken": "Wiederherstellen nicht möglich: Für diese Stunde gibt es bereits einen anderen Eintrag.",
+      "class_gone": "Wiederherstellen nicht möglich: Die Klasse oder das Fach dieses Eintrags existiert nicht mehr."
     }
   }
 }

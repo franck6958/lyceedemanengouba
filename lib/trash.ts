@@ -2,6 +2,7 @@ import "server-only";
 import { canManageRole } from "@/lib/accounts";
 import type { SessionProfile } from "@/lib/auth/session";
 import type { Prisma, TrashKind } from "@/lib/generated/prisma/client";
+import { localName } from "@/lib/names";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_ROLES, REGISTRAR_ROLES } from "@/lib/roles";
 import { nameSelect, userDisplayName } from "@/lib/user-name";
@@ -23,6 +24,12 @@ const ROOT_TABLE: Record<TrashKind, string> = {
   student: "Student",
   user: "User",
   announcement: "Announcement",
+  lesson_note: "LessonNote",
+};
+
+/** Checked once the row is locked: a session signed meanwhile stays. */
+const ROOT_CONDITION: Partial<Record<TrashKind, string>> = {
+  lesson_note: `AND "status" = 'draft'`,
 };
 
 /** Secrets and devices: of no use to an account that comes back. */
@@ -119,7 +126,7 @@ async function moveToTrash(profile: SessionProfile, item: NewItem) {
     const root = q(ROOT_TABLE[item.kind]);
     // Locked first: nothing can be added to it while it is being copied.
     const found = await tx.$queryRawUnsafe<unknown[]>(
-      `SELECT "id" FROM ${root} WHERE "id" = $1 AND "establishmentId" = $2 FOR UPDATE`,
+      `SELECT "id" FROM ${root} WHERE "id" = $1 AND "establishmentId" = $2 ${ROOT_CONDITION[item.kind] ?? ""} FOR UPDATE`,
       item.entityId,
       profile.establishmentId
     );
@@ -366,9 +373,10 @@ async function refill(
 }
 
 /** Which of the school's unique values has been taken since the deletion. */
-function takenError(error: unknown) {
+function takenError(kind: TrashKind, error: unknown) {
   const text = JSON.stringify(error, Object.getOwnPropertyNames(error ?? {}));
   if (!/P2002|23505/.test(text)) return null;
+  if (kind === "lesson_note") return "lesson_taken" as const;
   if (text.includes("matricule")) return "matricule_taken" as const;
   if (/email|googleId/.test(text)) return "email_taken" as const;
   return "already_linked" as const;
@@ -379,11 +387,14 @@ function takenError(error: unknown) {
 // ---------------------------------------------------------------------------
 
 /** The direction sees everything; the registrar's office also the students;
- *  the others only the announcements they deleted themselves. */
+ *  the others only the announcements and drafts they deleted themselves. */
 function visibleTo(profile: SessionProfile): Prisma.TrashItemWhereInput {
   const where = { establishmentId: profile.establishmentId };
   if (ADMIN_ROLES.includes(profile.role)) return where;
-  const own = { kind: "announcement", deletedById: profile.id } as const;
+  const own: Prisma.TrashItemWhereInput = {
+    kind: { in: ["announcement", "lesson_note"] },
+    deletedById: profile.id,
+  };
   return {
     ...where,
     OR: REGISTRAR_ROLES.includes(profile.role)
@@ -436,32 +447,42 @@ export async function restoreItem(profile: SessionProfile, id: string) {
       const locked = await tx.$queryRaw<unknown[]>`
         SELECT "id" FROM "TrashItem" WHERE "id" = ${id} FOR UPDATE`;
       if (locked.length === 0) return { error: "gone" as const };
-      if (item.kind === "announcement" && !(await audienceExists(tx, id))) {
-        return { error: "audience_gone" as const };
+      if (!(await classExists(tx, item))) {
+        return {
+          error:
+            item.kind === "announcement"
+              ? ("audience_gone" as const)
+              : ("class_gone" as const),
+        };
       }
       await putBack(tx, id);
       await tx.trashItem.delete({ where: { id } });
       return { item };
     }, SLOW);
   } catch (error) {
-    const taken = takenError(error);
+    const taken = takenError(item.kind, error);
     if (taken) return { error: taken };
     throw error;
   }
 }
 
-/** An announcement written for one class must not come back for everyone. */
-async function audienceExists(tx: Tx, itemId: string) {
+/** An announcement written for one class must not come back for everyone, and
+ *  a lesson has no place without its class and subject. */
+async function classExists(tx: Tx, item: { id: string; kind: TrashKind }) {
   const row = await tx.trashRow.findFirst({
-    where: { itemId, table: "Announcement", column: "" },
+    where: { itemId: item.id, table: ROOT_TABLE[item.kind], column: "" },
     select: { data: true },
   });
-  const { classId, sectionId } = (row?.data ?? {}) as Record<string, string | null>;
-  const [classes, sections] = await Promise.all([
+  const { classId, sectionId, subjectId } = (row?.data ?? {}) as Record<
+    string,
+    string | null | undefined
+  >;
+  const counts = await Promise.all([
     classId ? tx.class.count({ where: { id: classId } }) : 1,
     sectionId ? tx.section.count({ where: { id: sectionId } }) : 1,
+    subjectId ? tx.subject.count({ where: { id: subjectId } }) : 1,
   ]);
-  return classes > 0 && sections > 0;
+  return counts.every((count) => count > 0);
 }
 
 /** For good: the direction only. */
@@ -561,5 +582,27 @@ export async function trashAnnouncement(profile: SessionProfile, id: string) {
     kind: "announcement",
     entityId: id,
     title: announcement.title,
+  });
+}
+
+/** A draft of the lesson book; false when it has been signed meanwhile. */
+export async function trashLessonDraft(profile: SessionProfile, id: string) {
+  const note = await prisma.lessonNote.findFirst({
+    where: { id, establishmentId: profile.establishmentId },
+    select: {
+      date: true,
+      startTime: true,
+      endTime: true,
+      class: { select: { name: true } },
+      subject: { select: { nameFr: true, nameEn: true } },
+    },
+  });
+  if (!note) return false;
+  const day = note.date.toISOString().slice(0, 10).split("-").reverse().join("/");
+  return moveToTrash(profile, {
+    kind: "lesson_note",
+    entityId: id,
+    title: `${localName(note.subject, profile.preferredLocale)} · ${note.class.name}`,
+    detail: note.startTime ? `${day} · ${note.startTime}–${note.endTime}` : day,
   });
 }

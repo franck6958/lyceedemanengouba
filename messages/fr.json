@@ -2483,8 +2483,8 @@
     "saveDraft": "Garder en brouillon",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer ce brouillon ?",
-    "deleteText": "Le contenu de cette séance sera perdu.",
-    "deleted": "Brouillon supprimé.",
+    "deleteText": "Ce brouillon ira dans la corbeille : vous pourrez le restaurer pendant 30 jours.",
+    "deleted": "Brouillon envoyé à la corbeille.",
     "draftSaved": "Brouillon enregistré.",
     "signedToast": "Séance signée.",
     "recovered": "Voici le texte que vous écriviez sur cet appareil. Il n'est pas encore enregistré.",
@@ -3220,18 +3220,21 @@
     "eraseText": {
       "student": "Son dossier, ses notes, ses absences et ses paiements seront perdus. Personne ne pourra les récupérer.",
       "user": "Ce compte et ses messages seront perdus. Personne ne pourra les récupérer.",
-      "announcement": "Cette annonce sera perdue. Personne ne pourra la récupérer."
+      "announcement": "Cette annonce sera perdue. Personne ne pourra la récupérer.",
+      "lesson_note": "Le contenu de cette séance sera perdu. Personne ne pourra le récupérer."
     },
     "kinds": {
       "all": "Tout",
       "student": "Élèves",
       "user": "Comptes",
-      "announcement": "Annonces"
+      "announcement": "Annonces",
+      "lesson_note": "Cahier de textes"
     },
     "one": {
       "student": "Élève",
       "user": "Compte",
-      "announcement": "Annonce"
+      "announcement": "Annonce",
+      "lesson_note": "Brouillon de séance"
     },
     "empty": "La corbeille est vide",
     "emptyText": "Ce que vous supprimez arrivera ici.",
@@ -3243,7 +3246,9 @@
       "matricule_taken": "Impossible de restaurer : ce matricule est maintenant celui d'un autre élève.",
       "already_linked": "Impossible de restaurer : cette personne a maintenant un autre compte.",
       "audience_gone": "Impossible de restaurer : la classe ou la section de cette annonce n'existe plus.",
-      "failed": "La restauration n'a pas marché. Rien n'a été changé."
+      "failed": "La restauration n'a pas marché. Rien n'a été changé.",
+      "lesson_taken": "Impossible de restaurer : une autre séance est déjà notée pour ce cours.",
+      "class_gone": "Impossible de restaurer : la classe ou la matière de cette séance n'existe plus."
     }
   }
 }

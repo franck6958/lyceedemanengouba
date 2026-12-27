@@ -387,7 +387,8 @@
       "teacher_absence_reminder": "Reminder",
       "teacher_absence_update": "Teacher attendance",
       "teacher_excuse_received": "Explanation to examine",
-      "teacher_excuse_answered": "Answer from the administration"
+      "teacher_excuse_answered": "Answer from the administration",
+      "seal_update": "School seal"
     }
   },
   "push": {
@@ -1492,14 +1493,9 @@
     },
     "stamps": {
       "title": "Signature and seal",
-      "text": "They appear on every roll of honour. Sign and stamp a white sheet, then photograph each one closely, separately: the white of the paper is removed automatically.",
+      "text": "They are printed on rolls of honour, report cards, enrolment certificates and school cards. Sign and stamp a white sheet, then photograph them close up, separately: the white of the paper is removed automatically. You can also sign directly here.",
       "signature": "Principal's signature",
-      "seal": "School seal",
-      "empty": "No picture yet",
-      "choose": "Choose a picture",
-      "replace": "Replace",
-      "saved": "Picture saved.",
-      "invalid": "This picture cannot be used. Try a sharper photo, on white paper."
+      "seal": "School seal"
     }
   },
   "portal": {
@@ -1706,7 +1702,7 @@
       "students": "students enrolled this year",
       "spaces": "dedicated spaces",
       "roles": "access profiles",
-      "languages": "languages: {languages}"
+      "languages": "languages · multilingual site"
     },
     "video": {
       "title": "See the app at work",
@@ -3417,5 +3413,39 @@
     "mobile_money": "Mobile Money",
     "bank": "Bank",
     "cheque": "Cheque"
+  },
+  "signatures": {
+    "mySignature": "My signature",
+    "myStamp": "My personal stamp",
+    "myText": "It is printed next to your name on report cards and in the lesson book. Only you can save or change it.",
+    "haveSeal": "The administration has entrusted you with the school seal. It is printed on the documents you produce in the application.",
+    "haveSealTeacher": "The administration has entrusted you with the school seal. It is printed on the report cards and school cards of the class you are the main teacher of.",
+    "schoolLink": "Principal's signature and school seal",
+    "signHere": "Sign here",
+    "import": "Import a photo",
+    "remove": "Delete",
+    "empty": "No image yet",
+    "saved": "Saved.",
+    "removed": "Deleted.",
+    "invalid": "This image cannot be used. Try a sharper photo, on white paper.",
+    "error": "Saving failed. Please try again.",
+    "padTitle": "Sign in the frame",
+    "padText": "With your finger on a phone, with the mouse on a computer.",
+    "padHere": "Sign here",
+    "clear": "Clear",
+    "save": "Save",
+    "entrust": "Entrust the seal",
+    "entrustText": "The people ticked print the seal on the documents they produce; the enrolment certificate also carries your signature. They never receive the image, and you can untick them at any time.",
+    "sealFirst": "Import the school seal first.",
+    "holders": "{count, plural, one {# person can use the seal, besides the administration.} other {# people can use the seal, besides the administration.}}",
+    "noHolders": "Only the administration can use the seal.",
+    "searchPeople": "Search a name, a position, a class",
+    "mainTeacher": "Main teacher",
+    "teacherRule": "A teacher uses the seal only for the class they are the main teacher of.",
+    "grantsSaved": "Changes saved.",
+    "grantedTitle": "You have been entrusted with the school seal",
+    "grantedBody": "It is now printed on the documents you produce in the application. Every use is recorded.",
+    "withdrawnTitle": "You no longer have the school seal",
+    "withdrawnBody": "Your documents are now printed without the seal."
   }
 }

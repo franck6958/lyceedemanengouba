@@ -387,7 +387,8 @@
       "teacher_absence_reminder": "Rappel",
       "teacher_absence_update": "Présence des enseignants",
       "teacher_excuse_received": "Justificatif à examiner",
-      "teacher_excuse_answered": "Réponse de l'administration"
+      "teacher_excuse_answered": "Réponse de l'administration",
+      "seal_update": "Cachet du lycée"
     }
   },
   "push": {
@@ -1492,14 +1493,9 @@
     },
     "stamps": {
       "title": "Signature et cachet",
-      "text": "Ils figurent sur chaque tableau d'honneur. Signez et tamponnez une feuille blanche, puis photographiez-les de près, séparément : le blanc du papier est retiré automatiquement.",
+      "text": "Ils s'impriment sur les tableaux d'honneur, les bulletins, les certificats de scolarité et les cartes scolaires. Signez et tamponnez une feuille blanche, puis photographiez-les de près, séparément : le blanc du papier est retiré automatiquement. Vous pouvez aussi signer directement ici.",
       "signature": "Signature du proviseur",
-      "seal": "Cachet du lycée",
-      "empty": "Pas encore d'image",
-      "choose": "Choisir une image",
-      "replace": "Remplacer",
-      "saved": "Image enregistrée.",
-      "invalid": "Image inutilisable. Essayez une photo plus nette, sur papier blanc."
+      "seal": "Cachet du lycée"
     }
   },
   "portal": {
@@ -1706,7 +1702,7 @@
       "students": "élèves inscrits cette année",
       "spaces": "espaces dédiés",
       "roles": "profils d'accès",
-      "languages": "langues : {languages}"
+      "languages": "langues · site multilingue"
     },
     "video": {
       "title": "L'application en images",
@@ -3417,5 +3413,39 @@
     "mobile_money": "Mobile Money",
     "bank": "Banque",
     "cheque": "Chèque"
+  },
+  "signatures": {
+    "mySignature": "Ma signature",
+    "myStamp": "Mon cachet personnel",
+    "myText": "Elle s'imprime à côté de votre nom sur les bulletins et le cahier de textes. Vous seul pouvez l'enregistrer ou la changer.",
+    "haveSeal": "La direction vous a confié le cachet du lycée. Il s'imprime sur les documents que vous sortez de l'application.",
+    "haveSealTeacher": "La direction vous a confié le cachet du lycée. Il s'imprime sur les bulletins et les cartes scolaires de la classe dont vous êtes l'enseignant principal.",
+    "schoolLink": "Signature du proviseur et cachet du lycée",
+    "signHere": "Signer ici",
+    "import": "Importer une photo",
+    "remove": "Supprimer",
+    "empty": "Pas encore d'image",
+    "saved": "Enregistré.",
+    "removed": "Supprimé.",
+    "invalid": "Image inutilisable. Essayez une photo plus nette, sur papier blanc.",
+    "error": "L'enregistrement a échoué. Veuillez réessayer.",
+    "padTitle": "Signez dans le cadre",
+    "padText": "Avec le doigt sur un téléphone, avec la souris sur un ordinateur.",
+    "padHere": "Signez ici",
+    "clear": "Effacer",
+    "save": "Enregistrer",
+    "entrust": "Confier le cachet",
+    "entrustText": "Les personnes cochées impriment le cachet sur les documents qu'elles sortent ; le certificat de scolarité porte aussi votre signature. Elles ne reçoivent jamais l'image, et vous pouvez les décocher à tout moment.",
+    "sealFirst": "Importez d'abord le cachet du lycée.",
+    "holders": "{count, plural, one {# personne peut utiliser le cachet, en plus de la direction.} other {# personnes peuvent utiliser le cachet, en plus de la direction.}}",
+    "noHolders": "Seule la direction peut utiliser le cachet.",
+    "searchPeople": "Rechercher un nom, une fonction, une classe",
+    "mainTeacher": "Enseignant principal",
+    "teacherRule": "Un enseignant n'utilise le cachet que pour la classe dont il est l'enseignant principal.",
+    "grantsSaved": "Modifications enregistrées.",
+    "grantedTitle": "Le cachet du lycée vous est confié",
+    "grantedBody": "Il s'imprime désormais sur les documents que vous sortez de l'application. Chaque utilisation est notée.",
+    "withdrawnTitle": "Le cachet du lycée ne vous est plus confié",
+    "withdrawnBody": "Vos documents sortent maintenant sans le cachet."
   }
 }

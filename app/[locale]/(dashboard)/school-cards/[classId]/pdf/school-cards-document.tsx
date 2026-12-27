@@ -45,9 +45,12 @@ export type PrintedCard = SchoolCard & { photo: Buffer | null };
 export function SchoolCardsDocument({
   title,
   cards,
+  seal,
 }: {
   title: string;
   cards: PrintedCard[];
+  /** For those who may use it only. */
+  seal?: Buffer;
 }) {
   const perPage = COLUMNS * ROWS;
   const pages = Array.from({ length: Math.ceil(cards.length / perPage) }, (_, i) =>
@@ -68,7 +71,7 @@ export function SchoolCardsDocument({
                 height: u(CARD.height),
               }}
             >
-              <Card card={card} />
+              <Card card={card} seal={seal} />
             </View>
           ))}
         </Page>
@@ -77,7 +80,7 @@ export function SchoolCardsDocument({
   );
 }
 
-function Card({ card }: { card: PrintedCard }) {
+function Card({ card, seal }: { card: PrintedCard; seal?: Buffer }) {
   const text = cardTexts(card);
   const qr = qrCode(card.checkUrl);
   const school = card.school.toUpperCase();
@@ -273,6 +276,21 @@ function Card({ card }: { card: PrintedCard }) {
           </View>
         ))}
       </View>
+
+      {/* Across the corner of the photo, so that it cannot be changed. */}
+      {seal && (
+        <Picture
+          src={{ data: seal, format: "png" }}
+          style={{
+            position: "absolute",
+            left: u(150),
+            top: u(CARD.photo.top + CARD.photo.height - 124),
+            width: u(130),
+            height: u(130),
+            objectFit: "contain",
+          }}
+        />
+      )}
 
       <Svg
         viewBox={`0 0 ${qr.size} ${qr.size}`}

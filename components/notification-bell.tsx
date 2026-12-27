@@ -10,6 +10,7 @@ import {
   FileCheck,
   FileText,
   NotebookPen,
+  Stamp,
   Undo2,
   LifeBuoy,
   type LucideIcon,
@@ -89,6 +90,7 @@ const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   teacher_absence_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
   teacher_absence_update: { icon: UserCheck, tone: "chip-aqua" },
   teacher_excuse_received: { icon: FileCheck, tone: "chip-aqua" },
+  seal_update: { icon: Stamp, tone: "chip-lavender" },
   teacher_excuse_answered: { icon: FileCheck, tone: "chip-mint" },
 };
 

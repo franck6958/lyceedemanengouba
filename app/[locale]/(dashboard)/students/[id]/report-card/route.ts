@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireSession, INTERNAL_ROLES } from "@/lib/auth/session";
 import { canPortalViewStudent } from "@/lib/portal";
+import { takeSchoolStamps } from "@/lib/signatures";
 import { reportCardEnrollment, renderReportCards } from "@/lib/report-card-pdf";
 
 export async function GET(
@@ -57,10 +58,18 @@ export async function GET(
     return NextResponse.json({ error: "no_enrollment" }, { status: 404 });
   }
 
+  const { seal } = await takeSchoolStamps(
+    profile,
+    enrollment.class,
+    "report_card",
+    id,
+    { matricule: student.matricule, term: term.name }
+  );
   const pdf = await renderReportCards(
     [enrollment],
     termId,
-    `Bulletin - ${student.lastName} ${student.firstName}`
+    `Bulletin - ${student.lastName} ${student.firstName}`,
+    seal
   );
   if (!pdf) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
@@ -70,6 +79,7 @@ export async function GET(
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="bulletin-${student.matricule}.pdf"`,
+      "Cache-Control": "private, no-store",
     },
   });
 }

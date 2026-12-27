@@ -1414,6 +1414,7 @@ export async function getRegister(
         endTime: n.endTime,
         subject: subjectName(n.subject, locale),
         teacher: staffName(n.staff) ?? "—",
+        staffId: n.staffId,
         module: n.syllabusLesson
           ? `${n.syllabusLesson.module.order} · ${n.syllabusLesson.module.title}`
           : null,
@@ -1431,6 +1432,7 @@ export async function getRegister(
         visa: visa
           ? {
               by: visa.reviewer ? userDisplayName(visa.reviewer) : "—",
+              byId: visa.reviewerId,
               at: visa.createdAt,
               remark: visa.remark,
             }

@@ -1,5 +1,5 @@
 import { PdfQr } from "@/components/pdf-qr";
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { Document, Image as Picture, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 
 const styles = StyleSheet.create({
   page: { padding: 48, fontSize: 11, fontFamily: "Helvetica", lineHeight: 1.5 },
@@ -37,6 +37,9 @@ export type CertificateDocumentProps = {
   schoolYearLabel: string;
   issuedAt: string;
   checkUrl: string;
+  /** The principal's, for those who may use them. */
+  signature?: Buffer;
+  seal?: Buffer;
 };
 
 export function CertificateDocument(p: CertificateDocumentProps) {
@@ -88,6 +91,22 @@ export function CertificateDocument(p: CertificateDocumentProps) {
           <View style={{ alignItems: "flex-end" }}>
             <Text>{issued}</Text>
             <Text style={styles.sign}>{signer}</Text>
+            {(p.signature || p.seal) && (
+              <View style={{ marginTop: 6, flexDirection: "row", alignItems: "center" }}>
+                {p.seal && (
+                  <Picture
+                    src={{ data: p.seal, format: "png" }}
+                    style={{ width: 100, height: 100, objectFit: "contain" }}
+                  />
+                )}
+                {p.signature && (
+                  <Picture
+                    src={{ data: p.signature, format: "png" }}
+                    style={{ width: 130, height: 60, marginLeft: -14, objectFit: "contain" }}
+                  />
+                )}
+              </View>
+            )}
           </View>
         </View>
       </Page>

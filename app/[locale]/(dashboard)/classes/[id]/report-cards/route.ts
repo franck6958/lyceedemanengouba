@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES } from "@/lib/auth/session";
 import { canPrintClassReportCards } from "@/lib/class-report-cards";
 import { safeFilename } from "@/lib/exports";
+import { takeSchoolStamps } from "@/lib/signatures";
 import { reportCardEnrollment, renderReportCards } from "@/lib/report-card-pdf";
 
 // A full class is one page per student.
@@ -42,10 +43,18 @@ export async function GET(
     include: reportCardEnrollment,
     orderBy: [{ student: { lastName: "asc" } }, { student: { firstName: "asc" } }],
   });
+  const { seal } = await takeSchoolStamps(
+    profile,
+    klass,
+    "class_report_cards",
+    id,
+    { class: klass.name, term: term.name }
+  );
   const pdf = await renderReportCards(
     enrollments,
     term.id,
-    `Bulletins - ${klass.name} - ${term.name}`
+    `Bulletins - ${klass.name} - ${term.name}`,
+    seal
   );
   if (!pdf) {
     return NextResponse.json({ error: "no_students" }, { status: 404 });

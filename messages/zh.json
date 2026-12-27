@@ -387,7 +387,8 @@
       "teacher_absence_reminder": "提醒",
       "teacher_absence_update": "教师考勤",
       "teacher_excuse_received": "待审核的说明",
-      "teacher_excuse_answered": "行政部门的答复"
+      "teacher_excuse_answered": "行政部门的答复",
+      "seal_update": "学校公章"
     }
   },
   "push": {
@@ -1492,14 +1493,9 @@
     },
     "stamps": {
       "title": "签名与印章",
-      "text": "它们会出现在每张荣誉证书上。请在白纸上签名并盖章，然后分别近距离拍照：纸张的白色会自动去除。",
+      "text": "它们会印在荣誉榜、成绩单、在读证明和学生证上。请在白纸上签名并盖章，然后分别近距离拍照：纸张的白色会自动去除。您也可以直接在此签名。",
       "signature": "校长签名",
-      "seal": "学校印章",
-      "empty": "暂无图片",
-      "choose": "选择图片",
-      "replace": "替换",
-      "saved": "图片已保存。",
-      "invalid": "该图片无法使用。请在白纸上拍一张更清晰的照片。"
+      "seal": "学校印章"
     }
   },
   "portal": {
@@ -1706,7 +1702,7 @@
       "students": "名本学年注册学生",
       "spaces": "个专属空间",
       "roles": "种访问身份",
-      "languages": "种语言：{languages}"
+      "languages": "种语言 · 多语言网站"
     },
     "video": {
       "title": "应用画面一览",
@@ -3417,5 +3413,39 @@
     "mobile_money": "Mobile Money",
     "bank": "银行",
     "cheque": "支票"
+  },
+  "signatures": {
+    "mySignature": "我的签名",
+    "myStamp": "我的个人印章",
+    "myText": "签名会印在成绩单和教学日志中您的姓名旁边。只有您本人可以保存或更改。",
+    "haveSeal": "校领导已授权您使用学校公章。公章会印在您从应用中生成的文件上。",
+    "haveSealTeacher": "校领导已授权您使用学校公章。公章会印在您担任班主任的班级的成绩单和学生证上。",
+    "schoolLink": "校长签名和学校公章",
+    "signHere": "在此签名",
+    "import": "导入照片",
+    "remove": "删除",
+    "empty": "暂无图片",
+    "saved": "已保存。",
+    "removed": "已删除。",
+    "invalid": "图片无法使用。请用白纸拍一张更清晰的照片。",
+    "error": "保存失败，请重试。",
+    "padTitle": "请在框内签名",
+    "padText": "手机上用手指，电脑上用鼠标。",
+    "padHere": "在此签名",
+    "clear": "清除",
+    "save": "保存",
+    "entrust": "授权使用公章",
+    "entrustText": "勾选的人员生成文件时会印上公章；在读证明还会带有您的签名。他们不会收到公章图片，您可以随时取消勾选。",
+    "sealFirst": "请先导入学校公章。",
+    "holders": "{count, plural, other {除校领导外，有 # 人可以使用公章。}}",
+    "noHolders": "只有校领导可以使用公章。",
+    "searchPeople": "搜索姓名、职务或班级",
+    "mainTeacher": "班主任",
+    "teacherRule": "教师只能为自己担任班主任的班级使用公章。",
+    "grantsSaved": "更改已保存。",
+    "grantedTitle": "您已获授权使用学校公章",
+    "grantedBody": "公章现在会印在您从应用中生成的文件上。每次使用都会被记录。",
+    "withdrawnTitle": "您不再有权使用学校公章",
+    "withdrawnBody": "您的文件现在不带公章。"
   }
 }

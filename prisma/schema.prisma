@@ -75,6 +75,8 @@ enum NotificationEvent {
   teacher_absence_update
   teacher_excuse_received
   teacher_excuse_answered
+  /// The school's seal was entrusted to someone, or taken back.
+  seal_update
 }
 
 // ---------------------------------------------------------------------------
@@ -470,6 +472,8 @@ model User {
   pushSubscriptions    PushSubscription[]
   gateArrivals         GateArrival[]
   photo                UserPhoto?
+  signatures           UserSignature[]
+  sealGrant            SealGrant?
   passwordResets       PasswordReset[]
   excusesSent          AbsenceExcuse[]     @relation("ExcuseSentBy")
   inspectorAccess      InspectorAccess?
@@ -1621,6 +1625,28 @@ model SchoolStamp {
   updatedAt       DateTime      @updatedAt
 
   @@id([establishmentId, kind])
+}
+
+/// A member of staff's own signature and stamp, as transparent PNGs. Only they
+/// can save or see them; others only get them printed on what they signed.
+model UserSignature {
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      StampKind
+  data      Bytes
+  updatedAt DateTime  @updatedAt
+
+  @@id([userId, kind])
+}
+
+/// Whose documents carry the school's seal, besides the administration's. The
+/// picture itself is never given to them.
+model SealGrant {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Account that gave the right. Not a relation, as in the audit log.
+  grantedById String?
+  createdAt   DateTime @default(now())
 }
 
 /// The grades of a class are final for a term. Corrections stay possible, and

@@ -6,8 +6,10 @@ import {
   Languages,
   type LucideIcon,
   Mail,
+  PenLine,
   Phone,
   School,
+  Stamp,
 } from "lucide-react";
 import { ChildAvatar } from "@/components/child-links";
 import { Badge } from "@/components/ui/badge";
@@ -20,14 +22,18 @@ import {
 } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { LANGUAGE_NAMES, toLocale } from "@/i18n/routing";
-import { requireAccount } from "@/lib/auth/session";
+import { ADMIN_ROLES, requireAccount } from "@/lib/auth/session";
 import { chipTone } from "@/lib/chip-tone";
 import { getChildren, getOwnIdentityPhoto, getPortalGuardian } from "@/lib/portal";
 import { getPhotoUrl } from "@/lib/profile-photo";
+import { prisma } from "@/lib/prisma";
+import { canReceiveSeal, canSign } from "@/lib/seal-rules";
+import { getUserMarks, pngUrl } from "@/lib/signatures";
 import { getOwnName } from "@/lib/user-name";
 import { cn } from "@/lib/utils";
 import { ChangePasswordForm } from "./change-password-form";
 import { DisplayNameForm } from "./display-name-form";
+import { OwnSignature } from "./own-signature";
 import { PhotoEditor } from "./photo-editor";
 import { PushToggle } from "./push-toggle";
 
@@ -36,13 +42,19 @@ export default async function AccountPage() {
   const t = await getTranslations();
 
   const isParent = profile.role === "parent";
-  const [own, guardian, children, photoUrl, identityPhoto] = await Promise.all([
+  const signs = canSign(profile.role);
+  const [own, guardian, children, photoUrl, identityPhoto, marks, sealGrants] = await Promise.all([
     getOwnName(profile),
     getPortalGuardian(profile),
     getChildren(profile),
     getPhotoUrl(profile.id),
     getOwnIdentityPhoto(profile),
+    signs ? getUserMarks([profile.id]) : null,
+    canReceiveSeal(profile.role)
+      ? prisma.sealGrant.count({ where: { userId: profile.id } })
+      : 0,
   ]);
+  const mine = marks?.get(profile.id);
 
   const rows: { icon: LucideIcon; label: string; value: string }[] = [
     { icon: Mail, label: t("account.email"), value: profile.email ?? "—" },
@@ -173,6 +185,44 @@ export default async function AccountPage() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
+          {signs && (
+            <Card id="signature" className="scroll-mt-24">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <PenLine className="size-4 text-primary" />
+                  {t("signatures.mySignature")}
+                </CardTitle>
+                <CardDescription>{t("signatures.myText")}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                {sealGrants > 0 && (
+                  <p className="flex items-start gap-2 rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">
+                    <Stamp aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    {t(
+                      profile.role === "enseignant"
+                        ? "signatures.haveSealTeacher"
+                        : "signatures.haveSeal"
+                    )}
+                  </p>
+                )}
+                <OwnSignature
+                  images={{
+                    signature: pngUrl(mine?.signature),
+                    seal: pngUrl(mine?.seal),
+                  }}
+                />
+                {ADMIN_ROLES.includes(profile.role) && (
+                  <Link
+                    href="/settings/establishment#stamps"
+                    className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("signatures.schoolLink")}
+                  </Link>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

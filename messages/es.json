@@ -387,7 +387,8 @@
       "teacher_absence_reminder": "Recordatorio",
       "teacher_absence_update": "Asistencia de los docentes",
       "teacher_excuse_received": "Justificación por examinar",
-      "teacher_excuse_answered": "Respuesta de la administración"
+      "teacher_excuse_answered": "Respuesta de la administración",
+      "seal_update": "Sello del centro"
     }
   },
   "push": {
@@ -1492,14 +1493,9 @@
     },
     "stamps": {
       "title": "Firma y sello",
-      "text": "Aparecen en cada diploma de honor. Firme y selle una hoja blanca y fotografíe cada uno de cerca, por separado: el blanco del papel se elimina automáticamente.",
+      "text": "Se imprimen en los cuadros de honor, los boletines, los certificados de escolaridad y los carnés escolares. Firme y selle una hoja blanca y fotografíelos de cerca, por separado: el blanco del papel se elimina automáticamente. También puede firmar directamente aquí.",
       "signature": "Firma del director",
-      "seal": "Sello del centro",
-      "empty": "Aún no hay imagen",
-      "choose": "Elegir una imagen",
-      "replace": "Sustituir",
-      "saved": "Imagen guardada.",
-      "invalid": "Esta imagen no sirve. Pruebe con una foto más nítida, sobre papel blanco."
+      "seal": "Sello del centro"
     }
   },
   "portal": {
@@ -1706,7 +1702,7 @@
       "students": "alumnos inscritos este curso",
       "spaces": "espacios específicos",
       "roles": "perfiles de acceso",
-      "languages": "idiomas: {languages}"
+      "languages": "idiomas · sitio multilingüe"
     },
     "video": {
       "title": "La aplicación en imágenes",
@@ -3417,5 +3413,39 @@
     "mobile_money": "Mobile Money",
     "bank": "Banco",
     "cheque": "Cheque"
+  },
+  "signatures": {
+    "mySignature": "Mi firma",
+    "myStamp": "Mi sello personal",
+    "myText": "Se imprime junto a su nombre en los boletines y en el libro de clase. Solo usted puede guardarla o cambiarla.",
+    "haveSeal": "La dirección le ha confiado el sello del centro. Se imprime en los documentos que usted saca de la aplicación.",
+    "haveSealTeacher": "La dirección le ha confiado el sello del centro. Se imprime en los boletines y los carnés escolares de la clase de la que es docente principal.",
+    "schoolLink": "Firma del director y sello del centro",
+    "signHere": "Firmar aquí",
+    "import": "Importar una foto",
+    "remove": "Eliminar",
+    "empty": "Todavía no hay imagen",
+    "saved": "Guardado.",
+    "removed": "Eliminado.",
+    "invalid": "Imagen inutilizable. Pruebe con una foto más nítida, sobre papel blanco.",
+    "error": "No se pudo guardar. Inténtelo de nuevo.",
+    "padTitle": "Firme en el recuadro",
+    "padText": "Con el dedo en un teléfono, con el ratón en un ordenador.",
+    "padHere": "Firme aquí",
+    "clear": "Borrar",
+    "save": "Guardar",
+    "entrust": "Confiar el sello",
+    "entrustText": "Las personas marcadas imprimen el sello en los documentos que sacan; el certificado de escolaridad lleva también su firma. Nunca reciben la imagen y puede desmarcarlas en cualquier momento.",
+    "sealFirst": "Importe primero el sello del centro.",
+    "holders": "{count, plural, one {# persona puede usar el sello, además de la dirección.} other {# personas pueden usar el sello, además de la dirección.}}",
+    "noHolders": "Solo la dirección puede usar el sello.",
+    "searchPeople": "Buscar un nombre, un cargo, una clase",
+    "mainTeacher": "Docente principal",
+    "teacherRule": "Un docente solo usa el sello para la clase de la que es docente principal.",
+    "grantsSaved": "Cambios guardados.",
+    "grantedTitle": "Se le ha confiado el sello del centro",
+    "grantedBody": "Ahora se imprime en los documentos que usted saca de la aplicación. Cada uso queda registrado.",
+    "withdrawnTitle": "Ya no tiene el sello del centro",
+    "withdrawnBody": "Sus documentos salen ahora sin el sello."
   }
 }

@@ -420,7 +420,9 @@
     "noOverdue": "No hay ningún importe vencido que recordar.",
     "overdueTotal": "Vencido: {amount}",
     "added": "Plazo añadido.",
-    "error": "La acción ha fallado."
+    "error": "La acción ha fallado.",
+    "deleteText": "Este plazo irá a la papelera: podrá restaurarlo durante 30 días.",
+    "deleted": "Plazo enviado a la papelera."
   },
   "stats": {
     "students": "Alumnos",
@@ -648,7 +650,9 @@
       "class": "Conflicto: el grupo ya tiene una clase en esta franja.",
       "teacher": "Conflicto: el docente ya tiene una clase en esta franja.",
       "room": "Conflicto: el aula ya está ocupada en esta franja."
-    }
+    },
+    "deleteText": "Desaparecerá del horario e irá a la papelera: podrá restaurarla durante 30 días. Las horas ya impartidas siguen contando.",
+    "deleted": "Clase enviada a la papelera."
   },
   "messages": {
     "title": "Mensajes",
@@ -903,10 +907,10 @@
     "period": "del {start} al {end}",
     "empty": "Ningunas vacaciones registradas para este curso.",
     "saved": "Fechas guardadas.",
-    "deleted": "Fechas eliminadas.",
+    "deleted": "Fechas enviadas a la papelera.",
     "error": "Ha ocurrido un error. Inténtelo de nuevo.",
     "deleteTitle": "¿Eliminar «{name}»?",
-    "deleteText": "Se volverán a esperar clases y listas en esos días.",
+    "deleteText": "Se volverán a esperar clases y listas en esos días. Estas fechas irán a la papelera: podrá restaurarlas durante 30 días.",
     "now": "Sin clase: {dates}",
     "soon": "Próximas vacaciones: {dates}",
     "upcoming": "Próximas vacaciones y festivos",
@@ -2219,10 +2223,10 @@
     "room": "Aula (opcional)",
     "note": "Detalles (opcional)",
     "saved": "Fecha guardada.",
-    "deleted": "Fecha eliminada.",
+    "deleted": "Fecha enviada a la papelera.",
     "error": "No se ha podido hacer. Inténtelo de nuevo.",
     "deleteTitle": "¿Eliminar «{name}»?",
-    "deleteText": "Esta fecha desaparecerá del calendario de todos.",
+    "deleteText": "Esta fecha desaparecerá del calendario de todos e irá a la papelera: podrá restaurarla durante 30 días.",
     "openCouncil": "Abrir el consejo",
     "period": "del {start} al {end}"
   },
@@ -3243,20 +3247,32 @@
       "student": "Se perderán su expediente, sus notas, sus ausencias y sus pagos. Nadie podrá recuperarlos.",
       "user": "Se perderán esta cuenta y sus mensajes. Nadie podrá recuperarlos.",
       "announcement": "Se perderá este anuncio. Nadie podrá recuperarlo.",
-      "lesson_note": "Se perderá el contenido de esta sesión. Nadie podrá recuperarlo."
+      "lesson_note": "Se perderá el contenido de esta sesión. Nadie podrá recuperarlo.",
+      "lesson": "Se perderá esta clase. Nadie podrá recuperarla.",
+      "school_event": "Se perderá esta fecha. Nadie podrá recuperarla.",
+      "holiday": "Se perderán estas fechas. Nadie podrá recuperarlas.",
+      "fee_installment": "Se perderá este plazo. Nadie podrá recuperarlo."
     },
     "kinds": {
       "all": "Todo",
       "student": "Alumnos",
       "user": "Cuentas",
       "announcement": "Anuncios",
-      "lesson_note": "Libro de clase"
+      "lesson_note": "Libro de clase",
+      "lesson": "Horario",
+      "school_event": "Calendario",
+      "holiday": "Vacaciones y festivos",
+      "fee_installment": "Plazos de pago"
     },
     "one": {
       "student": "Alumno",
       "user": "Cuenta",
       "announcement": "Anuncio",
-      "lesson_note": "Borrador de sesión"
+      "lesson_note": "Borrador de sesión",
+      "lesson": "Clase",
+      "school_event": "Fecha del calendario",
+      "holiday": "Vacaciones o festivo",
+      "fee_installment": "Plazo de pago"
     },
     "empty": "La papelera está vacía",
     "emptyText": "Lo que elimine llegará aquí.",
@@ -3270,7 +3286,9 @@
       "audience_gone": "No se puede restaurar: la clase o la sección de este anuncio ya no existe.",
       "failed": "La restauración no ha funcionado. No se ha cambiado nada.",
       "lesson_taken": "No se puede restaurar: ya hay otra sesión anotada para esta clase.",
-      "class_gone": "No se puede restaurar: la clase o la asignatura de esta sesión ya no existe."
+      "class_gone": "No se puede restaurar: la clase, la sección o la asignatura correspondiente ya no existe.",
+      "student_gone": "No se puede restaurar: el alumno ya no existe o está en la papelera. Restaure primero al alumno.",
+      "slot_taken": "No se puede restaurar: el grupo, el docente o el aula está ahora ocupado a esa hora."
     }
   },
   "intendance": {

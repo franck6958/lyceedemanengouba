@@ -420,7 +420,9 @@
     "noOverdue": "没有需要提醒的逾期款项。",
     "overdueTotal": "逾期：{amount}",
     "added": "分期已添加。",
-    "error": "操作失败。"
+    "error": "操作失败。",
+    "deleteText": "该分期将移入回收站，30 天内可以恢复。",
+    "deleted": "分期已移入回收站。"
   },
   "stats": {
     "students": "学生",
@@ -648,7 +650,9 @@
       "class": "冲突：该班在此时段已有课。",
       "teacher": "冲突：该教师在此时段已有课。",
       "room": "冲突：该教室在此时段已被占用。"
-    }
+    },
+    "deleteText": "这节课将从课程表中消失并移入回收站，30 天内可以恢复。已上的课时仍会计入。",
+    "deleted": "课程已移入回收站。"
   },
   "messages": {
     "title": "消息",
@@ -903,10 +907,10 @@
     "period": "{start} 至 {end}",
     "empty": "本学年没有登记假期。",
     "saved": "假期已保存。",
-    "deleted": "假期已删除。",
+    "deleted": "假期已移入回收站。",
     "error": "出现错误，请重试。",
     "deleteTitle": "要删除“{name}”吗？",
-    "deleteText": "这些日子将重新安排课程和点名。",
+    "deleteText": "这些日子将重新安排课程和点名。该假期将移入回收站，30 天内可以恢复。",
     "now": "停课：{dates}",
     "soon": "下一个假期：{dates}",
     "upcoming": "即将到来的假期",
@@ -2219,10 +2223,10 @@
     "room": "教室（选填）",
     "note": "详情（选填）",
     "saved": "日期已保存。",
-    "deleted": "日期已删除。",
+    "deleted": "日期已移入回收站。",
     "error": "操作未能完成，请重试。",
     "deleteTitle": "要删除“{name}”吗？",
-    "deleteText": "该日期将从所有人的日历中消失。",
+    "deleteText": "该日期将从所有人的日历中消失并移入回收站，30 天内可以恢复。",
     "openCouncil": "打开评议会",
     "period": "{start} 至 {end}"
   },
@@ -3243,20 +3247,32 @@
       "student": "其档案、成绩、缺勤和付款记录将全部丢失，任何人都无法找回。",
       "user": "该账户及其消息将丢失，任何人都无法找回。",
       "announcement": "该公告将丢失，任何人都无法找回。",
-      "lesson_note": "该记录的内容将会丢失，任何人都无法找回。"
+      "lesson_note": "该记录的内容将会丢失，任何人都无法找回。",
+      "lesson": "这节课将丢失，任何人都无法找回。",
+      "school_event": "该日期将丢失，任何人都无法找回。",
+      "holiday": "该假期将丢失，任何人都无法找回。",
+      "fee_installment": "该分期将丢失，任何人都无法找回。"
     },
     "kinds": {
       "all": "全部",
       "student": "学生",
       "user": "账户",
       "announcement": "公告",
-      "lesson_note": "教学日志"
+      "lesson_note": "教学日志",
+      "lesson": "课程表",
+      "school_event": "日历",
+      "holiday": "假期",
+      "fee_installment": "付款分期"
     },
     "one": {
       "student": "学生",
       "user": "账户",
       "announcement": "公告",
-      "lesson_note": "课程草稿"
+      "lesson_note": "课程草稿",
+      "lesson": "课程",
+      "school_event": "日历日期",
+      "holiday": "假期",
+      "fee_installment": "付款分期"
     },
     "empty": "回收站是空的",
     "emptyText": "您删除的内容会出现在这里。",
@@ -3270,7 +3286,9 @@
       "audience_gone": "无法恢复：该公告所属的班级或部已不存在。",
       "failed": "恢复未成功，未作任何更改。",
       "lesson_taken": "无法恢复：这节课已有另一条记录。",
-      "class_gone": "无法恢复：该记录所属的班级或科目已不存在。"
+      "class_gone": "无法恢复：相关的班级、部或科目已不存在。",
+      "student_gone": "无法恢复：该学生已不存在或在回收站中。请先恢复该学生。",
+      "slot_taken": "无法恢复：该时段的班级、教师或教室现已被占用。"
     }
   },
   "intendance": {

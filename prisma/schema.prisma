@@ -558,6 +558,11 @@ enum TrashKind {
   announcement
   /// A draft of the lesson book.
   lesson_note
+  /// A lesson of the timetable.
+  lesson
+  school_event
+  holiday
+  fee_installment
 }
 
 /// Something deleted that can still be restored (lib/trash.ts). It has really
@@ -570,7 +575,7 @@ model TrashItem {
   /// Its id before the deletion, and again once restored.
   entityId        String
   title           String
-  /// Registration number and class, e-mail address, or time of the lesson.
+  /// Registration number and class, e-mail address, date…
   detail          String?
   /// Of a deleted account.
   role            UserRole?

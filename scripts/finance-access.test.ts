@@ -6,7 +6,7 @@
  *   BASE_URL=http://localhost:3000 npm run test:access  (same DATABASE_URL)
  */
 import assert from "node:assert/strict";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { encode } from "next-auth/jwt";
@@ -146,7 +146,11 @@ test("the bursar gets a 403 on every API route of the school", async () => {
 });
 
 test("nobody but the administration and the bursar opens the bursar's space", async () => {
-  const space = pages.filter((p) => p.startsWith("/fr/intendance"));
+  const student = await prisma.student.findFirstOrThrow({ where: { establishmentId } });
+  const space = pages
+    .filter((p) => p.startsWith("/fr/intendance"))
+    .map((p) => p.replace("unknown", student.id));
+  assert.ok(space.length >= 5, `${space.length} pages`);
   for (const role of ROLES) {
     const allowed = ["super_admin", "direction", "intendant"].includes(role);
     for (const path of space) {
@@ -178,7 +182,9 @@ type Manifest = {
 /** Their own account; and what is theirs to do. */
 const OWN =
   /\(auth\)|\/account\/|lib\/auth\/actions|lib\/notifications\/actions|me\/notifications/;
-const THEIRS = ["recordPayment", "remindOverdue", "initiateMobileMoneyPayment"];
+const THEIRS = [
+  "recordPayment", "requestCancellation", "remindParents", "initiateMobileMoneyPayment",
+];
 
 test("the bursar cannot run any action of the school, from any page", async () => {
   const { node } = JSON.parse(
@@ -214,7 +220,69 @@ test("the bursar cannot run any action of the school, from any page", async () =
     }
   });
   assert.deepEqual(ran, []);
-  assert.equal(await prisma.auditLog.count({ where: { actorUserId: ids.intendant } }), 0);
+  assert.equal(await prisma.auditLog.count({ where: { actorUserId: ids.intendant, action: { not: "print" } } }), 0);
+});
+
+test("each other role gets a 403 from every action of the bursar's space", async () => {
+  const { node } = JSON.parse(
+    readFileSync(".next/server/server-reference-manifest.json", "utf8")
+  ) as Manifest;
+  const actions = Object.entries(node).filter(([, a]) =>
+    /intendance[\\/]actions/.test(a.filename ?? "")
+  );
+  assert.ok(actions.length >= 6, `${actions.length} actions`);
+  // The administration decides but does not take money in.
+  const refused = (role: UserRole, name: string) =>
+    ["super_admin", "direction"].includes(role)
+      ? ["recordPayment", "requestCancellation"].includes(name)
+      : role !== "intendant";
+  for (const role of ROLES) {
+    for (const [id, { exportedName }] of actions) {
+      if (!refused(role, exportedName!)) continue;
+      // From a page of their own: the action itself has to refuse.
+      const answer = await get("/fr/account", cookies[role], {
+        method: "POST",
+        headers: { "Next-Action": id, "Content-Type": "text/plain;charset=UTF-8" },
+        body: "[]",
+      });
+      const body = await answer.text();
+      assert.ok(answer.status === 403 || body === "{}", `${role} ${exportedName}: ${answer.status}`);
+    }
+  }
+});
+
+test("a photo is for those who know the student, the bursar included", async () => {
+  const student = await prisma.student.findFirstOrThrow({ where: { establishmentId } });
+  const ask = async (role: UserRole) =>
+    (await get(`/api/student-photo/${student.id}`, cookies[role])).status;
+  assert.ok([200, 404].includes(await ask("intendant")));
+  assert.equal(await ask("parent"), 403);
+  assert.equal(await ask("enseignant"), 403);
+});
+
+test("a Mobile Money confirmation sent twice makes one numbered receipt", async () => {
+  const enrollment = await prisma.enrollment.findFirstOrThrow({
+    where: { student: { establishmentId }, schoolYear: { isCurrent: true } },
+  });
+  const externalRef = `MOMO-${randomUUID()}`;
+  const { id } = await prisma.mobileMoneyTransaction.create({
+    data: {
+      establishmentId, externalRef, amount: 1234, phone: "600000000", provider: "test",
+      studentId: enrollment.studentId, schoolYearId: enrollment.schoolYearId,
+    },
+  });
+  const body = JSON.stringify({ externalRef, status: "success", amount: 1234, currency: "XAF" });
+  const signature = createHmac("sha256", process.env.MOMO_WEBHOOK_SECRET!).update(body).digest("hex");
+  const send = (sign: string) =>
+    get("/api/payments/momo", "", { method: "POST", body, headers: { "x-momo-signature": sign } });
+  assert.equal((await send("0".repeat(64))).status, 401);
+  const answers = await Promise.all([send(signature), send(signature), send(signature)]);
+  assert.deepEqual(answers.map((a) => a.status), [200, 200, 200]);
+  const payments = await prisma.payment.findMany({ where: { reference: externalRef } });
+  assert.equal(payments.length, 1);
+  assert.match(payments[0].receiptNumber, /^REC-\d{4}-\d{6}$/);
+  const { paymentId } = await prisma.mobileMoneyTransaction.findUniqueOrThrow({ where: { id } });
+  assert.equal(paymentId, payments[0].id);
 });
 
 test("a disabled account is out at once", async () => {

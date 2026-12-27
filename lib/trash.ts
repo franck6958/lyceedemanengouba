@@ -1,10 +1,12 @@
 import "server-only";
 import { canManageRole } from "@/lib/accounts";
+import { schoolToday } from "@/lib/attendance";
 import type { SessionProfile } from "@/lib/auth/session";
 import type { Prisma, TrashKind } from "@/lib/generated/prisma/client";
 import { localName } from "@/lib/names";
 import { prisma } from "@/lib/prisma";
-import { ADMIN_ROLES, REGISTRAR_ROLES } from "@/lib/roles";
+import { ADMIN_ROLES, CALENDAR_ROLES, REGISTRAR_ROLES } from "@/lib/roles";
+import { findLessonConflict } from "@/lib/timetable";
 import { nameSelect, userDisplayName } from "@/lib/user-name";
 
 /*
@@ -25,6 +27,10 @@ const ROOT_TABLE: Record<TrashKind, string> = {
   user: "User",
   announcement: "Announcement",
   lesson_note: "LessonNote",
+  lesson: "Lesson",
+  school_event: "SchoolEvent",
+  holiday: "Holiday",
+  fee_installment: "FeeInstallment",
 };
 
 /** Checked once the row is locked: a session signed meanwhile stays. */
@@ -116,8 +122,13 @@ type NewItem = Pick<
   "kind" | "entityId" | "title" | "detail" | "role"
 >;
 
-/** Copies the item and all that goes with it, then deletes it. */
-async function moveToTrash(profile: SessionProfile, item: NewItem) {
+/** Copies the item and all that goes with it, then deletes it. `also` runs in
+ *  the same transaction. */
+async function moveToTrash(
+  profile: SessionProfile,
+  item: NewItem,
+  also?: (tx: Tx) => Promise<unknown>
+) {
   const by = await prisma.user.findUnique({
     where: { id: profile.id },
     select: nameSelect,
@@ -147,6 +158,7 @@ async function moveToTrash(profile: SessionProfile, item: NewItem) {
       await tx.trashItem.update({ where: { id }, data: { keep: true } });
     }
     await tx.$executeRawUnsafe(`DELETE FROM ${root} WHERE "id" = $1`, item.entityId);
+    await also?.(tx);
     return true;
   }, SLOW);
 }
@@ -386,8 +398,8 @@ function takenError(kind: TrashKind, error: unknown) {
 // Who sees and does what
 // ---------------------------------------------------------------------------
 
-/** The direction sees everything; the registrar's office also the students;
- *  the others only the announcements and drafts they deleted themselves. */
+/** The direction sees everything. The others see what they may delete, whoever
+ *  did it, but only their own announcements and drafts. */
 function visibleTo(profile: SessionProfile): Prisma.TrashItemWhereInput {
   const where = { establishmentId: profile.establishmentId };
   if (ADMIN_ROLES.includes(profile.role)) return where;
@@ -395,12 +407,11 @@ function visibleTo(profile: SessionProfile): Prisma.TrashItemWhereInput {
     kind: { in: ["announcement", "lesson_note"] },
     deletedById: profile.id,
   };
-  return {
-    ...where,
-    OR: REGISTRAR_ROLES.includes(profile.role)
-      ? [own, { kind: "student" }]
-      : [own],
-  };
+  const shared: TrashKind[] = [];
+  // Not the instalments: money is for the direction and the bursar.
+  if (REGISTRAR_ROLES.includes(profile.role)) shared.push("student", "lesson");
+  if (CALENDAR_ROLES.includes(profile.role)) shared.push("school_event");
+  return { ...where, OR: [own, { kind: { in: shared } }] };
 }
 
 export async function listTrash(profile: SessionProfile) {
@@ -447,15 +458,20 @@ export async function restoreItem(profile: SessionProfile, id: string) {
       const locked = await tx.$queryRaw<unknown[]>`
         SELECT "id" FROM "TrashItem" WHERE "id" = ${id} FOR UPDATE`;
       if (locked.length === 0) return { error: "gone" as const };
-      if (!(await classExists(tx, item))) {
-        return {
-          error:
-            item.kind === "announcement"
-              ? ("audience_gone" as const)
-              : ("class_gone" as const),
-        };
+      const root = await rootOf(tx, item);
+      const missing = await missingParent(tx, item.kind, root);
+      if (missing) return { error: missing };
+      if (item.kind === "lesson") {
+        if (await isSlotTaken(root)) return { error: "slot_taken" as const };
+        await startToday(tx, id, root);
       }
       await putBack(tx, id);
+      // Never say "restored" about something that did not come back.
+      const back = await tx.$queryRawUnsafe<unknown[]>(
+        `SELECT 1 FROM ${q(ROOT_TABLE[item.kind])} WHERE "id" = $1`,
+        item.entityId
+      );
+      if (back.length === 0) throw new Error(`Not restored: ${item.kind} ${item.entityId}`);
       await tx.trashItem.delete({ where: { id } });
       return { item };
     }, SLOW);
@@ -466,23 +482,64 @@ export async function restoreItem(profile: SessionProfile, id: string) {
   }
 }
 
-/** An announcement written for one class must not come back for everyone, and
- *  a lesson has no place without its class and subject. */
-async function classExists(tx: Tx, item: { id: string; kind: TrashKind }) {
-  const row = await tx.trashRow.findFirst({
+type Root = Record<string, unknown>;
+
+/** The deleted row itself, as it was. */
+async function rootOf(tx: Tx, item: { id: string; kind: TrashKind }) {
+  const row = await tx.trashRow.findFirstOrThrow({
     where: { itemId: item.id, table: ROOT_TABLE[item.kind], column: "" },
     select: { data: true },
   });
-  const { classId, sectionId, subjectId } = (row?.data ?? {}) as Record<
-    string,
-    string | null | undefined
-  >;
-  const counts = await Promise.all([
-    classId ? tx.class.count({ where: { id: classId } }) : 1,
-    sectionId ? tx.section.count({ where: { id: sectionId } }) : 1,
-    subjectId ? tx.subject.count({ where: { id: subjectId } }) : 1,
+  return row.data as Root;
+}
+
+const text = (value: unknown) => (typeof value === "string" ? value : null);
+
+/** An announcement or a date written for one class must not come back for
+ *  everyone; a lesson or an instalment has no place without its class, its
+ *  subject or its student. */
+async function missingParent(tx: Tx, kind: TrashKind, root: Root) {
+  // An account can come back without the record it was linked to.
+  if (kind === "user") return null;
+  const { classId, sectionId, subjectId, studentId } = root;
+  const count = (id: unknown, query: (id: string) => Promise<number>) =>
+    typeof id === "string" ? query(id) : 1;
+  const [students, ...others] = await Promise.all([
+    count(studentId, (id) => tx.student.count({ where: { id } })),
+    count(classId, (id) => tx.class.count({ where: { id } })),
+    count(sectionId, (id) => tx.section.count({ where: { id } })),
+    count(subjectId, (id) => tx.subject.count({ where: { id } })),
   ]);
-  return counts.every((count) => count > 0);
+  if (students === 0) return "student_gone" as const;
+  if (others.every((n) => n > 0)) return null;
+  return kind === "announcement"
+    ? ("audience_gone" as const)
+    : ("class_gone" as const);
+}
+
+/** The class, the teacher or the room may be busy at that time by now. */
+const isSlotTaken = (root: Root) =>
+  findLessonConflict({
+    classId: String(root.classId),
+    staffId: text(root.staffId),
+    room: text(root.room),
+    dayOfWeek: Number(root.dayOfWeek),
+    startTime: String(root.startTime),
+    endTime: String(root.endTime),
+  });
+
+/**
+ * A lesson applies again from today. The weeks before its deletion are already
+ * in PastLesson, and nobody was expected in those it spent in the trash.
+ */
+async function startToday(tx: Tx, itemId: string, root: Root) {
+  const today = schoolToday();
+  const from = text(root.validFrom);
+  if (from && from > today) return;
+  await tx.trashRow.updateMany({
+    where: { itemId, table: "Lesson", column: "" },
+    data: { data: { ...root, validFrom: today } as Prisma.InputJsonObject },
+  });
 }
 
 /** For good: the direction only. */
@@ -608,11 +665,118 @@ export async function trashLessonDraft(profile: SessionProfile, id: string) {
     },
   });
   if (!note) return false;
-  const day = note.date.toISOString().slice(0, 10).split("-").reverse().join("/");
+  const day = dayText(note.date);
   return moveToTrash(profile, {
     kind: "lesson_note",
     entityId: id,
     title: `${localName(note.subject, profile.preferredLocale)} · ${note.class.name}`,
     detail: note.startTime ? `${day} · ${note.startTime}–${note.endTime}` : day,
+  });
+}
+
+const dayText = (date: Date) =>
+  date.toISOString().slice(0, 10).split("-").reverse().join("/");
+
+const daysText = (start: Date, end: Date) =>
+  start.getTime() === end.getTime()
+    ? dayText(start)
+    : `${dayText(start)} – ${dayText(end)}`;
+
+/** A lesson of the timetable. */
+export async function trashLesson(profile: SessionProfile, id: string) {
+  const lesson = await prisma.lesson.findFirst({
+    where: { id, establishmentId: profile.establishmentId },
+    select: {
+      establishmentId: true,
+      classId: true,
+      subjectId: true,
+      staffId: true,
+      dayOfWeek: true,
+      startTime: true,
+      endTime: true,
+      validFrom: true,
+      class: { select: { name: true } },
+      subject: { select: { nameFr: true, nameEn: true } },
+    },
+  });
+  if (!lesson) return false;
+  const { class: klass, subject, ...past } = lesson;
+  // 1 = Monday; so was 1 January 2024.
+  const weekday = new Intl.DateTimeFormat(profile.preferredLocale, {
+    weekday: "long",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2024, 0, lesson.dayOfWeek)));
+  // The lesson book still counts the hours of the weeks it was given in.
+  const yesterday = new Date(Date.parse(schoolToday()) - DAY);
+  const wasGiven = !lesson.validFrom || lesson.validFrom <= yesterday;
+  return moveToTrash(
+    profile,
+    {
+      kind: "lesson",
+      entityId: id,
+      title: `${localName(subject, profile.preferredLocale)} · ${klass.name}`,
+      detail: `${weekday} · ${lesson.startTime}–${lesson.endTime}`,
+    },
+    async (tx) => {
+      if (wasGiven) {
+        await tx.pastLesson.create({ data: { ...past, validTo: yesterday } });
+      }
+    }
+  );
+}
+
+/** An exam or a class council. */
+export async function trashEvent(profile: SessionProfile, id: string) {
+  const event = await prisma.schoolEvent.findFirst({
+    where: { id, establishmentId: profile.establishmentId },
+    select: {
+      title: true,
+      startDate: true,
+      endDate: true,
+      class: { select: { name: true } },
+    },
+  });
+  if (!event) return false;
+  return moveToTrash(profile, {
+    kind: "school_event",
+    entityId: id,
+    title: event.title,
+    detail: [daysText(event.startDate, event.endDate), event.class?.name]
+      .filter(Boolean)
+      .join(" · "),
+  });
+}
+
+export async function trashHoliday(profile: SessionProfile, id: string) {
+  const holiday = await prisma.holiday.findFirst({
+    where: { id, establishmentId: profile.establishmentId },
+    select: { name: true, startDate: true, endDate: true },
+  });
+  if (!holiday) return false;
+  return moveToTrash(profile, {
+    kind: "holiday",
+    entityId: id,
+    title: holiday.name,
+    detail: daysText(holiday.startDate, holiday.endDate),
+  });
+}
+
+export async function trashInstallment(profile: SessionProfile, id: string) {
+  const installment = await prisma.feeInstallment.findFirst({
+    where: { id, establishmentId: profile.establishmentId },
+    select: {
+      label: true,
+      amount: true,
+      dueDate: true,
+      student: { select: { firstName: true, lastName: true } },
+    },
+  });
+  if (!installment) return false;
+  const { label, amount, dueDate, student } = installment;
+  return moveToTrash(profile, {
+    kind: "fee_installment",
+    entityId: id,
+    title: `${label} · ${student.lastName} ${student.firstName}`,
+    detail: `${amount.toLocaleString("fr-FR")} FCFA · ${dayText(dueDate)}`,
   });
 }

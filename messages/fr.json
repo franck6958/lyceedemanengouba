@@ -420,7 +420,9 @@
     "noOverdue": "Aucun impayé à relancer.",
     "overdueTotal": "Impayés en retard : {amount}",
     "added": "Échéance ajoutée.",
-    "error": "Action impossible."
+    "error": "Action impossible.",
+    "deleteText": "Cette échéance ira dans la corbeille : vous pourrez la restaurer pendant 30 jours.",
+    "deleted": "Échéance envoyée à la corbeille."
   },
   "stats": {
     "students": "Élèves",
@@ -648,7 +650,9 @@
       "class": "Conflit : la classe a déjà un cours sur ce créneau.",
       "teacher": "Conflit : l'enseignant a déjà un cours sur ce créneau.",
       "room": "Conflit : la salle est déjà occupée sur ce créneau."
-    }
+    },
+    "deleteText": "Il disparaîtra de l'emploi du temps et ira dans la corbeille : vous pourrez le restaurer pendant 30 jours. Les heures déjà faites restent comptées.",
+    "deleted": "Cours envoyé à la corbeille."
   },
   "messages": {
     "title": "Messagerie",
@@ -903,10 +907,10 @@
     "period": "Du {start} au {end}",
     "empty": "Aucun congé enregistré pour cette année.",
     "saved": "Congé enregistré.",
-    "deleted": "Congé supprimé.",
+    "deleted": "Congé envoyé à la corbeille.",
     "error": "Action impossible. Veuillez réessayer.",
     "deleteTitle": "Supprimer « {name} » ?",
-    "deleteText": "Les cours et l'appel seront de nouveau attendus ces jours-là.",
+    "deleteText": "Les cours et l'appel seront de nouveau attendus ces jours-là. Ce congé ira dans la corbeille : vous pourrez le restaurer pendant 30 jours.",
     "now": "Pas de cours : {dates}",
     "soon": "Prochains congés : {dates}",
     "upcoming": "Congés à venir",
@@ -2219,10 +2223,10 @@
     "room": "Salle (facultatif)",
     "note": "Précisions (facultatif)",
     "saved": "Date enregistrée.",
-    "deleted": "Date supprimée.",
+    "deleted": "Date envoyée à la corbeille.",
     "error": "Action impossible. Veuillez réessayer.",
     "deleteTitle": "Supprimer « {name} » ?",
-    "deleteText": "Cette date disparaîtra du calendrier de tous.",
+    "deleteText": "Cette date disparaîtra du calendrier de tous et ira dans la corbeille : vous pourrez la restaurer pendant 30 jours.",
     "openCouncil": "Ouvrir le conseil",
     "period": "Du {start} au {end}"
   },
@@ -3243,20 +3247,32 @@
       "student": "Son dossier, ses notes, ses absences et ses paiements seront perdus. Personne ne pourra les récupérer.",
       "user": "Ce compte et ses messages seront perdus. Personne ne pourra les récupérer.",
       "announcement": "Cette annonce sera perdue. Personne ne pourra la récupérer.",
-      "lesson_note": "Le contenu de cette séance sera perdu. Personne ne pourra le récupérer."
+      "lesson_note": "Le contenu de cette séance sera perdu. Personne ne pourra le récupérer.",
+      "lesson": "Ce cours sera perdu. Personne ne pourra le récupérer.",
+      "school_event": "Cette date sera perdue. Personne ne pourra la récupérer.",
+      "holiday": "Ce congé sera perdu. Personne ne pourra le récupérer.",
+      "fee_installment": "Cette échéance sera perdue. Personne ne pourra la récupérer."
     },
     "kinds": {
       "all": "Tout",
       "student": "Élèves",
       "user": "Comptes",
       "announcement": "Annonces",
-      "lesson_note": "Cahier de textes"
+      "lesson_note": "Cahier de textes",
+      "lesson": "Emploi du temps",
+      "school_event": "Calendrier",
+      "holiday": "Congés",
+      "fee_installment": "Échéances de paiement"
     },
     "one": {
       "student": "Élève",
       "user": "Compte",
       "announcement": "Annonce",
-      "lesson_note": "Brouillon de séance"
+      "lesson_note": "Brouillon de séance",
+      "lesson": "Cours",
+      "school_event": "Date du calendrier",
+      "holiday": "Congé",
+      "fee_installment": "Échéance de paiement"
     },
     "empty": "La corbeille est vide",
     "emptyText": "Ce que vous supprimez arrivera ici.",
@@ -3270,7 +3286,9 @@
       "audience_gone": "Impossible de restaurer : la classe ou la section de cette annonce n'existe plus.",
       "failed": "La restauration n'a pas marché. Rien n'a été changé.",
       "lesson_taken": "Impossible de restaurer : une autre séance est déjà notée pour ce cours.",
-      "class_gone": "Impossible de restaurer : la classe ou la matière de cette séance n'existe plus."
+      "class_gone": "Impossible de restaurer : la classe, la section ou la matière concernée n'existe plus.",
+      "student_gone": "Impossible de restaurer : l'élève n'existe plus ou se trouve dans la corbeille. Restaurez d'abord l'élève.",
+      "slot_taken": "Impossible de restaurer : la classe, l'enseignant ou la salle est maintenant occupé à cette heure."
     }
   },
   "intendance": {

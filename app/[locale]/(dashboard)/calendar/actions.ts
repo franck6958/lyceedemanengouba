@@ -5,6 +5,7 @@ import { requireActionProfile } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import { CALENDAR_ROLES } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
+import { trashEvent } from "@/lib/trash";
 import {
   schoolEventSchema,
   type SchoolEventValues,
@@ -65,10 +66,7 @@ export async function saveEvent(id: string | null, values: SchoolEventValues) {
 
 export async function deleteEvent(id: string) {
   const profile = await requireActionProfile(...CALENDAR_ROLES);
-  const { count } = await prisma.schoolEvent.deleteMany({
-    where: { id, establishmentId: profile.establishmentId },
-  });
-  if (count === 0) return { error: "not_found" as const };
+  if (!(await trashEvent(profile, id))) return { error: "not_found" as const };
   await logAudit(profile, "delete", "school_event", id);
   revalidatePath("/", "layout");
   return { success: true as const };

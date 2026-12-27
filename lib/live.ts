@@ -2,7 +2,6 @@ import "server-only";
 import { schoolTime, schoolToday } from "@/lib/attendance";
 import {
   ADMIN_ROLES,
-  REGISTRAR_ROLES,
   type SessionProfile,
 } from "@/lib/auth/session";
 import { getEvents } from "@/lib/events";
@@ -32,7 +31,7 @@ const daysBefore = (day: string, count: number) => {
 /** Everything the screen of the principal's office shows, as of now. */
 export async function getLiveSchool(profile: SessionProfile) {
   const { establishmentId } = profile;
-  const seesFees = REGISTRAR_ROLES.includes(profile.role);
+  const seesFees = ADMIN_ROLES.includes(profile.role);
   const isAdmin = ADMIN_ROLES.includes(profile.role);
   const now = new Date();
   const today = schoolToday();

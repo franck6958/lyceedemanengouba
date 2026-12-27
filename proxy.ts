@@ -2,7 +2,9 @@ import createMiddleware from "next-intl/middleware";
 import NextAuth from "next-auth";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { authConfig } from "./auth.config";
-import { routing } from "./i18n/routing";
+import { isRtl, routing, toLocale } from "./i18n/routing";
+import { FORBIDDEN_TEXT } from "./lib/forbidden-text";
+import { FINANCE_ROLES } from "./lib/roles";
 
 const { auth } = NextAuth(authConfig);
 const handleI18nRouting = createMiddleware(routing);
@@ -19,6 +21,26 @@ function localeAndPath(pathname: string) {
     return { locale: routing.defaultLocale as string, path: pathname };
   }
   return { locale: match[1], path: match[2] ?? "/" };
+}
+
+/**
+ * A refusal, before any page is drawn: once a page has started to load, its
+ * status can no longer be a 403. The role comes from the cookie; pages, files
+ * and actions check it again in the database (lib/auth/session.ts).
+ */
+function refuse(raw: string) {
+  const locale = toLocale(raw);
+  const { title, text, back } = FORBIDDEN_TEXT[locale];
+  return new NextResponse(
+    `<!doctype html><html lang="${locale}" dir="${isRtl(locale) ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>403 · ${title}</title><style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:1.5rem;text-align:center}a{display:inline-block;margin-top:1rem;padding:.8rem 1.5rem;border-radius:99px;background:#7c5cdc;color:#fff;text-decoration:none;font-weight:600}</style></head><body><main><h1>${title}</h1><p>${text}</p><a href="/${locale}/dashboard">${back}</a></main></body></html>`,
+    {
+      status: 403,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    }
+  );
 }
 
 const guard = auth((req) => {
@@ -43,6 +65,22 @@ const guard = auth((req) => {
     dashboardUrl.pathname = `/${locale}/dashboard`;
     return NextResponse.redirect(dashboardUrl);
   }
+
+  // The bursar has their own space and account, and nothing else. The home page
+  // of the others is where every sign-in arrives.
+  const role = req.auth?.user.role;
+  const inFinance = /^\/intendance(\/|$)/.test(path);
+  if (role === "intendant" && !isPublicPath && !inFinance) {
+    if (path === "/dashboard") {
+      const spaceUrl = req.nextUrl.clone();
+      spaceUrl.pathname = `/${locale}/intendance`;
+      spaceUrl.search = "";
+      return NextResponse.redirect(spaceUrl);
+    }
+    // Receipts are checked one by one by their route.
+    if (!/^\/(account|receipts)(\/|$)/.test(path)) return refuse(locale);
+  }
+  if (role && inFinance && !FINANCE_ROLES.includes(role)) return refuse(locale);
 
   // An inspector is a visitor: the lesson books, and their own account.
   if (

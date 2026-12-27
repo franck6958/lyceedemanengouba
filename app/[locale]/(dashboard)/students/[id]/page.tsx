@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import {
   requireRole,
+  ADMIN_ROLES,
+  CASHIER_ROLES,
   COUNCIL_ROLES,
   REGISTRAR_ROLES,
 } from "@/lib/auth/session";
@@ -70,6 +72,8 @@ export default async function StudentDetailPage({
   );
   const { establishmentId } = profile;
   const canManage = REGISTRAR_ROLES.includes(profile.role);
+  const canSeeFees = ADMIN_ROLES.includes(profile.role);
+  const canCollect = CASHIER_ROLES.includes(profile.role);
   const canManageCouncil = COUNCIL_ROLES.includes(profile.role);
 
   const [student, currentYear] = await Promise.all([
@@ -134,7 +138,7 @@ export default async function StudentDetailPage({
       select: { id: true, type: true, reason: true, date: true },
       orderBy: { date: "desc" },
     }),
-    canManage && currentYear ? getFees(id, currentYear.id) : null,
+    canSeeFees && currentYear ? getFees(id, currentYear.id) : null,
     canManage && currentYear
       ? prisma.class.findMany({
           where: { schoolYearId: currentYear.id },
@@ -504,6 +508,7 @@ export default async function StudentDetailPage({
                   <PaymentsSection
                     studentId={id}
                     schoolYearId={currentYear.id}
+                    canAdd={canCollect}
                     payments={fees.payments.map((p) => ({
                       id: p.id,
                       amount: p.amount,
@@ -525,14 +530,14 @@ export default async function StudentDetailPage({
                       <MomoSection
                         studentId={id}
                         schoolYearId={currentYear.id}
-                        enabled={momoEnabled()}
+                        enabled={canCollect && momoEnabled()}
                         transactions={fees.transactions}
                       />
                     )}
                   </div>
                 </div>
               </div>
-            ) : canManage ? (
+            ) : canSeeFees ? (
               <PortalEmpty message={tFees("noYear")} />
             ) : undefined,
         }}

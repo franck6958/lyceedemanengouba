@@ -97,10 +97,12 @@ export type PaymentItem = {
 export function PaymentsSection({
   studentId,
   schoolYearId,
+  canAdd,
   payments,
 }: {
   studentId: string;
   schoolYearId: string;
+  canAdd: boolean;
   payments: PaymentItem[];
 }) {
   const t = useTranslations("portal.fees");
@@ -109,7 +111,9 @@ export function PaymentsSection({
   return (
     <Panel
       title={t("payments")}
-      action={<AddPayment studentId={studentId} schoolYearId={schoolYearId} />}
+      action={
+        canAdd && <AddPayment studentId={studentId} schoolYearId={schoolYearId} />
+      }
     >
       {payments.length === 0 ? (
         <PanelEmpty>{t("noPayments")}</PanelEmpty>

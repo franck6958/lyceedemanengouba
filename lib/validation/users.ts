@@ -11,6 +11,7 @@ const roleSchema = z.enum([
   "censeur",
   "secretariat",
   "enseignant",
+  "intendant",
   "eleve",
   "parent",
 ]);

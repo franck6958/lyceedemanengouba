@@ -1,4 +1,4 @@
-import { getSessionProfile } from "@/lib/auth/session";
+import { getSessionProfile, outsideSchool } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { DECIDERS } from "@/lib/teacher-attendance/rules";
 
@@ -11,6 +11,7 @@ export async function GET(
   const { id } = await params;
   const profile = await getSessionProfile();
   if (!profile) return new Response(null, { status: 401 });
+  if (outsideSchool(profile)) return new Response(null, { status: 403 });
   const excuse = await prisma.teacherExcuse.findFirst({
     where: { id, establishmentId: profile.establishmentId },
     select: { staffId: true, proof: true, proofType: true },

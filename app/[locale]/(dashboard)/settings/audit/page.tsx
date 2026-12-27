@@ -59,7 +59,7 @@ export default async function AuditPage({
         entityType: true,
         entityId: true,
         metadata: true,
-        actor: { select: { email: true } },
+        actorLabel: true,
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: (page - 1) * PAGE_SIZE,
@@ -125,7 +125,7 @@ export default async function AuditPage({
                   {dtf.format(l.createdAt)}
                 </TableCell>
                 <TableCell className="text-sm wrap-anywhere whitespace-normal">
-                  {l.actor?.email ?? t("system")}
+                  {l.actorLabel ?? t("system")}
                   {/* On a phone, the other columns fold under the author. */}
                   <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground md:hidden">
                     <Badge variant="secondary">{l.action}</Badge>

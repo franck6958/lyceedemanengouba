@@ -268,7 +268,7 @@ async function main() {
           ],
         });
         const installments: { establishmentId: string; studentId: string; schoolYearId: string; label: string; amount: number; dueDate: Date }[] = [];
-        const payments: { studentId: string; schoolYearId: string; amount: number; method: string; reference: string | null; receiptNumber: string; paidAt: Date }[] = [];
+        const payments: { establishmentId: string; cashDay: Date; studentId: string; schoolYearId: string; amount: number; method: string; reference: string | null; receiptNumber: string; paidAt: Date }[] = [];
         const opening = day(startYear, 9, 1).getTime();
         const window = Math.min(now.getTime(), day(startYear, 12, 18).getTime()) - opening;
         for (const p of pupils) {
@@ -289,6 +289,7 @@ async function main() {
             const momo = rand() < 0.4;
             const id = randomUUID().replace(/-/g, "").toUpperCase();
             payments.push({
+              establishmentId, cashDay: new Date(new Date(times[i] + 3_600_000).toISOString().slice(0, 10)),
               studentId: p.id, schoolYearId: year.id, amount,
               method: momo ? "mobile_money" : "cash",
               reference: momo ? `TEST-${id.slice(12, 20)}` : null,

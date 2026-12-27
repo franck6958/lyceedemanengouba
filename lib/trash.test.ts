@@ -8,9 +8,11 @@ import { after, before, test } from "node:test";
 import type { SessionProfile } from "@/lib/auth/session";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { emptyTestDatabase } from "@/lib/test-database";
 import {
   eraseExpired,
   eraseItem,
+  hasFinancialEntries,
   listTrash,
   restoreItem,
   trashAnnouncement,
@@ -139,14 +141,11 @@ before(async () => {
 });
 
 after(async () => {
-  await prisma.enrollment.deleteMany({ where: { class: { establishmentId: school } } });
-  await prisma.class.deleteMany({ where: { establishmentId: school } });
-  await prisma.subject.deleteMany({ where: { establishmentId: school } });
-  await prisma.establishment.delete({ where: { id: school } });
+  await emptyTestDatabase();
   await prisma.$disconnect();
 });
 
-test("a student comes back with grades, payments, photo, family and account", async () => {
+test("a student comes back with grades, photo, family and account", async () => {
   const id = await newStudent("Complete");
   await person("eleve", "pupil", { studentId: id });
   const guardian = await prisma.guardian.create({
@@ -157,15 +156,6 @@ test("a student comes back with grades, payments, photo, family and account", as
   });
   await prisma.studentPhoto.create({
     data: { studentId: id, data: Buffer.from([255, 216, 0, 1, 92, 39]) },
-  });
-  await prisma.payment.create({
-    data: {
-      studentId: id,
-      schoolYearId: year,
-      amount: 12500,
-      method: "cash",
-      receiptNumber: randomUUID(),
-    },
   });
   const sequence = await prisma.sequence.create({
     data: { termId: term, name: "S1", order: 1 },
@@ -196,17 +186,36 @@ test("a student comes back with grades, payments, photo, family and account", as
   const before = await snapshot();
   assert.equal(await trashStudent(people.registrar, id), true);
   assert.equal(await prisma.student.count({ where: { id } }), 0);
-  assert.equal(await prisma.payment.count({ where: { studentId: id } }), 0);
   assert.equal(await trashStudent(people.registrar, id), false);
 
   const [listed] = await listTrash(people.registrar);
-  assert.equal(listed.daysLeft, null, "grades and payments keep it for good");
+  assert.equal(listed.daysLeft, null, "grades keep it for good");
   assert.match(listed.detail!, /^M-.* · 3e A$/);
 
   assert.ok("item" in (await restoreItem(people.registrar, listed.id)));
   assert.deepEqual(await snapshot(), before);
   assert.equal(await prisma.trashItem.count(), 0);
   assert.equal(await prisma.trashRow.count(), 0);
+});
+
+test("a student with a payment is never deleted, by the trash or otherwise", async () => {
+  const id = await newStudent("Payer");
+  await prisma.payment.create({
+    data: {
+      establishmentId: school,
+      cashDay: new Date("2026-12-07"),
+      studentId: id,
+      schoolYearId: year,
+      amount: 12500,
+      method: "cash",
+      receiptNumber: randomUUID(),
+    },
+  });
+  const before = await snapshot();
+  assert.equal(await hasFinancialEntries(id), true);
+  await assert.rejects(trashStudent(people.admin, id));
+  await assert.rejects(prisma.student.delete({ where: { id } }));
+  assert.deepEqual(await snapshot(), before);
 });
 
 test("two people of one conversation come back, whatever the order", async () => {
@@ -404,13 +413,16 @@ test("after 30 days only what must be kept is left", async () => {
   const old = await newStudent("Old");
   const recent = await newStudent("Recent");
   const graded = await newStudent("Graded");
-  await prisma.payment.create({
+  const sequence = await prisma.sequence.create({
+    data: { termId: term, name: "S2", order: 2 },
+  });
+  await prisma.grade.create({
     data: {
       studentId: graded,
-      schoolYearId: year,
-      amount: 1,
-      method: "cash",
-      receiptNumber: randomUUID(),
+      subjectId: subject,
+      classId: klass,
+      sequenceId: sequence.id,
+      score: "10",
     },
   });
   for (const id of [old, recent, graded]) await trashStudent(people.admin, id);

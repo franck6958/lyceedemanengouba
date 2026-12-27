@@ -246,6 +246,7 @@
     "timetable": "Stundenpläne",
     "discipline": "Schulleben",
     "fees": "Gebühren und Zahlungen",
+    "intendance": "Finanzen",
     "announcements": "Kommunikation",
     "stats": "Statistik",
     "settings": "Verwaltung",
@@ -755,6 +756,7 @@
     "censeur": "Stellv. Schulleitung / Aufsicht",
     "secretariat": "Sekretariat",
     "enseignant": "Lehrkraft",
+    "intendant": "Verwalter / Buchhalter",
     "inspecteur": "Schulinspektor",
     "eleve": "Schüler",
     "parent": "Eltern / Erziehungsberechtigte"
@@ -1119,9 +1121,10 @@
     "deleted": "Schüler in den Papierkorb verschoben.",
     "duplicate": "Diese Schülernummer wird bereits von einem anderen Schüler verwendet.",
     "deleteTitle": "{name} löschen?",
-    "deleteText": "Die Akte kommt mit Noten, Abwesenheiten und Zahlungen in den Papierkorb. Sie kann 30 Tage lang wiederhergestellt werden, mit Noten oder Zahlungen sogar unbegrenzt.",
+    "deleteText": "Die Akte kommt mit Noten und Abwesenheiten in den Papierkorb. Sie kann 30 Tage lang wiederhergestellt werden, mit Noten sogar unbegrenzt. Ein Schüler mit Zahlungen kann nicht gelöscht werden: Markieren Sie ihn als abgegangen.",
     "new": "Neuer Schüler",
     "actionError": "Aktion fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "hasPayments": "Dieser Schüler hat Zahlungen und kann nicht gelöscht werden. Ändern Sie stattdessen den Status seiner Einschreibung.",
     "matricule": "Schülernummer",
     "lastName": "Nachname",
     "firstName": "Vorname",
@@ -1358,6 +1361,13 @@
       "noGuardians": "Noch ist keine erziehungsberechtigte Person verfügbar. Fügen Sie zuerst eine bei einem Schüler hinzu.",
       "you": "Sie",
       "locked": "Gesperrt",
+      "actionDisable": "Konto deaktivieren",
+      "actionEnable": "Konto reaktivieren",
+      "disabled": "Deaktiviert",
+      "disableTitle": "Konto von {name} deaktivieren?",
+      "disableText": "Diese Person wird sofort abgemeldet und kann sich nicht mehr anmelden. Sie können das Konto jederzeit reaktivieren.",
+      "disabledDone": "Konto deaktiviert.",
+      "enabledDone": "Konto reaktiviert.",
       "unlinked": "Nicht verknüpft",
       "actionChangeRole": "Rolle ändern",
       "changeRoleTitle": "Rolle ändern",
@@ -1385,6 +1395,7 @@
         "guardian_linked": "Diese erziehungsberechtigte Person hat bereits ein Konto.",
         "weak_password": "Passwort zu schwach: mindestens 8 Zeichen mit Buchstaben und Ziffern.",
         "self_role": "Sie können Ihre eigene Rolle nicht ändern.",
+        "self_disable": "Sie können Ihr eigenes Konto nicht deaktivieren.",
         "self_delete": "Sie können Ihr eigenes Konto nicht löschen.",
         "last_admin": "Sie können den letzten Superadministrator nicht löschen.",
         "forbidden": "Nur ein Superadministrator kann diese Art von Konto verwalten.",
@@ -3197,7 +3208,7 @@
   },
   "trash": {
     "title": "Papierkorb",
-    "subtitle": "Gelöschtes bleibt {days} Tage hier und kann unverändert wiederhergestellt werden. Ein Schüler mit Noten oder Zahlungen wird nie automatisch entfernt.",
+    "subtitle": "Gelöschtes bleibt {days} Tage hier und kann unverändert wiederhergestellt werden. Ein Schüler mit Noten wird nie automatisch entfernt.",
     "item": "Element",
     "kind": "Art des Elements",
     "deletedBy": "Gelöscht von",
@@ -3237,5 +3248,16 @@
       "audience_gone": "Wiederherstellen nicht möglich: Die Klasse oder Abteilung dieser Mitteilung existiert nicht mehr.",
       "failed": "Das Wiederherstellen hat nicht funktioniert. Es wurde nichts geändert."
     }
+  },
+  "intendance": {
+    "title": "Finanzen und Buchhaltung",
+    "year": "Schuljahr {year}",
+    "noYear": "Kein aktives Schuljahr.",
+    "today": "Heute eingenommen",
+    "month": "Diesen Monat eingenommen",
+    "total": "In diesem Schuljahr eingenommen",
+    "left": "Noch offen",
+    "payments": "{count, plural, =0 {Keine Zahlung} one {# Zahlung} other {# Zahlungen}}",
+    "expected": "von {amount} erwartet"
   }
 }

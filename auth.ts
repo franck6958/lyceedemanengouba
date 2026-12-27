@@ -105,6 +105,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }));
         if (!user) return null;
 
+        // Closed by the administration.
+        if (user.disabledAt) return null;
+
         // Reject while the account is temporarily locked.
         if (user.lockedUntil && user.lockedUntil > new Date()) return null;
 
@@ -159,6 +162,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return "/login?error=google";
       }
       const found = await findGoogleAccount(profile.sub, email);
+      if (found?.disabledAt) return "/login?error=google";
       if (found) {
         // The session is made from this object, right after.
         Object.assign(user, sessionUser(found));
@@ -199,6 +203,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         select: {
           email: true,
           passwordHash: true,
+          disabledAt: true,
           establishmentId: true,
           role: true,
           sectionScope: true,
@@ -211,6 +216,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       });
       if (
         !account ||
+        account.disabledAt ||
         (account.role === "inspecteur" &&
           !inspectorMayEnter(account.inspectorAccess)) ||
         token.credentialVersion !== credentialVersion(account.passwordHash)

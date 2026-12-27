@@ -70,7 +70,7 @@ export async function getMessagingDirectory(
     where: {
       establishmentId: profile.establishmentId,
       id: { not: profile.id },
-      ...(isPortal ? { role: { in: INTERNAL_ROLES } } : {}),
+      role: isPortal ? { in: INTERNAL_ROLES } : { not: "intendant" },
     },
     select: contactSelect,
     orderBy: { email: "asc" },
@@ -88,7 +88,7 @@ export async function assertRecipientsAllowed(
     where: {
       id: { in: recipientIds },
       establishmentId: profile.establishmentId,
-      ...(isPortal ? { role: { in: INTERNAL_ROLES } } : {}),
+      role: isPortal ? { in: INTERNAL_ROLES } : { not: "intendant" },
     },
   });
   return count === recipientIds.length;

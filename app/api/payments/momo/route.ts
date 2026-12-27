@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { after, NextResponse, type NextRequest } from "next/server";
+import { schoolToday } from "@/lib/attendance";
 import { prisma } from "@/lib/prisma";
 import {
   parseMomoStatus,
@@ -94,6 +95,9 @@ export async function POST(request: NextRequest) {
 
     const payment = await db.payment.create({
       data: {
+        establishmentId: tx.establishmentId,
+        cashDay: new Date(schoolToday()),
+        recordedByName: "Mobile Money",
         studentId: tx.studentId,
         schoolYearId: tx.schoolYearId,
         amount: tx.amount,

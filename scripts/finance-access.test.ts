@@ -1,0 +1,226 @@
+/*
+ * Who gets in where, asked over HTTP to the running application: every page,
+ * every API route and every server action, with real sessions.
+ *
+ *   npm run build, then npm start with DATABASE_URL on a "_test" database, then
+ *   BASE_URL=http://localhost:3000 npm run test:access  (same DATABASE_URL)
+ */
+import assert from "node:assert/strict";
+import { createHash, randomUUID } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { after, before, test } from "node:test";
+import { encode } from "next-auth/jwt";
+import type { UserRole } from "@/lib/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { assertTestDatabase } from "@/lib/test-database";
+
+assertTestDatabase();
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const COOKIE = "authjs.session-token";
+const PASSWORD_HASH = "access-test";
+const ROLES: UserRole[] = [
+  "super_admin", "direction", "censeur", "secretariat", "enseignant",
+  "inspecteur", "eleve", "parent", "intendant",
+];
+const cookies = {} as Record<UserRole, string>;
+const ids = {} as Record<UserRole, string>;
+let establishmentId: string;
+
+/** A session cookie; `role` is what it claims, which may be out of date. */
+async function session(id: string, role: UserRole) {
+  const token = await encode({
+    token: {
+      sub: id, establishmentId, role, email: "x", sectionScope: null, staffId: null,
+      studentId: null, guardianId: null, preferredLocale: "fr",
+      credentialVersion: createHash("sha256").update(PASSWORD_HASH).digest("base64url"),
+    },
+    secret: process.env.AUTH_SECRET!,
+    salt: COOKIE,
+  });
+  return `${COOKIE}=${token}`;
+}
+const get = (path: string, cookie: string, init: RequestInit = {}) =>
+  fetch(BASE + path, { redirect: "manual", ...init, headers: { cookie, ...init.headers } });
+
+/** Many at a time, but not all: the server is a small one. */
+async function each<T>(items: T[], work: (item: T) => Promise<void>) {
+  const left = [...items];
+  await Promise.all(
+    Array.from({ length: 8 }, async () => {
+      for (let item = left.shift(); item !== undefined; item = left.shift()) await work(item);
+    })
+  );
+}
+
+/** An amount, not the word: every page carries the texts of the site. */
+const AMOUNT = /\d\u00a0FCFA|REC-\d/;
+
+const address = (file: string) =>
+  file
+    .replaceAll("\\", "/")
+    .replace(/^app/, "")
+    .replace(/\/(page|route)\.tsx?$/, "")
+    .replace(/\/\([^)]+\)/g, "")
+    .replace("[locale]", "fr")
+    .replace(/\[\.\.\.\w+\]|\[\w+\]/g, "unknown");
+const files = (folder: string) =>
+  readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((name) => /(^|[\\/])(page\.tsx|route\.ts)$/.test(name))
+    .map((name) => address(`${folder}/${name}`));
+const pages = files("app/[locale]");
+const apis = files("app/api");
+
+before(async () => {
+  establishmentId = (await prisma.establishment.findFirstOrThrow({ orderBy: { createdAt: "asc" } })).id;
+  for (const role of ROLES) {
+    const user = await prisma.user.create({
+      data: {
+        establishmentId, role, email: `access-${role}-${randomUUID()}@example.test`,
+        passwordHash: PASSWORD_HASH,
+        ...(role === "inspecteur"
+          ? { inspectorAccess: { create: { startsOn: new Date("2026-01-01") } } }
+          : {}),
+      },
+    });
+    ids[role] = user.id;
+    cookies[role] = await session(user.id, role);
+  }
+});
+after(() => prisma.$disconnect());
+
+/** What the bursar may open: their space, their account, public pages, and
+ *  receipts (404 here: this one does not exist). */
+const OPEN = /^\/fr(\/(intendance|account|login|guide|c|v|receipts)(\/.*)?)?$/;
+
+test("the bursar gets a 403 on every other page and file", async () => {
+  const closed = pages.filter((p) => !OPEN.test(p) && p !== "/fr/dashboard");
+  assert.ok(closed.length > 60, `${closed.length} pages found`);
+  await each(closed, async (path) => {
+    assert.equal((await get(path, cookies.intendant)).status, 403, path);
+  });
+  const home = await get("/fr/dashboard", cookies.intendant);
+  assert.equal(home.status, 307);
+  assert.match(home.headers.get("location")!, /\/fr\/intendance$/);
+  assert.equal((await get("/fr/account", cookies.intendant)).status, 200);
+  const space = await get("/fr/intendance", cookies.intendant);
+  assert.equal(space.status, 200);
+  assert.match(await space.text(), AMOUNT);
+});
+
+test("a cookie from before the role changed opens nothing more", async () => {
+  // The proxy believes this one; the database does not.
+  const stale = await session(ids.intendant, "direction");
+  const closed = pages.filter((p) => !OPEN.test(p) && p !== "/fr/dashboard");
+  await each(closed, async (path) => {
+    const answer = await get(path, stale);
+    // 307: an old address, or a page sending the user back to their home.
+    if ([307, 403, 404].includes(answer.status)) return;
+    // Already loading: the refusal takes the place of the page.
+    assert.equal(answer.status, 200, path);
+    assert.match(await answer.text(), /Accès refusé|HTTP_ERROR_FALLBACK;40[34]/, path);
+  });
+  const teacher = await get("/fr/intendance", await session(ids.enseignant, "intendant"));
+  const body = await teacher.text();
+  assert.match(body, /Accès refusé|HTTP_ERROR_FALLBACK;403/);
+  assert.doesNotMatch(body, AMOUNT);
+});
+
+/** Not about the school: signing in, own language, callbacks with their own key. */
+const OTHER_APIS = /^\/api\/(auth|cron|language|payments)\b/;
+
+test("the bursar gets a 403 on every API route of the school", async () => {
+  await each(apis.filter((p) => !OTHER_APIS.test(p)), async (path) => {
+    const file = `app${path.replace(/unknown/g, "[id]")}/route.ts`;
+    const source = readFileSync(file, "utf8");
+    for (const method of ["GET", "POST"].filter((m) => source.includes(`function ${m}(`))) {
+      const query = path === "/api/profile-photo" ? `?user=${ids.direction}` : "?q=martin";
+      const answer = await get(path + query, cookies.intendant, {
+        method,
+        ...(method === "POST" ? { body: "{}" } : {}),
+      });
+      // 404: looked for first, and nothing by that name.
+      const expected = path.startsWith("/api/student-photo") ? [403, 404] : [403];
+      assert.ok(expected.includes(answer.status), `${method} ${path}: ${answer.status}`);
+    }
+  });
+});
+
+test("nobody but the administration and the bursar opens the bursar's space", async () => {
+  const space = pages.filter((p) => p.startsWith("/fr/intendance"));
+  for (const role of ROLES) {
+    const allowed = ["super_admin", "direction", "intendant"].includes(role);
+    for (const path of space) {
+      assert.equal((await get(path, cookies[role])).status, allowed ? 200 : 403, `${role} ${path}`);
+    }
+  }
+  assert.equal((await get("/fr/intendance", "")).status, 307, "signed out");
+});
+
+test("the registrar's office no longer sees any money", async () => {
+  // The page sends them home once it has started to load.
+  const fees = await (await get("/fr/fees", cookies.secretariat)).text();
+  assert.doesNotMatch(fees, AMOUNT);
+  const payment = await prisma.payment.findFirst({ where: { establishmentId } });
+  if (!payment) return;
+  assert.equal((await get(`/fr/receipts/${payment.id}`, cookies.secretariat)).status, 403);
+  assert.equal((await get(`/fr/receipts/${payment.id}`, cookies.enseignant)).status, 403);
+  assert.equal((await get(`/fr/receipts/${payment.id}`, cookies.intendant)).status, 200);
+  const student = await (await get(`/fr/students/${payment.studentId}`, cookies.secretariat)).text();
+  assert.doesNotMatch(student, AMOUNT);
+});
+
+type Manifest = {
+  node: Record<
+    string,
+    { exportedName?: string; filename?: string; workers: Record<string, unknown> }
+  >;
+};
+/** Their own account; and what is theirs to do. */
+const OWN =
+  /\(auth\)|\/account\/|lib\/auth\/actions|lib\/notifications\/actions|me\/notifications/;
+const THEIRS = ["recordPayment", "remindOverdue", "initiateMobileMoneyPayment"];
+
+test("the bursar cannot run any action of the school, from any page", async () => {
+  const { node } = JSON.parse(
+    readFileSync(".next/server/server-reference-manifest.json", "utf8")
+  ) as Manifest;
+  const actions = Object.entries(node).filter(
+    ([, a]) => !OWN.test(a.filename ?? "") && !THEIRS.includes(a.exportedName!)
+  );
+  assert.ok(actions.length > 60, `${actions.length} actions`);
+  // The proxy lets this cookie reach the action, which asks the database.
+  const stale = await session(ids.intendant, "direction");
+  const call = (id: string, path: string, cookie: string) =>
+    get(path, cookie, {
+      method: "POST",
+      headers: { "Next-Action": id, "Content-Type": "text/plain;charset=UTF-8" },
+      body: "[]",
+    });
+  const ran: string[] = [];
+  await each(actions, async ([id, { exportedName, filename, workers }]) => {
+    const page = address(`${Object.keys(workers)[0]}.tsx`);
+    const name = `${filename} ${exportedName}`;
+    const own = await call(id, page, cookies.intendant);
+    if (own.status !== 403) ran.push(`${name}: ${own.status}`);
+    const old = await call(id, page, stale);
+    if (old.status !== 403) {
+      ran.push(`${name} (old cookie): ${old.status} ${(await old.text()).slice(0, 160)}`);
+    }
+    // Asked from a page that does not have it, Next.js answers "{}" when the
+    // page that does refuses.
+    const other = await call(id, "/fr/intendance", cookies.intendant);
+    if (other.status !== 403 && (await other.text()) !== "{}") {
+      ran.push(`${name} (from their space): ${other.status}`);
+    }
+  });
+  assert.deepEqual(ran, []);
+  assert.equal(await prisma.auditLog.count({ where: { actorUserId: ids.intendant } }), 0);
+});
+
+test("a disabled account is out at once", async () => {
+  await prisma.user.update({ where: { id: ids.intendant }, data: { disabledAt: new Date() } });
+  const answer = await get("/fr/intendance", cookies.intendant);
+  assert.doesNotMatch(await answer.text(), AMOUNT);
+  assert.equal((await get("/api/search?q=martin", cookies.intendant)).status, 401);
+  await prisma.user.update({ where: { id: ids.intendant }, data: { disabledAt: null } });
+});

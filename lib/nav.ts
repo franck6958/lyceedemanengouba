@@ -301,7 +301,14 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: "fees",
     icon: "fees",
     group: "management",
-    roles: ["super_admin", "direction", "secretariat"],
+    roles: ["super_admin", "direction"],
+  },
+  {
+    href: "/intendance",
+    labelKey: "intendance",
+    icon: "intendance",
+    group: "management",
+    roles: ["super_admin", "direction", "intendant"],
   },
   {
     href: "/announcements",

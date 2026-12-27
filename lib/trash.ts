@@ -136,7 +136,7 @@ async function moveToTrash(profile: SessionProfile, item: NewItem) {
     const model = await readModel(tx);
     const tables = await copyRows(tx, model, id, ROOT_TABLE[item.kind], item.entityId);
     await copyReferences(tx, model, id, tables);
-    if (item.kind === "student" && (tables.has("Grade") || tables.has("Payment"))) {
+    if (item.kind === "student" && tables.has("Grade")) {
       await tx.trashItem.update({ where: { id }, data: { keep: true } });
     }
     await tx.$executeRawUnsafe(`DELETE FROM ${root} WHERE "id" = $1`, item.entityId);
@@ -510,6 +510,16 @@ export const auditType = (kind: TrashKind) =>
 // ---------------------------------------------------------------------------
 // What can be deleted. The caller has checked the rights.
 // ---------------------------------------------------------------------------
+
+/** Financial entries are never deleted, so neither is their student: they are
+ *  marked as withdrawn instead. The database holds to it too. */
+export async function hasFinancialEntries(studentId: string) {
+  const [payments, adjustments] = await Promise.all([
+    prisma.payment.count({ where: { studentId } }),
+    prisma.feeAdjustment.count({ where: { studentId } }),
+  ]);
+  return payments + adjustments > 0;
+}
 
 export async function trashStudent(profile: SessionProfile, id: string) {
   const student = await prisma.student.findFirst({

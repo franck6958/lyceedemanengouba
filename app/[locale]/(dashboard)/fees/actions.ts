@@ -6,8 +6,10 @@ import { prisma } from "@/lib/prisma";
 import {
   requireActionProfile,
   ADMIN_ROLES,
-  REGISTRAR_ROLES,
+  CASHIER_ROLES,
+  FINANCE_ROLES,
 } from "@/lib/auth/session";
+import { schoolToday } from "@/lib/attendance";
 import { logAudit } from "@/lib/audit";
 import {
   notifyStudentGuardians,
@@ -58,9 +60,18 @@ export async function createFeeSchedule(values: FeeScheduleValues) {
 }
 
 export async function recordPayment(values: PaymentValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...CASHIER_ROLES);
   const parsed = paymentSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
+
+  const student = await prisma.student.findFirst({
+    where: {
+      id: parsed.data.student_id,
+      establishmentId: profile.establishmentId,
+    },
+    select: { firstName: true, lastName: true },
+  });
+  if (!student) return { error: "forbidden" as const };
 
   const receiptNumber = `REC-${new Date().getFullYear()}-${randomUUID()
     .slice(0, 8)
@@ -70,6 +81,10 @@ export async function recordPayment(values: PaymentValues) {
   try {
     const payment = await prisma.payment.create({
       data: {
+        establishmentId: profile.establishmentId,
+        cashDay: new Date(schoolToday()),
+        recordedByUserId: profile.id,
+        recordedByName: profile.email,
         studentId: parsed.data.student_id,
         schoolYearId: parsed.data.school_year_id,
         amount: parsed.data.amount,
@@ -89,30 +104,24 @@ export async function recordPayment(values: PaymentValues) {
   });
 
   // Notify the student's guardians that the payment was received (best-effort).
-  const student = await prisma.student.findUnique({
-    where: { id: parsed.data.student_id },
-    select: { firstName: true, lastName: true },
-  });
-  if (student) {
-    await notifyStudentGuardians(
-      profile.establishmentId,
-      parsed.data.student_id,
-      "fee_payment_recorded",
-      (locale) =>
-        paymentTemplate(locale, {
-          studentName: `${student.lastName} ${student.firstName}`,
-          amount: parsed.data.amount,
-          receiptNumber,
-        })
-    );
-  }
+  await notifyStudentGuardians(
+    profile.establishmentId,
+    parsed.data.student_id,
+    "fee_payment_recorded",
+    (locale) =>
+      paymentTemplate(locale, {
+        studentName: `${student.lastName} ${student.firstName}`,
+        amount: parsed.data.amount,
+        receiptNumber,
+      })
+  );
 
   revalidatePath("/", "layout");
   return { success: true as const, receiptNumber };
 }
 
 export async function createInstallment(values: InstallmentValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = installmentSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
@@ -148,7 +157,7 @@ export async function createInstallment(values: InstallmentValues) {
 }
 
 export async function deleteInstallment(installmentId: string) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const inst = await prisma.feeInstallment.findFirst({
     where: { id: installmentId, establishmentId: profile.establishmentId },
     select: { id: true },
@@ -163,7 +172,7 @@ export async function deleteInstallment(installmentId: string) {
 
 /** Notifies a student's guardians of their overdue fee balance (best-effort). */
 export async function remindOverdue(studentId: string, schoolYearId: string) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...FINANCE_ROLES);
 
   const student = await prisma.student.findFirst({
     where: { id: studentId, establishmentId: profile.establishmentId },
@@ -217,7 +226,7 @@ export async function setFeeReminders(every: number | null, before: boolean) {
 
 /** Starts a Mobile Money collection; confirmation arrives via the webhook. */
 export async function initiateMobileMoneyPayment(values: MomoInitiateValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...CASHIER_ROLES);
   const parsed = momoInitiateSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 

@@ -163,6 +163,31 @@ export async function unlockUserAccount(userId: string) {
   return { success: true as const };
 }
 
+/** Closes an account, or opens it again. Its open sessions end at once: every
+ *  page and action reads the account (auth.ts). */
+export async function setUserDisabled(userId: string, disabled: boolean) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  // Also keeps at least one super_admin: only another one can close theirs.
+  if (userId === profile.id) return { error: "self_disable" as const };
+  const user = await findScopedUser(profile, userId);
+  if (!user) return { error: "not_found" as const };
+  if (!canManageRole(profile, user.role)) return { error: "forbidden" as const };
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { disabledAt: disabled === true ? new Date() : null },
+  });
+  await logAudit(
+    profile,
+    disabled === true ? "disable" : "enable",
+    "user_account",
+    userId,
+    { role: user.role }
+  );
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
 /** Gives an account another role. The record behind it is kept when the new
  *  role uses the same kind (staff to staff); otherwise it is unlinked, and
  *  "needsLink" asks for a new one. */

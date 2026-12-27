@@ -2,7 +2,7 @@ import { createElement, type ReactElement } from "react";
 import { NextResponse, type NextRequest } from "next/server";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { amountInWords } from "@/lib/amount-words";
-import { REGISTRAR_ROLES, requireSession } from "@/lib/auth/session";
+import { FINANCE_ROLES, requireAccount } from "@/lib/auth/session";
 import { receiptUrl } from "@/lib/document-token";
 import { computeStudentBalance } from "@/lib/fees";
 import { canPortalViewStudent } from "@/lib/portal";
@@ -15,7 +15,7 @@ export async function GET(
   { params }: { params: Promise<{ locale: string; paymentId: string }> }
 ) {
   const { locale, paymentId } = await params;
-  const profile = await requireSession();
+  const profile = await requireAccount();
   const payment = await prisma.payment.findFirst({
     where: {
       id: paymentId,
@@ -31,7 +31,7 @@ export async function GET(
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
   if (
-    !REGISTRAR_ROLES.includes(profile.role) &&
+    !FINANCE_ROLES.includes(profile.role) &&
     !(await canPortalViewStudent(profile, payment.studentId))
   ) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });

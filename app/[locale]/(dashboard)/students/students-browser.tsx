@@ -337,8 +337,11 @@ function StudentList({
     if (!ok) return;
     startTransition(async () => {
       const result = await deleteStudent(student.id);
-      if (result?.error) toast.error(t("actionError"));
-      else toast.success(t("deleted"));
+      if (result?.error) {
+        toast.error(
+          t(result.error === "has_payments" ? "hasPayments" : "actionError")
+        );
+      } else toast.success(t("deleted"));
     });
   };
 

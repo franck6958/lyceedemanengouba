@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
+  Ban,
+  CircleCheck,
   KeyRound,
   Link2,
   LockOpen,
@@ -30,7 +32,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { UserRole } from "@/lib/generated/prisma/client";
-import { deleteUserAccount, resetUserPassword, unlockUserAccount } from "./actions";
+import {
+  deleteUserAccount,
+  resetUserPassword,
+  setUserDisabled,
+  unlockUserAccount,
+} from "./actions";
 import { RoleDialog } from "./role-dialog";
 import type { UserRow } from "./types";
 import { accountName } from "./user-parts";
@@ -81,6 +88,17 @@ export function UserActions({
     run(() => deleteUserAccount(user.id), t("deleted"));
   };
 
+  const handleDisable = async () => {
+    const ok = await confirm({
+      title: t("disableTitle", { name }),
+      description: t("disableText"),
+      confirmLabel: t("actionDisable"),
+      destructive: true,
+    });
+    if (!ok) return;
+    run(() => setUserDisabled(user.id, true), t("disabledDone"));
+  };
+
   return (
     <>
       <DropdownMenu>
@@ -120,6 +138,21 @@ export function UserActions({
             >
               <LockOpen className="size-4" />
               {t("actionUnlock")}
+            </DropdownMenuItem>
+          )}
+          {user.disabled ? (
+            <DropdownMenuItem
+              onSelect={() =>
+                run(() => setUserDisabled(user.id, false), t("enabledDone"))
+              }
+            >
+              <CircleCheck className="size-4" />
+              {t("actionEnable")}
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem disabled={isSelf} onSelect={handleDisable}>
+              <Ban className="size-4" />
+              {t("actionDisable")}
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />

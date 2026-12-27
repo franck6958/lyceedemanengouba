@@ -18,7 +18,7 @@ import { FeesTabs } from "./fees-tabs";
 import { StudentBalances } from "./student-balances";
 
 export default async function FeesPage() {
-  const profile = await requireRole("super_admin", "direction", "secretariat");
+  const profile = await requireRole(...ADMIN_ROLES);
   const { establishmentId } = profile;
   const [t, format, currentYear] = await Promise.all([
     getTranslations("fees"),
@@ -161,23 +161,19 @@ export default async function FeesPage() {
         before={settings.feeReminderBefore}
         lastRun={settings.feeReminderRunOn}
         lastCount={settings.feeReminderCount}
-        canEdit={ADMIN_ROLES.includes(profile.role)}
+        canEdit
       />
 
-      {ADMIN_ROLES.includes(profile.role) ? (
-        <FeesTabs
-          students={balanceList}
-          schedules={
-            <FeeScheduleManager
-              schedules={schedules}
-              classes={classes}
-              schoolYearId={currentYear.id}
-            />
-          }
-        />
-      ) : (
-        balanceList
-      )}
+      <FeesTabs
+        students={balanceList}
+        schedules={
+          <FeeScheduleManager
+            schedules={schedules}
+            classes={classes}
+            schoolYearId={currentYear.id}
+          />
+        }
+      />
     </div>
   );
 }

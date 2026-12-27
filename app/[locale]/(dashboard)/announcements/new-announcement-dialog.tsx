@@ -98,7 +98,7 @@ export function NewAnnouncementDialog({
         body: body.trim(),
         section_id: audience === "section" ? target : undefined,
         class_id: audience === "class" ? target : undefined,
-        role: audience === "role" ? (target as Exclude<UserRole, "inspecteur">) : undefined,
+        role: audience === "role" ? (target as Exclude<UserRole, "inspecteur" | "intendant">) : undefined,
       });
       if (result.error) {
         toast.error(t("error"));

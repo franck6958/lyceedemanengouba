@@ -246,6 +246,7 @@
     "timetable": "Timetables",
     "discipline": "Student Life",
     "fees": "Fees & Payments",
+    "intendance": "Bursary",
     "announcements": "Communication",
     "stats": "Statistics",
     "settings": "Administration",
@@ -755,6 +756,7 @@
     "censeur": "Vice-Principal / Discipline Master",
     "secretariat": "Registrar's Office",
     "enseignant": "Teacher",
+    "intendant": "Bursar / Accountant",
     "inspecteur": "Pedagogical inspector",
     "eleve": "Student",
     "parent": "Parent / Guardian"
@@ -1119,9 +1121,10 @@
     "deleted": "Student moved to the trash.",
     "duplicate": "This student ID is already used by another student.",
     "deleteTitle": "Delete {name}?",
-    "deleteText": "Their record will go to the trash with their grades, absences and payments. It can be restored for 30 days, or without limit if they have grades or payments.",
+    "deleteText": "Their record will go to the trash with their grades and absences. It can be restored for 30 days, or without limit if they have grades. A student with payments cannot be deleted: mark them as withdrawn.",
     "new": "New student",
     "actionError": "Action failed. Please try again.",
+    "hasPayments": "This student has payments and cannot be deleted. Change the status of their enrolment instead.",
     "matricule": "Student ID",
     "lastName": "Last name",
     "firstName": "First name",
@@ -1358,6 +1361,13 @@
       "noGuardians": "No guardian is available yet. Add a guardian to a student first.",
       "you": "You",
       "locked": "Locked",
+      "actionDisable": "Disable the account",
+      "actionEnable": "Enable the account",
+      "disabled": "Disabled",
+      "disableTitle": "Disable {name}'s account?",
+      "disableText": "This person will be signed out at once and will no longer be able to sign in. You can enable the account again at any time.",
+      "disabledDone": "Account disabled.",
+      "enabledDone": "Account enabled.",
       "unlinked": "Not linked",
       "actionChangeRole": "Change role",
       "changeRoleTitle": "Change role",
@@ -1385,6 +1395,7 @@
         "guardian_linked": "This guardian already has an account.",
         "weak_password": "Password too weak: at least 8 characters with letters and digits.",
         "self_role": "You cannot change your own role.",
+        "self_disable": "You cannot disable your own account.",
         "self_delete": "You cannot delete your own account.",
         "last_admin": "You cannot delete the last super administrator.",
         "forbidden": "Only a super administrator can manage this type of account.",
@@ -3197,7 +3208,7 @@
   },
   "trash": {
     "title": "Trash",
-    "subtitle": "What is deleted stays here for {days} days and can be restored just as it was. A student with grades or payments is never erased automatically.",
+    "subtitle": "What is deleted stays here for {days} days and can be restored just as it was. A student with grades is never erased automatically.",
     "item": "Item",
     "kind": "Type of item",
     "deletedBy": "Deleted by",
@@ -3237,5 +3248,16 @@
       "audience_gone": "Cannot restore: the class or section of this announcement no longer exists.",
       "failed": "The restoration did not work. Nothing was changed."
     }
+  },
+  "intendance": {
+    "title": "Bursary and accounts",
+    "year": "School year {year}",
+    "noYear": "No active school year.",
+    "today": "Collected today",
+    "month": "Collected this month",
+    "total": "Collected this school year",
+    "left": "Left to collect",
+    "payments": "{count, plural, =0 {No payment} one {# payment} other {# payments}}",
+    "expected": "of {amount} expected"
   }
 }

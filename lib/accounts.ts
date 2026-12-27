@@ -13,6 +13,7 @@ export const STAFF_POSITIONS: Partial<Record<UserRole, string>> = {
   censeur: "Censeur",
   secretariat: "Secrétariat",
   enseignant: "Enseignant",
+  intendant: "Intendant",
 };
 
 /** How a guardian's relationship to a pupil is written on the record. */

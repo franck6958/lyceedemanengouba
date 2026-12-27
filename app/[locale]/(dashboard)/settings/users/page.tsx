@@ -25,6 +25,7 @@ export default async function UsersSettingsPage() {
         role: true,
         sectionScope: true,
         lockedUntil: true,
+        disabledAt: true,
         staffId: true,
         studentId: true,
         guardianId: true,
@@ -95,6 +96,7 @@ export default async function UsersSettingsPage() {
             : null,
       linkedName: linked ? `${linked.lastName} ${linked.firstName}` : null,
       locked: u.lockedUntil ? u.lockedUntil > now : false,
+      disabled: u.disabledAt !== null,
     };
   });
 

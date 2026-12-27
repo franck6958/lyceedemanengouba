@@ -5,6 +5,7 @@ import {
   Eye,
   FolderOpen,
   GraduationCap,
+  HandCoins,
   Landmark,
   type LucideIcon,
   ShieldCheck,
@@ -32,6 +33,10 @@ const ROLE_LOOKS: Record<UserRole, { icon: LucideIcon; tone: string }> = {
   enseignant: {
     icon: BookOpen,
     tone: "bg-cyan-100 text-cyan-900 dark:bg-cyan-400/15 dark:text-cyan-200",
+  },
+  intendant: {
+    icon: HandCoins,
+    tone: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
   },
   inspecteur: {
     icon: Eye,

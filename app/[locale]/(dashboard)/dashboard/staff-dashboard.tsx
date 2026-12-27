@@ -54,7 +54,7 @@ const TASKS: {
     icon: "students",
     roles: ["super_admin", "direction", "secretariat", "censeur"],
   },
-  { key: "payments", href: "/fees", icon: "fees", roles: REGISTRAR_ROLES },
+  { key: "payments", href: "/fees", icon: "fees", roles: ADMIN_ROLES },
   { key: "grades", href: "/grades", icon: "grades", roles: ADMIN_ROLES },
   {
     key: "reportCards",
@@ -271,7 +271,7 @@ async function Figures({ profile }: { profile: SessionProfile }) {
     profile.role === "censeur"
       ? [students, rollCall, passing, justified]
       : profile.role === "secretariat"
-        ? [students, rollCall, fees, classes]
+        ? [students, rollCall, justified, classes]
         : [students, rollCall, passing, fees];
 
   return figures.map(({ icon, ...figure }) => (

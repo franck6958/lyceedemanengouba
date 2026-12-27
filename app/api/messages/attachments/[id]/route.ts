@@ -1,5 +1,5 @@
 import { isImageType } from "@/lib/attachments";
-import { getSessionProfile } from "@/lib/auth/session";
+import { getSessionProfile, outsideSchool } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
 /** A file, for the people of its conversation only. `?download` saves it. */
@@ -9,6 +9,7 @@ export async function GET(
 ) {
   const profile = await getSessionProfile();
   if (!profile) return new Response(null, { status: 401 });
+  if (outsideSchool(profile)) return new Response(null, { status: 403 });
   const { id } = await params;
   const file = await prisma.messageAttachment.findFirst({
     where: {

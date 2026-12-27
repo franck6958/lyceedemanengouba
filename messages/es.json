@@ -246,6 +246,7 @@
     "timetable": "Horarios",
     "discipline": "Vida escolar",
     "fees": "Tasas y pagos",
+    "intendance": "Economía",
     "announcements": "Comunicación",
     "stats": "Estadísticas",
     "settings": "Administración",
@@ -755,6 +756,7 @@
     "censeur": "Jefatura de estudios / Disciplina",
     "secretariat": "Secretaría",
     "enseignant": "Docente",
+    "intendant": "Administrador económico / Contable",
     "inspecteur": "Inspector pedagógico",
     "eleve": "Alumno",
     "parent": "Padre / Tutor"
@@ -1119,9 +1121,10 @@
     "deleted": "Alumno enviado a la papelera.",
     "duplicate": "Otro alumno ya usa esta matrícula.",
     "deleteTitle": "¿Eliminar a {name}?",
-    "deleteText": "Su expediente irá a la papelera con sus notas, ausencias y pagos. Se podrá restaurar durante 30 días, o sin límite si tiene notas o pagos.",
+    "deleteText": "Su expediente irá a la papelera con sus notas y ausencias. Se podrá restaurar durante 30 días, o sin límite si tiene notas. Un alumno con pagos no se puede eliminar: márquelo como dado de baja.",
     "new": "Nuevo alumno",
     "actionError": "La acción ha fallado. Inténtelo de nuevo.",
+    "hasPayments": "Este alumno tiene pagos y no se puede eliminar. Cambie el estado de su matrícula.",
     "matricule": "Matrícula",
     "lastName": "Apellidos",
     "firstName": "Nombre",
@@ -1358,6 +1361,13 @@
       "noGuardians": "Aún no hay ningún tutor disponible. Añada primero un tutor a un alumno.",
       "you": "Usted",
       "locked": "Bloqueada",
+      "actionDisable": "Desactivar la cuenta",
+      "actionEnable": "Reactivar la cuenta",
+      "disabled": "Desactivada",
+      "disableTitle": "¿Desactivar la cuenta de {name}?",
+      "disableText": "Se cerrará su sesión de inmediato y ya no podrá conectarse. Podrá reactivar la cuenta en cualquier momento.",
+      "disabledDone": "Cuenta desactivada.",
+      "enabledDone": "Cuenta reactivada.",
       "unlinked": "Sin vincular",
       "actionChangeRole": "Cambiar la función",
       "changeRoleTitle": "Cambiar la función",
@@ -1385,6 +1395,7 @@
         "guardian_linked": "Este tutor ya tiene una cuenta.",
         "weak_password": "Contraseña demasiado débil: al menos 8 caracteres con letras y números.",
         "self_role": "No puede cambiar su propia función.",
+        "self_disable": "No puede desactivar su propia cuenta.",
         "self_delete": "No puede eliminar su propia cuenta.",
         "last_admin": "No puede eliminar al último superadministrador.",
         "forbidden": "Solo un superadministrador puede gestionar este tipo de cuenta.",
@@ -3197,7 +3208,7 @@
   },
   "trash": {
     "title": "Papelera",
-    "subtitle": "Lo que se elimina permanece aquí {days} días y se puede restaurar tal como estaba. Un alumno con notas o pagos nunca se borra automáticamente.",
+    "subtitle": "Lo que se elimina permanece aquí {days} días y se puede restaurar tal como estaba. Un alumno con notas nunca se borra automáticamente.",
     "item": "Elemento",
     "kind": "Tipo de elemento",
     "deletedBy": "Eliminado por",
@@ -3237,5 +3248,16 @@
       "audience_gone": "No se puede restaurar: la clase o la sección de este anuncio ya no existe.",
       "failed": "La restauración no ha funcionado. No se ha cambiado nada."
     }
+  },
+  "intendance": {
+    "title": "Administración económica y contabilidad",
+    "year": "Año escolar {year}",
+    "noYear": "Ningún año escolar activo.",
+    "today": "Cobrado hoy",
+    "month": "Cobrado este mes",
+    "total": "Cobrado este año escolar",
+    "left": "Pendiente de cobro",
+    "payments": "{count, plural, =0 {Ningún pago} one {# pago} other {# pagos}}",
+    "expected": "de {amount} previstos"
   }
 }

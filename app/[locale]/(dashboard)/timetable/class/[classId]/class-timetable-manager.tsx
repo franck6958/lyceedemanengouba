@@ -99,7 +99,9 @@ export function ClassTimetableManager({
 
   const remove = async (id: string) => {
     const ok = await confirm({
-      description: t("confirmDelete"),
+      title: t("confirmDelete"),
+      description: t("deleteText"),
+      confirmLabel: t("delete"),
       destructive: true,
     });
     if (!ok) return;
@@ -109,6 +111,7 @@ export function ClassTimetableManager({
         toast.error(t("error"));
         return;
       }
+      toast.success(t("deleted"));
       router.refresh();
     });
   };

@@ -419,7 +419,9 @@
     "noOverdue": "Kein überfälliger Betrag zu erinnern.",
     "overdueTotal": "Überfällig: {amount}",
     "added": "Rate hinzugefügt.",
-    "error": "Aktion fehlgeschlagen."
+    "error": "Aktion fehlgeschlagen.",
+    "deleteText": "Diese Rate kommt in den Papierkorb und kann 30 Tage lang wiederhergestellt werden.",
+    "deleted": "Rate in den Papierkorb verschoben."
   },
   "stats": {
     "students": "Schüler",
@@ -638,7 +640,9 @@
       "class": "Konflikt: Die Klasse hat zu dieser Zeit bereits Unterricht.",
       "teacher": "Konflikt: Die Lehrkraft hat zu dieser Zeit bereits Unterricht.",
       "room": "Konflikt: Der Raum ist zu dieser Zeit bereits belegt."
-    }
+    },
+    "deleteText": "Sie verschwindet aus dem Stundenplan und kommt in den Papierkorb: 30 Tage lang können Sie sie wiederherstellen. Bereits gehaltene Stunden zählen weiter.",
+    "deleted": "Unterrichtsstunde in den Papierkorb verschoben."
   },
   "messages": {
     "title": "Nachrichten",
@@ -892,10 +896,10 @@
     "period": "{start} bis {end}",
     "empty": "Keine Ferien für dieses Jahr erfasst.",
     "saved": "Termin gespeichert.",
-    "deleted": "Termin gelöscht.",
+    "deleted": "Freie Tage in den Papierkorb verschoben.",
     "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
     "deleteTitle": "„{name}“ löschen?",
-    "deleteText": "An diesen Tagen werden wieder Unterricht und Kontrollen erwartet.",
+    "deleteText": "An diesen Tagen werden wieder Unterricht und Kontrollen erwartet. Die freien Tage kommen in den Papierkorb und können 30 Tage lang wiederhergestellt werden.",
     "now": "Kein Unterricht: {dates}",
     "soon": "Nächste Ferien: {dates}",
     "upcoming": "Kommende Ferien und Feiertage",
@@ -2199,10 +2203,10 @@
     "room": "Raum (freiwillig)",
     "note": "Einzelheiten (freiwillig)",
     "saved": "Datum gespeichert.",
-    "deleted": "Termin gelöscht.",
+    "deleted": "Termin in den Papierkorb verschoben.",
     "error": "Das war nicht möglich. Bitte versuchen Sie es erneut.",
     "deleteTitle": "„{name}“ löschen?",
-    "deleteText": "Dieser Termin verschwindet aus allen Kalendern.",
+    "deleteText": "Dieser Termin verschwindet aus allen Kalendern und kommt in den Papierkorb: 30 Tage lang können Sie ihn wiederherstellen.",
     "openCouncil": "Konferenz öffnen",
     "period": "{start} bis {end}"
   },
@@ -3219,20 +3223,32 @@
       "student": "Akte, Noten, Abwesenheiten und Zahlungen gehen verloren. Niemand kann sie zurückholen.",
       "user": "Dieses Konto und seine Nachrichten gehen verloren. Niemand kann sie zurückholen.",
       "announcement": "Diese Mitteilung geht verloren. Niemand kann sie zurückholen.",
-      "lesson_note": "Der Inhalt dieses Eintrags geht verloren. Niemand kann ihn zurückholen."
+      "lesson_note": "Der Inhalt dieses Eintrags geht verloren. Niemand kann ihn zurückholen.",
+      "lesson": "Diese Unterrichtsstunde geht verloren. Niemand kann sie zurückholen.",
+      "school_event": "Dieser Termin geht verloren. Niemand kann ihn zurückholen.",
+      "holiday": "Diese freien Tage gehen verloren. Niemand kann sie zurückholen.",
+      "fee_installment": "Diese Rate geht verloren. Niemand kann sie zurückholen."
     },
     "kinds": {
       "all": "Alles",
       "student": "Schüler",
       "user": "Konten",
       "announcement": "Mitteilungen",
-      "lesson_note": "Klassenbuch"
+      "lesson_note": "Klassenbuch",
+      "lesson": "Stundenplan",
+      "school_event": "Kalender",
+      "holiday": "Ferien und Feiertage",
+      "fee_installment": "Zahlungsraten"
     },
     "one": {
       "student": "Schüler",
       "user": "Konto",
       "announcement": "Mitteilung",
-      "lesson_note": "Entwurf (Klassenbuch)"
+      "lesson_note": "Entwurf (Klassenbuch)",
+      "lesson": "Unterrichtsstunde",
+      "school_event": "Kalendertermin",
+      "holiday": "Ferien oder Feiertag",
+      "fee_installment": "Zahlungsrate"
     },
     "empty": "Der Papierkorb ist leer",
     "emptyText": "Was Sie löschen, kommt hierher.",
@@ -3246,7 +3262,9 @@
       "audience_gone": "Wiederherstellen nicht möglich: Die Klasse oder Abteilung dieser Mitteilung existiert nicht mehr.",
       "failed": "Das Wiederherstellen hat nicht funktioniert. Es wurde nichts geändert.",
       "lesson_taken": "Wiederherstellen nicht möglich: Für diese Stunde gibt es bereits einen anderen Eintrag.",
-      "class_gone": "Wiederherstellen nicht möglich: Die Klasse oder das Fach dieses Eintrags existiert nicht mehr."
+      "class_gone": "Wiederherstellen nicht möglich: Die betreffende Klasse, Abteilung oder das Fach existiert nicht mehr.",
+      "student_gone": "Wiederherstellen nicht möglich: Der Schüler existiert nicht mehr oder liegt im Papierkorb. Holen Sie zuerst den Schüler zurück.",
+      "slot_taken": "Wiederherstellen nicht möglich: Klasse, Lehrkraft oder Raum ist zu dieser Zeit inzwischen belegt."
     }
   }
 }

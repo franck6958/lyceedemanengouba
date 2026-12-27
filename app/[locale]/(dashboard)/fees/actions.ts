@@ -9,6 +9,7 @@ import {
   REGISTRAR_ROLES,
 } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
+import { trashInstallment } from "@/lib/trash";
 import {
   notifyStudentGuardians,
   paymentTemplate,
@@ -149,13 +150,9 @@ export async function createInstallment(values: InstallmentValues) {
 
 export async function deleteInstallment(installmentId: string) {
   const profile = await requireActionProfile(...REGISTRAR_ROLES);
-  const inst = await prisma.feeInstallment.findFirst({
-    where: { id: installmentId, establishmentId: profile.establishmentId },
-    select: { id: true },
-  });
-  if (!inst) return { error: "not_found" as const };
-
-  await prisma.feeInstallment.delete({ where: { id: installmentId } });
+  if (!(await trashInstallment(profile, installmentId))) {
+    return { error: "not_found" as const };
+  }
   await logAudit(profile, "delete", "fee_installment", installmentId);
   revalidatePath("/", "layout");
   return { success: true as const };

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { trashHoliday } from "@/lib/trash";
 import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import {
@@ -166,10 +167,7 @@ export async function addHolidays(values: HolidayValues[]) {
 
 export async function deleteHoliday(id: string) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
-  const { count } = await prisma.holiday.deleteMany({
-    where: { id, establishmentId: profile.establishmentId },
-  });
-  if (count === 0) return { error: "not_found" as const };
+  if (!(await trashHoliday(profile, id))) return { error: "not_found" as const };
 
   await logAudit(profile, "delete", "holiday", id);
   revalidatePath("/", "layout");

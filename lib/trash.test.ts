@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import type { SessionProfile } from "@/lib/auth/session";
 import type { UserRole } from "@/lib/generated/prisma/client";
+import { schoolToday } from "@/lib/attendance";
 import { prisma } from "@/lib/prisma";
 import {
   eraseExpired,
@@ -14,6 +15,10 @@ import {
   listTrash,
   restoreItem,
   trashAnnouncement,
+  trashEvent,
+  trashHoliday,
+  trashInstallment,
+  trashLesson,
   trashLessonDraft,
   trashStudent,
   trashUser,
@@ -500,4 +505,114 @@ test("a draft of the lesson book comes back whole, unless its place is taken", a
     error: "class_gone",
   });
   await prisma.trashItem.deleteMany();
+});
+
+test("a lesson applies again from today, without counting its past twice", async () => {
+  const staff = await prisma.staff.create({
+    data: { establishmentId: school, firstName: "L", lastName: "TEST", position: "P" },
+  });
+  const slot = {
+    establishmentId: school,
+    classId: klass,
+    subjectId: subject,
+    dayOfWeek: 2,
+    startTime: "08:00",
+    endTime: "10:00",
+  };
+  const lesson = await prisma.lesson.create({
+    data: { ...slot, staffId: staff.id, room: "B1", validFrom: null },
+  });
+  assert.equal(await trashLesson(people.registrar, lesson.id), true);
+  const today = new Date(schoolToday());
+  const yesterday = new Date(today.getTime() - DAY);
+  const past = await prisma.pastLesson.findMany({ where: { classId: klass } });
+  assert.deepEqual(
+    past.map((l) => [l.validFrom, l.validTo, l.staffId]),
+    [[null, yesterday, staff.id]]
+  );
+  const [listed] = await listTrash(people.registrar);
+  assert.equal(listed.title, "Maths · 3e A");
+  assert.equal(listed.detail, "mardi · 08:00–10:00");
+  assert.deepEqual(await listTrash(people.censor), []);
+  assert.deepEqual(await listTrash(people.teacher), []);
+
+  const other = await prisma.lesson.create({
+    data: { ...slot, startTime: "09:00", endTime: "11:00" },
+  });
+  assert.deepEqual(await restoreItem(people.registrar, listed.id), { error: "slot_taken" });
+  await prisma.lesson.delete({ where: { id: other.id } });
+  assert.ok("item" in (await restoreItem(people.registrar, listed.id)));
+  assert.deepEqual(await prisma.lesson.findUnique({ where: { id: lesson.id } }), {
+    ...lesson,
+    validFrom: today,
+  });
+  assert.equal(await prisma.pastLesson.count({ where: { classId: klass } }), 1);
+
+  // Deleted again the same day: it was not given in between.
+  await trashLesson(people.registrar, lesson.id);
+  assert.equal(await prisma.pastLesson.count({ where: { classId: klass } }), 1);
+  await prisma.trashItem.deleteMany();
+});
+
+test("a calendar date and a holiday come back, for those who manage them", async () => {
+  const event = await prisma.schoolEvent.create({
+    data: {
+      establishmentId: school,
+      kind: "exam",
+      title: "Examen blanc",
+      startDate: new Date("2027-02-01"),
+      endDate: new Date("2027-02-03"),
+      classId: klass,
+    },
+  });
+  const holiday = await prisma.holiday.create({
+    data: {
+      establishmentId: school,
+      name: "Fête",
+      startDate: new Date("2027-02-11"),
+      endDate: new Date("2027-02-11"),
+    },
+  });
+  const before = await snapshot();
+  assert.equal(await trashEvent(people.censor, event.id), true);
+  assert.equal(await trashHoliday(people.principal, holiday.id), true);
+  const seen = async (who: string) =>
+    (await listTrash(people[who])).map((i) => `${i.title} · ${i.detail}`);
+  const exam = "Examen blanc · 01/02/2027 – 03/02/2027 · 3e A";
+  assert.deepEqual(await seen("principal"), ["Fête · 11/02/2027", exam]);
+  assert.deepEqual(await seen("censor"), [exam]);
+  assert.deepEqual(await seen("registrar"), [exam]);
+  assert.deepEqual(await seen("teacher"), []);
+  const party = await inTrash(holiday.id);
+  assert.deepEqual(await restoreItem(people.registrar, party), { error: "gone" });
+  assert.ok("item" in (await restoreItem(people.registrar, await inTrash(event.id))));
+  assert.ok("item" in (await restoreItem(people.principal, party)));
+  assert.deepEqual(await snapshot(), before);
+});
+
+test("an instalment comes back once its student is there", async () => {
+  const id = await newStudent("Fees");
+  const installment = await prisma.feeInstallment.create({
+    data: {
+      establishmentId: school,
+      studentId: id,
+      schoolYearId: year,
+      label: "Tranche 1",
+      amount: 25000,
+      dueDate: new Date("2027-01-15"),
+    },
+  });
+  const before = await snapshot();
+  assert.equal(await trashInstallment(people.registrar, installment.id), true);
+  const item = await inTrash(installment.id);
+  const [listed] = await listTrash(people.registrar);
+  assert.equal(listed.title, "Tranche 1 · TEST Fees");
+  assert.match(listed.detail!, /^25\s000 FCFA · 15\/01\/2027$/);
+  assert.deepEqual(await listTrash(people.censor), []);
+
+  await trashStudent(people.registrar, id);
+  assert.deepEqual(await restoreItem(people.registrar, item), { error: "student_gone" });
+  await restoreItem(people.registrar, await inTrash(id));
+  assert.ok("item" in (await restoreItem(people.registrar, item)));
+  assert.deepEqual(await snapshot(), before);
 });

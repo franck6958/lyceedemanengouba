@@ -4,6 +4,9 @@ import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
+  CalendarDays,
+  CalendarOff,
+  CalendarRange,
   GraduationCap,
   type LucideIcon,
   Megaphone,
@@ -12,6 +15,7 @@ import {
   SearchX,
   Trash2,
   UserCog,
+  Wallet,
 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Pager, SearchField, usePaged } from "@/components/pager";
@@ -44,6 +48,10 @@ const KINDS: Record<Item["kind"], { icon: LucideIcon; chip: string }> = {
   user: { icon: UserCog, chip: "chip-lavender" },
   announcement: { icon: Megaphone, chip: "chip-mint" },
   lesson_note: { icon: NotebookText, chip: "chip-periwinkle" },
+  lesson: { icon: CalendarDays, chip: "chip-aqua" },
+  school_event: { icon: CalendarRange, chip: "chip-lavender" },
+  holiday: { icon: CalendarOff, chip: "chip-mint" },
+  fee_installment: { icon: Wallet, chip: "chip-periwinkle" },
 };
 const ALL = "all";
 /** From here on, the days left are shown in red. */

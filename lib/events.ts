@@ -1,5 +1,5 @@
 import "server-only";
-import type { SessionProfile, UserRole } from "@/lib/auth/session";
+import type { SessionProfile } from "@/lib/auth/session";
 import { INTERNAL_ROLES } from "@/lib/auth/session";
 import { schoolToday } from "@/lib/attendance";
 import { formatDate } from "@/lib/format";
@@ -7,13 +7,7 @@ import type { Prisma, SchoolEventKind } from "@/lib/generated/prisma/client";
 import { audienceClasses } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
 
-/** Who writes in the school calendar. */
-export const CALENDAR_ROLES: UserRole[] = [
-  "super_admin",
-  "direction",
-  "censeur",
-  "secretariat",
-];
+export { CALENDAR_ROLES } from "@/lib/roles";
 
 export type CalendarEvent = {
   id: string;

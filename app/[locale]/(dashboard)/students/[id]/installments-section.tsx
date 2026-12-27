@@ -77,7 +77,7 @@ export function InstallmentsSection({
   const remove = async ({ id, label }: InstallmentRow) => {
     const ok = await confirm({
       title: `${tCommon("delete")} : ${label}`,
-      description: tCommon("deleteDescription"),
+      description: t("deleteText"),
       confirmLabel: tCommon("delete"),
       destructive: true,
     });
@@ -85,7 +85,10 @@ export function InstallmentsSection({
     startTransition(async () => {
       const res = await deleteInstallment(id);
       if (res?.error) toast.error(t("error"));
-      else router.refresh();
+      else {
+        toast.success(t("deleted"));
+        router.refresh();
+      }
     });
   };
 

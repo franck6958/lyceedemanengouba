@@ -419,7 +419,9 @@
     "noOverdue": "No overdue amount to remind.",
     "overdueTotal": "Overdue: {amount}",
     "added": "Instalment added.",
-    "error": "Action failed."
+    "error": "Action failed.",
+    "deleteText": "This instalment will go to the trash: you can restore it for 30 days.",
+    "deleted": "Instalment moved to the trash."
   },
   "stats": {
     "students": "Students",
@@ -638,7 +640,9 @@
       "class": "Conflict: the class already has a lesson in this slot.",
       "teacher": "Conflict: the teacher already has a lesson in this slot.",
       "room": "Conflict: the room is already booked in this slot."
-    }
+    },
+    "deleteText": "It will leave the timetable and go to the trash: you can restore it for 30 days. Hours already taught still count.",
+    "deleted": "Lesson moved to the trash."
   },
   "messages": {
     "title": "Messages",
@@ -892,10 +896,10 @@
     "period": "{start} to {end}",
     "empty": "No holiday recorded for this year.",
     "saved": "Holiday saved.",
-    "deleted": "Holiday deleted.",
+    "deleted": "Holiday moved to the trash.",
     "error": "Something went wrong. Please try again.",
     "deleteTitle": "Delete “{name}”?",
-    "deleteText": "Lessons and roll calls will be expected again on those days.",
+    "deleteText": "Lessons and roll calls will be expected again on those days. This holiday will go to the trash: you can restore it for 30 days.",
     "now": "No lessons: {dates}",
     "soon": "Next holiday: {dates}",
     "upcoming": "Upcoming holidays",
@@ -2199,10 +2203,10 @@
     "room": "Room (optional)",
     "note": "Details (optional)",
     "saved": "Date saved.",
-    "deleted": "Date deleted.",
+    "deleted": "Date moved to the trash.",
     "error": "This could not be done. Please try again.",
     "deleteTitle": "Delete “{name}”?",
-    "deleteText": "This date will disappear from everyone's calendar.",
+    "deleteText": "This date will disappear from everyone's calendar and go to the trash: you can restore it for 30 days.",
     "openCouncil": "Open the council",
     "period": "{start} to {end}"
   },
@@ -3219,20 +3223,32 @@
       "student": "Their record, grades, absences and payments will be lost. Nobody will be able to recover them.",
       "user": "This account and its messages will be lost. Nobody will be able to recover them.",
       "announcement": "This announcement will be lost. Nobody will be able to recover it.",
-      "lesson_note": "The content of this session will be lost. Nobody will be able to recover it."
+      "lesson_note": "The content of this session will be lost. Nobody will be able to recover it.",
+      "lesson": "This lesson will be lost. Nobody will be able to recover it.",
+      "school_event": "This date will be lost. Nobody will be able to recover it.",
+      "holiday": "This holiday will be lost. Nobody will be able to recover it.",
+      "fee_installment": "This instalment will be lost. Nobody will be able to recover it."
     },
     "kinds": {
       "all": "Everything",
       "student": "Students",
       "user": "Accounts",
       "announcement": "Announcements",
-      "lesson_note": "Lesson book"
+      "lesson_note": "Lesson book",
+      "lesson": "Timetable",
+      "school_event": "Calendar",
+      "holiday": "Holidays",
+      "fee_installment": "Fee instalments"
     },
     "one": {
       "student": "Student",
       "user": "Account",
       "announcement": "Announcement",
-      "lesson_note": "Session draft"
+      "lesson_note": "Session draft",
+      "lesson": "Lesson",
+      "school_event": "Calendar date",
+      "holiday": "Holiday",
+      "fee_installment": "Fee instalment"
     },
     "empty": "The trash is empty",
     "emptyText": "What you delete will arrive here.",
@@ -3246,7 +3262,9 @@
       "audience_gone": "Cannot restore: the class or section of this announcement no longer exists.",
       "failed": "The restoration did not work. Nothing was changed.",
       "lesson_taken": "Cannot restore: another session is already recorded for this lesson.",
-      "class_gone": "Cannot restore: the class or subject of this session no longer exists."
+      "class_gone": "Cannot restore: the class, section or subject concerned no longer exists.",
+      "student_gone": "Cannot restore: the student no longer exists or is in the trash. Restore the student first.",
+      "slot_taken": "Cannot restore: the class, the teacher or the room is now busy at that time."
     }
   }
 }

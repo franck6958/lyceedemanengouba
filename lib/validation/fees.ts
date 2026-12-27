@@ -1,21 +1,28 @@
 import { z } from "zod";
 
+/** One class, or those of a series, or none of the two: all classes. */
+const classTarget = {
+  class_id: z.string().min(1).optional(),
+  series: z.string().min(1).optional(),
+};
+export type ClassTarget = { class_id?: string; series?: string };
+
 export const feeScheduleSchema = z.object({
   school_year_id: z.string().min(1),
-  class_id: z.string().optional(),
-  category: z.string().min(1),
+  ...classTarget,
+  category: z.string().trim().min(1).max(100),
   amount: z.number().int().positive(),
 });
 export type FeeScheduleValues = z.infer<typeof feeScheduleSchema>;
 
-export const paymentSchema = z.object({
-  student_id: z.string().min(1),
+export const classInstallmentSchema = z.object({
   school_year_id: z.string().min(1),
+  ...classTarget,
+  label: z.string().trim().min(1).max(100),
   amount: z.number().int().positive(),
-  method: z.enum(["cash", "mobile_money"]),
-  reference: z.string().optional(),
+  due_date: z.iso.date(),
 });
-export type PaymentValues = z.infer<typeof paymentSchema>;
+export type ClassInstallmentValues = z.infer<typeof classInstallmentSchema>;
 
 export const installmentSchema = z.object({
   student_id: z.string().min(1),

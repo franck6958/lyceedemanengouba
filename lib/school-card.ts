@@ -43,6 +43,10 @@ export function classSeries(className: string): string | null {
   return rest.replace(/[\s-]*\d+$/, "").replace(/^[\s-]+/, "").trim() || null;
 }
 
+/** The series found among these classes, in alphabetical order. */
+export const getSeries = (classes: { name: string }[]) =>
+  [...new Set(classes.flatMap((c) => classSeries(c.name) ?? []))].sort();
+
 const LABELS = {
   fr: {
     title: "CARTE SCOLAIRE",

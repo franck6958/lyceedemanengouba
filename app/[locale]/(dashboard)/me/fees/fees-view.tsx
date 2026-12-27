@@ -1,6 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Banknote, CalendarClock, CircleCheck, Smartphone } from "lucide-react";
-import { ReceiptLink } from "@/components/receipt-link";
+import { CalendarClock, CircleCheck } from "lucide-react";
+import { PaymentList } from "@/components/payment-list";
 import { RingGauge } from "@/components/ring-gauge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import type {
   computeStudentBalance,
   getStudentInstallments,
 } from "@/lib/fees";
+import type { PaymentItem } from "@/lib/finance/payments";
 import { cn } from "@/lib/utils";
 
 type StudentBalance = Awaited<ReturnType<typeof computeStudentBalance>>;
@@ -21,7 +22,16 @@ export async function FeesView({
   schedules,
   payments,
   installments,
-}: StudentBalance & { installments: Installments }) {
+  reductions,
+  yearId,
+  arrears,
+}: StudentBalance & {
+  installments: Installments;
+  payments: PaymentItem[];
+  yearId: string;
+  /** Left from the years before; below zero for an advance. */
+  arrears: number;
+}) {
   const [t, tPlan, format] = await Promise.all([
     getTranslations("portal.fees"),
     getTranslations("installments"),
@@ -119,6 +129,19 @@ export async function FeesView({
         </div>
       </div>
 
+      {arrears !== 0 && (
+        <p
+          className={cn(
+            "rounded-2xl border bg-card px-5 py-4 text-sm font-semibold shadow-sm sm:px-6",
+            arrears > 0 && "border-destructive/40 text-destructive"
+          )}
+        >
+          {t(arrears > 0 ? "arrears" : "arrearsCredit", {
+            amount: money(Math.abs(arrears)),
+          })}
+        </p>
+      )}
+
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-6">
           {installments.rows.length > 0 && (
@@ -192,48 +215,7 @@ export async function FeesView({
               {payments.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t("noPayments")}</p>
               ) : (
-                <ul className="flex flex-col divide-y">
-                  {payments.map((p) => {
-                    const mobile = p.method === "mobile_money";
-                    const Icon = mobile ? Smartphone : Banknote;
-                    return (
-                      <li
-                        key={p.id}
-                        className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0 sm:gap-4"
-                      >
-                        <span
-                          aria-hidden
-                          className="chip-lavender grid size-10 shrink-0 place-items-center rounded-xl"
-                        >
-                          <Icon className="size-5" />
-                        </span>
-                        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold">
-                              {format.dateTime(p.paidAt, {
-                                dateStyle: "long",
-                                timeZone: "Africa/Douala",
-                              })}
-                            </p>
-                            <p className="mt-0.5 text-xs break-words text-muted-foreground">
-                              {t(mobile ? "mobile_money" : "cash")} · {t("receipt")}{" "}
-                              {p.receiptNumber}
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:flex-col sm:items-end">
-                            <p className="font-bold tracking-tight tabular-nums">
-                              {money(p.amount)}
-                            </p>
-                            <ReceiptLink
-                              paymentId={p.id}
-                              number={p.receiptNumber}
-                            />
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <PaymentList payments={payments} yearId={yearId} />
               )}
             </CardContent>
           </Card>
@@ -259,6 +241,14 @@ export async function FeesView({
                     </dd>
                   </div>
                 ))}
+                {reductions > 0 && (
+                  <div className="flex items-baseline justify-between gap-4 py-3">
+                    <dt>{t("reductions")}</dt>
+                    <dd className="shrink-0 font-semibold tabular-nums">
+                      {money(-reductions)}
+                    </dd>
+                  </div>
+                )}
                 <div className="flex items-baseline justify-between gap-4 pt-3 font-bold">
                   <dt>{t("totalDue")}</dt>
                   <dd className="shrink-0 tabular-nums">{money(totalDue)}</dd>

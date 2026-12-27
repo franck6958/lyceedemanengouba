@@ -1,6 +1,6 @@
 import "server-only";
 import { schoolToday } from "@/lib/attendance";
-import { computeStudentBalances } from "@/lib/fees";
+import { computeArrears, computeStudentBalances } from "@/lib/fees";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
@@ -9,31 +9,30 @@ import { prisma } from "@/lib/prisma";
 export async function getFinanceSummary(establishmentId: string) {
   const year = await prisma.schoolYear.findFirst({
     where: { establishmentId, isCurrent: true },
-    select: { id: true, label: true },
+    select: { id: true, label: true, startDate: true },
   });
   if (!year) return null;
   const today = schoolToday();
   const collected = async (where: Prisma.PaymentWhereInput) => {
-    const [sum, count, cancelled] = await Promise.all([
+    const [sum, count] = await Promise.all([
       prisma.payment.aggregate({
         where: { ...where, establishmentId },
         _sum: { amount: true },
       }),
+      // Those still standing, not the cancelled ones.
       prisma.payment.count({
-        where: { ...where, establishmentId, reversesId: null },
-      }),
-      prisma.payment.count({
-        where: { ...where, establishmentId, reversesId: { not: null } },
+        where: { ...where, establishmentId, reversesId: null, reversedBy: null },
       }),
     ]);
-    return { amount: sum._sum.amount ?? 0, count: Math.max(0, count - cancelled) };
+    return { amount: sum._sum.amount ?? 0, count };
   };
-  const [onDay, inMonth, inYear, enrollments] = await Promise.all([
+  const [onDay, inMonth, inYear, arrears, enrollments] = await Promise.all([
     collected({ cashDay: new Date(today) }),
     collected({
       cashDay: { gte: new Date(`${today.slice(0, 7)}-01`), lte: new Date(today) },
     }),
     collected({ schoolYearId: year.id }),
+    computeArrears(establishmentId, year),
     prisma.enrollment.findMany({
       where: { schoolYearId: year.id },
       select: { studentId: true },
@@ -55,5 +54,7 @@ export async function getFinanceSummary(establishmentId: string) {
     due: balances.reduce((sum, b) => sum + b.totalDue, 0),
     // A student who paid too much does not make up for another's debt.
     left: balances.reduce((sum, b) => sum + Math.max(0, b.balance), 0),
+    /** Owed for the years before, former students included. */
+    arrears: [...arrears.values()].reduce((sum, a) => sum + Math.max(0, a.total), 0),
   };
 }

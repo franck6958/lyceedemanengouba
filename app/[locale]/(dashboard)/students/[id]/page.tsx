@@ -8,11 +8,11 @@ import { Link } from "@/i18n/navigation";
 import {
   requireRole,
   ADMIN_ROLES,
-  CASHIER_ROLES,
   COUNCIL_ROLES,
   REGISTRAR_ROLES,
 } from "@/lib/auth/session";
 import { computeStudentBalance, getStudentInstallments } from "@/lib/fees";
+import { getReductions, getStudentPayments } from "@/lib/finance/payments";
 import { momoEnabled } from "@/lib/payments/mobilemoney";
 import { getLateTotals } from "@/lib/lateness";
 import { prisma } from "@/lib/prisma";
@@ -23,6 +23,7 @@ import { canViewClassCards } from "@/lib/school-cards";
 import { canEditRecord } from "@/lib/student-access";
 import { studentPhotoUrl } from "@/lib/student-photo";
 import { cn } from "@/lib/utils";
+import { Reductions } from "../../intendance/scolarite/[id]/reductions";
 import { DisciplineSection } from "./discipline-section";
 import { EditDetailsButton } from "./edit-details-button";
 import { EditStudentButton } from "./edit-student-button";
@@ -37,10 +38,15 @@ import { ReportCardSection, type TermRecord } from "./report-card-section";
 import { localName } from "@/lib/names";
 
 /** What the student owes and has paid; only for those who handle payments. */
-async function getFees(studentId: string, schoolYearId: string) {
-  const [balance, installments, transactions] = await Promise.all([
-    computeStudentBalance(studentId, schoolYearId),
-    getStudentInstallments(studentId, schoolYearId),
+async function getFees(
+  studentId: string,
+  year: { id: string; startDate: Date }
+) {
+  const [balance, reductions, payments, installments, transactions] = await Promise.all([
+    computeStudentBalance(studentId, year.id),
+    getReductions(studentId, year.id),
+    getStudentPayments(studentId, year),
+    getStudentInstallments(studentId, year.id),
     prisma.mobileMoneyTransaction.findMany({
       where: { studentId },
       select: {
@@ -54,7 +60,7 @@ async function getFees(studentId: string, schoolYearId: string) {
       take: 5,
     }),
   ]);
-  return { ...balance, installments, transactions };
+  return { ...balance, granted: reductions, payments, installments, transactions };
 }
 
 export default async function StudentDetailPage({
@@ -73,7 +79,6 @@ export default async function StudentDetailPage({
   const { establishmentId } = profile;
   const canManage = REGISTRAR_ROLES.includes(profile.role);
   const canSeeFees = ADMIN_ROLES.includes(profile.role);
-  const canCollect = CASHIER_ROLES.includes(profile.role);
   const canManageCouncil = COUNCIL_ROLES.includes(profile.role);
 
   const [student, currentYear] = await Promise.all([
@@ -83,7 +88,7 @@ export default async function StudentDetailPage({
     }),
     prisma.schoolYear.findFirst({
       where: { establishmentId, isCurrent: true },
-      select: { id: true },
+      select: { id: true, startDate: true },
     }),
   ]);
   if (!student) notFound();
@@ -138,7 +143,7 @@ export default async function StudentDetailPage({
       select: { id: true, type: true, reason: true, date: true },
       orderBy: { date: "desc" },
     }),
-    canSeeFees && currentYear ? getFees(id, currentYear.id) : null,
+    canSeeFees && currentYear ? getFees(id, currentYear) : null,
     canManage && currentYear
       ? prisma.class.findMany({
           where: { schoolYearId: currentYear.id },
@@ -506,17 +511,8 @@ export default async function StudentDetailPage({
                 />
                 <div className="grid items-start gap-6 lg:grid-cols-2">
                   <PaymentsSection
-                    studentId={id}
-                    schoolYearId={currentYear.id}
-                    canAdd={canCollect}
-                    payments={fees.payments.map((p) => ({
-                      id: p.id,
-                      amount: p.amount,
-                      method: p.method,
-                      receiptNumber: p.receiptNumber,
-                      reference: p.reference,
-                      paidAt: p.paidAt,
-                    }))}
+                    yearId={currentYear.id}
+                    payments={fees.payments}
                   />
                   <div className="flex min-w-0 flex-col gap-6">
                     <InstallmentsSection
@@ -525,12 +521,18 @@ export default async function StudentDetailPage({
                       installments={fees.installments.rows}
                       overdueAmount={fees.installments.overdueAmount}
                     />
+                    <Reductions
+                      studentId={id}
+                      yearId={currentYear.id}
+                      reductions={fees.granted}
+                      canManage
+                    />
                     {/* Nothing to show until the school sets it up. */}
                     {(momoEnabled() || fees.transactions.length > 0) && (
                       <MomoSection
                         studentId={id}
                         schoolYearId={currentYear.id}
-                        enabled={canCollect && momoEnabled()}
+                        enabled={false}
                         transactions={fees.transactions}
                       />
                     )}

@@ -52,7 +52,14 @@ export default async function FinancePage() {
               tone={chipTone(3)}
               label={t("left")}
               value={money(summary.left)}
-              detail={t("expected", { amount: money(summary.due) })}
+              detail={
+                summary.arrears > 0
+                  ? t("expectedArrears", {
+                      amount: money(summary.due),
+                      arrears: money(summary.arrears),
+                    })
+                  : t("expected", { amount: money(summary.due) })
+              }
             />
           </div>
         </section>

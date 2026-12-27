@@ -204,6 +204,9 @@ CREATE INDEX "Payment_establishmentId_cashDay_idx" ON "Payment"("establishmentId
 -- CreateIndex
 CREATE UNIQUE INDEX "Payment_establishmentId_receiptNumber_key" ON "Payment"("establishmentId", "receiptNumber");
 
+-- CreateIndex
+CREATE INDEX "AuditLog_entityType_entityId_idx" ON "AuditLog"("entityType", "entityId");
+
 -- AddForeignKey
 ALTER TABLE "AuditLog" ADD CONSTRAINT "AuditLog_establishmentId_fkey" FOREIGN KEY ("establishmentId") REFERENCES "Establishment"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 

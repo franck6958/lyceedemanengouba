@@ -44,11 +44,21 @@ export async function getLiveSchool(profile: SessionProfile) {
       ? prisma.payment.aggregate({
           where: { student: { establishmentId }, paidAt: { gte: from } },
           _sum: { amount: true },
-          _count: true,
         })
       : null;
 
+  const standing = (from: Date) =>
+    prisma.payment.count({
+      where: {
+        student: { establishmentId },
+        paidAt: { gte: from },
+        reversesId: null,
+        reversedBy: null,
+      },
+    });
+
   const [
+    paymentsToday,
     rollCalls,
     enrolled,
     arrivals,
@@ -61,6 +71,7 @@ export async function getLiveSchool(profile: SessionProfile) {
     sanctions,
     events,
   ] = await Promise.all([
+    seesFees ? standing(midnight) : 0,
     getRollCallsOfTheDay(establishmentId),
     prisma.enrollment.count({
       where: {
@@ -119,7 +130,7 @@ export async function getLiveSchool(profile: SessionProfile) {
     missing,
     fees: stats && {
       today: paidToday?._sum.amount ?? 0,
-      payments: paidToday?._count ?? 0,
+      payments: paymentsToday,
       month: paidThisMonth?._sum.amount ?? 0,
       year: "feesPaid" in stats ? stats.feesPaid : 0,
       due: "feesDue" in stats ? stats.feesDue : 0,

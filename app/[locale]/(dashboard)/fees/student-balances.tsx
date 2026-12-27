@@ -35,6 +35,9 @@ export type StudentBalanceRow = {
   totalPaid: number;
   balance: number;
   overdue: number;
+  /** Carried over from earlier years; below zero for an advance. */
+  arrears: number;
+  matricule: string;
 };
 
 const ALL = "all";
@@ -42,8 +45,8 @@ const ALL = "all";
 const FILTERS = {
   all: () => true,
   overdue: (r: StudentBalanceRow) => r.overdue > 0,
-  owing: (r: StudentBalanceRow) => r.balance > 0,
-  settled: (r: StudentBalanceRow) => r.totalDue > 0 && r.balance <= 0,
+  owing: (r: StudentBalanceRow) => r.balance + r.arrears > 0,
+  settled: (r: StudentBalanceRow) => r.totalDue > 0 && r.balance + r.arrears <= 0,
 };
 type Filter = keyof typeof FILTERS;
 
@@ -51,9 +54,12 @@ type Filter = keyof typeof FILTERS;
 export function StudentBalances({
   rows,
   classes,
+  inFinance = false,
 }: {
   rows: StudentBalanceRow[];
   classes: { id: string; name: string }[];
+  /** Opens the student's record of the bursar's space, not the school's. */
+  inFinance?: boolean;
 }) {
   const t = useTranslations("fees");
   const tCommon = useTranslations("common");
@@ -68,7 +74,7 @@ export function StudentBalances({
     return rows.filter(
       (r) =>
         (classId === ALL || r.class?.id === classId) &&
-        words.every((w) => fold(r.name).includes(w))
+        words.every((w) => fold(`${r.name} ${r.matricule}`).includes(w))
     );
   }, [rows, query, classId]);
   const matches = found.filter(FILTERS[filter]);
@@ -195,7 +201,11 @@ export function StudentBalances({
                 <TableRow key={r.id} className="relative">
                   <TableCell className="whitespace-normal">
                     <Link
-                      href={`/students/${r.id}?tab=fees`}
+                      href={
+                        inFinance
+                          ? `/intendance/scolarite/${r.id}`
+                          : `/students/${r.id}?tab=fees`
+                      }
                       className="flex items-center gap-3 outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
                     >
                       <span className="min-w-0 flex-1">
@@ -222,7 +232,7 @@ export function StudentBalances({
                   </TableCell>
                   <TableCell className="text-end whitespace-normal">
                     <span className="flex flex-col items-end gap-1">
-                      {settled && r.balance === 0 ? (
+                      {settled && r.balance === 0 && r.arrears === 0 ? (
                         <Badge className="bg-success/10 text-success">
                           {t("settled")}
                         </Badge>
@@ -242,6 +252,13 @@ export function StudentBalances({
                             {money(Math.abs(r.balance))}
                           </span>
                         </>
+                      )}
+                      {r.arrears !== 0 && (
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                          {t(r.arrears > 0 ? "arrears" : "arrearsCredit", {
+                            amount: money(Math.abs(r.arrears)),
+                          })}
+                        </span>
                       )}
                       {r.overdue > 0 && (
                         <span className="text-xs font-medium text-destructive tabular-nums">

@@ -5,6 +5,8 @@ import { amountInWords } from "@/lib/amount-words";
 import { FINANCE_ROLES, requireAccount } from "@/lib/auth/session";
 import { receiptUrl } from "@/lib/document-token";
 import { computeStudentBalance } from "@/lib/fees";
+import { isMethod } from "@/lib/finance/methods";
+import { claimOriginal } from "@/lib/finance/payments";
 import { canPortalViewStudent } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
 import { ReceiptDocument } from "./receipt-document";
@@ -20,11 +22,14 @@ export async function GET(
     where: {
       id: paymentId,
       student: { establishmentId: profile.establishmentId },
+      // The entry that cancels a payment is not a payment: it has no receipt.
+      reversesId: null,
     },
     include: {
       student: true,
       schoolYear: true,
       recordedBy: { select: { firstName: true, lastName: true } },
+      reversedBy: { select: { receiptNumber: true } },
     },
   });
   if (!payment) {
@@ -37,7 +42,8 @@ export async function GET(
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const [enrollment, { balance }] = await Promise.all([
+  const [original, enrollment, { balance }] = await Promise.all([
+    claimOriginal(profile, payment.id),
     prisma.enrollment.findUnique({
       where: {
         studentId_schoolYearId: {
@@ -70,11 +76,13 @@ export async function GET(
       year: payment.schoolYear.label,
       amount: money(payment.amount),
       words: amountInWords(payment.amount, lang),
-      mobile: payment.method === "mobile_money",
+      method: isMethod(payment.method) ? payment.method : "cash",
+      copy: !original,
+      cancelledBy: payment.reversedBy?.receiptNumber ?? null,
       reference: payment.reference,
       receivedBy: payment.recordedBy
         ? `${payment.recordedBy.lastName} ${payment.recordedBy.firstName}`
-        : null,
+        : payment.recordedByName,
       remaining: money(Math.max(0, balance)),
       today: day.format(new Date()),
       checkUrl: receiptUrl(payment.id),

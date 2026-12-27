@@ -632,6 +632,7 @@ model AuditLog {
 
   @@index([establishmentId])
   @@index([createdAt])
+  @@index([entityType, entityId])
 }
 
 // ---------------------------------------------------------------------------

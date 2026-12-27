@@ -66,6 +66,8 @@ export async function canViewStudentPhoto(
     },
   });
   if (!student) return false;
+  // To know who is at the counter; the cards themselves are not for them.
+  if (profile.role === "intendant") return true;
   return canViewClassCards(
     profile,
     student.enrollments[0]?.class ?? { mainTeacherId: null }

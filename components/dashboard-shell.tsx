@@ -250,7 +250,13 @@ export function DashboardShell({
   children,
 }: ShellProps) {
   const t = useTranslations();
-  const pathname = usePathname();
+  const address = usePathname();
+  // Every sign-in arrives at /dashboard; those who have no such page are shown
+  // their first one there.
+  const pathname =
+    address === "/dashboard" && !items.some((item) => item.href === address)
+      ? (items[0]?.href ?? address)
+      : address;
   const [open, setOpen] = useState(false);
   const closeDrawer = () => setOpen(false);
 

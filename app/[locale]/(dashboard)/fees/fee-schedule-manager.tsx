@@ -5,8 +5,9 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Plus, School, UsersRound } from "lucide-react";
+import { Plus, School, Trash2, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -18,18 +19,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   feeScheduleSchema,
   type FeeScheduleValues,
 } from "@/lib/validation/fees";
 import { cn } from "@/lib/utils";
-import { createFeeSchedule } from "./actions";
+import { createFeeSchedule, deleteFeeSchedule } from "./actions";
+import { ClassInstallmentDialog } from "./class-installment-dialog";
+import { ClassTargetField, EVERY_CLASS, toTarget } from "./class-target";
 
 type Class = { id: string; name: string };
 type Schedule = {
@@ -39,16 +35,16 @@ type Schedule = {
   amount: number;
 };
 
-const EVERY_CLASS = "all";
-
 /** The fees of the year: those everyone pays, then those of each class. */
 export function FeeScheduleManager({
   schedules,
   classes,
+  series,
   schoolYearId,
 }: {
   schedules: Schedule[];
   classes: Class[];
+  series: string[];
   schoolYearId: string;
 }) {
   const t = useTranslations("fees");
@@ -72,7 +68,18 @@ export function FeeScheduleManager({
         <p className="text-sm text-muted-foreground">
           {t("scheduleCount", { count: schedules.length })}
         </p>
-        <NewScheduleDialog classes={classes} schoolYearId={schoolYearId} />
+        <div className="flex flex-wrap gap-2">
+          <ClassInstallmentDialog
+            classes={classes}
+            series={series}
+            schoolYearId={schoolYearId}
+          />
+          <NewScheduleDialog
+            classes={classes}
+            series={series}
+            schoolYearId={schoolYearId}
+          />
+        </div>
       </div>
 
       {schedules.length === 0 ? (
@@ -99,6 +106,7 @@ export function FeeScheduleManager({
                     <span className="shrink-0 font-bold tabular-nums">
                       {money(s.amount)}
                     </span>
+                    <DeleteFee fee={s} />
                   </li>
                 ))}
               </ul>
@@ -143,12 +151,15 @@ export function FeeScheduleManager({
                   ) : (
                     <dl className="flex flex-col gap-1.5 border-t pt-3 text-sm">
                       {c.own.map((s) => (
-                        <div key={s.id} className="flex justify-between gap-4">
-                          <dt className="min-w-0 text-muted-foreground wrap-break-word">
+                        <div key={s.id} className="flex items-center gap-2">
+                          <dt className="min-w-0 flex-1 text-muted-foreground wrap-break-word">
                             {s.category}
                           </dt>
                           <dd className="shrink-0 font-medium tabular-nums">
                             {money(s.amount)}
+                          </dd>
+                          <dd>
+                            <DeleteFee fee={s} />
                           </dd>
                         </div>
                       ))}
@@ -175,17 +186,53 @@ function Tile({ icon: Icon, tone }: { icon: typeof School; tone: string }) {
   );
 }
 
+/** For a fee entered by mistake. */
+function DeleteFee({ fee }: { fee: Schedule }) {
+  const t = useTranslations("fees");
+  const tCommon = useTranslations("common");
+  const format = useFormatter();
+  const confirm = useConfirm();
+  const [isPending, startTransition] = useTransition();
+  const remove = async () => {
+    const ok = await confirm({
+      title: `${tCommon("delete")} : ${fee.category} (${format.number(fee.amount)}\u00a0FCFA)`,
+      description: t("deleteHint"),
+      confirmLabel: tCommon("delete"),
+      destructive: true,
+    });
+    if (!ok) return;
+    startTransition(async () => {
+      const result = await deleteFeeSchedule(fee.id);
+      if ("error" in result) toast.error(t("error"));
+    });
+  };
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      disabled={isPending}
+      onClick={remove}
+      aria-label={`${tCommon("delete")} : ${fee.category}`}
+      className="-my-2 shrink-0 text-destructive hover:text-destructive"
+    >
+      <Trash2 className="size-4" />
+    </Button>
+  );
+}
+
 function NewScheduleDialog({
   classes,
+  series,
   schoolYearId,
 }: {
   classes: Class[];
+  series: string[];
   schoolYearId: string;
 }) {
   const t = useTranslations("fees");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
-  const [classId, setClassId] = useState(EVERY_CLASS);
+  const [target, setTarget] = useState(EVERY_CLASS);
   const [isPending, startTransition] = useTransition();
   const {
     register,
@@ -201,15 +248,15 @@ function NewScheduleDialog({
     startTransition(async () => {
       const result = await createFeeSchedule({
         ...values,
-        class_id: classId === EVERY_CLASS ? undefined : classId,
+        ...toTarget(target),
       });
-      if (result?.error) {
+      if ("error" in result) {
         toast.error(t("error"));
         return;
       }
       toast.success(t("created"));
       reset({ school_year_id: schoolYearId });
-      setClassId(EVERY_CLASS);
+      setTarget(EVERY_CLASS);
       setOpen(false);
     });
   };
@@ -257,22 +304,13 @@ function NewScheduleDialog({
               </p>
             )}
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="fee-class">{t("class")}</Label>
-            <Select value={classId} onValueChange={setClassId}>
-              <SelectTrigger id="fee-class" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={EVERY_CLASS}>{t("allClasses")}</SelectItem>
-                {classes.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <ClassTargetField
+            id="fee-class"
+            classes={classes}
+            series={series}
+            value={target}
+            onChange={setTarget}
+          />
           <DialogFooter>
             <Button type="submit" disabled={isPending}>
               {tCommon("save")}

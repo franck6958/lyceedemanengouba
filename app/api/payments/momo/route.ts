@@ -1,6 +1,6 @@
-import { randomUUID } from "crypto";
 import { after, NextResponse, type NextRequest } from "next/server";
-import { schoolToday } from "@/lib/attendance";
+import { writeInBook } from "@/lib/finance/ledger";
+import { recordConfirmedPayment } from "@/lib/finance/payments";
 import { prisma } from "@/lib/prisma";
 import {
   parseMomoStatus,
@@ -78,39 +78,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "amount_mismatch" }, { status: 422 });
   }
 
-  const receiptNumber = `REC-${new Date().getFullYear()}-${randomUUID()
-    .slice(0, 8)
-    .toUpperCase()}`;
-
   // Claim the transaction and record the payment atomically. Concurrent
   // confirmations wait on the row lock, then match nothing; if recording
   // fails, the claim is rolled back so the aggregator's retry can succeed.
   // A transaction marked failed can still be confirmed: the money was taken.
-  const recorded = await prisma.$transaction(async (db) => {
+  const recorded = await writeInBook(tx.establishmentId, async (db) => {
     const claim = await db.mobileMoneyTransaction.updateMany({
       where: { id: tx.id, status: { not: "success" } },
       data: { status: "success", confirmedAt: new Date() },
     });
-    if (claim.count === 0) return false;
+    if (claim.count === 0) return null;
 
-    const payment = await db.payment.create({
-      data: {
-        establishmentId: tx.establishmentId,
-        cashDay: new Date(schoolToday()),
-        recordedByName: "Mobile Money",
-        studentId: tx.studentId,
-        schoolYearId: tx.schoolYearId,
-        amount: tx.amount,
-        method: "mobile_money",
-        reference: tx.providerRef ?? externalRef,
-        receiptNumber,
-      },
+    const payment = await recordConfirmedPayment(db, {
+      establishmentId: tx.establishmentId,
+      studentId: tx.studentId,
+      schoolYearId: tx.schoolYearId,
+      amount: tx.amount,
+      reference: tx.providerRef ?? externalRef,
     });
     await db.mobileMoneyTransaction.update({
       where: { id: tx.id },
       data: { paymentId: payment.id },
     });
-    return true;
+    return payment;
   });
 
   if (recorded) {
@@ -131,7 +121,7 @@ export async function POST(request: NextRequest) {
             paymentTemplate(locale, {
               studentName: `${student.lastName} ${student.firstName}`,
               amount: tx.amount,
-              receiptNumber,
+              receiptNumber: recorded.receiptNumber,
             })
         );
       } catch (error) {

@@ -11,7 +11,8 @@ import { chipTone } from "@/lib/chip-tone";
 import { cn } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
-import { computeOverdueAmounts, computeStudentBalances } from "@/lib/fees";
+import { getStudentRows } from "@/lib/finance/students";
+import { getSeries } from "@/lib/school-card";
 import { AutoReminders } from "./auto-reminders";
 import { FeeScheduleManager } from "./fee-schedule-manager";
 import { FeesTabs } from "./fees-tabs";
@@ -50,7 +51,7 @@ export default async function FeesPage() {
     );
   }
 
-  const [classes, schedules, students] = await Promise.all([
+  const [classes, schedules, rows, settings] = await Promise.all([
     prisma.class.findMany({
       where: { schoolYearId: currentYear.id },
       select: { id: true, name: true },
@@ -61,28 +62,7 @@ export default async function FeesPage() {
       select: { id: true, classId: true, category: true, amount: true },
       orderBy: { category: "asc" },
     }),
-    prisma.student.findMany({
-      where: { establishmentId },
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        enrollments: {
-          where: { schoolYearId: currentYear.id },
-          select: { class: { select: { id: true, name: true } } },
-          take: 1,
-        },
-      },
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    }),
-  ]);
-
-  const [balances, overdue, settings] = await Promise.all([
-    computeStudentBalances(
-      students.map((s) => s.id),
-      currentYear.id
-    ),
-    computeOverdueAmounts(currentYear.id),
+    getStudentRows(establishmentId, currentYear),
     prisma.establishment.findUniqueOrThrow({
       where: { id: establishmentId },
       select: {
@@ -93,13 +73,6 @@ export default async function FeesPage() {
       },
     }),
   ]);
-  const rows = students.map((s) => ({
-    id: s.id,
-    name: `${s.lastName} ${s.firstName}`,
-    class: s.enrollments[0]?.class ?? null,
-    overdue: overdue.get(s.id) ?? 0,
-    ...balances.get(s.id)!,
-  }));
 
   // Former students are listed but are not expected to pay this year.
   const enrolled = rows.filter((r) => r.class);
@@ -108,7 +81,7 @@ export default async function FeesPage() {
   const paid = sum(enrolled.map((r) => r.totalPaid));
   const left = sum(enrolled.map((r) => Math.max(0, r.balance)));
   const late = enrolled.filter((r) => r.overdue > 0);
-  const settled = enrolled.filter((r) => r.totalDue > 0 && r.balance <= 0);
+  const settled = enrolled.filter((r) => r.totalDue > 0 && r.balance + r.arrears <= 0);
   const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
 
   const balanceList = <StudentBalances rows={rows} classes={classes} />;
@@ -170,6 +143,7 @@ export default async function FeesPage() {
           <FeeScheduleManager
             schedules={schedules}
             classes={classes}
+            series={getSeries(classes)}
             schoolYearId={currentYear.id}
           />
         }

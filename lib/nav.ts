@@ -15,7 +15,17 @@ export type NavItem = {
   icon: string;
   group: NavGroup;
   roles: UserRole[];
+  /** When it was put online or changed: announced in the menu for 48 hours. */
+  updatedAt?: string;
 };
+
+const ANNOUNCED = 48 * 60 * 60 * 1000;
+
+export function isRecentUpdate({ updatedAt }: NavItem, now = Date.now()) {
+  if (!updatedAt) return false;
+  const age = now - Date.parse(updatedAt);
+  return age >= 0 && age < ANNOUNCED;
+}
 
 export const NAV_GROUP_ORDER: NavGroup[] = [
   "overview",
@@ -325,6 +335,20 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "stats",
     group: "management",
     roles: ["super_admin", "direction"],
+  },
+  {
+    href: "/trash",
+    labelKey: "trash",
+    icon: "trash",
+    group: "management",
+    roles: [
+      "super_admin",
+      "direction",
+      "censeur",
+      "secretariat",
+      "enseignant",
+    ],
+    updatedAt: "2026-12-27T21:52:00Z",
   },
   {
     href: "/settings/establishment",

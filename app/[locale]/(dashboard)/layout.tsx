@@ -4,7 +4,7 @@ import { LessonSync } from "@/components/lesson-book/sync";
 import { NotificationBell } from "@/components/notification-bell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { ADMIN_ROLES, INTERNAL_ROLES, requireSession } from "@/lib/auth/session";
-import { NAV_ITEMS } from "@/lib/nav";
+import { isRecentUpdate, NAV_ITEMS } from "@/lib/nav";
 import { getOwnIdentityPhoto } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
 import { getPhotoUrl } from "@/lib/profile-photo";
@@ -31,12 +31,13 @@ export default async function DashboardLayout({
 
   const items: ShellNavItem[] = NAV_ITEMS.filter((item) =>
     item.roles.includes(profile.role)
-  ).map(({ href, labelKey, icon, group }) => ({
-    href,
-    labelKey,
-    icon,
-    group,
-    badge: href === "/settings/users" ? pendingRequests : 0,
+  ).map((item) => ({
+    href: item.href,
+    labelKey: item.labelKey,
+    icon: item.icon,
+    group: item.group,
+    badge: item.href === "/settings/users" ? pendingRequests : 0,
+    updated: isRecentUpdate(item),
   }));
 
   return (

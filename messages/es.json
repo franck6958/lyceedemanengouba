@@ -307,7 +307,8 @@
       "schoolMessages": "Sus conversaciones con el personal del centro",
       "schoolCards": "Los carnés escolares de los alumnos",
       "calendar": "Exámenes, consejos de clase y vacaciones",
-      "teacherAttendance": "Fichajes, ausencias y justificaciones"
+      "teacherAttendance": "Fichajes, ausencias y justificaciones",
+      "trash": "Restaurar lo que se ha eliminado"
     },
     "short": {
       "dashboard": "Inicio",
@@ -329,7 +330,9 @@
     "schoolCards": "Carné escolar",
     "calendar": "Calendario",
     "lessonBook": "Libro de clase",
-    "teacherAttendance": "Asistencia de los docentes"
+    "teacherAttendance": "Asistencia de los docentes",
+    "trash": "Papelera",
+    "updated": "Actualizado"
   },
   "momo": {
     "title": "Pago por Mobile Money",
@@ -738,8 +741,8 @@
     "updated": "Anuncio modificado.",
     "updatedNotified": "Anuncio modificado. Se está avisando a los lectores.",
     "deleteTitle": "¿Eliminar este anuncio?",
-    "deleteText": "«{title}» desaparecerá para todos. Los correos y SMS ya enviados no se pueden retirar.",
-    "deleted": "Anuncio eliminado.",
+    "deleteText": "«{title}» desaparecerá para todos e irá a la papelera: podrá restaurarlo durante 30 días. Los correos y SMS ya enviados no se pueden retirar.",
+    "deleted": "Anuncio enviado a la papelera.",
     "manageErrors": {
       "invalid": "El título y el mensaje son obligatorios.",
       "gone": "Este anuncio ya no existe.",
@@ -1113,10 +1116,10 @@
     "noYear": "Defina el curso escolar actual en Administración > Centro para inscribir alumnos.",
     "created": "Alumno inscrito.",
     "updated": "Alumno actualizado.",
-    "deleted": "Alumno eliminado.",
+    "deleted": "Alumno enviado a la papelera.",
     "duplicate": "Otro alumno ya usa esta matrícula.",
     "deleteTitle": "¿Eliminar a {name}?",
-    "deleteText": "También se eliminarán sus notas, ausencias y pagos. No se puede deshacer.",
+    "deleteText": "Su expediente irá a la papelera con sus notas, ausencias y pagos. Se podrá restaurar durante 30 días, o sin límite si tiene notas o pagos.",
     "new": "Nuevo alumno",
     "actionError": "La acción ha fallado. Inténtelo de nuevo.",
     "matricule": "Matrícula",
@@ -1464,7 +1467,9 @@
       "deleteTitle": "¿Eliminar la cuenta de {name}?",
       "inspectorName": "Nombre del inspector",
       "inspectorEnd": "Último día de acceso (opcional)",
-      "inspectorHint": "Acceso de solo lectura al libro de clase de todos los docentes, y a nada más. Sin fecha, el acceso sigue abierto hasta que lo cierre en Libro de clase, Ajustes."
+      "inspectorHint": "Acceso de solo lectura al libro de clase de todos los docentes, y a nada más. Sin fecha, el acceso sigue abierto hasta que lo cierre en Libro de clase, Ajustes.",
+      "deleteText": "Esta persona ya no podrá iniciar sesión. Su cuenta irá a la papelera y se podrá restaurar durante 30 días.",
+      "deleted": "Cuenta enviada a la papelera."
     },
     "stamps": {
       "title": "Firma y sello",
@@ -3188,6 +3193,49 @@
         "download": "Download the guide in English",
         "open": "Read the guide in English in a new tab"
       }
+    }
+  },
+  "trash": {
+    "title": "Papelera",
+    "subtitle": "Lo que se elimina permanece aquí {days} días y se puede restaurar tal como estaba. Un alumno con notas o pagos nunca se borra automáticamente.",
+    "item": "Elemento",
+    "kind": "Tipo de elemento",
+    "deletedBy": "Eliminado por",
+    "timeLeft": "Tiempo restante",
+    "daysLeft": "{count, plural, one {# día} other {# días}}",
+    "kept": "Conservado sin límite",
+    "restore": "Restaurar",
+    "restored": "«{title}» se ha restaurado.",
+    "erase": "Borrar definitivamente",
+    "erased": "Borrado definitivamente.",
+    "eraseTitle": "¿Borrar definitivamente «{title}»?",
+    "eraseText": {
+      "student": "Se perderán su expediente, sus notas, sus ausencias y sus pagos. Nadie podrá recuperarlos.",
+      "user": "Se perderán esta cuenta y sus mensajes. Nadie podrá recuperarlos.",
+      "announcement": "Se perderá este anuncio. Nadie podrá recuperarlo."
+    },
+    "kinds": {
+      "all": "Todo",
+      "student": "Alumnos",
+      "user": "Cuentas",
+      "announcement": "Anuncios"
+    },
+    "one": {
+      "student": "Alumno",
+      "user": "Cuenta",
+      "announcement": "Anuncio"
+    },
+    "empty": "La papelera está vacía",
+    "emptyText": "Lo que elimine llegará aquí.",
+    "noMatch": "Nada coincide en la papelera.",
+    "errors": {
+      "gone": "Este elemento ya no está en la papelera.",
+      "forbidden": "No tiene permiso para hacer esto.",
+      "email_taken": "No se puede restaurar: otra cuenta usa ahora este correo.",
+      "matricule_taken": "No se puede restaurar: esta matrícula es ahora de otro alumno.",
+      "already_linked": "No se puede restaurar: esta persona tiene ahora otra cuenta.",
+      "audience_gone": "No se puede restaurar: la clase o la sección de este anuncio ya no existe.",
+      "failed": "La restauración no ha funcionado. No se ha cambiado nada."
     }
   }
 }

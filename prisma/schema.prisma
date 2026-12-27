@@ -126,6 +126,7 @@ model Establishment {
   teacherSessions  TeacherSession[]
   teacherExcuses   TeacherExcuse[]
   teacherPresence  TeacherAttendanceSettings?
+  trash            TrashItem[]
 }
 
 model SchoolYear {
@@ -462,6 +463,7 @@ model User {
   correctionsAsked     LessonCorrection[]  @relation("CorrectionAuthor")
   correctionsDecided   LessonCorrection[]  @relation("CorrectionDecider")
   notifications        Notification[]
+  trashed              TrashItem[]
 }
 
 /// One "forgotten password" request: a 6-digit code sent by e-mail, then a
@@ -532,6 +534,55 @@ model AccountRequest {
 
   @@index([establishmentId, createdAt])
   @@index([sourceHash, createdAt])
+}
+
+enum TrashKind {
+  student
+  user
+  announcement
+}
+
+/// Something deleted that can still be restored (lib/trash.ts). It has really
+/// left its own tables, so no list or total has to leave it out.
+model TrashItem {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  kind            TrashKind
+  /// Its id before the deletion, and again once restored.
+  entityId        String
+  title           String
+  /// Registration number and class, or e-mail address.
+  detail          String?
+  /// Of a deleted account.
+  role            UserRole?
+  /// A student with grades or payments: never erased automatically.
+  keep            Boolean       @default(false)
+  deletedById     String?
+  deletedBy       User?         @relation(fields: [deletedById], references: [id], onDelete: SetNull)
+  deletedByName   String
+  deletedAt       DateTime      @default(now())
+
+  rows TrashRow[]
+
+  @@index([establishmentId, deletedAt])
+}
+
+/// One saved row of a deleted item or, when "column" is filled in, a reference
+/// to it that the deletion emptied in a row that stays.
+model TrashRow {
+  id     BigInt    @id @default(autoincrement())
+  itemId String
+  item   TrashItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  table  String
+  /// Primary key of the row, as JSON.
+  key    String
+  column String    @default("")
+  /// The whole row, or the value of the reference.
+  data   Json
+
+  @@unique([itemId, table, key, column])
+  @@index([table, key])
 }
 
 model PushSubscription {

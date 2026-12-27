@@ -307,7 +307,8 @@
       "schoolMessages": "Vos échanges avec l'équipe du lycée",
       "schoolCards": "Cartes scolaires des élèves",
       "calendar": "Examens, conseils de classe et congés",
-      "teacherAttendance": "Pointage, absences et justificatifs"
+      "teacherAttendance": "Pointage, absences et justificatifs",
+      "trash": "Restaurer ce qui a été supprimé"
     },
     "short": {
       "dashboard": "Accueil",
@@ -329,7 +330,9 @@
     "schoolCards": "Carte scolaire",
     "calendar": "Calendrier",
     "lessonBook": "Cahier de textes",
-    "teacherAttendance": "Présence des enseignants"
+    "teacherAttendance": "Présence des enseignants",
+    "trash": "Corbeille",
+    "updated": "Mise à jour"
   },
   "momo": {
     "title": "Paiement Mobile Money",
@@ -738,8 +741,8 @@
     "updated": "Annonce modifiée.",
     "updatedNotified": "Annonce modifiée. Les destinataires sont prévenus.",
     "deleteTitle": "Supprimer cette annonce ?",
-    "deleteText": "« {title} » disparaîtra pour tout le monde. Les e-mails et SMS déjà envoyés ne peuvent pas être repris.",
-    "deleted": "Annonce supprimée.",
+    "deleteText": "« {title} » disparaîtra pour tout le monde et ira dans la corbeille : vous pourrez la restaurer pendant 30 jours. Les e-mails et SMS déjà envoyés ne peuvent pas être repris.",
+    "deleted": "Annonce envoyée à la corbeille.",
     "manageErrors": {
       "invalid": "Le titre et le message sont obligatoires.",
       "gone": "Cette annonce n'existe plus.",
@@ -1113,10 +1116,10 @@
     "noYear": "Définissez l'année scolaire en cours dans Administration > Établissement pour inscrire des élèves.",
     "created": "Élève inscrit.",
     "updated": "Élève mis à jour.",
-    "deleted": "Élève supprimé.",
+    "deleted": "Élève envoyé à la corbeille.",
     "duplicate": "Ce matricule est déjà utilisé par un autre élève.",
     "deleteTitle": "Supprimer {name} ?",
-    "deleteText": "Ses notes, ses absences et ses paiements seront aussi supprimés. Cette action est définitive.",
+    "deleteText": "Son dossier ira dans la corbeille avec ses notes, ses absences et ses paiements. Il pourra être restauré pendant 30 jours, ou sans limite s'il a des notes ou des paiements.",
     "new": "Nouvel élève",
     "actionError": "Action impossible. Veuillez réessayer.",
     "matricule": "Matricule",
@@ -1464,7 +1467,9 @@
       "deleteTitle": "Supprimer le compte de {name} ?",
       "inspectorName": "Nom de l'inspecteur",
       "inspectorEnd": "Dernier jour d'accès (facultatif)",
-      "inspectorHint": "Lecture seule des cahiers de tous les enseignants, et rien d'autre. Sans date, l'accès reste ouvert jusqu'à ce que vous le fermiez dans Cahier de textes, Réglages."
+      "inspectorHint": "Lecture seule des cahiers de tous les enseignants, et rien d'autre. Sans date, l'accès reste ouvert jusqu'à ce que vous le fermiez dans Cahier de textes, Réglages.",
+      "deleteText": "Cette personne ne pourra plus se connecter. Son compte ira dans la corbeille : il pourra être restauré pendant 30 jours.",
+      "deleted": "Compte envoyé à la corbeille."
     },
     "stamps": {
       "title": "Signature et cachet",
@@ -3188,6 +3193,49 @@
         "download": "Download the guide in English",
         "open": "Read the guide in English in a new tab"
       }
+    }
+  },
+  "trash": {
+    "title": "Corbeille",
+    "subtitle": "Ce qui est supprimé reste ici {days} jours et peut être restauré tel qu'il était. Un élève qui a des notes ou des paiements n'est jamais effacé automatiquement.",
+    "item": "Élément",
+    "kind": "Type d'élément",
+    "deletedBy": "Supprimé par",
+    "timeLeft": "Temps restant",
+    "daysLeft": "{count, plural, one {# jour} other {# jours}}",
+    "kept": "Conservé sans limite",
+    "restore": "Restaurer",
+    "restored": "« {title} » a été restauré.",
+    "erase": "Effacer définitivement",
+    "erased": "Effacé définitivement.",
+    "eraseTitle": "Effacer définitivement « {title} » ?",
+    "eraseText": {
+      "student": "Son dossier, ses notes, ses absences et ses paiements seront perdus. Personne ne pourra les récupérer.",
+      "user": "Ce compte et ses messages seront perdus. Personne ne pourra les récupérer.",
+      "announcement": "Cette annonce sera perdue. Personne ne pourra la récupérer."
+    },
+    "kinds": {
+      "all": "Tout",
+      "student": "Élèves",
+      "user": "Comptes",
+      "announcement": "Annonces"
+    },
+    "one": {
+      "student": "Élève",
+      "user": "Compte",
+      "announcement": "Annonce"
+    },
+    "empty": "La corbeille est vide",
+    "emptyText": "Ce que vous supprimez arrivera ici.",
+    "noMatch": "Rien ne correspond dans la corbeille.",
+    "errors": {
+      "gone": "Cet élément n'est plus dans la corbeille.",
+      "forbidden": "Vous n'avez pas le droit de faire cela.",
+      "email_taken": "Impossible de restaurer : cet e-mail est maintenant utilisé par un autre compte.",
+      "matricule_taken": "Impossible de restaurer : ce matricule est maintenant celui d'un autre élève.",
+      "already_linked": "Impossible de restaurer : cette personne a maintenant un autre compte.",
+      "audience_gone": "Impossible de restaurer : la classe ou la section de cette annonce n'existe plus.",
+      "failed": "La restauration n'a pas marché. Rien n'a été changé."
     }
   }
 }

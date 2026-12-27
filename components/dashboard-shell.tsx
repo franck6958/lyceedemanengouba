@@ -25,6 +25,8 @@ export type ShellNavItem = {
   group: NavGroup;
   /** Number of things waiting there; hidden when 0. */
   badge: number;
+  /** Put online or changed in the last 48 hours. */
+  updated: boolean;
 };
 
 type ShellProps = {
@@ -198,6 +200,18 @@ function NavList({
                     <LinkPending><Icon className="size-[0.95rem]" /></LinkPending>
                   </span>
                   <span className="truncate">{t(`nav.${item.labelKey}`)}</span>
+                  {item.updated && (
+                    <span
+                      className={cn(
+                        "ms-auto shrink-0 rounded-full px-2 py-0.5 text-[0.68rem] font-bold whitespace-nowrap",
+                        active
+                          ? "bg-white text-[#5b3fb0]"
+                          : "bg-brand-soft text-brand-ink"
+                      )}
+                    >
+                      {t("nav.updated")}
+                    </span>
+                  )}
                   {item.badge > 0 && (
                     <span className="ms-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-destructive px-1.5 text-xs font-bold text-destructive-foreground">
                       {item.badge}

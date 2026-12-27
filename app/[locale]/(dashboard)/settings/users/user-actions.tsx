@@ -59,27 +59,26 @@ export function UserActions({
 
   const run = (
     fn: () => Promise<{ error?: string } | undefined>,
-    onDone?: () => void
+    done = tCommon("save")
   ) =>
     startTransition(async () => {
       const result = await fn();
       if (result?.error) {
         toast.error(errorMessage(result.error));
       } else {
-        toast.success(tCommon("save"));
-        onDone?.();
+        toast.success(done);
       }
     });
 
   const handleDelete = async () => {
     const ok = await confirm({
       title: t("deleteTitle", { name }),
-      description: tCommon("deleteDescription"),
+      description: t("deleteText"),
       confirmLabel: tCommon("delete"),
       destructive: true,
     });
     if (!ok) return;
-    run(() => deleteUserAccount(user.id));
+    run(() => deleteUserAccount(user.id), t("deleted"));
   };
 
   return (

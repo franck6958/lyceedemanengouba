@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import { isJpeg } from "@/lib/jpeg";
+import { trashStudent } from "@/lib/trash";
 import {
   studentSchema,
   updateStudentSchema,
@@ -163,14 +164,11 @@ export async function saveStudentPhoto(studentId: string, formData: FormData) {
 
 export async function deleteStudent(studentId: string) {
   const profile = await requireActionProfile(...REGISTRAR_ROLES);
-  const existing = await prisma.student.findFirst({
-    where: { id: studentId, establishmentId: profile.establishmentId },
-    select: { id: true },
-  });
-  if (!existing) return { error: "not_found" as const };
 
   try {
-    await prisma.student.delete({ where: { id: studentId } });
+    if (!(await trashStudent(profile, studentId))) {
+      return { error: "not_found" as const };
+    }
   } catch (error) {
     return { error: error instanceof Error ? error.message : "unknown" };
   }

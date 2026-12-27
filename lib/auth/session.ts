@@ -8,6 +8,12 @@ import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 
 export type { UserRole };
+export {
+  ADMIN_ROLES,
+  COUNCIL_ROLES,
+  INTERNAL_ROLES,
+  REGISTRAR_ROLES,
+} from "@/lib/roles";
 
 export type SessionProfile = {
   id: string;
@@ -111,19 +117,3 @@ export async function requireActionProfile(
   assertRole(profile, ...allowed);
   return profile;
 }
-
-export const ADMIN_ROLES: UserRole[] = ["super_admin", "direction"];
-export const REGISTRAR_ROLES: UserRole[] = [
-  "super_admin",
-  "direction",
-  "secretariat",
-];
-/** Who records class council decisions and conduct on report cards. */
-export const COUNCIL_ROLES: UserRole[] = ["super_admin", "direction", "censeur"];
-export const INTERNAL_ROLES: UserRole[] = [
-  "super_admin",
-  "direction",
-  "censeur",
-  "secretariat",
-  "enseignant",
-];

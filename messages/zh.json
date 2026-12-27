@@ -307,7 +307,8 @@
       "schoolMessages": "您与学校教职工的对话",
       "schoolCards": "学生证",
       "calendar": "考试、班级评议会与假期",
-      "teacherAttendance": "签到、缺勤与说明"
+      "teacherAttendance": "签到、缺勤与说明",
+      "trash": "恢复已删除的内容"
     },
     "short": {
       "dashboard": "首页",
@@ -329,7 +330,9 @@
     "schoolCards": "学生证",
     "calendar": "日历",
     "lessonBook": "教学日志",
-    "teacherAttendance": "教师考勤"
+    "teacherAttendance": "教师考勤",
+    "trash": "回收站",
+    "updated": "新更新"
   },
   "momo": {
     "title": "Mobile Money 付款",
@@ -738,8 +741,8 @@
     "updated": "公告已更新。",
     "updatedNotified": "公告已更新，正在通知读者。",
     "deleteTitle": "要删除这条公告吗？",
-    "deleteText": "“{title}”将对所有人消失。已发送的邮件和短信无法撤回。",
-    "deleted": "公告已删除。",
+    "deleteText": "“{title}”将对所有人消失并移入回收站，30 天内可以恢复。已发送的邮件和短信无法撤回。",
+    "deleted": "公告已移入回收站。",
     "manageErrors": {
       "invalid": "标题和内容为必填项。",
       "gone": "该公告已不存在。",
@@ -1113,10 +1116,10 @@
     "noYear": "请在“行政 > 学校”中设置当前学年，以便注册学生。",
     "created": "学生已注册。",
     "updated": "学生信息已更新。",
-    "deleted": "学生已删除。",
+    "deleted": "学生已移入回收站。",
     "duplicate": "该学号已被其他学生使用。",
     "deleteTitle": "要删除 {name} 吗？",
-    "deleteText": "其成绩、缺勤和付款记录也将被删除，且无法撤销。",
+    "deleteText": "其档案将连同成绩、缺勤和付款记录一起移入回收站，30 天内可以恢复；如有成绩或付款记录，则不限时间。",
     "new": "新学生",
     "actionError": "操作失败，请重试。",
     "matricule": "学号",
@@ -1464,7 +1467,9 @@
       "deleteTitle": "要删除 {name} 的账户吗？",
       "inspectorName": "督导姓名",
       "inspectorEnd": "访问截止日（选填）",
-      "inspectorHint": "仅可查看所有教师的教学日志，不能访问其他内容。如不设日期，访问权限将保持开放，直到您在“教学日志 > 设置”中关闭。"
+      "inspectorHint": "仅可查看所有教师的教学日志，不能访问其他内容。如不设日期，访问权限将保持开放，直到您在“教学日志 > 设置”中关闭。",
+      "deleteText": "此人将无法再登录。其账户将移入回收站，30 天内可以恢复。",
+      "deleted": "账户已移入回收站。"
     },
     "stamps": {
       "title": "签名与印章",
@@ -3188,6 +3193,49 @@
         "download": "Download the guide in English",
         "open": "Read the guide in English in a new tab"
       }
+    }
+  },
+  "trash": {
+    "title": "回收站",
+    "subtitle": "删除的内容会在此保留 {days} 天，可按原样恢复。有成绩或付款记录的学生绝不会被自动清除。",
+    "item": "项目",
+    "kind": "项目类型",
+    "deletedBy": "删除者",
+    "timeLeft": "剩余时间",
+    "daysLeft": "{count, plural, other {# 天}}",
+    "kept": "无限期保留",
+    "restore": "恢复",
+    "restored": "“{title}”已恢复。",
+    "erase": "永久清除",
+    "erased": "已永久清除。",
+    "eraseTitle": "要永久清除“{title}”吗？",
+    "eraseText": {
+      "student": "其档案、成绩、缺勤和付款记录将全部丢失，任何人都无法找回。",
+      "user": "该账户及其消息将丢失，任何人都无法找回。",
+      "announcement": "该公告将丢失，任何人都无法找回。"
+    },
+    "kinds": {
+      "all": "全部",
+      "student": "学生",
+      "user": "账户",
+      "announcement": "公告"
+    },
+    "one": {
+      "student": "学生",
+      "user": "账户",
+      "announcement": "公告"
+    },
+    "empty": "回收站是空的",
+    "emptyText": "您删除的内容会出现在这里。",
+    "noMatch": "回收站中没有匹配的内容。",
+    "errors": {
+      "gone": "该项目已不在回收站中。",
+      "forbidden": "您无权执行此操作。",
+      "email_taken": "无法恢复：该邮箱现已被其他账户使用。",
+      "matricule_taken": "无法恢复：该学号现已属于另一名学生。",
+      "already_linked": "无法恢复：此人现已有另一个账户。",
+      "audience_gone": "无法恢复：该公告所属的班级或部已不存在。",
+      "failed": "恢复未成功，未作任何更改。"
     }
   }
 }

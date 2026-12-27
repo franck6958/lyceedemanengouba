@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
-import { INTERNAL_ROLES, type SessionProfile } from "@/lib/auth/session";
+import type { SessionProfile } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { INTERNAL_ROLES } from "@/lib/roles";
 
 type Person = { firstName: string; lastName: string };
 

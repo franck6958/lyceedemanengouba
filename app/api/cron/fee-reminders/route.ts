@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { runFeeReminders } from "@/lib/fee-reminders";
+import { eraseExpired } from "@/lib/trash";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -10,6 +11,10 @@ export async function GET(request: NextRequest) {
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "forbidden" }, { status: 401 });
   }
+  // The only daily call: it also empties the trash. A failure there must not
+  // keep the reminders from leaving.
+  await eraseExpired().catch(console.error);
+
   // Nobody writes to parents at night, whoever calls this address.
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", {

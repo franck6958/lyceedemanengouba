@@ -307,7 +307,8 @@
       "schoolMessages": "Ihre Unterhaltungen mit dem Schulpersonal",
       "schoolCards": "Schülerausweise",
       "calendar": "Prüfungen, Klassenkonferenzen und Ferien",
-      "teacherAttendance": "Check-ins, Abwesenheiten und Begründungen"
+      "teacherAttendance": "Check-ins, Abwesenheiten und Begründungen",
+      "trash": "Gelöschtes wiederherstellen"
     },
     "short": {
       "dashboard": "Start",
@@ -329,7 +330,9 @@
     "schoolCards": "Schülerausweis",
     "calendar": "Kalender",
     "lessonBook": "Klassenbuch",
-    "teacherAttendance": "Anwesenheit der Lehrkräfte"
+    "teacherAttendance": "Anwesenheit der Lehrkräfte",
+    "trash": "Papierkorb",
+    "updated": "Aktualisiert"
   },
   "momo": {
     "title": "Zahlung per Mobile Money",
@@ -738,8 +741,8 @@
     "updated": "Mitteilung aktualisiert.",
     "updatedNotified": "Mitteilung aktualisiert. Die Leser werden informiert.",
     "deleteTitle": "Diese Mitteilung löschen?",
-    "deleteText": "„{title}“ verschwindet für alle. Bereits gesendete E-Mails und SMS können nicht zurückgeholt werden.",
-    "deleted": "Mitteilung gelöscht.",
+    "deleteText": "„{title}“ verschwindet für alle und kommt in den Papierkorb: 30 Tage lang können Sie die Mitteilung wiederherstellen. Bereits gesendete E-Mails und SMS können nicht zurückgeholt werden.",
+    "deleted": "Mitteilung in den Papierkorb verschoben.",
     "manageErrors": {
       "invalid": "Titel und Nachricht sind erforderlich.",
       "gone": "Diese Mitteilung existiert nicht mehr.",
@@ -1113,10 +1116,10 @@
     "noYear": "Legen Sie unter Verwaltung > Schule das laufende Schuljahr fest, um Schüler einzuschreiben.",
     "created": "Schüler eingeschrieben.",
     "updated": "Schüler aktualisiert.",
-    "deleted": "Schüler gelöscht.",
+    "deleted": "Schüler in den Papierkorb verschoben.",
     "duplicate": "Diese Schülernummer wird bereits von einem anderen Schüler verwendet.",
     "deleteTitle": "{name} löschen?",
-    "deleteText": "Noten, Abwesenheiten und Zahlungen werden ebenfalls gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "deleteText": "Die Akte kommt mit Noten, Abwesenheiten und Zahlungen in den Papierkorb. Sie kann 30 Tage lang wiederhergestellt werden, mit Noten oder Zahlungen sogar unbegrenzt.",
     "new": "Neuer Schüler",
     "actionError": "Aktion fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "matricule": "Schülernummer",
@@ -1464,7 +1467,9 @@
       "deleteTitle": "Konto von {name} löschen?",
       "inspectorName": "Name des Inspektors",
       "inspectorEnd": "Letzter Zugangstag (freiwillig)",
-      "inspectorHint": "Reiner Lesezugang zum Klassenbuch aller Lehrkräfte und zu nichts anderem. Ohne Datum bleibt der Zugang offen, bis Sie ihn unter Klassenbuch, Einstellungen schließen."
+      "inspectorHint": "Reiner Lesezugang zum Klassenbuch aller Lehrkräfte und zu nichts anderem. Ohne Datum bleibt der Zugang offen, bis Sie ihn unter Klassenbuch, Einstellungen schließen.",
+      "deleteText": "Diese Person kann sich nicht mehr anmelden. Das Konto kommt in den Papierkorb und kann 30 Tage lang wiederhergestellt werden.",
+      "deleted": "Konto in den Papierkorb verschoben."
     },
     "stamps": {
       "title": "Unterschrift und Siegel",
@@ -3188,6 +3193,49 @@
         "download": "Download the guide in English",
         "open": "Read the guide in English in a new tab"
       }
+    }
+  },
+  "trash": {
+    "title": "Papierkorb",
+    "subtitle": "Gelöschtes bleibt {days} Tage hier und kann unverändert wiederhergestellt werden. Ein Schüler mit Noten oder Zahlungen wird nie automatisch entfernt.",
+    "item": "Element",
+    "kind": "Art des Elements",
+    "deletedBy": "Gelöscht von",
+    "timeLeft": "Verbleibende Zeit",
+    "daysLeft": "{count, plural, one {# Tag} other {# Tage}}",
+    "kept": "Unbegrenzt aufbewahrt",
+    "restore": "Zurückholen",
+    "restored": "„{title}“ wurde wiederhergestellt.",
+    "erase": "Endgültig löschen",
+    "erased": "Endgültig gelöscht.",
+    "eraseTitle": "„{title}“ endgültig löschen?",
+    "eraseText": {
+      "student": "Akte, Noten, Abwesenheiten und Zahlungen gehen verloren. Niemand kann sie zurückholen.",
+      "user": "Dieses Konto und seine Nachrichten gehen verloren. Niemand kann sie zurückholen.",
+      "announcement": "Diese Mitteilung geht verloren. Niemand kann sie zurückholen."
+    },
+    "kinds": {
+      "all": "Alles",
+      "student": "Schüler",
+      "user": "Konten",
+      "announcement": "Mitteilungen"
+    },
+    "one": {
+      "student": "Schüler",
+      "user": "Konto",
+      "announcement": "Mitteilung"
+    },
+    "empty": "Der Papierkorb ist leer",
+    "emptyText": "Was Sie löschen, kommt hierher.",
+    "noMatch": "Im Papierkorb passt nichts dazu.",
+    "errors": {
+      "gone": "Dieses Element ist nicht mehr im Papierkorb.",
+      "forbidden": "Dazu sind Sie nicht berechtigt.",
+      "email_taken": "Wiederherstellen nicht möglich: Diese E-Mail wird jetzt von einem anderen Konto verwendet.",
+      "matricule_taken": "Wiederherstellen nicht möglich: Diese Matrikelnummer gehört jetzt einem anderen Schüler.",
+      "already_linked": "Wiederherstellen nicht möglich: Diese Person hat jetzt ein anderes Konto.",
+      "audience_gone": "Wiederherstellen nicht möglich: Die Klasse oder Abteilung dieser Mitteilung existiert nicht mehr.",
+      "failed": "Das Wiederherstellen hat nicht funktioniert. Es wurde nichts geändert."
     }
   }
 }

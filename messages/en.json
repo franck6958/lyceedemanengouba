@@ -307,7 +307,8 @@
       "schoolMessages": "Your conversations with the school staff",
       "schoolCards": "Students' school ID cards",
       "calendar": "Exams, class councils and holidays",
-      "teacherAttendance": "Check-ins, absences and explanations"
+      "teacherAttendance": "Check-ins, absences and explanations",
+      "trash": "Restore what was deleted"
     },
     "short": {
       "dashboard": "Home",
@@ -329,7 +330,9 @@
     "schoolCards": "School ID card",
     "calendar": "Calendar",
     "lessonBook": "Lesson book",
-    "teacherAttendance": "Teacher attendance"
+    "teacherAttendance": "Teacher attendance",
+    "trash": "Trash",
+    "updated": "Updated"
   },
   "momo": {
     "title": "Mobile Money payment",
@@ -738,8 +741,8 @@
     "updated": "Announcement updated.",
     "updatedNotified": "Announcement updated. The readers are being told.",
     "deleteTitle": "Delete this announcement?",
-    "deleteText": "“{title}” will disappear for everyone. E-mails and text messages already sent cannot be taken back.",
-    "deleted": "Announcement deleted.",
+    "deleteText": "“{title}” will disappear for everyone and go to the trash: you can restore it for 30 days. E-mails and text messages already sent cannot be taken back.",
+    "deleted": "Announcement moved to the trash.",
     "manageErrors": {
       "invalid": "The title and the message are required.",
       "gone": "This announcement no longer exists.",
@@ -1113,10 +1116,10 @@
     "noYear": "Set the current school year in Administration > School to enroll students.",
     "created": "Student enrolled.",
     "updated": "Student updated.",
-    "deleted": "Student deleted.",
+    "deleted": "Student moved to the trash.",
     "duplicate": "This student ID is already used by another student.",
     "deleteTitle": "Delete {name}?",
-    "deleteText": "Their grades, absences and payments will be deleted too. This cannot be undone.",
+    "deleteText": "Their record will go to the trash with their grades, absences and payments. It can be restored for 30 days, or without limit if they have grades or payments.",
     "new": "New student",
     "actionError": "Action failed. Please try again.",
     "matricule": "Student ID",
@@ -1464,7 +1467,9 @@
       "deleteTitle": "Delete the account of {name}?",
       "inspectorName": "Inspector's name",
       "inspectorEnd": "Last day of access (optional)",
-      "inspectorHint": "Read-only access to every teacher's lesson book, and nothing else. Without a date, the access stays open until you close it in Lesson book, Settings."
+      "inspectorHint": "Read-only access to every teacher's lesson book, and nothing else. Without a date, the access stays open until you close it in Lesson book, Settings.",
+      "deleteText": "This person will no longer be able to sign in. Their account will go to the trash and can be restored for 30 days.",
+      "deleted": "Account moved to the trash."
     },
     "stamps": {
       "title": "Signature and seal",
@@ -3188,6 +3193,49 @@
         "download": "Download the guide in English",
         "open": "Read the guide in English in a new tab"
       }
+    }
+  },
+  "trash": {
+    "title": "Trash",
+    "subtitle": "What is deleted stays here for {days} days and can be restored just as it was. A student with grades or payments is never erased automatically.",
+    "item": "Item",
+    "kind": "Type of item",
+    "deletedBy": "Deleted by",
+    "timeLeft": "Time left",
+    "daysLeft": "{count, plural, one {# day} other {# days}}",
+    "kept": "Kept without limit",
+    "restore": "Restore",
+    "restored": "“{title}” was restored.",
+    "erase": "Erase permanently",
+    "erased": "Erased permanently.",
+    "eraseTitle": "Erase “{title}” permanently?",
+    "eraseText": {
+      "student": "Their record, grades, absences and payments will be lost. Nobody will be able to recover them.",
+      "user": "This account and its messages will be lost. Nobody will be able to recover them.",
+      "announcement": "This announcement will be lost. Nobody will be able to recover it."
+    },
+    "kinds": {
+      "all": "Everything",
+      "student": "Students",
+      "user": "Accounts",
+      "announcement": "Announcements"
+    },
+    "one": {
+      "student": "Student",
+      "user": "Account",
+      "announcement": "Announcement"
+    },
+    "empty": "The trash is empty",
+    "emptyText": "What you delete will arrive here.",
+    "noMatch": "Nothing in the trash matches.",
+    "errors": {
+      "gone": "This item is no longer in the trash.",
+      "forbidden": "You are not allowed to do this.",
+      "email_taken": "Cannot restore: this e-mail is now used by another account.",
+      "matricule_taken": "Cannot restore: this registration number now belongs to another student.",
+      "already_linked": "Cannot restore: this person now has another account.",
+      "audience_gone": "Cannot restore: the class or section of this announcement no longer exists.",
+      "failed": "The restoration did not work. Nothing was changed."
     }
   }
 }

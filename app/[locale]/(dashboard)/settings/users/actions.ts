@@ -13,6 +13,7 @@ import {
 } from "@/lib/accounts";
 import { schoolToday } from "@/lib/attendance";
 import { logAudit } from "@/lib/audit";
+import { trashUser } from "@/lib/trash";
 import { passwordSchema } from "@/lib/validation/auth";
 import {
   changeRoleSchema,
@@ -375,7 +376,7 @@ export async function deleteUserAccount(userId: string) {
   }
 
   try {
-    await prisma.user.delete({ where: { id: userId } });
+    if (!(await trashUser(profile, userId))) return { error: "not_found" as const };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "unknown" };
   }

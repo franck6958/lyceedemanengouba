@@ -11,6 +11,7 @@ import {
 import { manageableAnnouncements } from "@/lib/announcements";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import { logAudit } from "@/lib/audit";
+import { trashAnnouncement } from "@/lib/trash";
 import {
   notifyGuardiansOfStudents,
   announcementTemplate,
@@ -216,7 +217,7 @@ export async function deleteAnnouncement(id: string) {
   const found = await findManageable(profile, id);
   if (found.error) return { error: found.error };
 
-  await prisma.announcement.deleteMany({ where: { id } });
+  if (!(await trashAnnouncement(profile, id))) return { error: "gone" as const };
   await logAudit(profile, "delete", "announcement", id, {
     title: found.announcement.title,
   });

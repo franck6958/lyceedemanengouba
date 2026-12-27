@@ -1684,6 +1684,14 @@
       "roles": "perfiles de acceso",
       "languages": "idiomas: {languages}"
     },
+    "video": {
+      "title": "La aplicación en imágenes",
+      "text": "De la entrada al consejo de clase, algunas pantallas de LYMANKONG.",
+      "label": "Vídeo sin sonido: la lista de asistencia, el seguimiento en directo, el registro de los docentes, el consejo de clase y el espacio de los padres.",
+      "play": "Reproducir el vídeo",
+      "pause": "Pausar el vídeo",
+      "note": "Pantallas reales, datos ficticios."
+    },
     "features": {
       "title": "Todo lo que el centro necesita, en un solo lugar",
       "text": "La información se introduce una sola vez y queda disponible para las personas a las que concierne.",

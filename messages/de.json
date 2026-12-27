@@ -1684,6 +1684,14 @@
       "roles": "Zugangsprofile",
       "languages": "Sprachen: {languages}"
     },
+    "video": {
+      "title": "Die App in Bildern",
+      "text": "Vom Schultor bis zur Klassenkonferenz: einige Ansichten aus LYMANKONG.",
+      "label": "Video ohne Ton: Anwesenheitskontrolle, Live-Übersicht, Anmeldung der Lehrkräfte, Klassenkonferenz und Elternbereich.",
+      "play": "Video abspielen",
+      "pause": "Video anhalten",
+      "note": "Echte Ansichten, erfundene Daten."
+    },
     "features": {
       "title": "Alles, was die Schule braucht, an einem Ort",
       "text": "Informationen werden einmal eingegeben und stehen dann den betroffenen Personen zur Verfügung.",

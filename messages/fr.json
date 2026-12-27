@@ -1684,6 +1684,14 @@
       "roles": "profils d'accès",
       "languages": "langues : {languages}"
     },
+    "video": {
+      "title": "L'application en images",
+      "text": "Du portail au conseil de classe, quelques écrans de LYMANKONG.",
+      "label": "Vidéo sans son : l'appel, le suivi en direct, le pointage des enseignants, le conseil de classe et l'espace parent.",
+      "play": "Lire la vidéo",
+      "pause": "Mettre la vidéo en pause",
+      "note": "Écrans réels, données fictives."
+    },
     "features": {
       "title": "Tout ce dont le lycée a besoin, au même endroit",
       "text": "Chaque information est saisie une seule fois, puis consultée par les personnes concernées.",

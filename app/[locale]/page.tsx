@@ -24,6 +24,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { AppClip } from "@/components/app-clip";
 import { BrandMark, SchoolCrest } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Reveal } from "@/components/play-when-seen";
@@ -501,6 +502,29 @@ export default async function HomePage({
               </Reveal>
             ))}
           </dl>
+        </section>
+
+        <section
+          id="video"
+          className="mx-auto max-w-5xl px-5 pt-20 max-md:pt-12 sm:px-8 lg:pt-28"
+        >
+          <SectionHeading
+            eyebrow={tApp("name")}
+            title={t("video.title")}
+            text={t("video.text")}
+          />
+          <Reveal className="mt-12 max-md:mt-5">
+            <AppClip
+              src="/video/lymankong.mp4"
+              poster="/video/lymankong.jpg"
+              label={t("video.label")}
+              play={t("video.play")}
+              pause={t("video.pause")}
+            />
+            <p className="mt-3 text-center text-xs text-muted-foreground">
+              {t("video.note")}
+            </p>
+          </Reveal>
         </section>
 
         <section

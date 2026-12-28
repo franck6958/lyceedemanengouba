@@ -1832,7 +1832,9 @@
         "p3": "Absences and sanctions",
         "p4": "School announcements",
         "p5": "School ID card with QR code",
-        "p6": "Messages"
+        "p6": "Messages",
+        "p7": "Lesson book and homework",
+        "p8": "Shared lessons to reread"
       },
       "parent": {
         "title": "Parent",
@@ -1842,7 +1844,9 @@
         "p3": "Fees and payments",
         "p4": "Messages with the school",
         "p5": "Absence and report card alerts",
-        "p6": "Child's school ID card"
+        "p6": "Child's school ID card",
+        "p7": "Lesson book and homework",
+        "p8": "Lessons and exams to reread"
       },
       "teacher": {
         "title": "Teacher",
@@ -1852,7 +1856,21 @@
         "p3": "Timetable",
         "p4": "Announcements and messages",
         "p5": "Lesson book",
-        "p6": "Main teacher: report & ID cards"
+        "p6": "Main teacher: report & ID cards",
+        "p7": "My briefcase: lessons and exams",
+        "p8": "Attendance check-in"
+      },
+      "censor": {
+        "title": "Vice-principal",
+        "text": "Oversee student life",
+        "p1": "Lesson book approval",
+        "p2": "Roll call and absences",
+        "p3": "Sanctions",
+        "p4": "Class councils",
+        "p5": "ID card check at the gate",
+        "p6": "Teacher attendance",
+        "p7": "Timetables",
+        "p8": "Announcements and messages"
       },
       "admin": {
         "title": "Administration",
@@ -1862,7 +1880,9 @@
         "p3": "Student life and statistics",
         "p4": "Accounts and permissions",
         "p5": "Teacher attendance",
-        "p6": "Trash: kept 30 days"
+        "p6": "Trash: kept 30 days",
+        "p7": "Access codes for families",
+        "p8": "Class councils"
       },
       "bursar": {
         "title": "Bursar",
@@ -1872,7 +1892,9 @@
         "p3": "Follow-up of unpaid fees",
         "p4": "Reminders to parents",
         "p5": "Expenses and receipts",
-        "p6": "Accounts overview"
+        "p6": "Accounts overview",
+        "p7": "Journal and balance",
+        "p8": "Messages with the administration"
       },
       "inspector": {
         "title": "Pedagogical inspector",
@@ -1880,14 +1902,16 @@
         "p1": "All teachers' lesson books",
         "p2": "Content of each session",
         "p3": "Read only, nothing changed",
-        "p4": "Account created by the school"
+        "p4": "Account created by the school",
+        "p5": "Syllabus progress",
+        "p6": "Overdue sessions"
       }
     },
     "faq": {
       "title": "Your questions, answered",
       "account": {
         "q": "How do I get an account?",
-        "a": "On the sign-in page, choose “Create an account”, then Parent, Teacher or Administration. Your access opens as soon as the school accepts the request. Students get their sign-in details from the school office."
+        "a": "Students and parents: on the sign-in page, choose “I have a code from the school” and enter the code on your slip. Your account opens right away. Teachers and administration: choose “Create an account”; your access opens as soon as the school accepts the request. A parent without a slip can do the same."
       },
       "children": {
         "q": "I have several children at the school. Do I need several accounts?",

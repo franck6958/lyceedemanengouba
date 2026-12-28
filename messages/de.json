@@ -1832,7 +1832,9 @@
         "p3": "Abwesenheiten und Sanktionen",
         "p4": "Mitteilungen der Schule",
         "p5": "Schülerausweis mit QR-Code",
-        "p6": "Nachrichten"
+        "p6": "Nachrichten",
+        "p7": "Klassenbuch und Hausaufgaben",
+        "p8": "Geteilter Unterricht zum Nachlesen"
       },
       "parent": {
         "title": "Elternteil",
@@ -1842,7 +1844,9 @@
         "p3": "Gebühren und Zahlungen",
         "p4": "Nachrichten mit der Schule",
         "p5": "Hinweise zu Abwesenheiten und Zeugnissen",
-        "p6": "Schülerausweis des Kindes"
+        "p6": "Schülerausweis des Kindes",
+        "p7": "Klassenbuch und Hausaufgaben",
+        "p8": "Unterricht und Prüfungen zum Nachlesen"
       },
       "teacher": {
         "title": "Lehrkraft",
@@ -1852,7 +1856,21 @@
         "p3": "Stundenplan",
         "p4": "Mitteilungen und Nachrichten",
         "p5": "Klassenbuch",
-        "p6": "Klassenleitung: Zeugnisse und Ausweise"
+        "p6": "Klassenleitung: Zeugnisse und Ausweise",
+        "p7": "Schultasche: Unterricht und Prüfungen",
+        "p8": "Eigene Anwesenheit erfassen"
+      },
+      "censor": {
+        "title": "Stellv. Schulleitung",
+        "text": "Begleiten Sie das Schulleben",
+        "p1": "Freigabe der Klassenbücher",
+        "p2": "Anwesenheit und Fehlzeiten",
+        "p3": "Sanktionen",
+        "p4": "Klassenkonferenzen",
+        "p5": "Ausweiskontrolle am Eingang",
+        "p6": "Anwesenheit Lehrkräfte",
+        "p7": "Stundenpläne",
+        "p8": "Mitteilungen und Nachrichten"
       },
       "admin": {
         "title": "Verwaltung",
@@ -1862,7 +1880,9 @@
         "p3": "Schulleben und Statistik",
         "p4": "Konten und Rechte",
         "p5": "Anwesenheit Lehrkräfte",
-        "p6": "Papierkorb: 30 Tage"
+        "p6": "Papierkorb: 30 Tage",
+        "p7": "Zugangscodes für Familien",
+        "p8": "Klassenkonferenzen"
       },
       "bursar": {
         "title": "Verwalter",
@@ -1872,7 +1892,9 @@
         "p3": "Offene Beträge im Blick",
         "p4": "Erinnerungen an die Eltern",
         "p5": "Ausgaben und Belege",
-        "p6": "Übersicht der Konten"
+        "p6": "Übersicht der Konten",
+        "p7": "Journal und Bilanz",
+        "p8": "Nachrichten mit der Verwaltung"
       },
       "inspector": {
         "title": "Schulinspektor",
@@ -1880,14 +1902,16 @@
         "p1": "Alle Klassenbücher",
         "p2": "Inhalt jeder Stunde",
         "p3": "Nur lesen, nichts ändern",
-        "p4": "Konto von der Schule angelegt"
+        "p4": "Konto von der Schule angelegt",
+        "p5": "Fortschritt der Lehrpläne",
+        "p6": "Überfällige Stunden"
       }
     },
     "faq": {
       "title": "Antworten auf Ihre Fragen",
       "account": {
         "q": "Wie bekomme ich ein Konto?",
-        "a": "Wählen Sie auf der Anmeldeseite „Konto erstellen“ und dann Elternteil, Lehrkraft oder Verwaltung. Ihr Zugang wird geöffnet, sobald die Schule den Antrag annimmt. Schüler erhalten ihre Zugangsdaten von der Schulleitung."
+        "a": "Schüler und Eltern: Wählen Sie auf der Anmeldeseite „Ich habe einen Code der Schule“ und geben Sie den Code von Ihrem Zettel ein. Ihr Konto wird sofort geöffnet. Lehrkräfte und Verwaltung: Wählen Sie „Konto erstellen“; Ihr Zugang wird geöffnet, sobald die Schule den Antrag annimmt. Eltern ohne Zettel können ebenso vorgehen."
       },
       "children": {
         "q": "Ich habe mehrere Kinder an der Schule. Brauche ich mehrere Konten?",

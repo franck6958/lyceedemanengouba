@@ -1706,7 +1706,7 @@
       "students": "students enrolled this year",
       "spaces": "dedicated spaces",
       "roles": "access profiles",
-      "languages": "languages · multilingual site"
+      "languages": "multilingual site"
     },
     "video": {
       "title": "See the app at work",
@@ -1776,18 +1776,36 @@
         "p2": "Roll call",
         "p3": "Timetable",
         "p4": "Announcements and messages",
-        "p5": "Student records",
+        "p5": "Lesson book",
         "p6": "Main teacher: report & ID cards"
       },
       "admin": {
         "title": "Administration",
         "text": "Run the school",
         "p1": "Students, classes and staff",
-        "p2": "Fees and payments",
-        "p3": "Success statistics",
+        "p2": "Overview of the accounts",
+        "p3": "Student life and statistics",
         "p4": "Accounts and permissions",
-        "p5": "Student import, Excel export",
-        "p6": "Student life and report cards"
+        "p5": "Teacher attendance",
+        "p6": "Trash: kept 30 days"
+      },
+      "bursar": {
+        "title": "Bursar",
+        "text": "Keep the accounts",
+        "p1": "Payments and receipts",
+        "p2": "Each student's fees",
+        "p3": "Follow-up of unpaid fees",
+        "p4": "Reminders to parents",
+        "p5": "Expenses and receipts",
+        "p6": "Accounts overview"
+      },
+      "inspector": {
+        "title": "Pedagogical inspector",
+        "text": "Follow the teaching",
+        "p1": "All teachers' lesson books",
+        "p2": "Content of each session",
+        "p3": "Read only, nothing changed",
+        "p4": "Account created by the school"
       }
     },
     "faq": {

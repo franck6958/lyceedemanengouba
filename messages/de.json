@@ -1706,7 +1706,7 @@
       "students": "dieses Jahr eingeschriebene Schüler",
       "spaces": "eigene Bereiche",
       "roles": "Zugangsprofile",
-      "languages": "Sprachen · mehrsprachige Website"
+      "languages": "mehrsprachige Website"
     },
     "video": {
       "title": "Die App in Bildern",
@@ -1776,18 +1776,36 @@
         "p2": "Anwesenheitskontrolle",
         "p3": "Stundenplan",
         "p4": "Mitteilungen und Nachrichten",
-        "p5": "Schülerakten",
+        "p5": "Klassenbuch",
         "p6": "Klassenleitung: Zeugnisse und Ausweise"
       },
       "admin": {
         "title": "Verwaltung",
         "text": "Leiten Sie die Schule",
         "p1": "Schüler, Klassen und Personal",
-        "p2": "Gebühren und Zahlungen",
-        "p3": "Erfolgsstatistik",
-        "p4": "Konten und Berechtigungen",
-        "p5": "Schülerimport, Excel-Export",
-        "p6": "Schulleben und Zeugnisse"
+        "p2": "Buchhaltung im Blick",
+        "p3": "Schulleben und Statistik",
+        "p4": "Konten und Rechte",
+        "p5": "Anwesenheit Lehrkräfte",
+        "p6": "Papierkorb: 30 Tage"
+      },
+      "bursar": {
+        "title": "Verwalter",
+        "text": "Führen Sie die Buchhaltung",
+        "p1": "Zahlungen und Quittungen",
+        "p2": "Gebühren jedes Schülers",
+        "p3": "Offene Beträge im Blick",
+        "p4": "Erinnerungen an die Eltern",
+        "p5": "Ausgaben und Belege",
+        "p6": "Übersicht der Konten"
+      },
+      "inspector": {
+        "title": "Schulinspektor",
+        "text": "Verfolgen Sie den Unterricht",
+        "p1": "Alle Klassenbücher",
+        "p2": "Inhalt jeder Stunde",
+        "p3": "Nur lesen, nichts ändern",
+        "p4": "Konto von der Schule angelegt"
       }
     },
     "faq": {

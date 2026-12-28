@@ -151,7 +151,8 @@ export function AddExpense({ threshold }: { threshold: number | null }) {
           {t("add")}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      {/* Taller than a small phone. */}
+      <DialogContent className="max-h-[calc(100dvh-1rem)] overflow-y-auto">
         {done ? (
           <>
             <DialogHeader>

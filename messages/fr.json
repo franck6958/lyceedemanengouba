@@ -1706,7 +1706,7 @@
       "students": "élèves inscrits cette année",
       "spaces": "espaces dédiés",
       "roles": "profils d'accès",
-      "languages": "langues · site multilingue"
+      "languages": "site multilingue"
     },
     "video": {
       "title": "L'application en images",
@@ -1776,18 +1776,36 @@
         "p2": "Appel en classe",
         "p3": "Emploi du temps",
         "p4": "Annonces et messages",
-        "p5": "Fiches des élèves",
+        "p5": "Cahier de textes",
         "p6": "Prof principal : bulletins, cartes"
       },
       "admin": {
         "title": "Administration",
         "text": "Piloter l'établissement",
         "p1": "Élèves, classes et personnel",
-        "p2": "Scolarité et paiements",
-        "p3": "Statistiques de réussite",
+        "p2": "Suivi des comptes",
+        "p3": "Vie scolaire et statistiques",
         "p4": "Comptes et permissions",
-        "p5": "Import d'élèves, export Excel",
-        "p6": "Vie scolaire et bulletins"
+        "p5": "Présence des enseignants",
+        "p6": "Corbeille : 30 jours"
+      },
+      "bursar": {
+        "title": "Intendant",
+        "text": "Tenir les comptes",
+        "p1": "Versements et reçus",
+        "p2": "Frais de chaque élève",
+        "p3": "Suivi des impayés",
+        "p4": "Rappels aux parents",
+        "p5": "Dépenses et justificatifs",
+        "p6": "Tableau de bord des comptes"
+      },
+      "inspector": {
+        "title": "Inspecteur pédagogique",
+        "text": "Suivre les enseignements",
+        "p1": "Cahiers des enseignants",
+        "p2": "Contenu de chaque séance",
+        "p3": "Consultation sans modification",
+        "p4": "Compte créé par le lycée"
       }
     },
     "faq": {

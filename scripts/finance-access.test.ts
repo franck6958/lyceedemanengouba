@@ -416,8 +416,18 @@ test("a Mobile Money confirmation sent twice makes one numbered receipt", async 
       studentId: enrollment.studentId, schoolYearId: enrollment.schoolYearId,
     },
   });
+  const signed = (text: string) =>
+    createHmac("sha256", process.env.MOMO_WEBHOOK_SECRET!).update(text).digest("hex");
+  // Without the sum, or with another one: no receipt.
+  for (const wrong of [{}, { amount: null }, { amount: "" }, { amount: 1 }]) {
+    const text = JSON.stringify({ externalRef, status: "success", ...wrong });
+    const answer = await get("/api/payments/momo", "", {
+      method: "POST", body: text, headers: { "x-momo-signature": signed(text) },
+    });
+    assert.equal(answer.status, 422, text);
+  }
   const body = JSON.stringify({ externalRef, status: "success", amount: 1234, currency: "XAF" });
-  const signature = createHmac("sha256", process.env.MOMO_WEBHOOK_SECRET!).update(body).digest("hex");
+  const signature = signed(body);
   const send = (sign: string) =>
     get("/api/payments/momo", "", { method: "POST", body, headers: { "x-momo-signature": sign } });
   assert.equal((await send("0".repeat(64))).status, 401);

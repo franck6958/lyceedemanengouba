@@ -1792,13 +1792,25 @@
         "title": "Timetables",
         "text": "The week of every class and every teacher, day by day."
       },
+      "lessonBook": {
+        "title": "Lesson book",
+        "text": "Lessons and homework, session by session, and progress through the syllabus."
+      },
+      "courses": {
+        "title": "Lessons & exams",
+        "text": "Teachers share their lessons with students and send exams to parents."
+      },
+      "calendar": {
+        "title": "School calendar",
+        "text": "Exams, class councils and holidays, all in one calendar."
+      },
       "attendance": {
         "title": "Student life",
         "text": "Roll call by class, with absences and sanctions on record."
       },
       "fees": {
         "title": "Fees & payments",
-        "text": "Applicable fees, instalments and payments recorded for each student."
+        "text": "Fees, instalments and payments for each student, with a numbered receipt."
       },
       "announcements": {
         "title": "Announcements",

@@ -1792,13 +1792,25 @@
         "title": "Emplois du temps",
         "text": "La semaine de chaque classe et de chaque enseignant, jour par jour."
       },
+      "lessonBook": {
+        "title": "Cahier de textes",
+        "text": "Les leçons et les devoirs, séance par séance, et l'avancement du programme."
+      },
+      "courses": {
+        "title": "Cours & épreuves",
+        "text": "Les enseignants partagent leurs cours avec les élèves et envoient les épreuves aux parents."
+      },
+      "calendar": {
+        "title": "Calendrier scolaire",
+        "text": "Examens, conseils de classe et congés, réunis dans un seul calendrier."
+      },
       "attendance": {
         "title": "Vie scolaire",
         "text": "Appel par classe, suivi des absences et des sanctions."
       },
       "fees": {
         "title": "Scolarité & paiements",
-        "text": "Frais applicables, échéances et versements enregistrés pour chaque élève."
+        "text": "Frais, échéances et versements de chaque élève, avec un reçu numéroté."
       },
       "announcements": {
         "title": "Annonces",

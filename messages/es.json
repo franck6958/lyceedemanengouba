@@ -1792,13 +1792,25 @@
         "title": "Horarios",
         "text": "La semana de cada clase y de cada docente, día a día."
       },
+      "lessonBook": {
+        "title": "Libro de clase",
+        "text": "Las lecciones y los deberes, sesión por sesión, y el avance del programa."
+      },
+      "courses": {
+        "title": "Lecciones y exámenes",
+        "text": "Los docentes comparten sus lecciones con los alumnos y envían los exámenes a los padres."
+      },
+      "calendar": {
+        "title": "Calendario escolar",
+        "text": "Exámenes, consejos de clase y vacaciones, reunidos en un solo calendario."
+      },
       "attendance": {
         "title": "Vida escolar",
         "text": "Lista por clase, con las ausencias y sanciones registradas."
       },
       "fees": {
         "title": "Tasas y pagos",
-        "text": "Tasas aplicables, plazos y pagos registrados para cada alumno."
+        "text": "Tasas, plazos y pagos de cada alumno, con un recibo numerado."
       },
       "announcements": {
         "title": "Anuncios",

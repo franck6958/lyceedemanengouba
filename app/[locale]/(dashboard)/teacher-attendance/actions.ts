@@ -6,6 +6,7 @@ import { schoolToday } from "@/lib/attendance";
 import { logAudit } from "@/lib/audit";
 import { requireActionProfile } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { fillCivilities } from "@/lib/staff-civility";
 import { deliver } from "@/lib/teacher-attendance/outbox";
 import { getSettings } from "@/lib/teacher-attendance/planned";
 import { DECIDERS, FOLLOWERS, sameRoom } from "@/lib/teacher-attendance/rules";
@@ -32,6 +33,7 @@ import {
   type PlaceValues,
   type SettingsValues,
 } from "@/lib/validation/teacher-attendance";
+import { civilitiesSchema, type CivilityValues } from "@/lib/validation/staff";
 
 const INVALID = { error: "invalid" as const };
 const OK = { ok: true as const };
@@ -132,6 +134,15 @@ export async function saveFollowed(ids: string[]) {
   await logAudit(profile, "update", "teacher_attendance_settings", establishmentId, {
     followed: wanted.length,
   });
+  return finish({ answer: OK, messages: [] });
+}
+
+/** M. or Mme, for the messages sent to the teachers. */
+export async function saveCivilities(values: CivilityValues) {
+  const profile = await requireActionProfile(...DECIDERS);
+  const parsed = civilitiesSchema.safeParse(values);
+  if (!parsed.success) return INVALID;
+  await fillCivilities(profile, parsed.data);
   return finish({ answer: OK, messages: [] });
 }
 

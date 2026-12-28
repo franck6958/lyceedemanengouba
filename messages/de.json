@@ -3250,6 +3250,52 @@
       "placeVague": "Standort zu ungenau ({metres} m). Versuchen Sie es im Freien mit einem Telefon erneut.",
       "radius": "Zulässiger Umkreis (m)",
       "removePlace": "Standort entfernen",
+      "placeHelp": {
+        "open": "Wie geht das?",
+        "title": "Standort der Schule speichern",
+        "intro": "Sobald der Standort bekannt ist, wird eine Anmeldung fern der Schule abgelehnt, auch mit einem Foto des Codes.",
+        "warning": "Machen Sie das in der Schule, mit einem Telefon. Der Standort wird gespeichert, sobald Sie auf die Schaltfläche tippen: Von zu Hause aus würde die Website Ihr Haus für die Schule halten.",
+        "steps": {
+          "outside": {
+            "title": "Gehen Sie nach draußen, in die Mitte der Schule",
+            "text": "Unter freiem Himmel, weg von Wänden und Blechdächern."
+          },
+          "phone": {
+            "title": "Schalten Sie den Standort am Telefon ein",
+            "text": "Wählen Sie den genauen Standort und prüfen Sie, ob Sie Internet haben."
+          },
+          "radius": {
+            "title": "Prüfen Sie den zulässigen Umkreis",
+            "text": "200 m passen meistens. Ist ein Gebäude mehr als 200 m von Ihnen entfernt, geben Sie zuerst 300 ein."
+          },
+          "tap": {
+            "title": "Tippen Sie auf „Meinen Standort verwenden“",
+            "text": "Wenn das Telefon fragt, tippen Sie auf „Zulassen“. Die Suche dauert höchstens 30 Sekunden."
+          },
+          "read": {
+            "title": "Lesen Sie „Standort gespeichert“",
+            "text": "Zwei Zahlen erscheinen: Sie sind fertig."
+          }
+        },
+        "check": "Standort prüfen",
+        "checks": {
+          "numbers": "In Nkongsamba liegen die beiden Zahlen nahe bei 4,9 und 9,9.",
+          "map": "Kopieren Sie sie in Google Maps: Die Markierung muss mitten in der Schule liegen.",
+          "again": "Liegt sie woanders, gehen Sie zurück in die Mitte der Schule und tippen Sie erneut auf die Schaltfläche."
+        },
+        "problem": "Wenn eine Fehlermeldung erscheint",
+        "problems": {
+          "vague": {
+            "title": "Standort zu ungenau",
+            "text": "Das Gerät liegt um mehr als 60 m daneben: Das ist an einem Computer oder in Gebäuden häufig. Gehen Sie mit einem Telefon nach draußen, warten Sie eine Minute und versuchen Sie es erneut."
+          },
+          "failed": {
+            "title": "Standort nicht gefunden",
+            "text": "Der Standort ist abgelehnt oder ausgeschaltet. Erlauben Sie ihn für diese Website in den Einstellungen des Telefons und versuchen Sie es im Freien erneut."
+          }
+        },
+        "close": "Verstanden"
+      },
       "rooms": "Räume und QR-Codes",
       "roomsHint": "Drucken Sie einen Code pro Raum und hängen Sie ihn drinnen nahe dem Pult auf.",
       "roomName": "Name des Raums",

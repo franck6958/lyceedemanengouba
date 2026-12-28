@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { LoaderCircle, LocateFixed, Plus, Printer, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Field, Panel, Select } from "@/components/lesson-book/ui";
+import { PlaceHelp } from "@/components/teacher-attendance/place-help";
 import { useRun } from "@/components/teacher-attendance/use-run";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -198,7 +199,7 @@ export function PlacePanel({
   };
 
   return (
-    <Panel title={t("place")}>
+    <Panel title={t("place")} action={<PlaceHelp />}>
       <p className="mb-4">{t("placeHint")}</p>
       <p className="mb-4 font-semibold">
         {place

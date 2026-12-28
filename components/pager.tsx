@@ -42,6 +42,9 @@ function pageSlots(page: number, total: number): (number | null)[] {
   return [1, null, page - 1, page, page + 1, null, total];
 }
 
+/** Large enough for a finger on a phone. */
+const ARROW = "size-10 text-brand-ink lg:size-8";
+
 /** Under a long list: which rows are shown, and the way to the others. */
 export function Pager({
   page,
@@ -104,23 +107,26 @@ export function Pager({
       {totalPages > 1 && (
         <nav
           aria-label={label ?? tCommon("pages")}
-          className="flex items-center gap-2 max-sm:w-full max-sm:justify-between"
+          className="ms-auto flex items-center gap-0.5 rounded-full border bg-card p-1"
         >
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
+            size="icon"
+            aria-label={tCommon("previous")}
+            title={tCommon("previous")}
             disabled={page <= 1}
             onClick={() => onChange(page - 1)}
+            className={ARROW}
           >
             <ChevronLeft className="size-4" />
-            {tCommon("previous")}
           </Button>
-          <span className="text-sm text-muted-foreground tabular-nums lg:hidden">
+          <span className="px-2 text-sm font-medium tabular-nums lg:hidden">
             {page} / {totalPages}
           </span>
-          <ul className="flex items-center gap-1 max-lg:hidden">
+          <ul className="flex items-center gap-0.5 max-lg:hidden">
             {pageSlots(page, totalPages).map((slot, i) => (
-              <li key={i} className="grid min-w-9 place-items-center">
+              <li key={i} className="grid min-w-8 place-items-center">
                 {slot === null ? (
                   <span aria-hidden className="text-muted-foreground">
                     …
@@ -136,7 +142,7 @@ export function Pager({
                     aria-current={slot === page ? "page" : undefined}
                     onClick={() => onChange(slot)}
                     className={cn(
-                      "h-9 min-w-9 px-2 font-medium tabular-nums",
+                      "h-8 min-w-8 px-2 font-medium tabular-nums",
                       slot === page &&
                         "bg-brand-soft font-bold text-brand-ink hover:bg-brand-soft hover:text-brand-ink"
                     )}
@@ -149,11 +155,14 @@ export function Pager({
           </ul>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
+            size="icon"
+            aria-label={tCommon("next")}
+            title={tCommon("next")}
             disabled={page >= totalPages}
             onClick={() => onChange(page + 1)}
+            className={ARROW}
           >
-            {tCommon("next")}
             <ChevronRight className="size-4" />
           </Button>
         </nav>

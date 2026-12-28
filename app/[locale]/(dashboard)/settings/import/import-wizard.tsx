@@ -29,6 +29,7 @@ import {
   TEMPLATE_EXAMPLE,
   mapHeaders,
   buildRow,
+  delimiterOf,
 } from "@/lib/import-fields";
 import {
   importStudentRowSchema,
@@ -87,6 +88,9 @@ export function ImportWizard() {
     const [code, value] = message.split(/:(.*)/);
     if (code === "class_not_found") return t("errClassNotFound", { name: value });
     if (code === "class_ambiguous") return t("errClassAmbiguous", { name: value });
+    if (code === "subject_not_found") return t("errSubjectNotFound", { name: value });
+    if (code === "subject_not_in_class") return t("errSubjectNotInClass", { name: value });
+    if (code === "already_taught") return t("warnAlreadyTaught", { count: Number(value) });
     if (code === "duplicate_matricule") return t("errDuplicate", { value });
     if (code === "duplicate_person") return t("errDuplicatePerson", { name: value });
     const known: Record<string, string> = {
@@ -95,6 +99,8 @@ export function ImportWizard() {
       dob_format: t("errDate"),
       gender_format: t("errGender"),
       no_class: t("warnNoClass"),
+      classes_missing: t("errClassesMissing"),
+      subject_missing: t("errSubjectMissing"),
       email_format: t("errEmail"),
       too_many_rows: t("errTooMany"),
     };
@@ -104,7 +110,10 @@ export function ImportWizard() {
   const onFile = async (file: File) => {
     setResult(null);
     const text = await readText(file);
-    const parsed = Papa.parse<string[]>(text, { skipEmptyLines: "greedy" });
+    const parsed = Papa.parse<string[]>(text, {
+      skipEmptyLines: "greedy",
+      delimiter: delimiterOf(text),
+    });
     const data = parsed.data.filter((r) => r.some((c) => c && c.trim() !== ""));
     if (data.length < 2) {
       toast.error(t("emptyFile"));
@@ -166,6 +175,7 @@ export function ImportWizard() {
         warnings: placed(res.warnings),
       });
       if (res.created > 0) toast.success(t("done", { count: res.created }));
+      else if (res.assigned > 0) toast.success(`${t("assigned")} : ${res.assigned}`);
       else toast.error(t("nothingImported"));
     });
   };
@@ -206,7 +216,10 @@ export function ImportWizard() {
         />
       </div>
 
-      <p className="text-xs text-muted-foreground">{t("hint")}</p>
+      <p className="text-xs text-muted-foreground">
+        {t("hint")}
+        {entity === "staff" && <> {t("hintStaff")}</>}
+      </p>
 
       {/* Preview */}
       {rows.length > 0 && (
@@ -284,6 +297,11 @@ export function ImportWizard() {
           <p className="text-emerald-600 dark:text-emerald-400">
             {t("created")}: {result.created}
           </p>
+          {entity === "staff" && (
+            <p className="text-emerald-600 dark:text-emerald-400">
+              {t("assigned")}: {result.assigned}
+            </p>
+          )}
           <p className="text-muted-foreground">
             {t("skipped")}: {result.skipped}
           </p>

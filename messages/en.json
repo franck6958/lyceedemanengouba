@@ -1329,7 +1329,10 @@
     "save": "Save",
     "saved": "Grades saved.",
     "error": "The grades could not be saved. Please try again.",
-    "leave": "Some grades are not saved. Leave anyway?",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "{count, plural, one {# grade is not saved. It} other {# grades are not saved. They}} will be lost if you leave this page.",
+    "leaveConfirm": "Leave",
+    "leaveCancel": "Stay on the page",
     "noStudent": "No student enrolled in this class."
   },
   "settings": {

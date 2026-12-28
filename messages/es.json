@@ -1329,7 +1329,10 @@
     "save": "Guardar",
     "saved": "Notas guardadas.",
     "error": "No se han podido guardar las notas. Inténtelo de nuevo.",
-    "leave": "Algunas notas no están guardadas. ¿Salir de todos modos?",
+    "leaveTitle": "¿Salir sin guardar?",
+    "leaveText": "{count, plural, one {# nota no está guardada. Se perderá} other {# notas no están guardadas. Se perderán}} si sale de esta página.",
+    "leaveConfirm": "Salir",
+    "leaveCancel": "Quedarse en la página",
     "noStudent": "Ningún alumno inscrito en esta clase."
   },
   "settings": {

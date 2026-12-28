@@ -1329,7 +1329,10 @@
     "save": "Speichern",
     "saved": "Noten gespeichert.",
     "error": "Die Noten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-    "leave": "Einige Noten sind nicht gespeichert. Trotzdem verlassen?",
+    "leaveTitle": "Ohne Speichern verlassen?",
+    "leaveText": "{count, plural, one {# Note ist nicht gespeichert. Sie geht verloren} other {# Noten sind nicht gespeichert. Sie gehen verloren}}, wenn Sie diese Seite verlassen.",
+    "leaveConfirm": "Verlassen",
+    "leaveCancel": "Auf der Seite bleiben",
     "noStudent": "Kein Schüler in dieser Klasse eingeschrieben."
   },
   "settings": {

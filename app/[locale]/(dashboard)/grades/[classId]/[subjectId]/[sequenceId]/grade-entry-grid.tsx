@@ -1,11 +1,20 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useState, useTransition } from "react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
+import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { LoaderCircle, Save } from "lucide-react";
+import { LoaderCircle, Save, TriangleAlert } from "lucide-react";
 import { RingGauge } from "@/components/ring-gauge";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -53,6 +62,8 @@ export function GradeEntryGrid({
   const tColumns = useTranslations("columns");
   const locale = useLocale();
   const format = useFormatter();
+  const router = useRouter();
+  const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(students.map((s) => [s.id, s.score]))
@@ -84,17 +95,40 @@ export function GradeEntryGrid({
   const number = (n: number) =>
     format.number(n, { maximumFractionDigits: 2 });
 
+  /** The user agreed to lose them: the browser need not ask again. */
+  const leaving = useRef(false);
+  const askToLeave = useEffectEvent(async (url: URL) => {
+    const leave = await confirm({
+      title: t("leaveTitle"),
+      description: t("leaveText", { count: changed.length }),
+      confirmLabel: t("leaveConfirm"),
+      cancelLabel: t("leaveCancel"),
+      destructive: true,
+      icon: TriangleAlert,
+    });
+    if (!leave) return;
+    leaving.current = true;
+    if (url.origin === location.origin)
+      router.push(url.pathname + url.search + url.hash);
+    else location.assign(url);
+  });
+
   // Leaving with grades that were typed but not saved would lose them.
   useEffect(() => {
     if (!unsaved) return;
-    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    leaving.current = false;
+    // Closing the tab: only the browser's own window can ask.
+    const onUnload = (e: BeforeUnloadEvent) => {
+      if (!leaving.current) e.preventDefault();
+    };
     const onClick = (e: MouseEvent) => {
-      const link = (e.target as Element).closest?.("a[href]");
-      if (!link || link.getAttribute("target") === "_blank") return;
-      if (!window.confirm(t("leave"))) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      const link = (e.target as Element).closest?.<HTMLAnchorElement>("a[href]");
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      // Opened in another tab: this page stays.
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      askToLeave(new URL(link.href));
     };
     window.addEventListener("beforeunload", onUnload);
     document.addEventListener("click", onClick, true);
@@ -102,7 +136,7 @@ export function GradeEntryGrid({
       window.removeEventListener("beforeunload", onUnload);
       document.removeEventListener("click", onClick, true);
     };
-  }, [unsaved, t]);
+  }, [unsaved]);
 
   const save = () =>
     startTransition(async () => {

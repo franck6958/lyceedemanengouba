@@ -1329,7 +1329,10 @@
     "save": "保存",
     "saved": "成绩已保存。",
     "error": "成绩未能保存，请重试。",
-    "leave": "部分成绩尚未保存，仍要离开吗？",
+    "leaveTitle": "不保存就离开吗？",
+    "leaveText": "{count, plural, other {有 # 个成绩尚未保存}}。离开此页面后将会丢失。",
+    "leaveConfirm": "离开",
+    "leaveCancel": "留在此页面",
     "noStudent": "该班没有注册学生。"
   },
   "settings": {

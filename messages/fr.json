@@ -1329,7 +1329,10 @@
     "save": "Enregistrer",
     "saved": "Notes enregistrées.",
     "error": "Les notes n'ont pas pu être enregistrées. Veuillez réessayer.",
-    "leave": "Des notes ne sont pas enregistrées. Quitter quand même ?",
+    "leaveTitle": "Quitter sans enregistrer ?",
+    "leaveText": "{count, plural, one {# note n'est pas enregistrée. Elle sera perdue} other {# notes ne sont pas enregistrées. Elles seront perdues}} si vous quittez cette page.",
+    "leaveConfirm": "Quitter",
+    "leaveCancel": "Rester sur la page",
     "noStudent": "Aucun élève inscrit dans cette classe."
   },
   "settings": {

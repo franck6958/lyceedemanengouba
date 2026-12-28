@@ -4,6 +4,7 @@ import type { SessionProfile } from "@/lib/auth/session";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { addDays, instant } from "@/lib/lesson-book/rules";
 import { addMonths } from "@/lib/month";
+import { suggestCivility } from "@/lib/civility-suggestion";
 import { prisma } from "@/lib/prisma";
 import { noticeText } from "./messages";
 import { getPlannedLessons, getSettings, type Lesson } from "./planned";
@@ -541,7 +542,13 @@ export async function getReadiness(establishmentId: string) {
     teachers: teachers.length,
     noPhone: pick((t) => !t.phone),
     noAccount: pick((t) => !t.userLink),
-    noCivility: pick((t) => !t.civility),
+    noCivility: teachers
+      .filter((t) => !t.civility)
+      .map((t) => ({
+        id: t.id,
+        name: nameOf(t),
+        suggested: suggestCivility(t.firstName),
+      })),
     lessonsWithoutTeacher: lessons.filter((l) => !l.staffId).length,
     lessonsWithoutRoom: lessons.filter((l) => !l.room?.trim()).length,
     roomNames: [...new Set(lessons.flatMap((l) => l.room?.trim() || []))],

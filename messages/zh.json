@@ -3165,6 +3165,8 @@
       "civilityHint": "在每个姓名旁点选 M.（先生）或 Mme（女士），然后保存。可以先填一部分，以后再继续。",
       "civilityCount": "{count, plural, =0 {尚未选择} other {已选择 #/{total}}}",
       "civilitySaved": "称谓已保存。",
+      "civilityPropose": "根据名字建议",
+      "civilityProposed": "这些只是建议：保存前请逐一核对。无法识别或男女通用的名字会留空。",
       "lessonsWithoutTeacher": "{count, plural, other {课程表中有 # 节课没有教师：不予跟踪}}",
       "lessonsWithoutRoom": "{count, plural, other {# 节课没有教室：接受任何教室的二维码}}",
       "allGood": "一切就绪。"

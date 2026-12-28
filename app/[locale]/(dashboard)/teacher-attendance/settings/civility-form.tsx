@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { WandSparkles } from "lucide-react";
 import { useRun } from "@/components/teacher-attendance/use-run";
 import { Button } from "@/components/ui/button";
 import type { CivilityValues } from "@/lib/validation/staff";
@@ -10,7 +11,11 @@ import { saveCivilities } from "../actions";
 type Civility = CivilityValues[number]["civility"];
 
 /** M. or Mme for each teacher, in one go. Those left blank wait for later. */
-export function CivilityForm({ people }: { people: { id: string; name: string }[] }) {
+export function CivilityForm({
+  people,
+}: {
+  people: { id: string; name: string; suggested: Civility | null }[];
+}) {
   const t = useTranslations("teacherAttendance.settings");
   const [isPending, run] = useRun();
   const [chosen, setChosen] = useState<Record<string, Civility | undefined>>({});
@@ -19,10 +24,35 @@ export function CivilityForm({ people }: { people: { id: string; name: string }[
     const civility = chosen[id];
     return civility ? [{ id, civility }] : [];
   });
+  // What has been chosen by hand is left alone.
+  const open = people.filter((p) => p.suggested && !chosen[p.id]);
+  const [proposed, setProposed] = useState(false);
+  const propose = () => {
+    setChosen((before) => ({
+      ...before,
+      ...Object.fromEntries(open.map((p) => [p.id, p.suggested!])),
+    }));
+    setProposed(true);
+  };
   return (
     // On a phone, the room under the icon goes to the names.
     <div className="-ms-7.5 mt-2 sm:ms-0">
       <p className="mb-3 text-sm text-muted-foreground">{t("civilityHint")}</p>
+      <div className="mb-3 flex flex-col items-start gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          disabled={isPending || open.length === 0}
+          onClick={propose}
+        >
+          <WandSparkles aria-hidden className="size-4" />
+          {t("civilityPropose")}
+        </Button>
+        <p aria-live="polite" className="text-sm font-medium">
+          {proposed && t("civilityProposed")}
+        </p>
+      </div>
       <ul className="max-h-96 divide-y overflow-y-auto rounded-lg border px-2 sm:px-3">
         {people.map(({ id, name }) => (
           <li key={id} className="flex items-center justify-between gap-3 py-1.5">
@@ -62,7 +92,10 @@ export function CivilityForm({ people }: { people: { id: string; name: string }[
           type="button"
           disabled={isPending || values.length === 0}
           onClick={() =>
-            run(() => saveCivilities(values), t("civilitySaved"), () => setChosen({}))
+            run(() => saveCivilities(values), t("civilitySaved"), () => {
+              setChosen({});
+              setProposed(false);
+            })
           }
         >
           {t("save")}

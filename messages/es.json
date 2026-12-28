@@ -3165,6 +3165,8 @@
       "civilityHint": "Pulse M. (Sr.) o Mme (Sra.) junto a cada nombre y guarde. Puede rellenar una parte y continuar más tarde.",
       "civilityCount": "{count, plural, =0 {Nada elegido por ahora} one {# elegido de {total}} other {# elegidos de {total}}}",
       "civilitySaved": "Tratamientos guardados.",
+      "civilityPropose": "Proponer según los nombres",
+      "civilityProposed": "Son propuestas: compruebe cada nombre antes de guardar. Los nombres desconocidos o usados para ambos quedan vacíos.",
       "lessonsWithoutTeacher": "{count, plural, one {# clase sin docente en el horario: no se sigue} other {# clases sin docente en el horario: no se siguen}}",
       "lessonsWithoutRoom": "{count, plural, one {# clase sin aula: se acepta el código de cualquier aula} other {# clases sin aula: se acepta el código de cualquier aula}}",
       "allGood": "Todo está listo."

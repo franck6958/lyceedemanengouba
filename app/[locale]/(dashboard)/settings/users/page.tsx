@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
+import { inspectorMayEnter } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { getPendingRequests } from "@/lib/account-requests";
@@ -27,6 +28,7 @@ export default async function UsersSettingsPage() {
         lockedUntil: true,
         disabledAt: true,
         secondFactor: { select: { enabledAt: true } },
+        inspectorAccess: { select: { startsOn: true, endsOn: true } },
         staffId: true,
         studentId: true,
         guardianId: true,
@@ -99,6 +101,9 @@ export default async function UsersSettingsPage() {
       locked: u.lockedUntil ? u.lockedUntil > now : false,
       secondStep: !!u.secondFactor?.enabledAt,
       disabled: u.disabledAt !== null,
+      active:
+        u.disabledAt === null &&
+        (u.role !== "inspecteur" || inspectorMayEnter(u.inspectorAccess)),
     };
   });
 

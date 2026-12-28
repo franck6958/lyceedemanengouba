@@ -1665,6 +1665,7 @@
       "linkedGuardian": "Linked guardian",
       "noGuardians": "No guardian is available yet. Add a guardian to a student first.",
       "you": "You",
+      "active": "Active",
       "locked": "Locked",
       "actionDisable": "Disable the account",
       "actionEnable": "Enable the account",
@@ -1764,7 +1765,8 @@
       "columns": {
         "user": "User",
         "role": "Role",
-        "link": "Linked record"
+        "link": "Linked record",
+        "status": "Status"
       },
       "record": {
         "staff": "Staff record",

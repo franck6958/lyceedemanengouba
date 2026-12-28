@@ -34,8 +34,14 @@ import type {
 } from "./types";
 import { useErrorMessage } from "./use-error-message";
 import { UserActions } from "./user-actions";
-import { accountName, UserBadges, UserIdentity, UserLink } from "./user-parts";
-import { manageableRoles, needsRecord, ROLES } from "./user-roles";
+import {
+  accountName,
+  UserIdentity,
+  UserLink,
+  UserRoles,
+  UserStatus,
+} from "./user-parts";
+import { manageableRoles, needsRecord, RoleIcon, rolesInUse } from "./user-roles";
 
 const ALL = "all";
 const COLUMNS = ["user", "role", "link"] as const;
@@ -62,7 +68,7 @@ export function UsersManager({
   const locale = useLocale();
   const errorMessage = useErrorMessage();
   const [query, setQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<string>(ALL);
+  const [roleFilter, setRoleFilter] = useState<UserRole | typeof ALL>(ALL);
   const [unlinkedOnly, setUnlinkedOnly] = useState(false);
   const [sort, setSort] = useState<SortState<Column>>(null);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
@@ -161,104 +167,128 @@ export function UsersManager({
 
   return (
     <section aria-label={t("title")} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3 shadow-sm lg:flex-row lg:items-center">
-        <SearchField
-          label={t("search")}
-          value={query}
-          onChange={(value) => {
-            setQuery(value);
-            toFirstPage();
-          }}
-          className="flex-none md:max-w-none lg:flex-1"
-        />
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] lg:grid-cols-[14rem_auto_auto]">
-          <Select
-            value={roleFilter}
-            onValueChange={(value) => {
-              setRoleFilter(value);
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-3 shadow-sm">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <SearchField
+            label={t("search")}
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
               toFirstPage();
             }}
-          >
-            <SelectTrigger
-              aria-label={t("role")}
-              className="w-full data-[size=default]:h-11 max-sm:col-span-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t("allRoles")}</SelectItem>
-              {ROLES.map((r) => (
-                <SelectItem key={r} value={r}>
-                  {tRoles(r)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <button
-            type="button"
-            aria-pressed={unlinkedOnly}
-            onClick={() => {
-              setUnlinkedOnly(!unlinkedOnly);
-              toFirstPage();
-            }}
-            className={cn(
-              "inline-flex h-11 items-center justify-center gap-2 rounded-[0.875rem] border px-3.5 text-sm font-medium whitespace-nowrap shadow-xs transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              unlinkedOnly
-                ? "border-orange-300 bg-orange-100 text-orange-800 dark:border-orange-400/40 dark:bg-orange-400/15 dark:text-orange-200"
-                : "border-input bg-card hover:bg-muted"
-            )}
-          >
-            <Unlink aria-hidden className="size-4" />
-            {t("unlinkedFilter")}
-            <span className="tabular-nums">({unlinkedCount})</span>
-          </button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={untouched}
-            onClick={resetAll}
-            className="h-11 text-brand-ink max-sm:w-11"
-          >
-            <RotateCcw />
-            <span className="max-sm:sr-only">{t("reset")}</span>
-          </Button>
-          {/* On phones there are no column titles to sort with. */}
-          <Select
-            value={sort ? `${sort.column}:${sort.descending}` : ALL}
-            onValueChange={(value) => {
-              const [column, descending] = value.split(":");
-              sortBy(
-                value === ALL
-                  ? null
-                  : {
-                      column: column as Column,
-                      descending: descending === "true",
-                    }
-              );
-            }}
-          >
-            <SelectTrigger
-              aria-label={t("sortBy")}
-              className="w-full data-[size=default]:h-11 col-span-full md:hidden"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t("sortDefault")}</SelectItem>
-              {COLUMNS.flatMap((column) =>
-                [false, true].map((descending) => (
-                  <SelectItem
-                    key={`${column}:${descending}`}
-                    value={`${column}:${descending}`}
-                  >
-                    {t(descending ? "sortDown" : "sortUp", {
-                      column: t(`columns.${column}`),
-                    })}
-                  </SelectItem>
-                ))
+            className="flex-none md:max-w-none lg:flex-1"
+          />
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 md:flex">
+            <button
+              type="button"
+              aria-pressed={unlinkedOnly}
+              onClick={() => {
+                setUnlinkedOnly(!unlinkedOnly);
+                toFirstPage();
+              }}
+              className={cn(
+                "inline-flex h-11 items-center justify-center gap-2 rounded-[0.875rem] border px-3.5 text-sm font-medium whitespace-nowrap shadow-xs transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                unlinkedOnly
+                  ? "border-orange-300 bg-orange-100 text-orange-800 dark:border-orange-400/40 dark:bg-orange-400/15 dark:text-orange-200"
+                  : "border-input bg-card hover:bg-muted"
               )}
-            </SelectContent>
-          </Select>
+            >
+              <Unlink aria-hidden className="size-4" />
+              {t("unlinkedFilter")}
+              <span className="tabular-nums">({unlinkedCount})</span>
+            </button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={untouched}
+              onClick={resetAll}
+              className="h-11 text-brand-ink max-sm:w-11"
+            >
+              <RotateCcw />
+              <span className="max-sm:sr-only">{t("reset")}</span>
+            </Button>
+            {/* On phones there are no column titles to sort with. */}
+            <Select
+              value={sort ? `${sort.column}:${sort.descending}` : ALL}
+              onValueChange={(value) => {
+                const [column, descending] = value.split(":");
+                sortBy(
+                  value === ALL
+                    ? null
+                    : {
+                        column: column as Column,
+                        descending: descending === "true",
+                      }
+                );
+              }}
+            >
+              <SelectTrigger
+                aria-label={t("sortBy")}
+                className="w-full data-[size=default]:h-11 col-span-full md:hidden"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>{t("sortDefault")}</SelectItem>
+                {COLUMNS.flatMap((column) =>
+                  [false, true].map((descending) => (
+                    <SelectItem
+                      key={`${column}:${descending}`}
+                      value={`${column}:${descending}`}
+                    >
+                      {t(descending ? "sortDown" : "sortUp", {
+                        column: t(`columns.${column}`),
+                      })}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        {/* One touch per role; on a phone the row slides. */}
+        <div
+          role="group"
+          aria-label={t("role")}
+          className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] md:flex-wrap md:pb-0"
+        >
+          {[{ role: ALL, count: users.length } as const, ...rolesInUse(users)].map(
+            ({ role, count }) => {
+              const active = roleFilter === role;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setRoleFilter(role);
+                    toFirstPage();
+                  }}
+                  className={cn(
+                    "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border ps-3 pe-1.5 text-[0.8rem] font-semibold whitespace-nowrap outline-none transition-[background-color,border-color,color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:h-10",
+                    active
+                      ? "border-transparent bg-grad-nav text-white shadow-md shadow-primary/30 dark:text-[#140f22]"
+                      : "bg-card text-muted-foreground hover:border-primary/50 hover:bg-brand-soft hover:text-brand-ink"
+                  )}
+                >
+                  {role === ALL ? (
+                    <UsersRound aria-hidden className="size-3.5" />
+                  ) : (
+                    <RoleIcon role={role} className="size-3.5" />
+                  )}
+                  {role === ALL ? t("allRoles") : tRoles(role)}
+                  <span
+                    className={cn(
+                      "grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs tabular-nums",
+                      active ? "bg-white/25" : "bg-brand-soft text-brand-ink"
+                    )}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            }
+          )}
         </div>
       </div>
 
@@ -298,24 +328,41 @@ export function UsersManager({
                       {t(`columns.${column}`)}
                     </SortableHead>
                   ))}
+                  <TableHead className={cn(STICKY, "w-[15%] max-xl:hidden")}>
+                    {t("columns.status")}
+                  </TableHead>
                   <TableHead className={cn(STICKY, "w-20 text-end xl:w-24")}>
                     {tCommon("actions")}
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((u) => {
+                {rows.map((u, i) => {
                   const parts = partsOf(u);
                   return (
-                    <TableRow key={u.id} className="h-16">
+                    <TableRow
+                      key={u.id}
+                      style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }}
+                      className={cn(
+                        "user-row h-[4.5rem]",
+                        u.id === currentUserId && "bg-brand-soft/45",
+                        u.disabled && "[&>td:not(:last-child)]:opacity-60"
+                      )}
+                    >
                       <TableCell className="py-2 whitespace-normal">
                         {parts.identity}
                       </TableCell>
                       <TableCell className="py-2 whitespace-normal">
-                        <UserBadges user={u} />
+                        <UserRoles user={u} />
+                        <div className="mt-1.5 xl:hidden">
+                          <UserStatus user={u} />
+                        </div>
                       </TableCell>
                       <TableCell className="py-2 whitespace-normal">
                         {parts.link}
+                      </TableCell>
+                      <TableCell className="py-2 whitespace-normal max-xl:hidden">
+                        <UserStatus user={u} />
                       </TableCell>
                       <TableCell className="py-2 text-end">
                         {parts.actions}
@@ -340,7 +387,10 @@ export function UsersManager({
                     {parts.actions}
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t pt-3">
-                    <UserBadges user={u} />
+                    <div className="flex flex-wrap gap-1.5">
+                      <UserRoles user={u} />
+                      <UserStatus user={u} />
+                    </div>
                     {parts.link}
                   </div>
                 </li>
@@ -376,8 +426,8 @@ const STICKY =
   "sticky top-20 z-10";
 
 const WIDTHS: Record<Column, string> = {
-  user: "w-[34%] xl:w-[42%]",
+  user: "w-[36%] xl:w-[34%]",
   // Room for the longest role on a tablet.
-  role: "w-[34%] xl:w-auto",
+  role: "w-[34%] xl:w-[23%]",
   link: "",
 };

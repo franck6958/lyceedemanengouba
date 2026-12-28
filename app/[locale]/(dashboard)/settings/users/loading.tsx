@@ -22,9 +22,9 @@ export default function Loading() {
         {["w-44", "w-56", "w-36", "w-48", "w-40", "w-52"].map((width) => (
           <div
             key={width}
-            className="flex h-16 items-center gap-4 px-4 max-md:h-24"
+            className="flex h-[4.5rem] items-center gap-4 px-4 max-md:h-24"
           >
-            <Skeleton className="size-10 shrink-0 rounded-full" />
+            <Skeleton className="size-11 shrink-0 rounded-2xl" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Skeleton className={`h-3.5 max-w-full rounded-full ${width}`} />
               <Skeleton className="h-3 w-32 rounded-full" />

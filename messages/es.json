@@ -1665,6 +1665,7 @@
       "linkedGuardian": "Tutor vinculado",
       "noGuardians": "Aún no hay ningún tutor disponible. Añada primero un tutor a un alumno.",
       "you": "Usted",
+      "active": "Activa",
       "locked": "Bloqueada",
       "actionDisable": "Desactivar la cuenta",
       "actionEnable": "Reactivar la cuenta",
@@ -1764,7 +1765,8 @@
       "columns": {
         "user": "Usuario",
         "role": "Función",
-        "link": "Ficha vinculada"
+        "link": "Ficha vinculada",
+        "status": "Estado"
       },
       "record": {
         "staff": "Ficha de personal",

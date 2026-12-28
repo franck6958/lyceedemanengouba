@@ -14,6 +14,8 @@ export type UserRow = {
   /** Signs in with a code from their phone as well. */
   secondStep: boolean;
   disabled: boolean;
+  /** May sign in; an inspector only between two days. */
+  active: boolean;
 };
 
 export type StaffOption = { id: string; firstName: string; lastName: string };

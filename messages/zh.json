@@ -1665,6 +1665,7 @@
       "linkedGuardian": "关联的监护人",
       "noGuardians": "暂无可选的监护人。请先为学生添加监护人。",
       "you": "您",
+      "active": "正常",
       "locked": "已锁定",
       "actionDisable": "停用账户",
       "actionEnable": "重新启用账户",
@@ -1764,7 +1765,8 @@
       "columns": {
         "user": "用户",
         "role": "身份",
-        "link": "关联档案"
+        "link": "关联档案",
+        "status": "状态"
       },
       "record": {
         "staff": "教职工档案",

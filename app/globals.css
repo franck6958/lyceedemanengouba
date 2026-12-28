@@ -1045,3 +1045,44 @@ html[lang="de"] {
     animation: none;
   }
 }
+
+/* The list of accounts: rows arrive one after the other, and a coloured bar
+   marks the one under the pointer. */
+.user-row {
+  animation: user-row-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.user-row > td:first-child {
+  position: relative;
+}
+.user-row > td:first-child::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.9rem;
+  inset-inline-start: 0;
+  width: 0.25rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #a978fa 0%, #22d3ee 100%);
+  opacity: 0;
+  transform: scaleY(0.3);
+  transition:
+    opacity 0.2s ease,
+    transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.user-row:is(:hover, :focus-within, :has([aria-expanded="true"])) > td:first-child::before {
+  opacity: 1;
+  transform: none;
+}
+@keyframes user-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .user-row {
+    animation: none;
+  }
+  .user-row > td:first-child::before {
+    transition: none;
+  }
+}

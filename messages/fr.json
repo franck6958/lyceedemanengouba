@@ -1665,6 +1665,7 @@
       "linkedGuardian": "Tuteur lié",
       "noGuardians": "Aucun tuteur disponible pour le moment. Ajoutez d'abord un tuteur à un élève.",
       "you": "Vous",
+      "active": "Actif",
       "locked": "Verrouillé",
       "actionDisable": "Désactiver le compte",
       "actionEnable": "Réactiver le compte",
@@ -1764,7 +1765,8 @@
       "columns": {
         "user": "Utilisateur",
         "role": "Rôle",
-        "link": "Rattachement"
+        "link": "Rattachement",
+        "status": "Statut"
       },
       "record": {
         "staff": "Fiche du personnel",

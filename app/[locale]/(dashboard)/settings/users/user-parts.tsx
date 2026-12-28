@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Ban, Link2, Lock, ShieldCheck, Unlink } from "lucide-react";
+import { Ban, IdCard, Lock, ShieldCheck, Unlink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { UserRow } from "./types";
@@ -24,7 +24,7 @@ export function UserIdentity({
     <div className="flex min-w-0 items-center gap-3">
       <RoleAvatar name={accountName(user)} role={user.role} />
       <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.95rem] font-semibold tracking-tight">
           <span className="min-w-0 wrap-anywhere">{accountName(user)}</span>
           {isSelf && <Badge className="py-0">{t("you")}</Badge>}
         </p>
@@ -38,9 +38,8 @@ export function UserIdentity({
   );
 }
 
-/** Role, section and lock of an account. */
-export function UserBadges({ user }: { user: UserRow }) {
-  const t = useTranslations("settings.users");
+/** Role and section of an account. */
+export function UserRoles({ user }: { user: UserRow }) {
   const tSections = useTranslations("sections");
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -48,6 +47,21 @@ export function UserBadges({ user }: { user: UserRow }) {
       {user.section_scope && (
         <Badge variant="secondary" className="py-1">
           {tSections(user.section_scope)}
+        </Badge>
+      )}
+    </div>
+  );
+}
+
+/** Whether the account can sign in, and how well it is protected. */
+export function UserStatus({ user }: { user: UserRow }) {
+  const t = useTranslations("settings.users");
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {user.active && !user.locked && (
+        <Badge className="gap-1.5 bg-emerald-100 py-1 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200">
+          <span aria-hidden className="size-1.5 rounded-full bg-emerald-500" />
+          {t("active")}
         </Badge>
       )}
       {user.secondStep && (
@@ -84,8 +98,13 @@ export function UserLink({
   const t = useTranslations("settings.users");
   if (user.linkedTo) {
     return (
-      <span className="inline-flex items-center gap-2 text-sm">
-        <Link2 aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      <span className="inline-flex items-center gap-2.5 text-sm font-medium">
+        <span
+          aria-hidden
+          className="grid size-8 shrink-0 place-items-center rounded-[0.65rem] bg-brand-soft text-brand-ink"
+        >
+          <IdCard className="size-4" />
+        </span>
         {t(`record.${user.linkedTo}`)}
       </span>
     );
@@ -94,7 +113,7 @@ export function UserLink({
     return <span className="text-sm text-muted-foreground">—</span>;
   }
   const look =
-    "gap-1.5 bg-orange-100 py-1 text-orange-800 dark:bg-orange-400/15 dark:text-orange-200";
+    "gap-1.5 border border-dashed border-orange-400/70 bg-orange-100 py-1 text-orange-800 dark:bg-orange-400/15 dark:text-orange-200";
   const content = (
     <>
       <Unlink aria-hidden />

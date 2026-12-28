@@ -1665,6 +1665,7 @@
       "linkedGuardian": "Verknüpfte erziehungsberechtigte Person",
       "noGuardians": "Noch ist keine erziehungsberechtigte Person verfügbar. Fügen Sie zuerst eine bei einem Schüler hinzu.",
       "you": "Sie",
+      "active": "Aktiv",
       "locked": "Gesperrt",
       "actionDisable": "Konto deaktivieren",
       "actionEnable": "Konto reaktivieren",
@@ -1764,7 +1765,8 @@
       "columns": {
         "user": "Benutzer",
         "role": "Rolle",
-        "link": "Verknüpfte Akte"
+        "link": "Verknüpfte Akte",
+        "status": "Status"
       },
       "record": {
         "staff": "Personalakte",

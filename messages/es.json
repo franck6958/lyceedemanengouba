@@ -1460,7 +1460,55 @@
     "leaveText": "{count, plural, one {# nota no está guardada. Se perderá} other {# notas no están guardadas. Se perderán}} si sale de esta página.",
     "leaveConfirm": "Salir",
     "leaveCancel": "Quedarse en la página",
-    "noStudent": "Ningún alumno inscrito en esta clase."
+    "noStudent": "Ningún alumno inscrito en esta clase.",
+    "help": {
+      "title": "Introducir las notas",
+      "intro": "Escriba o dicte una nota sobre 20 para cada alumno y guarde.",
+      "warning": "En cuanto guarda, el alumno y sus padres pueden ver el resultado en la aplicación. Revise antes la lista.",
+      "steps": {
+        "check": {
+          "title": "Compruebe la asignatura, la clase y la secuencia",
+          "text": "Están escritas en la parte superior de la página."
+        },
+        "type": {
+          "title": "Escriba las notas",
+          "text": "De 0 a 20, con coma o punto, por ejemplo 14,5. En un teclado, la tecla Intro pasa al alumno siguiente."
+        },
+        "review": {
+          "title": "Revise la lista",
+          "text": "Las notas inferiores a 10 aparecen en rojo. Un punto naranja marca una nota aún sin guardar."
+        },
+        "save": {
+          "title": "Pulse «Guardar»",
+          "text": "El botón está en la parte inferior de la pantalla. «Todo está guardado» confirma que ha terminado."
+        }
+      },
+      "voice": {
+        "title": "Dictar las notas",
+        "start": "Pulse «Dictar» y lea las notas en francés, en el orden de la lista, por ejemplo «14 et demi».",
+        "name": "Para un alumno concreto, diga su nombre y después la nota, por ejemplo «Abena 12».",
+        "move": "Diga «suivant» para saltar un alumno, «retour» para volver al anterior y «stop» para terminar.",
+        "unsaved": "El dictado rellena las casillas, pero no guarda nada. Revise y guarde.",
+        "browser": "Se necesita Internet, un micrófono y el navegador Chrome, Edge o Safari."
+      },
+      "notes": {
+        "title": "Conviene saber",
+        "empty": "¿Un alumno no hizo la prueba? Deje la casilla vacía: no cuenta en la media, mientras que un 0 sí cuenta.",
+        "fix": "Para corregir una nota, escriba la nueva y guarde. Para borrarla, vacíe la casilla y guarde.",
+        "later": "Puede guardar una parte de la clase y continuar más tarde."
+      },
+      "refused": {
+        "title": "Si las notas no se guardan",
+        "invalid": {
+          "title": "Una nota está mal escrita",
+          "text": "El botón queda bloqueado. Corrija las líneas marcadas «De 0 a 20, hasta 2 decimales»."
+        },
+        "error": {
+          "title": "Aparece un mensaje de error",
+          "text": "Compruebe Internet y pulse de nuevo «Guardar»."
+        }
+      }
+    }
   },
   "settings": {
     "establishment": {

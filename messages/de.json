@@ -1460,7 +1460,55 @@
     "leaveText": "{count, plural, one {# Note ist nicht gespeichert. Sie geht verloren} other {# Noten sind nicht gespeichert. Sie gehen verloren}}, wenn Sie diese Seite verlassen.",
     "leaveConfirm": "Verlassen",
     "leaveCancel": "Auf der Seite bleiben",
-    "noStudent": "Kein Schüler in dieser Klasse eingeschrieben."
+    "noStudent": "Kein Schüler in dieser Klasse eingeschrieben.",
+    "help": {
+      "title": "Noten eingeben",
+      "intro": "Schreiben oder diktieren Sie für jeden Schüler eine Note von 0 bis 20 und speichern Sie.",
+      "warning": "Sobald Sie speichern, können der Schüler und seine Eltern das Ergebnis in der Anwendung sehen. Lesen Sie die Liste vorher noch einmal.",
+      "steps": {
+        "check": {
+          "title": "Prüfen Sie Fach, Klasse und Sequenz",
+          "text": "Sie stehen oben auf der Seite."
+        },
+        "type": {
+          "title": "Schreiben Sie die Noten",
+          "text": "Von 0 bis 20, mit Komma oder Punkt, zum Beispiel 14,5. Auf einer Tastatur springt die Eingabetaste zum nächsten Schüler."
+        },
+        "review": {
+          "title": "Lesen Sie die Liste noch einmal",
+          "text": "Noten unter 10 sind rot. Ein orangefarbener Punkt zeigt eine noch nicht gespeicherte Note."
+        },
+        "save": {
+          "title": "Tippen Sie auf „Speichern“",
+          "text": "Die Schaltfläche steht unten auf dem Bildschirm. „Alles ist gespeichert“ bestätigt, dass Sie fertig sind."
+        }
+      },
+      "voice": {
+        "title": "Noten diktieren",
+        "start": "Tippen Sie auf „Diktieren“ und lesen Sie die Noten auf Französisch in der Reihenfolge der Liste vor, zum Beispiel „14 et demi“.",
+        "name": "Für einen bestimmten Schüler sagen Sie den Namen und dann die Note, zum Beispiel „Abena 12“.",
+        "move": "Sagen Sie „suivant“, um einen Schüler zu überspringen, „retour“, um zurückzugehen, und „stop“, um aufzuhören.",
+        "unsaved": "Das Diktat füllt die Felder aus, speichert aber nichts. Lesen Sie nach und speichern Sie dann.",
+        "browser": "Sie brauchen Internet, ein Mikrofon und Chrome, Edge oder Safari."
+      },
+      "notes": {
+        "title": "Gut zu wissen",
+        "empty": "Hat ein Schüler nicht mitgeschrieben? Lassen Sie das Feld leer: Es zählt nicht für den Durchschnitt, eine 0 dagegen schon.",
+        "fix": "Um eine Note zu korrigieren, schreiben Sie die neue und speichern. Um sie zu löschen, leeren Sie das Feld und speichern.",
+        "later": "Sie können einen Teil der Klasse speichern und später weitermachen."
+      },
+      "refused": {
+        "title": "Wenn die Noten nicht gespeichert werden",
+        "invalid": {
+          "title": "Eine Note ist falsch geschrieben",
+          "text": "Die Schaltfläche bleibt gesperrt. Korrigieren Sie die Zeilen mit „Von 0 bis 20, bis zu 2 Dezimalstellen“."
+        },
+        "error": {
+          "title": "Eine Fehlermeldung erscheint",
+          "text": "Prüfen Sie das Internet und tippen Sie erneut auf „Speichern“."
+        }
+      }
+    }
   },
   "settings": {
     "establishment": {

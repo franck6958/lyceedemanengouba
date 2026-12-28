@@ -1460,7 +1460,55 @@
     "leaveText": "{count, plural, one {# grade is not saved. It} other {# grades are not saved. They}} will be lost if you leave this page.",
     "leaveConfirm": "Leave",
     "leaveCancel": "Stay on the page",
-    "noStudent": "No student enrolled in this class."
+    "noStudent": "No student enrolled in this class.",
+    "help": {
+      "title": "Enter the grades",
+      "intro": "Type or dictate a grade out of 20 for each student, then save.",
+      "warning": "As soon as you save, the student and their parents can see the result in the application. Read the list again first.",
+      "steps": {
+        "check": {
+          "title": "Check the subject, the class and the sequence",
+          "text": "They are written at the top of the page."
+        },
+        "type": {
+          "title": "Type the grades",
+          "text": "From 0 to 20, with a point or a comma, for example 14.5. On a keyboard, the Enter key goes to the next student."
+        },
+        "review": {
+          "title": "Read the list again",
+          "text": "Grades below 10 are in red. An orange dot marks a grade that is not saved yet."
+        },
+        "save": {
+          "title": "Tap “Save”",
+          "text": "The button is at the bottom of the screen. “Everything is saved” confirms that it is done."
+        }
+      },
+      "voice": {
+        "title": "Dictate the grades",
+        "start": "Tap “Dictate”, then read the grades in the order of the list, for example “14 and a half”.",
+        "name": "For one student, say the name and then the grade, for example “Abena 12”.",
+        "move": "Say “next” to skip a student, “back” to return to the previous one and “stop” to finish.",
+        "unsaved": "Dictation fills in the boxes but saves nothing. Read them again, then save.",
+        "browser": "You need Internet, a microphone, and Chrome, Edge or Safari."
+      },
+      "notes": {
+        "title": "Good to know",
+        "empty": "A student did not sit the test? Leave the box empty: it does not count in the average, while a 0 does.",
+        "fix": "To correct a grade, type the new one and save. To remove it, empty the box and save.",
+        "later": "You can save part of the class and continue later."
+      },
+      "refused": {
+        "title": "If the grades are not saved",
+        "invalid": {
+          "title": "A grade is not written properly",
+          "text": "The button stays blocked. Correct the lines marked “From 0 to 20, up to 2 decimals”."
+        },
+        "error": {
+          "title": "An error message appears",
+          "text": "Check the Internet, then tap “Save” again."
+        }
+      }
+    }
   },
   "settings": {
     "establishment": {

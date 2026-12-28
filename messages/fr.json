@@ -1460,7 +1460,55 @@
     "leaveText": "{count, plural, one {# note n'est pas enregistrée. Elle sera perdue} other {# notes ne sont pas enregistrées. Elles seront perdues}} si vous quittez cette page.",
     "leaveConfirm": "Quitter",
     "leaveCancel": "Rester sur la page",
-    "noStudent": "Aucun élève inscrit dans cette classe."
+    "noStudent": "Aucun élève inscrit dans cette classe.",
+    "help": {
+      "title": "Saisir les notes",
+      "intro": "Écrivez ou dictez une note sur 20 pour chaque élève, puis enregistrez.",
+      "warning": "Dès que vous enregistrez, l'élève et ses parents peuvent voir le résultat dans l'application. Relisez avant.",
+      "steps": {
+        "check": {
+          "title": "Vérifiez la matière, la classe et la séquence",
+          "text": "Elles sont écrites en haut de la page."
+        },
+        "type": {
+          "title": "Écrivez les notes",
+          "text": "De 0 à 20, avec une virgule ou un point, par exemple 14,5. Sur un clavier, la touche Entrée passe à l'élève suivant."
+        },
+        "review": {
+          "title": "Relisez la liste",
+          "text": "Les notes sous 10 sont en rouge. Un point orange marque une note pas encore enregistrée."
+        },
+        "save": {
+          "title": "Touchez « Enregistrer »",
+          "text": "Le bouton est en bas de l'écran. « Tout est enregistré » confirme que c'est fait."
+        }
+      },
+      "voice": {
+        "title": "Dicter les notes",
+        "start": "Touchez « Dicter », puis lisez les notes dans l'ordre de la liste, par exemple « 14 et demi ».",
+        "name": "Pour un élève précis, dites son nom puis sa note, par exemple « Abena 12 ».",
+        "move": "Dites « suivant » pour passer un élève, « retour » pour revenir au précédent et « stop » pour finir.",
+        "unsaved": "La dictée remplit les cases, mais n'enregistre rien. Relisez, puis enregistrez.",
+        "browser": "Il faut Internet, un micro, et le navigateur Chrome, Edge ou Safari."
+      },
+      "notes": {
+        "title": "Bon à savoir",
+        "empty": "Un élève n'a pas composé ? Laissez la case vide : elle ne compte pas dans la moyenne, alors qu'un 0 compte.",
+        "fix": "Pour corriger une note, écrivez la nouvelle et enregistrez. Pour l'effacer, videz la case et enregistrez.",
+        "later": "Vous pouvez enregistrer une partie de la classe et continuer plus tard."
+      },
+      "refused": {
+        "title": "Si les notes ne s'enregistrent pas",
+        "invalid": {
+          "title": "Une note est mal écrite",
+          "text": "Le bouton reste bloqué. Corrigez les lignes marquées « Entre 0 et 20, 2 décimales au plus »."
+        },
+        "error": {
+          "title": "Un message d'erreur s'affiche",
+          "text": "Vérifiez Internet, puis touchez de nouveau « Enregistrer »."
+        }
+      }
+    }
   },
   "settings": {
     "establishment": {

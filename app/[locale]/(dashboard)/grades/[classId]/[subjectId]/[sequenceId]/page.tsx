@@ -7,6 +7,7 @@ import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { GradeEntryGrid } from "./grade-entry-grid";
+import { GradeEntryHelp } from "./grade-entry-help";
 import { localName, periodName } from "@/lib/names";
 
 // Corrections to validated grades write to the parents after the answer.
@@ -75,16 +76,19 @@ export default async function GradeEntryPage({
         <h1 className="text-2xl font-bold tracking-tight wrap-break-word sm:text-3xl">
           {localName(subject, locale)}
         </h1>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {[
-            klass.name,
-            periodName(sequence.term.name, locale),
-            periodName(sequence.name, locale),
-          ].map((text) => (
-            <Badge key={text} variant="outline" className="bg-card px-3 py-1">
-              {text}
-            </Badge>
-          ))}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            {[
+              klass.name,
+              periodName(sequence.term.name, locale),
+              periodName(sequence.name, locale),
+            ].map((text) => (
+              <Badge key={text} variant="outline" className="bg-card px-3 py-1">
+                {text}
+              </Badge>
+            ))}
+          </div>
+          <GradeEntryHelp />
         </div>
       </section>
       <GradeEntryGrid

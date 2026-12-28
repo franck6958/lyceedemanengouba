@@ -35,3 +35,18 @@ test("a page number always exists", () => {
   assert.equal(pageWithin(NaN, 12), 1);
   assert.equal(pageWithin(3, 0), 1);
 });
+
+test("a course chosen for either period of a double lesson counts", () => {
+  const double = { ...slot, endTime: "11:10" };
+  const second = [{ ...slot, startTime: "10:15", courseId: "second" }];
+  assert.equal(courseForSlot(double, second, read(12, 1)), "second");
+  assert.equal(courseForSlot(slot, second, read(12, 1)), null);
+});
+
+test("what the teacher said at the end of the lesson beats the page reached", () => {
+  const picks = [{ ...slot, date: "2027-01-05", courseId: "before" }];
+  const said = (finished: boolean) => () => ({ pages: 12, lastPage: 12, finished });
+  // Eleven pages read: the twelfth is still to come.
+  assert.equal(courseForSlot(slot, picks, said(false)), "before");
+  assert.equal(courseForSlot(slot, picks, said(true)), null);
+});

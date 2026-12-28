@@ -1,7 +1,7 @@
 # Mon cartable
 
 L'espace où un enseignant garde ses cours. Partie 1 : « Mes cours ».
-Partie 2 : « Mes épreuves ». La partie « J'entre en classe » viendra ensuite.
+Partie 2 : « Mes épreuves ». Partie 3 : « J'entre en classe ».
 
 ## Ce que fait la partie 1
 
@@ -41,6 +41,34 @@ Règles des épreuves (`lib/briefcase/exam-service.ts`) :
 - Les parents sont prévenus par la cloche, l'alerte du téléphone et l'e-mail. Jamais par
   SMS, car chaque SMS est payant. La note n'est pas dans le message.
 - 40 pages au plus par épreuve. Un Word s'enregistre d'abord en PDF.
+
+## Ce que fait la partie 3
+
+`/briefcase/class` conduit une séance de la porte à la signature. On y arrive en scannant
+le code de la salle, ou par « Entrer en classe » depuis l'accueil et le cartable.
+
+- **Entrer** : la présence pointée, puis le cours à la bonne page, l'appel et le cahier de
+  textes. Le pointage n'est pas obligatoire pour ouvrir la séance.
+- **Lire** : le cours, le temps qui reste, le plein écran pour le projecteur.
+- **Faire l'appel** : tout le monde est présent, sauf ceux que l'enseignant marque. Les
+  parents sont prévenus comme depuis « Vie scolaire » (`lib/roll-call.ts`, partagé).
+- **Terminer** : le cahier de textes est prérempli avec la leçon du programme, les pages
+  montrées et l'effectif de l'appel. L'enseignant corrige, puis signe. La page de la
+  prochaine fois est retenue.
+
+Sans Internet (`lib/briefcase/class-device.ts`) :
+
+- L'appareil garde les séances d'aujourd'hui et du prochain jour de cours, avec les noms
+  des élèves, le cahier de textes et les cours. Il se prépare tout seul dès que
+  l'enseignant ouvre l'application avec du réseau.
+- Pointage, appel, page et séance signée attendent dans l'appareil, puis partent seuls
+  (`components/briefcase/class/sync.tsx`). Tout est effacé à la déconnexion, qui prévient
+  s'il reste quelque chose à envoyer.
+- Un appel envoyé en retard n'efface jamais un appel plus récent. Après trois jours, il est
+  refusé et se refait depuis « Vie scolaire ».
+- Les noms des élèves ne partent que vers les enseignants affectés à la classe.
+- Pour essayer sans réseau en local, ouvrir `http://essai.localhost:3000` après un
+  `next build` : sur `localhost`, `public/sw.js` ne garde rien.
 
 ## Règles des cours
 

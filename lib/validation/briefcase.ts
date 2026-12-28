@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { absencesBatchSchema } from "./discipline";
 
 const id = z.string().min(1).max(40);
 
@@ -33,6 +34,8 @@ export const progressSchema = z.object({
   courseId: id,
   classId: id.nullable(),
   page: z.number().int().min(1).max(1000),
+  /** Said by the teacher at the end of a lesson. */
+  finished: z.boolean().optional(),
 });
 
 export const examValuesSchema = z.object({
@@ -54,3 +57,9 @@ export const sendingSchema = z.object({
   sendGrades: z.boolean(),
 });
 export type SendingValues = z.infer<typeof sendingSchema>;
+
+/** A roll call taken in class, with the clock of the device that took it. */
+export const keptRollSchema = absencesBatchSchema.extend({
+  takenAt: z.iso.datetime(),
+  sentAt: z.iso.datetime(),
+});

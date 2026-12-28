@@ -38,9 +38,11 @@ export type Slot = {
   /** YYYY-MM-DD */
   date: string;
   startTime: string;
+  /** Of a lesson of several periods: a course chosen for any of them counts. */
+  endTime?: string;
 };
 type Pick = Slot & { courseId: string };
-type Progress = { pages: number; lastPage: number };
+type Progress = { pages: number; lastPage: number; finished?: boolean | null };
 
 const at = (s: Slot) => `${s.date} ${s.startTime}`;
 
@@ -56,12 +58,23 @@ export function courseForSlot(
   const same = picks.filter(
     (p) => p.classId === slot.classId && p.subjectId === slot.subjectId
   );
-  const own = same.find((p) => at(p) === at(slot));
+  const own = same
+    .filter(
+      (p) =>
+        p.date === slot.date &&
+        (p.startTime === slot.startTime ||
+          (!!slot.endTime &&
+            slot.startTime < p.startTime &&
+            p.startTime < slot.endTime))
+    )
+    .sort((a, b) => at(a).localeCompare(at(b)))[0];
   if (own) return own.courseId;
   const before = same
     .filter((p) => at(p) < at(slot))
     .sort((a, b) => at(b).localeCompare(at(a)))[0];
   if (!before) return null;
   const read = progress(before.courseId, slot.classId);
-  return read && read.lastPage < read.pages ? before.courseId : null;
+  return read && !(read.finished ?? read.lastPage >= read.pages)
+    ? before.courseId
+    : null;
 }

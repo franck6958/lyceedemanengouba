@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getPortalStudents } from "@/lib/portal";
 import { nextLessonDay } from "@/lib/timetable";
 import type { CourseValues } from "@/lib/validation/briefcase";
-import { courseForSlot, pageWithin } from "./rules";
+import { courseForSlot, pageWithin, type Slot } from "./rules";
 import { ownsBriefcase, usedBytes } from "./service";
 import type {
   CourseCard,
@@ -34,11 +34,16 @@ export async function getCourses(
       size: true,
       lastPage: true,
       subjectId: true,
+      syllabusLessonId: true,
       updatedAt: true,
       schoolYear: { select: { isCurrent: true } },
       subject: { select: { nameFr: true, nameEn: true } },
       classes: {
-        select: { lastPage: true, class: { select: { id: true, name: true } } },
+        select: {
+          lastPage: true,
+          finished: true,
+          class: { select: { id: true, name: true } },
+        },
         orderBy: { class: { name: "asc" } },
       },
       _count: { select: { pages: true } },
@@ -58,8 +63,50 @@ export async function getCourses(
     version: c.updatedAt.toISOString(),
     /** Only for the year it was added in, and that year is over. */
     past: !c.reuse && !c.schoolYear?.isCurrent,
-    classes: c.classes.map((k) => ({ ...k.class, lastPage: k.lastPage })),
+    syllabusLessonId: c.syllabusLessonId,
+    classes: c.classes.map((k) => ({
+      ...k.class,
+      lastPage: k.lastPage,
+      finished: k.finished,
+    })),
   }));
+}
+
+/** Finds the course of each lesson up to a day, with the page to open. */
+export async function courseFinder(
+  staffId: string,
+  until: string,
+  courses: CourseCard[]
+) {
+  const picks = (
+    await prisma.coursePick.findMany({
+      where: { staffId, date: { lte: new Date(until) } },
+      orderBy: { date: "desc" },
+      take: 500,
+    })
+  ).map((p) => ({ ...p, date: iso(p.date) }));
+  const byId = new Map(courses.map((c) => [c.id, c]));
+  return (slot: Slot) => {
+    const id = courseForSlot(slot, picks, (courseId, classId) => {
+      const course = byId.get(courseId);
+      const klass = course?.classes.find((c) => c.id === classId);
+      return course && klass
+        ? { pages: course.pages, lastPage: klass.lastPage, finished: klass.finished }
+        : null;
+    });
+    const course = id ? byId.get(id) : undefined;
+    if (!course) return null;
+    return {
+      id: course.id,
+      title: course.title,
+      pages: course.pages,
+      page: pageWithin(
+        course.classes.find((c) => c.id === slot.classId)?.lastPage ?? 1,
+        course.pages
+      ),
+      syllabusLessonId: course.syllabusLessonId,
+    };
+  };
 }
 
 /** The lessons of today or of the next school day, each with its course. */
@@ -97,50 +144,28 @@ export async function getNextLessons(
   );
   if (!day) return null;
   const date = iso(day.date);
-  const picks = (
-    await prisma.coursePick.findMany({
-      where: { staffId: profile.staffId, date: { lte: new Date(date) } },
-      orderBy: { date: "desc" },
-      take: 500,
-    })
-  ).map((p) => ({ ...p, date: iso(p.date) }));
-  const byId = new Map(courses.map((c) => [c.id, c]));
+  const courseOf = await courseFinder(profile.staffId, date, courses);
 
   return {
     date,
     inDays: day.inDays,
-    lessons: day.lessons.map((l) => {
-      const courseId = courseForSlot({ ...l, date }, picks, (id, classId) => {
-        const course = byId.get(id);
-        const klass = course?.classes.find((c) => c.id === classId);
-        return course && klass
-          ? { pages: course.pages, lastPage: klass.lastPage }
-          : null;
-      });
-      const course = courseId ? byId.get(courseId) : undefined;
-      return {
-        id: l.id,
+    lessons: day.lessons.map((l) => ({
+      id: l.id,
+      date,
+      startTime: l.startTime,
+      endTime: l.endTime,
+      room: l.room,
+      classId: l.classId,
+      className: l.className,
+      subjectId: l.subjectId,
+      subject: l.subject,
+      course: courseOf({
+        classId: l.classId,
+        subjectId: l.subjectId,
         date,
         startTime: l.startTime,
-        endTime: l.endTime,
-        room: l.room,
-        classId: l.classId,
-        className: l.className,
-        subjectId: l.subjectId,
-        subject: l.subject,
-        course: course
-          ? {
-              id: course.id,
-              title: course.title,
-              pages: course.pages,
-              page: pageWithin(
-                course.classes.find((c) => c.id === l.classId)?.lastPage ?? 1,
-                course.pages
-              ),
-            }
-          : null,
-      };
-    }),
+      }),
+    })),
   };
 }
 

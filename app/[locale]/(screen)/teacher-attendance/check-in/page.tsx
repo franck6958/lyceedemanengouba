@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CheckInScreen } from "@/components/teacher-attendance/check-in-screen";
 import { requireRole } from "@/lib/auth/session";
+import { ownsBriefcase } from "@/lib/briefcase/service";
 import { FOLLOWERS } from "@/lib/teacher-attendance/rules";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,6 +20,7 @@ export default async function CheckInPage({
     <CheckInScreen
       user={profile.id}
       code={typeof code === "string" ? code : undefined}
+      classMode={ownsBriefcase(profile)}
     />
   );
 }

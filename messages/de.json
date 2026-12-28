@@ -44,7 +44,8 @@
       "confirm": "Abmelden",
       "cancel": "Angemeldet bleiben",
       "waiting": "{count, plural, one {# Klassenbucheintrag wurde noch nicht gesendet. Er geht verloren, wenn Sie sich jetzt abmelden.} other {# Klassenbucheinträge wurden noch nicht gesendet. Sie gehen verloren, wenn Sie sich jetzt abmelden.}}",
-      "scans": "{count, plural, one {# Check-in wurde noch nicht gesendet. Er geht verloren, wenn Sie sich jetzt abmelden.} other {# Check-ins wurden noch nicht gesendet. Sie gehen verloren, wenn Sie sich jetzt abmelden.}}"
+      "scans": "{count, plural, one {# Check-in wurde noch nicht gesendet. Er geht verloren, wenn Sie sich jetzt abmelden.} other {# Check-ins wurden noch nicht gesendet. Sie gehen verloren, wenn Sie sich jetzt abmelden.}}",
+      "rolls": "{count, plural, one {# Anwesenheitsliste wurde noch nicht gesendet. Sie geht verloren, wenn Sie sich jetzt abmelden.} other {# Anwesenheitslisten wurden noch nicht gesendet. Sie gehen verloren, wenn Sie sich jetzt abmelden.}}"
     },
     "brand": {
       "eyebrow": "Plattform für die Schulverwaltung",
@@ -861,7 +862,8 @@
       "notAssigned": "Sie sind dieser Klasse nicht zugewiesen.",
       "studentsChanged": "Die Schülerliste hat sich geändert. Laden Sie die Seite neu.",
       "unknown": "Die Kontrolle konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-      "lessonChanged": "Der Stundenplan oder die Kontrolle dieses Tages hat sich geändert. Laden Sie die Seite neu."
+      "lessonChanged": "Der Stundenplan oder die Kontrolle dieses Tages hat sich geändert. Laden Sie die Seite neu.",
+      "newer": "Es gibt bereits eine neuere Anwesenheitsliste: Sie bleibt erhalten."
     },
     "sanctionPages": "Seiten der Sanktionen",
     "gate": "Am Tor scannen",
@@ -1085,7 +1087,8 @@
       "studentsNote": "Klasse ansehen",
       "reportCards": "Zeugnisse",
       "reportCardsValue": "Meine Klasse",
-      "reportCardsNote": "Herunterladen oder senden"
+      "reportCardsNote": "Herunterladen oder senden",
+      "enterClass": "Zum Unterricht"
     },
     "home": {
       "myWeek": "Meine Woche",
@@ -3216,7 +3219,8 @@
         "at": "Um {time}",
         "lateBy": "{minutes} min verspätet"
       },
-      "signIn": "Erneut anmelden"
+      "signIn": "Erneut anmelden",
+      "enter": "Zum Unterricht"
     },
     "dashboard": {
       "title": "Check-in",
@@ -3780,7 +3784,8 @@
       "gone": "Diese Lektion existiert nicht mehr.",
       "keep": "Die Lektion konnte nicht auf diesem Gerät gespeichert werden. Es ist vielleicht voll.",
       "storage_full": "Der für den Unterricht der Schule vorgesehene Platz ist voll. Informieren Sie die Schulleitung."
-    }
+    },
+    "lessonNotKept": "Diese Stunde ist nicht auf diesem Gerät gespeichert. Sie öffnet sich, wenn das Internet zurück ist."
   },
   "exams": {
     "tabs": "Teile der Schultasche",
@@ -3993,5 +3998,99 @@
       "lastMonth": "Letzter Monat",
       "year": "Schuljahr {year}"
     }
+  },
+  "classroom": {
+    "title": "Unterricht beginnen",
+    "now": "Gerade jetzt",
+    "enter": "Zum Unterricht",
+    "begin": "Lektion starten",
+    "goOn": "Lektion fortsetzen",
+    "roll": "Anwesenheit",
+    "rollDone": "Anwesenheit erfasst",
+    "rollAgain": "Anwesenheit ansehen",
+    "rollFirst": "Zuerst Anwesenheit prüfen",
+    "course": "Die Lektion",
+    "book": "Das Klassenbuch",
+    "allReady": "Alles ist bereit",
+    "forLesson": "Für diese Stunde",
+    "courseAt": "{title}, Seite {page}",
+    "noCourse": "Keine Lektion gewählt",
+    "noCourseText": "Wählen Sie in Ihrer Schultasche eine Lektion für diese Stunde. Anwesenheit und Klassenbuch funktionieren auch ohne sie.",
+    "courseMissing": "Die Lektion ist nicht auf diesem Gerät",
+    "courseMissingText": "Sie öffnet sich, wenn das Internet zurück ist. Anwesenheit und Klassenbuch funktionieren auch ohne sie.",
+    "notYourClass": "Diese Klasse ist Ihnen nicht zugeteilt. Fragen Sie die Schulleitung.",
+    "pupils": "{count, plural, =0 {Keine Schüler} one {# Schüler} other {# Schüler}}",
+    "rollCount": "Erledigt: {absent, plural, =0 {niemand abwesend} other {# abwesend}}{late, plural, =0 {} other {, # verspätet}}",
+    "waitsNetwork": "wartet auf das Netz",
+    "anyNetwork": "Kein Netz im Raum? Alles funktioniert trotzdem.",
+    "when": "{day}, {start} bis {end}",
+    "notCheckedIn": "Sie haben noch nicht eingecheckt.",
+    "refused": "Check-in abgelehnt",
+    "endsIn": "{minutes, plural, one {Endet in # Minute} other {Endet in # Minuten}}",
+    "startsIn": "{minutes, plural, one {Beginnt in # Minute} other {Beginnt in # Minuten}}",
+    "over": "Die Stunde ist um",
+    "deviceFull": "Dieses Gerät ist voll: Die Anwesenheit konnte nicht gespeichert werden.",
+    "saveRoll": "Speichern",
+    "rollHint": "Alle sind anwesend, außer denen, die Sie markieren.",
+    "rollTells": "Beim Speichern erfahren die Eltern, ob ihr Kind anwesend, verspätet oder abwesend ist.",
+    "rollRefused": "Anwesenheit von {class} nicht gespeichert. {reason}",
+    "endTitle": "Ende der Stunde",
+    "session": "Stunde",
+    "sessionText": "{class} · {subject} · {start} bis {end}",
+    "noLessonChosen": "Keine Lektion des Lehrplans gewählt",
+    "noProgramme": "Kein Lehrplan für diese Klasse",
+    "countNoRoll": "{enrolled, plural, one {# Schüler} other {# Schüler}}. Anwesenheit nicht geprüft.",
+    "countRoll": "{enrolled, plural, one {# Schüler} other {# Schüler}}, {absent, plural, =0 {niemand abwesend} other {# abwesend}}, laut Anwesenheitskontrolle",
+    "count": "{enrolled, plural, one {# Schüler} other {# Schüler}}, {absent, plural, =0 {niemand abwesend} other {# abwesend}}",
+    "filled": "Das Klassenbuch ist schon ausgefüllt.",
+    "filledText": "Prüfen, bei Bedarf korrigieren, dann unterschreiben.",
+    "correct": "Korrigieren",
+    "homeworkPlaceholder": "Beispiel: Aufgaben 1 bis 4, Seite 6",
+    "courseOver": "Lektion abgeschlossen",
+    "courseOverText": "Nächstes Mal wählen Sie eine andere",
+    "nextTime": "Nächstes Mal: Seite {page}",
+    "remembered": "Die App merkt es sich",
+    "nextBefore": "Eine Seite früher",
+    "nextAfter": "Eine Seite weiter",
+    "sign": "Stunde unterschreiben",
+    "backHome": "Zurück zur Schultasche",
+    "seeBook": "Klassenbuch ansehen",
+    "noLessonTitle": "Keine Stunde zu dieser Zeit",
+    "noLesson": "Diese Stunde steht nicht mehr in Ihrem Stundenplan. Öffnen Sie Ihre Schultasche, um die nächsten zu sehen.",
+    "bookIs": {
+      "ready": "Vorausgefüllt, am Ende zu unterschreiben",
+      "kept": "Unterschrieben, wartet auf das Netz",
+      "check": "Im Klassenbuch zu prüfen",
+      "signed": "Unterschrieben"
+    },
+    "is": {
+      "ok": "Bereit",
+      "offline": "Wartet auf das Netz"
+    },
+    "done": {
+      "whole": "{title}.",
+      "page": "{title}. Seite {page} der Lektion.",
+      "pages": "{title}. Seiten {from} bis {to} der Lektion."
+    },
+    "endCard": {
+      "signed": "Stunde unterschrieben",
+      "signedText": "Sie steht im Klassenbuch.",
+      "kept": "Stunde auf diesem Gerät unterschrieben",
+      "keptText": "Sie wird von selbst gesendet, sobald das Netz zurück ist.",
+      "check": "Zu prüfen",
+      "checkText": "Diese Stunde wurde inzwischen anderswo geändert. Das Klassenbuch fragt Sie, was bleiben soll."
+    },
+    "finish": "Beenden",
+    "rollErrors": {
+      "invalid": "Die Anwesenheitsliste enthält einen Fehler. Erfassen Sie sie im Schulleben erneut.",
+      "notAssigned": "Sie sind dieser Klasse nicht zugeteilt.",
+      "studentsChanged": "Die Schülerliste hat sich geändert. Erfassen Sie die Anwesenheit im Schulleben erneut.",
+      "lessonChanged": "Der Stundenplan hat sich geändert. Erfassen Sie die Anwesenheit im Schulleben erneut.",
+      "newer": "Es gibt bereits eine neuere Anwesenheitsliste: Sie bleibt erhalten.",
+      "tooOld": "Diese Anwesenheitsliste ist über drei Tage alt. Erfassen Sie sie im Schulleben erneut.",
+      "subject": "Die Anwesenheitsliste enthält einen Fehler. Erfassen Sie sie im Schulleben erneut."
+    },
+    "theRoll": "Die Anwesenheit",
+    "toFill": "Stunde und Schülerzahl sind ausgefüllt. Schreiben Sie, was gemacht wurde, und unterschreiben Sie."
   }
 }

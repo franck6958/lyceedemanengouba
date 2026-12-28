@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CloudDownload,
   CloudOff,
+  DoorOpen,
   EllipsisVertical,
   FolderOpen,
   LoaderCircle,
@@ -49,6 +50,8 @@ import {
   prepareBriefcase,
   useKept,
 } from "@/lib/briefcase/device";
+import { useClassPlan } from "@/lib/briefcase/class-device";
+import { classHref, lessonAt } from "@/lib/briefcase/class-rules";
 import { handOver } from "@/lib/briefcase/handoff";
 import type { CourseCard, NextLesson } from "@/lib/briefcase/types";
 import { useOnline } from "@/lib/lesson-book/device";
@@ -115,6 +118,8 @@ export function BriefcaseHome({
 
       <BriefcaseTabs current="courses" />
 
+      <Now user={user} />
+
       <DropZone />
 
       {next && day && (
@@ -132,6 +137,7 @@ export function BriefcaseHome({
               <LessonRow
                 key={`${lesson.id}`}
                 lesson={lesson}
+                today={next.inDays === 0}
                 onChoose={() => setChoosing(lesson)}
               />
             ))}
@@ -206,6 +212,40 @@ export function BriefcaseHome({
         onClose={() => setChoosing(null)}
       />
     </div>
+  );
+}
+
+/** The lesson under way: one touch and the teacher is in class. */
+function Now({ user }: { user: string }) {
+  const t = useTranslations("classroom");
+  const plan = useClassPlan(user);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  const lesson = plan && lessonAt(plan.lessons, now, plan.earlyMinutes);
+  if (!lesson) return null;
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border bg-grad-soft p-5 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold text-brand-ink">{t("now")}</p>
+        <h2 className="text-lg font-bold wrap-anywhere">
+          {lesson.className} · {lesson.subject}
+        </h2>
+        <p className="text-muted-foreground">
+          {[`${lesson.startTime} – ${lesson.endTime}`, lesson.room]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+      <Button asChild size="lg">
+        <Link href={classHref(lesson)}>
+          <DoorOpen aria-hidden />
+          {t("enter")}
+        </Link>
+      </Button>
+    </section>
   );
 }
 
@@ -298,12 +338,11 @@ function Ready({
   useEffect(() => {
     if (!online) return;
     let stopped = false;
-    const [plan, versions] = JSON.parse(need);
     const work = async () => {
       setState("working");
       try {
         await flushPages(user);
-        await prepareBriefcase(user, locale, plan, versions);
+        await prepareBriefcase(user, locale);
         if (!stopped) setState("done");
       } catch (error) {
         console.error(error);
@@ -364,9 +403,12 @@ function Ready({
 
 function LessonRow({
   lesson,
+  today,
   onChoose,
 }: {
   lesson: NextLesson;
+  /** Opens the class mode; another day, only the course. */
+  today: boolean;
   onChoose: () => void;
 }) {
   const t = useTranslations("briefcase");
@@ -398,7 +440,10 @@ function LessonRow({
   const { course } = lesson;
   return (
     <li className="flex items-center">
-      <Link href={readingHref(course.id, lesson.classId)} className={row}>
+      <Link
+        href={today ? classHref(lesson) : readingHref(course.id, lesson.classId)}
+        className={row}
+      >
         {time}
         <span className="min-w-0 flex-1">
           <span className="block font-bold wrap-anywhere">

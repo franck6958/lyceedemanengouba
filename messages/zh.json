@@ -44,7 +44,8 @@
       "confirm": "退出登录",
       "cancel": "保持登录",
       "waiting": "{count, plural, other {有 # 条教学日志记录尚未发送。如果现在退出，这些记录将会丢失。}}",
-      "scans": "{count, plural, other {有 # 次签到尚未发送。如果现在退出，这些签到将会丢失。}}"
+      "scans": "{count, plural, other {有 # 次签到尚未发送。如果现在退出，这些签到将会丢失。}}",
+      "rolls": "{count, plural, other {有 # 次点名尚未发送。如果现在退出，这些点名将会丢失。}}"
     },
     "brand": {
       "eyebrow": "学校管理平台",
@@ -861,7 +862,8 @@
       "notAssigned": "您未被分配到该班。",
       "studentsChanged": "学生名单已更改，请重新加载页面。",
       "unknown": "点名未能保存，请重试。",
-      "lessonChanged": "课程表或当天的点名已更改，请重新加载页面。"
+      "lessonChanged": "课程表或当天的点名已更改，请重新加载页面。",
+      "newer": "已有更新的点名记录，予以保留。"
     },
     "sanctionPages": "处分分页",
     "gate": "在校门扫描",
@@ -1085,7 +1087,8 @@
       "studentsNote": "查看班级",
       "reportCards": "成绩单",
       "reportCardsValue": "我的班级",
-      "reportCardsNote": "下载或发送"
+      "reportCardsNote": "下载或发送",
+      "enterClass": "进入课堂"
     },
     "home": {
       "myWeek": "我的一周",
@@ -3216,7 +3219,8 @@
         "at": "{time}",
         "lateBy": "迟到 {minutes} 分钟"
       },
-      "signIn": "重新登录"
+      "signIn": "重新登录",
+      "enter": "进入课堂"
     },
     "dashboard": {
       "title": "签到",
@@ -3780,7 +3784,8 @@
       "gone": "该课程已不存在。",
       "keep": "无法将课程保存在本设备，空间可能已满。",
       "storage_full": "学校课程的存储空间已满。请通知校方。"
-    }
+    },
+    "lessonNotKept": "该课时未保存在本设备。网络恢复后即可打开。"
   },
   "exams": {
     "tabs": "教案包的各部分",
@@ -3993,5 +3998,99 @@
       "lastMonth": "上月",
       "year": "{year} 学年"
     }
+  },
+  "classroom": {
+    "title": "进入课堂",
+    "now": "正在进行",
+    "enter": "进入课堂",
+    "begin": "开始上课",
+    "goOn": "继续上课",
+    "roll": "点名",
+    "rollDone": "已点名",
+    "rollAgain": "查看点名",
+    "rollFirst": "先点名",
+    "course": "课程",
+    "book": "教学日志",
+    "allReady": "一切就绪",
+    "forLesson": "本节课",
+    "courseAt": "{title}，第 {page} 页",
+    "noCourse": "未选择课程",
+    "noCourseText": "请在教案包中为本节课选择课程。没有课程也可以点名和填写教学日志。",
+    "courseMissing": "该课程不在本设备上",
+    "courseMissingText": "网络恢复后即可打开。没有课程也可以点名和填写教学日志。",
+    "notYourClass": "该班级未分配给您。请联系校方。",
+    "pupils": "{count, plural, =0 {没有学生} other {# 名学生}}",
+    "rollCount": "已完成：{absent, plural, =0 {无人缺勤} other {# 人缺勤}}{late, plural, =0 {} other {，# 人迟到}}",
+    "waitsNetwork": "等待网络",
+    "anyNetwork": "教室没有网络？一切照常使用。",
+    "when": "{day}，{start} 至 {end}",
+    "notCheckedIn": "您尚未签到。",
+    "refused": "签到被拒绝",
+    "endsIn": "{minutes, plural, other {还有 # 分钟结束}}",
+    "startsIn": "{minutes, plural, other {还有 # 分钟开始}}",
+    "over": "时间已到",
+    "deviceFull": "本设备空间已满：点名未能保存。",
+    "saveRoll": "保存",
+    "rollHint": "除您标记的学生外，所有人均为出勤。",
+    "rollTells": "保存后，家长会收到孩子出勤、迟到或缺勤的通知。",
+    "rollRefused": "{class} 的点名未保存。{reason}",
+    "endTitle": "课程结束",
+    "session": "课时",
+    "sessionText": "{class} · {subject} · {start} 至 {end}",
+    "noLessonChosen": "未选择大纲课目",
+    "noProgramme": "该班级没有大纲",
+    "countNoRoll": "{enrolled, plural, other {# 名学生}}。尚未点名。",
+    "countRoll": "{enrolled, plural, other {# 名学生}}，{absent, plural, =0 {无人缺勤} other {# 人缺勤}}（根据点名）",
+    "count": "{enrolled, plural, other {# 名学生}}，{absent, plural, =0 {无人缺勤} other {# 人缺勤}}",
+    "filled": "教学日志已填好。",
+    "filledText": "请核对，必要时更正，然后签名。",
+    "correct": "更正",
+    "homeworkPlaceholder": "例如：第 6 页练习 1 至 4",
+    "courseOver": "课程已讲完",
+    "courseOverText": "下次需要选择其他课程",
+    "nextTime": "下次：第 {page} 页",
+    "remembered": "应用会记住",
+    "nextBefore": "往前一页",
+    "nextAfter": "往后一页",
+    "sign": "签署本节课",
+    "backHome": "返回我的教案包",
+    "seeBook": "查看教学日志",
+    "noLessonTitle": "此时间没有课",
+    "noLesson": "该课时已不在您的课程表中。请打开教案包查看接下来的课。",
+    "bookIs": {
+      "ready": "已预先填好，结束时签名",
+      "kept": "已签名，等待网络",
+      "check": "请在教学日志中核对",
+      "signed": "已签名"
+    },
+    "is": {
+      "ok": "就绪",
+      "offline": "等待网络"
+    },
+    "done": {
+      "whole": "{title}。",
+      "page": "{title}。课程第 {page} 页。",
+      "pages": "{title}。课程第 {from} 至 {to} 页。"
+    },
+    "endCard": {
+      "signed": "本节课已签名",
+      "signedText": "已记入教学日志。",
+      "kept": "已在本设备上签名",
+      "keptText": "网络恢复后会自动发送。",
+      "check": "需要核对",
+      "checkText": "该课时期间在别处有改动。教学日志会询问您保留哪个版本。"
+    },
+    "finish": "结束",
+    "rollErrors": {
+      "invalid": "点名有误。请在学校生活中重新点名。",
+      "notAssigned": "您未被分配到该班级。",
+      "studentsChanged": "学生名单已更改。请在学校生活中重新点名。",
+      "lessonChanged": "课程表已更改。请在学校生活中重新点名。",
+      "newer": "已有更新的点名记录，予以保留。",
+      "tooOld": "该点名已超过三天。请在学校生活中重新点名。",
+      "subject": "点名有误。请在学校生活中重新点名。"
+    },
+    "theRoll": "点名",
+    "toFill": "课时和人数已填好。请填写完成的内容，然后签名。"
   }
 }

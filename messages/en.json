@@ -44,7 +44,8 @@
       "confirm": "Sign out",
       "cancel": "Stay signed in",
       "waiting": "{count, plural, one {# lesson book session has not been sent yet. It will be lost if you sign out now.} other {# lesson book sessions have not been sent yet. They will be lost if you sign out now.}}",
-      "scans": "{count, plural, one {# check-in has not been sent yet. It will be lost if you sign out now.} other {# check-ins have not been sent yet. They will be lost if you sign out now.}}"
+      "scans": "{count, plural, one {# check-in has not been sent yet. It will be lost if you sign out now.} other {# check-ins have not been sent yet. They will be lost if you sign out now.}}",
+      "rolls": "{count, plural, one {# roll call has not been sent yet. It will be lost if you sign out now.} other {# roll calls have not been sent yet. They will be lost if you sign out now.}}"
     },
     "brand": {
       "eyebrow": "School management platform",
@@ -861,7 +862,8 @@
       "notAssigned": "You are not assigned to this class.",
       "studentsChanged": "The list of students has changed. Reload the page.",
       "unknown": "The roll call could not be saved. Please try again.",
-      "lessonChanged": "The timetable or this day's roll call has changed. Reload the page."
+      "lessonChanged": "The timetable or this day's roll call has changed. Reload the page.",
+      "newer": "A more recent roll call already exists: it is kept."
     },
     "sanctionPages": "Pages of sanctions",
     "gate": "Scan at the gate",
@@ -1085,7 +1087,8 @@
       "studentsNote": "See the class",
       "reportCards": "Report cards",
       "reportCardsValue": "My class",
-      "reportCardsNote": "Download or send"
+      "reportCardsNote": "Download or send",
+      "enterClass": "Enter class"
     },
     "home": {
       "myWeek": "My week",
@@ -3216,7 +3219,8 @@
         "at": "At {time}",
         "lateBy": "{minutes} min late"
       },
-      "signIn": "Sign in again"
+      "signIn": "Sign in again",
+      "enter": "Enter class"
     },
     "dashboard": {
       "title": "Check-in",
@@ -3780,7 +3784,8 @@
       "gone": "This lesson no longer exists.",
       "keep": "The lesson could not be kept on this device. It may be full.",
       "storage_full": "The space set aside for the school's lessons is full. Tell the school management."
-    }
+    },
+    "lessonNotKept": "This session is not kept on this device. It will open when the Internet is back."
   },
   "exams": {
     "tabs": "Parts of the briefcase",
@@ -3993,5 +3998,99 @@
       "lastMonth": "Last month",
       "year": "Year {year}"
     }
+  },
+  "classroom": {
+    "title": "Enter the classroom",
+    "now": "Right now",
+    "enter": "Enter class",
+    "begin": "Start the lesson",
+    "goOn": "Resume the lesson",
+    "roll": "Roll call",
+    "rollDone": "Roll call done",
+    "rollAgain": "Review roll call",
+    "rollFirst": "Take roll call first",
+    "course": "The lesson",
+    "book": "The lesson book",
+    "allReady": "Everything is ready",
+    "forLesson": "For this session",
+    "courseAt": "{title}, page {page}",
+    "noCourse": "No lesson chosen",
+    "noCourseText": "Choose a lesson for this session in your briefcase. Roll call and lesson book work without it.",
+    "courseMissing": "The lesson is not on this device",
+    "courseMissingText": "It will open when the Internet is back. Roll call and lesson book work without it.",
+    "notYourClass": "This class is not assigned to you. Ask the administration.",
+    "pupils": "{count, plural, =0 {No students} one {# student} other {# students}}",
+    "rollCount": "Done: {absent, plural, =0 {none absent} other {# absent}}{late, plural, =0 {} other {, # late}}",
+    "waitsNetwork": "waiting for the network",
+    "anyNetwork": "No network in the room? Everything still works.",
+    "when": "{day}, {start} to {end}",
+    "notCheckedIn": "You have not checked in yet.",
+    "refused": "Check-in refused",
+    "endsIn": "{minutes, plural, one {Ends in # minute} other {Ends in # minutes}}",
+    "startsIn": "{minutes, plural, one {Starts in # minute} other {Starts in # minutes}}",
+    "over": "Time is up",
+    "deviceFull": "This device is full: the roll call could not be kept.",
+    "saveRoll": "Save",
+    "rollHint": "Everyone is present except those you mark.",
+    "rollTells": "When you save, parents are told whether their child is present, late or absent.",
+    "rollRefused": "Roll call of {class} not saved. {reason}",
+    "endTitle": "End of the lesson",
+    "session": "Session",
+    "sessionText": "{class} · {subject} · {start} to {end}",
+    "noLessonChosen": "No syllabus lesson chosen",
+    "noProgramme": "No syllabus for this class",
+    "countNoRoll": "{enrolled, plural, one {# student} other {# students}}. Roll call not taken.",
+    "countRoll": "{enrolled, plural, one {# student} other {# students}}, {absent, plural, =0 {none absent} other {# absent}}, from the roll call",
+    "count": "{enrolled, plural, one {# student} other {# students}}, {absent, plural, =0 {none absent} other {# absent}}",
+    "filled": "The lesson book is already filled in.",
+    "filledText": "Check it, correct it if needed, then sign.",
+    "correct": "Correct",
+    "homeworkPlaceholder": "Example: exercises 1 to 4, page 6",
+    "courseOver": "Lesson finished",
+    "courseOverText": "You will choose another one next time",
+    "nextTime": "Next time: page {page}",
+    "remembered": "The app will remember it",
+    "nextBefore": "One page earlier",
+    "nextAfter": "One page further",
+    "sign": "Sign the session",
+    "backHome": "Back to my briefcase",
+    "seeBook": "See the lesson book",
+    "noLessonTitle": "No session at this time",
+    "noLesson": "This session is no longer on your timetable. Open your briefcase to see the next ones.",
+    "bookIs": {
+      "ready": "Filled in, to sign at the end",
+      "kept": "Signed, waiting for the network",
+      "check": "To check in the lesson book",
+      "signed": "Signed"
+    },
+    "is": {
+      "ok": "Ready",
+      "offline": "Waiting for the network"
+    },
+    "done": {
+      "whole": "{title}.",
+      "page": "{title}. Page {page} of the lesson.",
+      "pages": "{title}. Pages {from} to {to} of the lesson."
+    },
+    "endCard": {
+      "signed": "Session signed",
+      "signedText": "It is in the lesson book.",
+      "kept": "Session signed on this device",
+      "keptText": "It will be sent by itself as soon as the network is back.",
+      "check": "To check",
+      "checkText": "This session was changed elsewhere meanwhile. The lesson book will ask you what to keep."
+    },
+    "finish": "Finish",
+    "rollErrors": {
+      "invalid": "The roll call contains an error. Take it again from school life.",
+      "notAssigned": "You are not assigned to this class.",
+      "studentsChanged": "The list of students has changed. Take the roll call again from school life.",
+      "lessonChanged": "The timetable has changed. Take the roll call again from school life.",
+      "newer": "A more recent roll call already exists: it is kept.",
+      "tooOld": "This roll call is more than three days old. Take it again from school life.",
+      "subject": "The roll call contains an error. Take it again from school life."
+    },
+    "theRoll": "The roll call",
+    "toFill": "The session and the head count are filled in. Write what was done, then sign."
   }
 }

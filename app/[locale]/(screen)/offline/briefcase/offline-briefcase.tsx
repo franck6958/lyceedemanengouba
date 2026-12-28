@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { ChevronRight, CloudOff } from "lucide-react";
 import { CourseReader } from "@/components/briefcase/course-reader";
+import { ClassRoom } from "@/components/briefcase/class/room";
+import { ClassSync } from "@/components/briefcase/class/sync";
 import { KindIcon, useExtent } from "@/components/briefcase/ui";
+import { useKeptSources } from "@/components/briefcase/use-kept-sources";
 import { EmptyState } from "@/components/empty-state";
+import { useClassPlan } from "@/lib/briefcase/class-device";
+import type { ClassPlan } from "@/lib/briefcase/class-rules";
 import {
   type KeptCourse,
-  type KeptPlan,
   lastUser,
   savePage,
   useKept,
@@ -24,48 +28,82 @@ export function OfflineBriefcase() {
 const schoolDate = () =>
   new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
 
-type Open = { courseId: string; classId: string | null };
+/** What the address asks for: a lesson to give, or a course to read. */
+type Open = { search: string; courseId: string | null; classId: string | null };
+const openInAddress = (): Open | null => {
+  const { search } = window.location;
+  const wanted = new URLSearchParams(search);
+  const courseId = wanted.get("course");
+  return courseId || wanted.get("lesson")
+    ? { search, courseId, classId: wanted.get("class") }
+    : null;
+};
 
 function Kept() {
   const t = useTranslations("briefcase");
   const locale = useLocale();
   const online = useOnline();
-  const [{ user, plan }] = useState(lastUser);
+  const [user] = useState(lastUser);
   const kept = useKept(user);
-  // The course that was asked for when the network was found missing.
-  const [open, setOpen] = useState<Open | null>(() => {
-    const wanted = new URLSearchParams(window.location.search);
-    const courseId = wanted.get("course");
-    return courseId ? { courseId, classId: wanted.get("class") } : null;
-  });
+  const plan = useClassPlan(user);
+  const [open, setOpen] = useState(openInAddress);
   // Turning back closes the course, not the page.
   useEffect(() => {
-    const back = () => setOpen(null);
+    const back = () => setOpen(openInAddress());
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, []);
-  const read = (next: Open) => {
-    window.history.pushState(null, "", window.location.pathname);
-    setOpen(next);
+  const read = (query: Record<string, string>) => {
+    window.history.pushState(null, "", `?${new URLSearchParams(query)}`);
+    setOpen(openInAddress());
+  };
+  const close = () => {
+    window.history.replaceState(null, "", window.location.pathname);
+    setOpen(null);
   };
 
   if (!kept || !user) {
     return kept || !user ? <Nothing /> : null;
   }
-  const course = open && kept.find((k) => k.course.id === open.courseId);
+  const asked = open && !open.courseId ? new URLSearchParams(open.search) : null;
+  const lesson = asked
+    ? plan?.lessons.find(
+        (l) =>
+          l.classId === asked.get("class") &&
+          l.date === asked.get("date") &&
+          l.startTime <= (asked.get("start") ?? "") &&
+          (asked.get("start") ?? "") < l.endTime
+      )
+    : undefined;
+  if (plan && lesson) {
+    return (
+      <ClassRoom
+        key={lesson.key}
+        user={user}
+        lesson={lesson}
+        preparedAt={plan.preparedAt}
+        reading={null}
+        onLeave={close}
+      />
+    );
+  }
+  const course = open?.courseId
+    ? kept.find((k) => k.course.id === open.courseId)
+    : undefined;
   if (course) {
     return (
       <KeptReader
         key={course.course.id}
         user={user}
         kept={course}
-        classId={open.classId}
-        onClose={() => setOpen(null)}
+        classId={open!.classId}
+        onClose={close}
       />
     );
   }
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 text-sm">
+      <ClassSync user={user} prepare={false} book />
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       <p role="status" className="rounded-2xl bg-brand-soft px-4 py-3">
         {online ? (
@@ -82,17 +120,12 @@ function Kept() {
       </p>
       {open && !course && (
         <p role="alert" className="rounded-2xl bg-warning/10 px-4 py-3">
-          {t("notKept")}
+          {t(open.courseId ? "notKept" : "lessonNotKept")}
         </p>
       )}
-      {kept.length === 0 ? (
-        <Nothing />
-      ) : (
-        <>
-          {plan && <Day plan={plan} kept={kept} onOpen={read} />}
-          <KeptList kept={kept} onOpen={read} />
-        </>
-      )}
+      {plan && <Days plan={plan} onOpen={read} />}
+      {kept.length > 0 && <KeptList kept={kept} onOpen={read} />}
+      {kept.length === 0 && !plan?.lessons.length && <Nothing />}
     </main>
   );
 }
@@ -106,27 +139,23 @@ function Nothing() {
   );
 }
 
-function Day({
+/** The lessons to give, day by day. */
+function Days({
   plan,
-  kept,
   onOpen,
 }: {
-  plan: KeptPlan;
-  kept: KeptCourse[];
-  onOpen: (open: Open) => void;
+  plan: ClassPlan;
+  onOpen: (query: Record<string, string>) => void;
 }) {
   const t = useTranslations("briefcase");
   const format = useFormatter();
   // A plan of last week says nothing about today.
   const [today] = useState(schoolDate);
-  const lessons = plan.lessons.filter(
-    (l) => l.course && kept.some((k) => k.course.id === l.course!.id)
-  );
-  if (plan.date < today || lessons.length === 0) return null;
-  return (
-    <section className="flex flex-col gap-3">
+  const days = [...new Set(plan.lessons.map((l) => l.date))].filter((d) => d >= today);
+  return days.map((day) => (
+    <section key={day} className="flex flex-col gap-3">
       <h2 className="text-lg font-bold first-letter:uppercase">
-        {format.dateTime(new Date(plan.date), {
+        {format.dateTime(new Date(day), {
           weekday: "long",
           day: "numeric",
           month: "long",
@@ -134,26 +163,44 @@ function Day({
         })}
       </h2>
       <ol className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
-        {lessons.map((l) => (
-          <li key={l.id}>
-            <Row onClick={() => onOpen({ courseId: l.course!.id, classId: l.classId })}>
-              <span className="w-12 shrink-0 font-bold text-brand-ink tabular-nums">{l.startTime}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold wrap-anywhere">
-                  {l.className} · {l.course!.title}
+        {plan.lessons
+          .filter((l) => l.date === day)
+          .map((l) => (
+            <li key={l.key}>
+              <Row
+                onClick={() =>
+                  onOpen({
+                    lesson: "1",
+                    class: l.classId,
+                    date: l.date,
+                    start: l.startTime,
+                  })
+                }
+              >
+                <span className="w-12 shrink-0 font-bold text-brand-ink tabular-nums">{l.startTime}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold wrap-anywhere">
+                    {l.className} · {l.course?.title ?? l.subject}
+                  </span>
+                  <span className="block text-muted-foreground">
+                    {!l.course
+                      ? t("noCourse")
+                      : l.course.pages === 0
+                        ? t("officeFile")
+                        : t("pageOf", {
+                            page:
+                              waitingPage(plan.userId, l.course.id, l.classId) ??
+                              l.course.page,
+                            total: l.course.pages,
+                          })}
+                  </span>
                 </span>
-                <span className="block text-muted-foreground">
-                  {l.course!.pages === 0
-                    ? t("officeFile")
-                    : t("pageOf", { page: l.course!.page, total: l.course!.pages })}
-                </span>
-              </span>
-            </Row>
-          </li>
-        ))}
+              </Row>
+            </li>
+          ))}
       </ol>
     </section>
-  );
+  ));
 }
 
 function KeptList({
@@ -161,7 +208,7 @@ function KeptList({
   onOpen,
 }: {
   kept: KeptCourse[];
-  onOpen: (open: Open) => void;
+  onOpen: (query: Record<string, string>) => void;
 }) {
   const t = useTranslations("briefcase");
   const extent = useExtent();
@@ -171,7 +218,7 @@ function KeptList({
       <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
         {kept.map(({ course }) => (
           <li key={course.id}>
-            <Row onClick={() => onOpen({ courseId: course.id, classId: null })}>
+            <Row onClick={() => onOpen({ course: course.id })}>
               <KindIcon kind={course.kind} />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold wrap-anywhere">{course.title}</span>
@@ -222,19 +269,8 @@ function KeptReader({
   classId: string | null;
   onClose: () => void;
 }) {
-  const { course, pages, file } = kept;
-  // One address per page, for as long as the course is open.
-  const urls = useMemo(() => pages.map((p) => URL.createObjectURL(p)), [pages]);
-  const fileUrl = useMemo(() => file && URL.createObjectURL(file), [file]);
-  useEffect(
-    () => () => {
-      // Later: the same addresses are used again when React runs this twice.
-      setTimeout(() => {
-        for (const url of [...urls, fileUrl]) if (url) URL.revokeObjectURL(url);
-      }, 60_000);
-    },
-    [urls, fileUrl]
-  );
+  const { course } = kept;
+  const { urls, fileUrl } = useKeptSources(kept);
   const klass = course.classes.find((c) => c.id === classId) ?? null;
   return (
     <CourseReader

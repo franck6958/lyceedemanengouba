@@ -7,6 +7,7 @@ import {
   CircleX,
   Clock,
   CloudOff,
+  DoorOpen,
   LoaderCircle,
   MapPin,
   MapPinOff,
@@ -17,6 +18,9 @@ import { GateCamera } from "@/app/[locale]/(screen)/discipline/gate/gate-camera"
 import { playTone } from "@/app/[locale]/(screen)/discipline/gate/gate-sound";
 import { Notice } from "@/components/lesson-book/ui";
 import { Button } from "@/components/ui/button";
+import { currentLesson, savePresence } from "@/lib/briefcase/class-device";
+import { classHref } from "@/lib/briefcase/class-rules";
+import { opensOffline, prepareBriefcase } from "@/lib/briefcase/device";
 import { useMounted, useOnline } from "@/lib/lesson-book/device";
 import {
   flushScans,
@@ -39,6 +43,8 @@ const GOOD_METRES = 50;
 /** An older position may come from the house. */
 const FRESH_MS = 60_000;
 const RETRY_MS = 20_000;
+/** Long enough to read the answer before the class mode opens. */
+const ENTER_MS = 1_200;
 
 type Position = NonNullable<Scan["position"]>;
 type Shown = Sent | { status: "kept"; at: string };
@@ -105,11 +111,14 @@ export function CheckInScreen({
   user,
   code,
   offline = false,
+  classMode = false,
 }: {
   user: string;
   /** Scanned with the phone's own camera, which opened this page. */
   code?: string;
   offline?: boolean;
+  /** Goes on to the lesson: its course, its roll call, its lesson book. */
+  classMode?: boolean;
 }) {
   const t = useTranslations("teacherAttendance.checkIn");
   const locale = useLocale();
@@ -120,6 +129,39 @@ export function CheckInScreen({
   const [step, setStep] = useState<"scan" | "locating" | "sending" | "done">("scan");
   const [shown, setShown] = useState<Shown | null>(null);
   const busy = useRef(false);
+  /** The lesson that this scan opens. */
+  const [door, setDoor] = useState<string | null>(null);
+
+  /** Notes the check-in for the class mode, and opens it. */
+  const enter = async (result: Shown) => {
+    if (!classMode) return;
+    const lesson = "lesson" in result ? result.lesson : currentLesson(user);
+    if (!lesson) return;
+    if ("lesson" in result) {
+      savePresence(user, lesson, {
+        status: result.status,
+        time: result.time,
+        lateMinutes: result.lateMinutes,
+        doubtful: result.doubtful,
+      });
+    } else if (result.status === "kept") {
+      // Without the page on this phone, there is nowhere to go.
+      if (!(await opensOffline(locale))) return;
+      savePresence(user, lesson, {
+        status: "kept",
+        time: new Date(result.at).toLocaleTimeString("fr", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Africa/Douala",
+        }),
+      });
+    } else return;
+    // A full load: the service worker answers when the network does not.
+    const address = `/${locale}${classHref(lesson)}`;
+    setDoor(address);
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the service worker only answers full loads
+    setTimeout(() => location.assign(address), ENTER_MS);
+  };
 
   const finish = (result: Shown) => {
     setShown(result);
@@ -141,13 +183,15 @@ export function CheckInScreen({
       const answer = await sendScan(user, scan);
       if (answer.status === "offline" || answer.status === "signed_out") {
         keepScan(user, scan);
-        finish(
+        const result: Shown =
           answer.status === "offline"
             ? { status: "kept", at: scan.scannedAt }
-            : answer
-        );
+            : answer;
+        finish(result);
+        void enter(result);
       } else {
         finish(answer);
+        void enter(answer);
       }
     } finally {
       busy.current = false;
@@ -195,8 +239,10 @@ export function CheckInScreen({
   }, []);
 
   useEffect(() => {
-    if (!offline) prepareCheckIn(user, locale).catch(() => {});
-  }, [offline, user, locale]);
+    if (offline) return;
+    prepareCheckIn(user, locale).catch(() => {});
+    if (classMode) prepareBriefcase(user, locale).catch(() => {});
+  }, [offline, classMode, user, locale]);
 
   return (
     <div className="lesson-book flex min-h-dvh flex-col bg-background">
@@ -252,6 +298,14 @@ export function CheckInScreen({
         {step === "done" && shown && (
           <>
             <Result shown={shown} />
+            {door && (
+              <Button asChild className="h-14">
+                <a href={door}>
+                  <DoorOpen />
+                  {t("enter")}
+                </a>
+              </Button>
+            )}
             {shown.status === "signed_out" ? (
               <Button asChild className="h-14">
                 <a href={`/${locale}/login?expired=1`}>{t("signIn")}</a>
@@ -262,6 +316,7 @@ export function CheckInScreen({
                 className="h-14"
                 onClick={() => {
                   setShown(null);
+                  setDoor(null);
                   setStep("scan");
                   // The camera comes back, not the code of the address.
                   if (code) location.assign(location.pathname);

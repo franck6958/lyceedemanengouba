@@ -2016,6 +2016,8 @@ model CourseClass {
   class    Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
   /// Where reading stopped with this class.
   lastPage Int    @default(1)
+  /// Said at the end of a lesson. Null: finished once the last page is reached.
+  finished Boolean?
 
   @@id([courseId, classId])
   @@index([classId])

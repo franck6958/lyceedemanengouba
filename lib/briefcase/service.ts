@@ -323,7 +323,12 @@ export async function pickCourse(
 /** Notes the page reached, with a class or outside of any. */
 export async function saveProgress(
   p: Teacher,
-  { courseId, classId, page }: { courseId: string; classId: string | null; page: number }
+  {
+    courseId,
+    classId,
+    page,
+    finished,
+  }: { courseId: string; classId: string | null; page: number; finished?: boolean }
 ) {
   const course = await prisma.course.findFirst({
     where: mine(p, courseId),
@@ -335,7 +340,8 @@ export async function saveProgress(
   if (classId) {
     await prisma.courseClass.updateMany({
       where: { courseId, classId },
-      data: { lastPage },
+      // Read again since: the page reached tells again.
+      data: { lastPage, finished: finished ?? null },
     });
   } else {
     await prisma.$executeRaw(

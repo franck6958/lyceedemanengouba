@@ -6,6 +6,7 @@ import { LoaderCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { logout } from "@/lib/auth/actions";
+import { waitingRollCount } from "@/lib/briefcase/class-device";
 import { clearBriefcase } from "@/lib/briefcase/device";
 import { clearDevice, waitingCount } from "@/lib/lesson-book/device";
 import { clearScans, waitingScanCount } from "@/lib/teacher-attendance/device";
@@ -18,11 +19,13 @@ export function LogoutButton() {
   const handleClick = async () => {
     const waiting = waitingCount();
     const scans = waitingScanCount();
+    const rolls = waitingRollCount();
     const confirmed = await confirm({
       title: t("logoutConfirm.title"),
       description:
         [
           scans > 0 && t("logoutConfirm.scans", { count: scans }),
+          rolls > 0 && t("logoutConfirm.rolls", { count: rolls }),
           waiting > 0 && t("logoutConfirm.waiting", { count: waiting }),
         ]
           .filter(Boolean)

@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { keepPage } from "@/lib/lesson-book/device";
+import { writePlan } from "./class-device";
+import type { ClassPlan } from "./class-rules";
 import type { Framing } from "./pictures";
-import type { CourseCard, CourseKind, NextLesson, ReadingCourse } from "./types";
+import type { CourseKind, ReadingCourse } from "./types";
 
 /*
  * What this device keeps of the briefcase: the courses to read without network,
@@ -15,7 +17,6 @@ const DATABASE = "lymankong-briefcase";
 const CACHE = "lymankong-briefcase";
 const PREFIX = "briefcase:";
 const LAST_USER = `${PREFIX}user`;
-const planKey = (user: string) => `${PREFIX}plan:${user}`;
 const progressKey = (user: string) => `${PREFIX}progress:${user}`;
 const CHANGED = "briefcase:kept";
 
@@ -37,7 +38,6 @@ export type KeptCourse = {
   /** Asked for by the teacher; the others only stay for the day ahead. */
   pinned: boolean;
 };
-export type KeptPlan = { date: string; lessons: NextLesson[] };
 
 // ---------------------------------------------------------------------------
 // The database of the browser
@@ -216,21 +216,31 @@ export async function dropCourse(user: string, id: string) {
 }
 
 /**
- * Gets this device ready for the lessons to come: downloads their courses,
- * brings the kept ones up to date, and lets go of what is no longer needed.
+ * Gets this device ready for the lessons to come: their pupils and lesson book,
+ * then their courses. Brings the kept ones up to date, and lets go of what is
+ * no longer needed.
  */
-export async function prepareBriefcase(
-  user: string,
-  locale: string,
-  plan: KeptPlan | null,
-  courses: Pick<CourseCard, "id" | "version" | "lastPage" | "classes">[]
-) {
+export async function prepareBriefcase(user: string, locale: string) {
+  const run = () => prepare(user, locale);
+  // Asked for by the page and by the app around it: one after the other.
+  await (navigator.locks
+    ? navigator.locks.request(`${PREFIX}prepare`, run)
+    : run());
+}
+
+async function prepare(user: string, locale: string) {
+  const response = await fetch(`/api/briefcase/classes?locale=${locale}`);
+  if (!response.ok) throw new Error(String(response.status));
+  const plan = (await response.json()) as ClassPlan;
+  // Someone else has signed in on this device since.
+  if (plan.userId !== user) return;
   write(LAST_USER, user);
-  write(planKey(user), plan);
+  writePlan(plan);
+  // First: the roll call and the lesson book do not wait for the courses.
+  await keepPage(CACHE, `/${locale}/offline/briefcase`);
+  const { courses } = plan;
   const versions = new Map(courses.map((c) => [c.id, c.version]));
-  const wanted = new Set(
-    (plan?.lessons ?? []).flatMap((l) => (l.course ? [l.course.id] : []))
-  );
+  const wanted = new Set(plan.wanted);
   const kept = await listKept(user);
   const cards = new Map(courses.map((c) => [c.id, c]));
   let touched = false;
@@ -263,23 +273,28 @@ export async function prepareBriefcase(
     changed();
   }
   if (touched) changed();
-  await keepPage(CACHE, `/${locale}/offline/briefcase`);
 }
 
-/** Whose courses the offline page shows, and the lessons they are for. */
-export function lastUser() {
-  const user = read(LAST_USER);
-  return {
-    user,
-    plan: user ? parse<KeptPlan | null>(read(planKey(user)), null) : null,
-  };
+/** Whose courses the offline page shows. */
+export const lastUser = () => read(LAST_USER);
+
+/** Whether the pages of the briefcase open without network here. */
+export async function opensOffline(locale: string) {
+  try {
+    return !!(await caches.match(`/${locale}/offline/briefcase`));
+  } catch {
+    return false;
+  }
 }
 
 // ---------------------------------------------------------------------------
 // The page reached
 // ---------------------------------------------------------------------------
 
-type Reached = Record<string, { courseId: string; classId: string | null; page: number }>;
+type Reached = Record<
+  string,
+  { courseId: string; classId: string | null; page: number; finished?: boolean }
+>;
 const reachedKey = (courseId: string, classId: string | null) =>
   `${courseId}/${classId ?? ""}`;
 
@@ -330,7 +345,7 @@ export async function flushPages(user: string, only?: string) {
     if (!response || response.status === 401 || response.status >= 500) return;
     const now = parse<Reached>(read(progressKey(user)), {});
     // Turned again meanwhile: that one is on its way.
-    if (now[key]?.page !== body.page) continue;
+    if (now[key]?.page !== body.page || now[key].finished !== body.finished) continue;
     delete now[key];
     write(progressKey(user), Object.keys(now).length ? now : null);
   }

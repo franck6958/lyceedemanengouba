@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import {
   ChevronLeft,
@@ -52,6 +52,10 @@ export type ReaderProps = {
   back: string;
   /** A full load: the page kept on the device has no other way out. */
   hardBack?: () => void;
+  /** Under the page, except on the projector. */
+  actions?: ReactNode;
+  /** Instead of the page when there is no course. */
+  empty?: ReactNode;
 };
 
 /** Reads a course page by page, and shows it to the class in full screen. */
@@ -65,6 +69,8 @@ export function CourseReader({
   onReach,
   back,
   hardBack,
+  actions,
+  empty,
 }: ReaderProps) {
   const t = useTranslations("briefcase");
   const [page, setPage] = useState(() => pageWithin(start, pages.length));
@@ -188,7 +194,7 @@ export function CourseReader({
       {!projected && (
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-2 sm:px-4">
           {hardBack ? (
-            <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={t("close")} onClick={hardBack}>
+            <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={t("close")} onClick={() => { leaving.current(); hardBack(); }}>
               {close}
             </Button>
           ) : (
@@ -231,7 +237,11 @@ export function CourseReader({
         </details>
       )}
 
-      {total === 0 ? (
+      {total === 0 && empty ? (
+        <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+          {empty}
+        </main>
+      ) : total === 0 ? (
         <main className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
           <KindIcon kind="office" className="size-16" />
           <div className="max-w-sm">
@@ -323,7 +333,8 @@ export function CourseReader({
           <footer
             className={cn(
               "flex shrink-0 items-center justify-between gap-3 border-t bg-card px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]",
-              projected && "py-1.5"
+              projected && "py-1.5",
+              actions && !projected && "pb-2.5"
             )}
           >
             <Button type="button" variant="outline" size="icon" className={arrow} disabled={page === 1} aria-label={t("previous")} onClick={() => go(page - 1)}>
@@ -352,6 +363,15 @@ export function CourseReader({
           {/* The next page is there before it is asked for. */}
           {pages[page] && <link rel="prefetch" as="image" href={pages[page].src} />}
         </>
+      )}
+      {actions && !projected && (
+        // The page on screen counts, even left at once.
+        <div
+          onClickCapture={() => leaving.current()}
+          className="shrink-0 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        >
+          <div className="mx-auto w-full max-w-3xl">{actions}</div>
+        </div>
       )}
     </div>
   );

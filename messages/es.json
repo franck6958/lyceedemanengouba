@@ -44,7 +44,8 @@
       "confirm": "Cerrar sesión",
       "cancel": "Seguir conectado",
       "waiting": "{count, plural, one {# sesión del libro de clase aún no se ha enviado. Se perderá si cierra la sesión ahora.} other {# sesiones del libro de clase aún no se han enviado. Se perderán si cierra la sesión ahora.}}",
-      "scans": "{count, plural, one {# fichaje aún no se ha enviado. Se perderá si cierra la sesión ahora.} other {# fichajes aún no se han enviado. Se perderán si cierra la sesión ahora.}}"
+      "scans": "{count, plural, one {# fichaje aún no se ha enviado. Se perderá si cierra la sesión ahora.} other {# fichajes aún no se han enviado. Se perderán si cierra la sesión ahora.}}",
+      "rolls": "{count, plural, one {# lista aún no se ha enviado. Se perderá si cierra la sesión ahora.} other {# listas aún no se han enviado. Se perderán si cierra la sesión ahora.}}"
     },
     "brand": {
       "eyebrow": "Plataforma de gestión escolar",
@@ -861,7 +862,8 @@
       "notAssigned": "No está asignado a esta clase.",
       "studentsChanged": "La lista de alumnos ha cambiado. Recargue la página.",
       "unknown": "No se ha podido guardar la lista. Inténtelo de nuevo.",
-      "lessonChanged": "El horario o la lista de este día ha cambiado. Recargue la página."
+      "lessonChanged": "El horario o la lista de este día ha cambiado. Recargue la página.",
+      "newer": "Ya existe una lista más reciente: se conserva."
     },
     "sanctionPages": "Páginas de sanciones",
     "gate": "Escanear en la entrada",
@@ -1085,7 +1087,8 @@
       "studentsNote": "Ver la clase",
       "reportCards": "Boletines",
       "reportCardsValue": "Mi clase",
-      "reportCardsNote": "Descargar o enviar"
+      "reportCardsNote": "Descargar o enviar",
+      "enterClass": "Entrar en clase"
     },
     "home": {
       "myWeek": "Mi semana",
@@ -3216,7 +3219,8 @@
         "at": "A las {time}",
         "lateBy": "{minutes} min de retraso"
       },
-      "signIn": "Volver a entrar"
+      "signIn": "Volver a entrar",
+      "enter": "Entrar en clase"
     },
     "dashboard": {
       "title": "Fichaje",
@@ -3780,7 +3784,8 @@
       "gone": "Esta lección ya no existe.",
       "keep": "La lección no se pudo guardar en este dispositivo. Puede que esté lleno.",
       "storage_full": "El espacio previsto para las lecciones del centro está lleno. Avise a la dirección."
-    }
+    },
+    "lessonNotKept": "Esta sesión no está guardada en este dispositivo. Se abrirá cuando vuelva Internet."
   },
   "exams": {
     "tabs": "Partes de la cartera",
@@ -3993,5 +3998,99 @@
       "lastMonth": "El mes pasado",
       "year": "Año {year}"
     }
+  },
+  "classroom": {
+    "title": "Entro en clase",
+    "now": "Ahora mismo",
+    "enter": "Entrar en clase",
+    "begin": "Empezar la lección",
+    "goOn": "Continuar la lección",
+    "roll": "Lista",
+    "rollDone": "Lista pasada",
+    "rollAgain": "Revisar la lista",
+    "rollFirst": "Pasar lista primero",
+    "course": "La lección",
+    "book": "El libro de clase",
+    "allReady": "Todo está listo",
+    "forLesson": "Para esta sesión",
+    "courseAt": "{title}, página {page}",
+    "noCourse": "Ninguna lección elegida",
+    "noCourseText": "Elija una lección para esta sesión en su cartera. La lista y el libro de clase funcionan sin ella.",
+    "courseMissing": "La lección no está en este dispositivo",
+    "courseMissingText": "Se abrirá cuando vuelva Internet. La lista y el libro de clase funcionan sin ella.",
+    "notYourClass": "Esta clase no le está asignada. Consulte a la dirección.",
+    "pupils": "{count, plural, =0 {Ningún alumno} one {# alumno} other {# alumnos}}",
+    "rollCount": "Hecha: {absent, plural, =0 {ningún ausente} one {# ausente} other {# ausentes}}{late, plural, =0 {} other {, # con retraso}}",
+    "waitsNetwork": "a la espera de red",
+    "anyNetwork": "¿No hay red en el aula? Todo funciona igualmente.",
+    "when": "{day}, de {start} a {end}",
+    "notCheckedIn": "Aún no ha fichado.",
+    "refused": "Fichaje rechazado",
+    "endsIn": "{minutes, plural, one {Termina en # minuto} other {Termina en # minutos}}",
+    "startsIn": "{minutes, plural, one {Empieza en # minuto} other {Empieza en # minutos}}",
+    "over": "La hora ha terminado",
+    "deviceFull": "Este dispositivo está lleno: no se ha podido guardar la lista.",
+    "saveRoll": "Guardar",
+    "rollHint": "Todos están presentes, salvo los que usted marque.",
+    "rollTells": "Al guardar, se avisa a los padres de la presencia, el retraso o la ausencia de su hijo.",
+    "rollRefused": "Lista de {class} no guardada. {reason}",
+    "endTitle": "Fin de la clase",
+    "session": "Sesión",
+    "sessionText": "{class} · {subject} · de {start} a {end}",
+    "noLessonChosen": "Ninguna lección del programa elegida",
+    "noProgramme": "No hay programa para esta clase",
+    "countNoRoll": "{enrolled, plural, one {# alumno} other {# alumnos}}. No se ha pasado lista.",
+    "countRoll": "{enrolled, plural, one {# alumno} other {# alumnos}}, {absent, plural, =0 {ningún ausente} one {# ausente} other {# ausentes}}, según la lista",
+    "count": "{enrolled, plural, one {# alumno} other {# alumnos}}, {absent, plural, =0 {ningún ausente} one {# ausente} other {# ausentes}}",
+    "filled": "El libro de clase ya está rellenado.",
+    "filledText": "Compruébelo, corríjalo si hace falta y firme.",
+    "correct": "Corregir",
+    "homeworkPlaceholder": "Ejemplo: ejercicios 1 a 4, página 6",
+    "courseOver": "Lección terminada",
+    "courseOverText": "La próxima vez habrá que elegir otra",
+    "nextTime": "Próxima vez: página {page}",
+    "remembered": "La aplicación lo recordará",
+    "nextBefore": "Una página antes",
+    "nextAfter": "Una página después",
+    "sign": "Firmar la sesión",
+    "backHome": "Volver a mi cartera",
+    "seeBook": "Ver el libro de clase",
+    "noLessonTitle": "Ninguna sesión a esta hora",
+    "noLesson": "Esta sesión ya no está en su horario. Abra su cartera para ver las próximas.",
+    "bookIs": {
+      "ready": "Rellenado, para firmar al final",
+      "kept": "Firmado, a la espera de red",
+      "check": "Por comprobar en el libro de clase",
+      "signed": "Firmado"
+    },
+    "is": {
+      "ok": "Listo",
+      "offline": "A la espera de red"
+    },
+    "done": {
+      "whole": "{title}.",
+      "page": "{title}. Página {page} de la lección.",
+      "pages": "{title}. Páginas {from} a {to} de la lección."
+    },
+    "endCard": {
+      "signed": "Sesión firmada",
+      "signedText": "Está en el libro de clase.",
+      "kept": "Sesión firmada en este dispositivo",
+      "keptText": "Se enviará sola en cuanto vuelva la red.",
+      "check": "Por comprobar",
+      "checkText": "Esta sesión ha cambiado en otro lugar entretanto. El libro de clase le preguntará qué conservar."
+    },
+    "finish": "Terminar",
+    "rollErrors": {
+      "invalid": "La lista contiene un error. Vuelva a pasarla desde la vida escolar.",
+      "notAssigned": "Esta clase no le está asignada.",
+      "studentsChanged": "La lista de alumnos ha cambiado. Vuelva a pasarla desde la vida escolar.",
+      "lessonChanged": "El horario ha cambiado. Vuelva a pasar lista desde la vida escolar.",
+      "newer": "Ya existe una lista más reciente: se conserva.",
+      "tooOld": "Esta lista tiene más de tres días. Vuelva a pasarla desde la vida escolar.",
+      "subject": "La lista contiene un error. Vuelva a pasarla desde la vida escolar."
+    },
+    "theRoll": "La lista",
+    "toFill": "La sesión y el número de alumnos ya están rellenados. Escriba lo que se ha hecho y firme."
   }
 }

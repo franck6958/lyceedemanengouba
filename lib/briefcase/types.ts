@@ -17,7 +17,9 @@ export type CourseCard = {
   /** Changes with the content. */
   version: string;
   past: boolean;
-  classes: { id: string; name: string; lastPage: number }[];
+  /** The lesson of the programme it is about. */
+  syllabusLessonId: string | null;
+  classes: { id: string; name: string; lastPage: number; finished?: boolean | null }[];
 };
 
 export type NextLesson = {

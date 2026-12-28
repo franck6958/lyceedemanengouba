@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { ClassSync } from "@/components/briefcase/class/sync";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
 import { LessonSync } from "@/components/lesson-book/sync";
 import { NotificationBell } from "@/components/notification-bell";
@@ -56,7 +57,10 @@ export default async function DashboardLayout({
         headerAction={<NotificationBell showAll={profile.role === "parent"} />}
       >
         {profile.role === "enseignant" && profile.staffId && (
-          <LessonSync user={profile.id} />
+          <>
+            <LessonSync user={profile.id} />
+            <ClassSync user={profile.id} />
+          </>
         )}
         {children}
       </DashboardShell>

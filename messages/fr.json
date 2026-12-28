@@ -44,7 +44,8 @@
       "confirm": "Se déconnecter",
       "cancel": "Rester connecté",
       "waiting": "{count, plural, one {# séance du cahier de textes n'a pas encore été envoyée. Elle sera perdue si vous vous déconnectez maintenant.} other {# séances du cahier de textes n'ont pas encore été envoyées. Elles seront perdues si vous vous déconnectez maintenant.}}",
-      "scans": "{count, plural, one {# pointage n'a pas encore été envoyé. Il sera perdu si vous vous déconnectez maintenant.} other {# pointages n'ont pas encore été envoyés. Ils seront perdus si vous vous déconnectez maintenant.}}"
+      "scans": "{count, plural, one {# pointage n'a pas encore été envoyé. Il sera perdu si vous vous déconnectez maintenant.} other {# pointages n'ont pas encore été envoyés. Ils seront perdus si vous vous déconnectez maintenant.}}",
+      "rolls": "{count, plural, one {# appel n'a pas encore été envoyé. Il sera perdu si vous vous déconnectez maintenant.} other {# appels n'ont pas encore été envoyés. Ils seront perdus si vous vous déconnectez maintenant.}}"
     },
     "brand": {
       "eyebrow": "Plateforme de gestion scolaire",
@@ -861,7 +862,8 @@
       "notAssigned": "Vous n'êtes pas affecté à cette classe.",
       "studentsChanged": "La liste des élèves a changé. Rechargez la page.",
       "unknown": "L'appel n'a pas pu être enregistré. Veuillez réessayer.",
-      "lessonChanged": "L'emploi du temps ou l'appel de cette journée a changé. Rechargez la page."
+      "lessonChanged": "L'emploi du temps ou l'appel de cette journée a changé. Rechargez la page.",
+      "newer": "Un appel plus récent existe déjà : il est gardé."
     },
     "sanctionPages": "Pages des sanctions",
     "gate": "Scanner au portail",
@@ -1085,7 +1087,8 @@
       "studentsNote": "Voir la classe",
       "reportCards": "Bulletins",
       "reportCardsValue": "Ma classe",
-      "reportCardsNote": "Télécharger ou envoyer"
+      "reportCardsNote": "Télécharger ou envoyer",
+      "enterClass": "Entrer en classe"
     },
     "home": {
       "myWeek": "Ma semaine",
@@ -3216,7 +3219,8 @@
         "at": "À {time}",
         "lateBy": "{minutes} min de retard"
       },
-      "signIn": "Se reconnecter"
+      "signIn": "Se reconnecter",
+      "enter": "Entrer en classe"
     },
     "dashboard": {
       "title": "Pointage",
@@ -3780,7 +3784,8 @@
       "gone": "Ce cours n'existe plus.",
       "keep": "Le cours n'a pas pu être gardé dans cet appareil. Il est peut-être plein.",
       "storage_full": "L'espace prévu pour les cours du lycée est plein. Prévenez la direction."
-    }
+    },
+    "lessonNotKept": "Cette séance n'est pas gardée dans cet appareil. Elle s'ouvrira quand Internet reviendra."
   },
   "exams": {
     "tabs": "Parties du cartable",
@@ -3993,5 +3998,99 @@
       "lastMonth": "Le mois dernier",
       "year": "Année {year}"
     }
+  },
+  "classroom": {
+    "title": "J'entre en classe",
+    "now": "En ce moment",
+    "enter": "Entrer en classe",
+    "begin": "Commencer le cours",
+    "goOn": "Reprendre le cours",
+    "roll": "Appel",
+    "rollDone": "Appel fait",
+    "rollAgain": "Revoir l'appel",
+    "rollFirst": "Faire l'appel d'abord",
+    "course": "Le cours",
+    "book": "Le cahier de textes",
+    "allReady": "Tout est prêt",
+    "forLesson": "Pour cette séance",
+    "courseAt": "{title}, page {page}",
+    "noCourse": "Aucun cours choisi",
+    "noCourseText": "Choisissez un cours pour cette séance dans votre cartable. L'appel et le cahier de textes marchent sans lui.",
+    "courseMissing": "Le cours n'est pas dans cet appareil",
+    "courseMissingText": "Il s'ouvrira quand Internet reviendra. L'appel et le cahier de textes marchent sans lui.",
+    "notYourClass": "Cette classe ne vous est pas affectée. Demandez à la direction.",
+    "pupils": "{count, plural, =0 {Aucun élève} one {# élève} other {# élèves}}",
+    "rollCount": "Fait : {absent, plural, =0 {aucun absent} one {# absent} other {# absents}}{late, plural, =0 {} other {, # en retard}}",
+    "waitsNetwork": "en attente du réseau",
+    "anyNetwork": "Pas de réseau dans la salle ? Tout fonctionne quand même.",
+    "when": "{day}, {start} à {end}",
+    "notCheckedIn": "Votre présence n'est pas encore pointée.",
+    "refused": "Pointage refusé",
+    "endsIn": "{minutes, plural, one {Fin dans # minute} other {Fin dans # minutes}}",
+    "startsIn": "{minutes, plural, one {Commence dans # minute} other {Commence dans # minutes}}",
+    "over": "L'heure est finie",
+    "deviceFull": "Cet appareil n'a plus de place : l'appel n'a pas pu être gardé.",
+    "saveRoll": "Enregistrer",
+    "rollHint": "Tout le monde est présent, sauf ceux que vous marquez.",
+    "rollTells": "À l'enregistrement, les parents sont prévenus de la présence, du retard ou de l'absence de leur enfant.",
+    "rollRefused": "Appel de {class} non enregistré. {reason}",
+    "endTitle": "Fin du cours",
+    "session": "Séance",
+    "sessionText": "{class} · {subject} · {start} à {end}",
+    "noLessonChosen": "Aucune leçon choisie",
+    "noProgramme": "Pas de programme pour cette classe",
+    "countNoRoll": "{enrolled, plural, one {# élève} other {# élèves}}. L'appel n'est pas fait.",
+    "countRoll": "{enrolled, plural, one {# élève} other {# élèves}}, {absent, plural, =0 {aucun absent} one {# absent} other {# absents}}, d'après l'appel",
+    "count": "{enrolled, plural, one {# élève} other {# élèves}}, {absent, plural, =0 {aucun absent} one {# absent} other {# absents}}",
+    "filled": "Le cahier de textes est déjà rempli.",
+    "filledText": "Vérifiez, corrigez si besoin, puis signez.",
+    "correct": "Corriger",
+    "homeworkPlaceholder": "Exemple : exercices 1 à 4, page 6",
+    "courseOver": "Cours terminé",
+    "courseOverText": "Un autre cours sera à choisir la prochaine fois",
+    "nextTime": "Prochaine fois : page {page}",
+    "remembered": "L'application s'en souviendra",
+    "nextBefore": "Une page plus tôt",
+    "nextAfter": "Une page plus loin",
+    "sign": "Signer la séance",
+    "backHome": "Retour à mon cartable",
+    "seeBook": "Voir le cahier de textes",
+    "noLessonTitle": "Aucune séance à cette heure",
+    "noLesson": "Cette séance n'est plus à votre emploi du temps. Ouvrez votre cartable pour voir les prochaines.",
+    "bookIs": {
+      "ready": "Prérempli, à signer à la fin",
+      "kept": "Signé, en attente du réseau",
+      "check": "À vérifier dans le cahier de textes",
+      "signed": "Signé"
+    },
+    "is": {
+      "ok": "Prêt",
+      "offline": "Attend le réseau"
+    },
+    "done": {
+      "whole": "{title}.",
+      "page": "{title}. Page {page} du cours.",
+      "pages": "{title}. Pages {from} à {to} du cours."
+    },
+    "endCard": {
+      "signed": "Séance signée",
+      "signedText": "Elle est dans le cahier de textes.",
+      "kept": "Séance signée sur cet appareil",
+      "keptText": "Elle partira toute seule dès que le réseau revient.",
+      "check": "À vérifier",
+      "checkText": "Cette séance a changé ailleurs entre-temps. Le cahier de textes vous demandera quoi garder."
+    },
+    "finish": "Terminer",
+    "rollErrors": {
+      "invalid": "L'appel contient une erreur. Refaites-le depuis la vie scolaire.",
+      "notAssigned": "Vous n'êtes pas affecté à cette classe.",
+      "studentsChanged": "La liste des élèves a changé. Refaites l'appel depuis la vie scolaire.",
+      "lessonChanged": "L'emploi du temps a changé. Refaites l'appel depuis la vie scolaire.",
+      "newer": "Un appel plus récent existe déjà : il est gardé.",
+      "tooOld": "Cet appel a plus de trois jours. Refaites-le depuis la vie scolaire.",
+      "subject": "L'appel contient une erreur. Refaites-le depuis la vie scolaire."
+    },
+    "theRoll": "L'appel",
+    "toFill": "La séance et l'effectif sont remplis. Écrivez ce qui a été fait, puis signez."
   }
 }

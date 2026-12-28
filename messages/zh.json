@@ -389,7 +389,13 @@
       "teacher_absence_update": "教师考勤",
       "teacher_excuse_received": "待审核的说明",
       "teacher_excuse_answered": "行政部门的答复",
-      "seal_update": "学校公章"
+      "seal_update": "学校公章",
+      "family_notice": "总务处消息",
+      "expense_accepted": "支出已批准",
+      "expense_refused": "支出被拒绝",
+      "cancellation_accepted": "取消申请已批准",
+      "cancellation_refused": "取消申请被拒绝",
+      "expense_threshold": "支出限额"
     }
   },
   "push": {
@@ -1601,7 +1607,8 @@
       "parentSubtitle": "学校发送给您和您所有孩子的消息。",
       "latest": "最新公告",
       "edited": "编辑于 {date}",
-      "school": "学校行政部门"
+      "school": "学校行政部门",
+      "officeSubtitle": "行政部门发布的信息。"
     },
     "children": {
       "absenceDays": "{count, plural, other {# 天}}",
@@ -3323,6 +3330,7 @@
       "home": "概览",
       "students": "学费",
       "unpaid": "欠费",
+      "notices": "致家长的消息",
       "expenses": "支出",
       "accounting": "会计",
       "requests": "申请"
@@ -3494,6 +3502,39 @@
       "refuseHint": "不会计入。总务将看到您的答复。",
       "accepted": "支出已批准",
       "refused": "支出已拒绝"
+    },
+    "notices": {
+      "title": "致家长的消息",
+      "hint": "给所选学生的家长写消息：选拔考试、缴费或其他信息。",
+      "write": "1. 消息内容",
+      "model": "消息模板",
+      "models": {
+        "contest": "考试",
+        "payment": "缴费",
+        "free": "自由填写"
+      },
+      "contest": {
+        "subject": "[考试名称]报名通知",
+        "message": "尊敬的家长：\n\n[考试名称]现已开始报名，截止日期为[截止日期]。\n\n应缴费用：[金额] FCFA。\n所需材料：[材料清单]。\n\n请在截止日期前到总务处办理。"
+      },
+      "payment": {
+        "subject": "缴费提醒：[事由]",
+        "message": "尊敬的家长：\n\n提醒您在[截止日期]之前缴纳[事由]的费用[金额] FCFA。\n\n请到总务处办理。如已缴费，请忽略此消息。"
+      },
+      "subject": "主题",
+      "message": "消息",
+      "messageHint": "每个家庭收到的消息中会加上学生姓名。",
+      "gap": "发送前请填写：{gap}",
+      "recipients": "2. 相关学生",
+      "noContact": "无法联系家长",
+      "chosen": "{count, plural, =0 {未选择学生} other {已选择 # 名学生}}",
+      "clear": "全部移除",
+      "confirmHint": "他们将通过已知的联系方式收到“{subject}”。消息发送后无法撤回。",
+      "result": "已联系的家庭：{sent}。未联系上：{unreached}。此前已通知：{skipped}。",
+      "interrupted": "发送中断。请再次点击“发送”：不会重复通知任何人。",
+      "history": "已发送的消息",
+      "noHistory": "尚未发送消息。",
+      "reached": "已联系的家庭：{reached}/{total}"
     },
     "recovery": "各班收费率",
     "recoveryLeft": "剩余 {left}，共 {due}"

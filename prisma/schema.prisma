@@ -66,6 +66,8 @@ enum NotificationEvent {
   honour_roll
   fee_payment_recorded
   fee_due_reminder
+  /// Written by the bursar's office about one pupil: a contest, a payment...
+  family_notice
   announcement_published
   /// A teacher did not show up: for the administration and the discipline office.
   teacher_absence_alert

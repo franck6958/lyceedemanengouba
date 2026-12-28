@@ -7,6 +7,7 @@ import {
   HandCoins,
   LayoutDashboard,
   Receipt,
+  Send,
   TriangleAlert,
 } from "lucide-react";
 import { LinkPending } from "@/components/link-pending";
@@ -17,6 +18,7 @@ const PAGES = [
   { id: "home", href: "/intendance", icon: LayoutDashboard },
   { id: "students", href: "/intendance/scolarite", icon: HandCoins },
   { id: "unpaid", href: "/intendance/impayes", icon: TriangleAlert },
+  { id: "notices", href: "/intendance/rappels", icon: Send },
   { id: "expenses", href: "/intendance/depenses", icon: Receipt },
   { id: "accounting", href: "/intendance/comptabilite", icon: BookOpenText },
   { id: "requests", href: "/intendance/demandes", icon: ClipboardList },

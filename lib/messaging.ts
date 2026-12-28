@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { INTERNAL_ROLES, type SessionProfile } from "@/lib/auth/session";
-import { RETIRED_ROLES } from "@/lib/roles";
+import type { SessionProfile } from "@/lib/auth/session";
+import { contactRoles } from "@/lib/roles";
 import {
   messageStatus,
   type Contact,
@@ -12,9 +12,6 @@ import {
 import { contactPhotoUrl } from "@/lib/profile-photo";
 import { nameSelect, userDisplayName } from "@/lib/user-name";
 import type { UserRole } from "@/lib/generated/prisma/client";
-
-/** Accounts without messages. */
-const OUT_OF_REACH: UserRole[] = ["intendant", ...RETIRED_ROLES];
 
 const contactSelect = {
   id: true,
@@ -61,20 +58,16 @@ function toContacts(
     }));
 }
 
-/**
- * Users the current account may start a conversation with. Portal users
- * (élève / parent) may only message internal staff; staff may message anyone
- * in the establishment. Self is always excluded.
- */
+/** Users the current account may start a conversation with (contactRoles).
+ *  Self is always excluded. */
 export async function getMessagingDirectory(
   profile: SessionProfile
 ): Promise<DirectoryEntry[]> {
-  const isPortal = !INTERNAL_ROLES.includes(profile.role);
   const users = await prisma.user.findMany({
     where: {
       establishmentId: profile.establishmentId,
       id: { not: profile.id },
-      role: isPortal ? { in: INTERNAL_ROLES } : { notIn: OUT_OF_REACH },
+      role: { in: contactRoles(profile.role) },
     },
     select: contactSelect,
     orderBy: { email: "asc" },
@@ -82,17 +75,16 @@ export async function getMessagingDirectory(
   return users.map(toEntry);
 }
 
-/** Whether a portal user is allowed to open a conversation with each recipient. */
+/** Whether the account may open a conversation with each recipient. */
 export async function assertRecipientsAllowed(
   profile: SessionProfile,
   recipientIds: string[]
 ): Promise<boolean> {
-  const isPortal = !INTERNAL_ROLES.includes(profile.role);
   const count = await prisma.user.count({
     where: {
       id: { in: recipientIds },
       establishmentId: profile.establishmentId,
-      role: isPortal ? { in: INTERNAL_ROLES } : { notIn: OUT_OF_REACH },
+      role: { in: contactRoles(profile.role) },
     },
   });
   return count === recipientIds.length;

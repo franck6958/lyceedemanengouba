@@ -7,6 +7,7 @@ import {
   Clock,
   FileText,
   type LucideIcon,
+  Mail,
   Megaphone,
   Trophy,
   Wallet,
@@ -37,6 +38,7 @@ const LOOKS: Partial<Record<Item["event"], { icon: LucideIcon; tone: string }>> 
   results_published: { icon: FileText, tone: "chip-lavender" },
   honour_roll: { icon: Trophy, tone: "bg-gold/10 text-gold" },
   fee_payment_recorded: { icon: Wallet, tone: "chip-mint" },
+  family_notice: { icon: Mail, tone: "chip-periwinkle" },
   fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
   announcement_published: { icon: Megaphone, tone: "chip-periwinkle" },
 };

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireSession } from "@/lib/auth/session";
+import { requireAccount } from "@/lib/auth/session";
 import { getThread } from "@/lib/messaging";
 import { Conversation } from "./conversation";
 import { MarkRead } from "./mark-read";
@@ -10,7 +10,7 @@ export default async function ThreadPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const profile = await requireSession();
+  const profile = await requireAccount();
   const thread = await getThread(profile, id);
   if (!thread) notFound();
 

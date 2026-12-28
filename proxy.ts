@@ -77,8 +77,10 @@ const guard = auth((req) => {
       spaceUrl.search = "";
       return NextResponse.redirect(spaceUrl);
     }
-    // Receipts are checked one by one by their route.
-    if (!/^\/(account|receipts)(\/|$)/.test(path)) return refuse(locale);
+    // Receipts and conversations are checked one by one.
+    if (!/^\/(account|receipts|messages|me\/announcements)(\/|$)/.test(path)) {
+      return refuse(locale);
+    }
   }
   if (role && inFinance && !FINANCE_ROLES.includes(role)) return refuse(locale);
 

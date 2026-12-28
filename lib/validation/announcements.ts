@@ -13,6 +13,7 @@ export const announcementSchema = z.object({
       "enseignant",
       "eleve",
       "parent",
+      "intendant",
     ])
     .optional(),
 });

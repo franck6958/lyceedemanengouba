@@ -389,7 +389,13 @@
       "teacher_absence_update": "Teacher attendance",
       "teacher_excuse_received": "Explanation to examine",
       "teacher_excuse_answered": "Answer from the administration",
-      "seal_update": "School seal"
+      "seal_update": "School seal",
+      "family_notice": "Message from the bursar's office",
+      "expense_accepted": "Expense approved",
+      "expense_refused": "Expense refused",
+      "cancellation_accepted": "Cancellation approved",
+      "cancellation_refused": "Cancellation refused",
+      "expense_threshold": "Expense limit"
     }
   },
   "push": {
@@ -1601,7 +1607,8 @@
       "parentSubtitle": "News sent by the school, for you and all your children.",
       "latest": "Latest announcement",
       "edited": "Edited {date}",
-      "school": "School administration"
+      "school": "School administration",
+      "officeSubtitle": "Information sent by the administration."
     },
     "children": {
       "absenceDays": "{count, plural, one {# day} other {# days}}",
@@ -3323,6 +3330,7 @@
       "home": "Overview",
       "students": "School fees",
       "unpaid": "Unpaid fees",
+      "notices": "Messages to families",
       "expenses": "Expenses",
       "accounting": "Accounting",
       "requests": "Requests"
@@ -3494,6 +3502,39 @@
       "refuseHint": "It will not count. The bursar will see your answer.",
       "accepted": "Expense approved",
       "refused": "Expense refused"
+    },
+    "notices": {
+      "title": "Messages to families",
+      "hint": "Write to the parents of the students you choose: competitive exams, payments or other information.",
+      "write": "1. The message",
+      "model": "Message template",
+      "models": {
+        "contest": "Exam",
+        "payment": "Payment",
+        "free": "Free text"
+      },
+      "contest": {
+        "subject": "Registration for the [name of the exam] exam",
+        "message": "Dear parent,\n\nRegistration for the [name of the exam] exam is open until [deadline].\n\nFee to pay: [amount] FCFA.\nDocuments to provide: [list of documents].\n\nPlease come to the bursar's office before that date."
+      },
+      "payment": {
+        "subject": "Payment reminder: [reason]",
+        "message": "Dear parent,\n\nThis is a reminder of the payment of [amount] FCFA for [reason], due before [deadline].\n\nPlease come to the bursar's office. If you have already paid, please ignore this message."
+      },
+      "subject": "Subject",
+      "message": "Message",
+      "messageHint": "The student's name will be added to each family's message.",
+      "gap": "To complete before sending: {gap}",
+      "recipients": "2. The students concerned",
+      "noContact": "No way to reach the parents",
+      "chosen": "{count, plural, =0 {No student chosen} one {# student chosen} other {# students chosen}}",
+      "clear": "Clear all",
+      "confirmHint": "They will receive “{subject}” through their known contact details. A message cannot be taken back once sent.",
+      "result": "Families reached: {sent}. Not reached: {unreached}. Already told: {skipped}.",
+      "interrupted": "Sending was interrupted. Press “Send” again: nobody will be told twice.",
+      "history": "Messages sent",
+      "noHistory": "No message sent.",
+      "reached": "Families reached: {reached} of {total}"
     },
     "recovery": "Share of fees paid, by class",
     "recoveryLeft": "{left} left of {due}"

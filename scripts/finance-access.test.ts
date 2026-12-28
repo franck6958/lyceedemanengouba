@@ -88,9 +88,11 @@ before(async () => {
 });
 after(() => prisma.$disconnect());
 
-/** What the bursar may open: their space, their account, public pages, and
- *  receipts (404 here: this one does not exist). */
-const OPEN = /^\/fr(\/(intendance|account|login|guide|c|v|receipts)(\/.*)?)?$/;
+/** What the bursar may open: their space, their account, their conversations,
+ *  the announcements for them, public pages, and receipts (404 here: this one
+ *  does not exist). */
+const OPEN =
+  /^\/fr(\/(intendance|account|messages|me\/announcements|login|guide|c|v|receipts)(\/.*)?)?$/;
 
 test("the bursar gets a 403 on every other page and file", async () => {
   const closed = pages.filter((p) => !OPEN.test(p) && p !== "/fr/dashboard");
@@ -127,7 +129,8 @@ test("a cookie from before the role changed opens nothing more", async () => {
 
 /** Not about the school: signing in, own language, callbacks with their own
  *  key; and the bursar's own, tested below. */
-const OTHER_APIS = /^\/api\/(auth|cron|language|payments|intendance)\b/;
+const OTHER_APIS =
+  /^\/api\/(auth|cron|language|payments|intendance|messages|notifications)\b/;
 
 test("the bursar gets a 403 on every API route of the school", async () => {
   await each(apis.filter((p) => !OTHER_APIS.test(p)), async (path) => {
@@ -144,6 +147,44 @@ test("the bursar gets a 403 on every API route of the school", async () => {
       assert.ok(expected.includes(answer.status), `${method} ${path}: ${answer.status}`);
     }
   });
+});
+
+test("the bursar reads their own conversations and announcements, no others", async () => {
+  const thread = (people: string[], body: string) =>
+    prisma.thread.create({
+      data: {
+        establishmentId, subject: "Test", createdById: people[0],
+        participants: { create: people.map((userId) => ({ userId })) },
+        messages: { create: { authorId: people[0], body } },
+      },
+    });
+  const mine = await thread([ids.direction, ids.intendant], "POUR-INTENDANT");
+  const other = await thread([ids.direction, ids.enseignant], "POUR-ENSEIGNANT");
+  const [forAll, forBursar, forTeachers] = await Promise.all(
+    [["ANNONCE-TOUS", null], ["ANNONCE-INTENDANT", "intendant"], ["ANNONCE-ENSEIGNANTS", "enseignant"]].map(
+      ([title, role]) =>
+        prisma.announcement.create({
+          data: { establishmentId, title: title!, body: "x", role: role as UserRole | null },
+        })
+    )
+  );
+  const text = async (path: string) => (await get(path, cookies.intendant)).text();
+  assert.match(await text(`/fr/messages/${mine.id}`), /POUR-INTENDANT/);
+  assert.doesNotMatch(await text(`/fr/messages/${other.id}`), /POUR-ENSEIGNANT/);
+  assert.equal((await get(`/api/messages/${mine.id}/status`, cookies.intendant)).status, 200);
+  assert.equal((await get(`/api/messages/${other.id}/status`, cookies.intendant)).status, 404);
+  const page = await text("/fr/me/announcements");
+  assert.match(page, /ANNONCE-TOUS/);
+  assert.match(page, /ANNONCE-INTENDANT/);
+  assert.doesNotMatch(page, /ANNONCE-ENSEIGNANTS/);
+  const bell = await text("/api/notifications/unread");
+  assert.match(bell, /POUR-INTENDANT/);
+  assert.match(bell, /ANNONCE-INTENDANT/);
+  assert.doesNotMatch(bell, /ENSEIGNANT/);
+  await prisma.announcement.deleteMany({
+    where: { id: { in: [forAll.id, forBursar.id, forTeachers.id] } },
+  });
+  await prisma.thread.deleteMany({ where: { id: { in: [mine.id, other.id] } } });
 });
 
 test("nobody but the administration and the bursar opens the bursar's space", async () => {
@@ -202,6 +243,7 @@ const OWN =
   /\(auth\)|\/account\/|lib\/auth\/actions|lib\/notifications\/actions|me\/notifications/;
 const THEIRS = [
   "recordPayment", "requestCancellation", "remindParents", "recordTransfer", "closeDay", "initiateMobileMoneyPayment",
+  "sendNotice", "createThread", "postMessage", "markRead",
 ];
 
 test("the bursar cannot run any action of the school, from any page", async () => {

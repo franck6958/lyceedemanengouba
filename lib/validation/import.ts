@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { splitClasses } from "@/lib/import-fields";
 
 const opt = (max: number) => z.string().trim().max(max).optional();
 
@@ -36,13 +37,19 @@ export const importStudentRowSchema = z.object({
 });
 export type ImportStudentRow = z.infer<typeof importStudentRowSchema>;
 
-export const importStaffRowSchema = z.object({
-  lastName: z.string().trim().min(1, "lastName_required").max(100),
-  firstName: z.string().trim().min(1, "firstName_required").max(100),
-  position: opt(100),
-  phone: opt(40),
-  email: z
-    .union([z.literal(""), z.string().trim().email("email_format")])
-    .optional(),
-});
+export const importStaffRowSchema = z
+  .object({
+    lastName: z.string().trim().min(1, "lastName_required").max(100),
+    firstName: z.string().trim().min(1, "firstName_required").max(100),
+    position: opt(100),
+    phone: opt(40),
+    email: z
+      .union([z.literal(""), z.string().trim().email("email_format")])
+      .optional(),
+    subjectName: opt(100),
+    classNames: opt(1000),
+  })
+  // One says nothing without the other.
+  .refine((row) => !row.subjectName || splitClasses(row.classNames).length, "classes_missing")
+  .refine((row) => row.subjectName || !splitClasses(row.classNames).length, "subject_missing");
 export type ImportStaffRow = z.infer<typeof importStaffRowSchema>;

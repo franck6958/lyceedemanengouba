@@ -55,6 +55,7 @@ export function ScreenFrame({
   back,
   onBack,
   footer,
+  wide = false,
   children,
 }: {
   title: string;
@@ -62,15 +63,18 @@ export function ScreenFrame({
   back: string;
   onBack?: () => void;
   footer?: ReactNode;
+  /** Room for two columns on a computer. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("briefcase");
   const arrow = <ArrowLeft className="size-5" />;
+  const width = wide ? "max-w-5xl" : "max-w-3xl";
   return (
     <div className="flex min-h-dvh flex-col text-sm">
       <div aria-hidden className="h-1 shrink-0 bg-grad-tri" />
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-3 px-3 sm:px-4">
+        <div className={cn("mx-auto flex h-16 w-full items-center gap-3 px-3 sm:px-4", width)}>
           {onBack ? (
             <Button
               type="button"
@@ -92,12 +96,12 @@ export function ScreenFrame({
           <h1 className="min-w-0 truncate text-lg font-bold">{title}</h1>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6">
+      <main className={cn("mx-auto flex w-full flex-1 flex-col gap-5 px-4 py-6", width)}>
         {children}
       </main>
       {footer && (
         <footer className="sticky bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-          <div className="mx-auto w-full max-w-3xl px-4 py-3">{footer}</div>
+          <div className={cn("mx-auto w-full px-4 py-3", width)}>{footer}</div>
         </footer>
       )}
     </div>

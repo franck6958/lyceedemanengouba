@@ -47,6 +47,7 @@ async function alertReaders(
     "direction",
     "censeur",
     "enseignant",
+    "intendant",
   ];
   let studentIds: string[] = [];
   if (classId) {
@@ -110,14 +111,20 @@ async function alertReaders(
           { title, body, url: "/me/announcements" }
         )
       : null,
-    !classId && !sectionId && role !== "eleve" && role !== "parent"
+    !classId && !sectionId && (!role || INTERNAL_ROLES.includes(role))
       ? pushToUsers(
           {
             establishmentId,
             id: { not: profile.id },
-            role: role ?? { notIn: ["eleve", "parent"] },
+            role: role ?? { in: INTERNAL_ROLES },
           },
           { title, body, url: "/announcements" }
+        )
+      : null,
+    !classId && !sectionId && (!role || role === "intendant")
+      ? pushToUsers(
+          { establishmentId, role: "intendant" },
+          { title, body, url: "/me/announcements" }
         )
       : null,
   ]);

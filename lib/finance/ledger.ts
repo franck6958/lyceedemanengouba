@@ -30,7 +30,7 @@ export function writeInBook<T>(
 export async function nextNumber(
   tx: Tx,
   establishmentId: string,
-  series: "REC" | "ANN" | "DEP"
+  series: "REC" | "ANN" | "DEP" | "MVT"
 ) {
   const year = Number(schoolToday().slice(0, 4));
   const [{ last }] = await tx.$queryRaw<{ last: number }[]>`

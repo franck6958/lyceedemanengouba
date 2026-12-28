@@ -66,6 +66,8 @@ enum NotificationEvent {
   honour_roll
   fee_payment_recorded
   fee_due_reminder
+  /// Written by the bursar's office about one pupil: a contest, a payment...
+  family_notice
   announcement_published
   /// A teacher did not show up: for the administration and the discipline office.
   teacher_absence_alert
@@ -145,6 +147,7 @@ model Establishment {
   expenseProofs    ExpenseProof[]
   cancellations    CancellationRequest[]
   cashClosings     CashClosing[]
+  cashMovements    CashMovement[]
   financeCounters  FinanceCounter[]
 }
 
@@ -166,6 +169,7 @@ model SchoolYear {
   feeInstallments FeeInstallment[]
   feeAdjustments  FeeAdjustment[]
   expenses        Expense[]
+  cashMovements   CashMovement[]
   syllabuses      Syllabus[]
   courses         Course[]
 
@@ -1056,6 +1060,32 @@ model CashClosing {
   createdAt       DateTime      @default(now())
 
   @@unique([establishmentId, day])
+}
+
+/// Between the cash box and the bank, or the balances set right by the
+/// administration. Never changed nor deleted.
+model CashMovement {
+  id               String        @id @default(cuid())
+  establishmentId  String
+  establishment    Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  schoolYearId     String
+  schoolYear       SchoolYear    @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  number           String
+  /// deposit, withdrawal or adjustment
+  kind             String
+  /// What it adds to each side, in FCFA; below zero when it takes away.
+  cash             Int
+  bank             Int
+  reason           String
+  reference        String?
+  day              DateTime      @db.Date
+  requestKey       String?       @unique
+  recordedByUserId String
+  recordedByName   String
+  createdAt        DateTime      @default(now())
+
+  @@unique([establishmentId, number])
+  @@index([establishmentId, day])
 }
 
 /// Last number given to a receipt, an expense or a cancellation. Its row is

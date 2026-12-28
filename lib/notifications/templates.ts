@@ -536,6 +536,26 @@ export function feeUpcomingTemplate(
   };
 }
 
+const ABOUT: Record<NotificationLocale, string> = {
+  fr: "Concerne\u00a0: ",
+  en: "About: ",
+  es: "Sobre: ",
+  de: "Betrifft: ",
+  zh: "学生：",
+  ar: "بخصوص: ",
+};
+
+/** Written by the bursar's office, in its own words. */
+export function familyNoticeTemplate(
+  locale: NotificationLocale,
+  p: { studentName: string; subject: string; message: string }
+): NotificationContent {
+  return {
+    subject: `${p.subject} — ${p.studentName}`,
+    body: `${ABOUT[locale]}${p.studentName}\n\n${p.message}\n\n— LYMANKONG`,
+  };
+}
+
 export function announcementTemplate(
   locale: NotificationLocale,
   p: { title: string; body: string }

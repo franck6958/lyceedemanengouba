@@ -355,6 +355,13 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
+    href: "/me/announcements",
+    labelKey: "schoolAnnouncements",
+    icon: "announcements",
+    group: "management",
+    roles: ["intendant"],
+  },
+  {
     href: "/messages",
     labelKey: "messages",
     icon: "messages",
@@ -364,6 +371,7 @@ export const NAV_ITEMS: NavItem[] = [
       "direction",
       "censeur",
       "enseignant",
+      "intendant",
     ],
   },
   {

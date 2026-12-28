@@ -397,7 +397,13 @@
       "teacher_excuse_received": "Justificatif à examiner",
       "teacher_excuse_answered": "Réponse de l'administration",
       "seal_update": "Cachet du lycée",
-      "exam_sent": "Épreuve"
+      "exam_sent": "Épreuve",
+      "family_notice": "Message de l'intendance",
+      "expense_accepted": "Dépense acceptée",
+      "expense_refused": "Dépense refusée",
+      "cancellation_accepted": "Annulation acceptée",
+      "cancellation_refused": "Annulation refusée",
+      "expense_threshold": "Seuil des dépenses"
     }
   },
   "push": {
@@ -1609,7 +1615,8 @@
       "parentSubtitle": "Les informations envoyées par le lycée, pour vous et tous vos enfants.",
       "latest": "Dernière annonce",
       "edited": "Modifiée le {date}",
-      "school": "Administration du lycée"
+      "school": "Administration du lycée",
+      "officeSubtitle": "Les informations envoyées par l'administration."
     },
     "children": {
       "absenceDays": "{count, plural, =0 {0 jour} one {# jour} other {# jours}}",
@@ -3338,7 +3345,9 @@
       "students": "Frais de scolarité",
       "unpaid": "Impayés",
       "expenses": "Dépenses",
-      "requests": "Demandes"
+      "requests": "Demandes",
+      "notices": "Messages aux familles",
+      "accounting": "Comptabilité"
     },
     "record": {
       "arrears": "Années précédentes",
@@ -3507,7 +3516,42 @@
       "refuseHint": "Elle ne sera pas comptée. L'intendant verra votre réponse.",
       "accepted": "Dépense validée",
       "refused": "Dépense refusée"
-    }
+    },
+    "notices": {
+      "title": "Messages aux familles",
+      "hint": "Écrivez aux parents des élèves choisis : concours, paiement ou autre information.",
+      "write": "1. Le message",
+      "model": "Modèle de message",
+      "models": {
+        "contest": "Concours",
+        "payment": "Paiement",
+        "free": "Texte libre"
+      },
+      "contest": {
+        "subject": "Inscription au concours [nom du concours]",
+        "message": "Bonjour,\n\nLes inscriptions au concours [nom du concours] sont ouvertes jusqu'au [date limite].\n\nFrais à payer : [montant] FCFA.\nPièces à fournir : [liste des pièces].\n\nMerci de passer à l'intendance avant cette date."
+      },
+      "payment": {
+        "subject": "Rappel de paiement : [motif]",
+        "message": "Bonjour,\n\nNous vous rappelons le paiement de [montant] FCFA pour [motif], à régler avant le [date limite].\n\nMerci de passer à l'intendance. Si vous avez déjà payé, ne tenez pas compte de ce message."
+      },
+      "subject": "Objet",
+      "message": "Message",
+      "messageHint": "Le nom de l'élève sera ajouté au message de chaque famille.",
+      "gap": "À compléter avant l'envoi : {gap}",
+      "recipients": "2. Les élèves concernés",
+      "noContact": "Aucun moyen de joindre les parents",
+      "chosen": "{count, plural, =0 {Aucun élève choisi} one {# élève choisi} other {# élèves choisis}}",
+      "clear": "Tout retirer",
+      "confirmHint": "Ils recevront « {subject} » par les moyens de contact connus. Un message envoyé ne peut pas être repris.",
+      "result": "Familles jointes : {sent}. Non jointes : {unreached}. Déjà prévenues : {skipped}.",
+      "interrupted": "L'envoi s'est interrompu. Appuyez de nouveau sur « Envoyer » : personne ne sera prévenu deux fois.",
+      "history": "Messages envoyés",
+      "noHistory": "Aucun message envoyé.",
+      "reached": "Familles jointes : {reached} sur {total}"
+    },
+    "recovery": "Taux de recouvrement par classe",
+    "recoveryLeft": "Reste {left} sur {due}"
   },
   "paymentMethods": {
     "cash": "Espèces",
@@ -3856,6 +3900,98 @@
       "too_early": "Le jour de l'épreuve n'est pas encore arrivé.",
       "nothing_to_send": "Choisissez au moins une chose à envoyer.",
       "no_parent": "Aucun parent de cette classe n'a de compte pour l'instant."
+    }
+  },
+  "accounting": {
+    "pages": {
+      "label": "Pages de la comptabilité",
+      "cash": "Caisse et banque",
+      "journal": "Journal",
+      "report": "Bilan"
+    },
+    "open": "Caisse ouverte le {date}",
+    "closed": "Journée du {date} clôturée",
+    "cash": "Caisse",
+    "cashHint": "Espèces, selon les écritures",
+    "bank": "Banque",
+    "bankHint": "Banque, chèques et Mobile Money, selon les écritures",
+    "closings": "Clôtures",
+    "noClosing": "Aucune journée clôturée.",
+    "closedBy": "Clôturée par {name}, {date}",
+    "dayPdf": "Journal du jour (PDF)",
+    "expected": "Selon les écritures",
+    "counted": "Compté",
+    "gap": "Écart",
+    "close": "Clôturer la journée",
+    "closeHint": "Comptez les espèces de la caisse, puis entrez le total.",
+    "countedLabel": "Espèces comptées (FCFA)",
+    "closeConfirm": "Clôturer cette journée ?",
+    "closeFinal": "Plus rien ne pourra être écrit sur cette journée ni avant. C'est définitif.",
+    "day": "Journée",
+    "gapOver": "Il y a {amount} de plus que les écritures.",
+    "gapShort": "Il manque {amount} par rapport aux écritures.",
+    "gapNote": "Expliquez l'écart (obligatoire)",
+    "dayClosed": "Journée clôturée.",
+    "changed": "Une écriture a été ajoutée entre-temps. Vérifiez les nouveaux soldes.",
+    "error": "Action impossible : rien n'a été enregistré.",
+    "noAnswer": "Le serveur ne répond pas. Réessayez : rien ne sera enregistré deux fois.",
+    "transfer": "Caisse ↔ banque",
+    "transferHint": "Pour l'argent déposé à la banque ou retiré. En cas d'erreur, enregistrez le mouvement inverse.",
+    "transferConfirm": "Confirmer ce mouvement ?",
+    "movement": "Mouvement",
+    "slip": "N° de bordereau ou de chèque",
+    "notEnough": "Disponible : {amount}",
+    "movementSaved": "Mouvement enregistré : {number}",
+    "setBalances": "Fixer les soldes",
+    "setHint": "Indiquez ce qu'il y a réellement, par exemple au démarrage. La différence sera inscrite au journal.",
+    "setConfirm": "Fixer ces soldes ?",
+    "cashReal": "Espèces réellement en caisse (FCFA)",
+    "bankReal": "Montant réellement en banque (FCFA)",
+    "from": "Du",
+    "to": "Au",
+    "show": "Afficher",
+    "inFrancs": "montants en FCFA",
+    "noEntry": "Aucune écriture sur cette période.",
+    "date": "Date",
+    "number": "N°",
+    "entry": "Libellé",
+    "method": "Mode",
+    "cashAfter": "Solde caisse",
+    "bankAfter": "Solde banque",
+    "opening": "Solde au début",
+    "closing": "Solde à la fin",
+    "fromTo": "Du début à la fin de la période",
+    "received": "Encaissements",
+    "spent": "Dépenses",
+    "adjusted": "Soldes fixés par l'administration",
+    "gaps": "Écarts de caisse",
+    "inCash": "Dont en caisse",
+    "atBank": "Dont en banque",
+    "result": "Résultat",
+    "total": "Total",
+    "byYear": "Encaissements par année scolaire concernée",
+    "byMonth": "Mois par mois",
+    "month": "Mois",
+    "section": "Rubrique",
+    "amount": "Montant (FCFA)",
+    "printed": "Édité le {date}",
+    "signBursar": "L'intendant",
+    "signPrincipal": "Le chef d'établissement",
+    "kinds": {
+      "payment": "Versement",
+      "paymentCancelled": "Annulation de versement",
+      "expense": "Dépense",
+      "expenseCancelled": "Annulation de dépense",
+      "deposit": "Dépôt à la banque",
+      "withdrawal": "Retrait de la banque",
+      "adjustment": "Soldes fixés",
+      "gap": "Écart de caisse"
+    },
+    "usual": {
+      "today": "Aujourd'hui",
+      "month": "Ce mois-ci",
+      "lastMonth": "Le mois dernier",
+      "year": "Année {year}"
     }
   }
 }

@@ -397,7 +397,13 @@
       "teacher_excuse_received": "Justificación por examinar",
       "teacher_excuse_answered": "Respuesta de la administración",
       "seal_update": "Sello del centro",
-      "exam_sent": "Examen"
+      "exam_sent": "Examen",
+      "family_notice": "Mensaje de la intendencia",
+      "expense_accepted": "Gasto aceptado",
+      "expense_refused": "Gasto rechazado",
+      "cancellation_accepted": "Anulación aceptada",
+      "cancellation_refused": "Anulación rechazada",
+      "expense_threshold": "Límite de gastos"
     }
   },
   "push": {
@@ -1609,7 +1615,8 @@
       "parentSubtitle": "Noticias enviadas por el centro, para usted y todos sus hijos.",
       "latest": "Último anuncio",
       "edited": "Modificado el {date}",
-      "school": "Administración del centro"
+      "school": "Administración del centro",
+      "officeSubtitle": "La información enviada por la administración."
     },
     "children": {
       "absenceDays": "{count, plural, one {# día} other {# días}}",
@@ -3338,7 +3345,9 @@
       "students": "Gastos escolares",
       "unpaid": "Impagos",
       "expenses": "Gastos",
-      "requests": "Solicitudes"
+      "requests": "Solicitudes",
+      "notices": "Mensajes a las familias",
+      "accounting": "Contabilidad"
     },
     "record": {
       "arrears": "Años anteriores",
@@ -3507,7 +3516,42 @@
       "refuseHint": "No se contabilizará. El intendente verá su respuesta.",
       "accepted": "Gasto validado",
       "refused": "Gasto rechazado"
-    }
+    },
+    "notices": {
+      "title": "Mensajes a las familias",
+      "hint": "Escriba a los padres de los alumnos elegidos: concursos, pagos u otra información.",
+      "write": "1. El mensaje",
+      "model": "Modelo de mensaje",
+      "models": {
+        "contest": "Concurso",
+        "payment": "Pago",
+        "free": "Texto libre"
+      },
+      "contest": {
+        "subject": "Inscripción en el concurso [nombre del concurso]",
+        "message": "Estimada familia:\n\nLas inscripciones en el concurso [nombre del concurso] están abiertas hasta el [fecha límite].\n\nImporte: [importe] FCFA.\nDocumentos necesarios: [lista de documentos].\n\nPase por la intendencia antes de esa fecha."
+      },
+      "payment": {
+        "subject": "Recordatorio de pago: [motivo]",
+        "message": "Estimada familia:\n\nLe recordamos el pago de [importe] FCFA por [motivo], antes del [fecha límite].\n\nPase por la intendencia. Si ya ha pagado, no tenga en cuenta este mensaje."
+      },
+      "subject": "Asunto",
+      "message": "Mensaje",
+      "messageHint": "El nombre del alumno se añadirá al mensaje de cada familia.",
+      "gap": "Por completar antes del envío: {gap}",
+      "recipients": "2. Los alumnos afectados",
+      "noContact": "No hay forma de contactar con los padres",
+      "chosen": "{count, plural, =0 {Ningún alumno elegido} one {# alumno elegido} other {# alumnos elegidos}}",
+      "clear": "Quitar todos",
+      "confirmHint": "Recibirán «{subject}» por los medios de contacto conocidos. Un mensaje enviado no se puede retirar.",
+      "result": "Familias contactadas: {sent}. No contactadas: {unreached}. Ya avisadas: {skipped}.",
+      "interrupted": "El envío se ha interrumpido. Pulse de nuevo «Enviar»: nadie será avisado dos veces.",
+      "history": "Mensajes enviados",
+      "noHistory": "Ningún mensaje enviado.",
+      "reached": "Familias contactadas: {reached} de {total}"
+    },
+    "recovery": "Tasa de cobro por clase",
+    "recoveryLeft": "Quedan {left} de {due}"
   },
   "paymentMethods": {
     "cash": "Efectivo",
@@ -3856,6 +3900,98 @@
       "too_early": "Aún no ha llegado el día del examen.",
       "nothing_to_send": "Elija al menos una cosa para enviar.",
       "no_parent": "Ningún padre de esta clase tiene cuenta por ahora."
+    }
+  },
+  "accounting": {
+    "pages": {
+      "label": "Páginas de contabilidad",
+      "cash": "Caja y banco",
+      "journal": "Diario",
+      "report": "Balance"
+    },
+    "open": "Caja abierta el {date}",
+    "closed": "Día {date} cerrado",
+    "cash": "Caja",
+    "cashHint": "Efectivo, según los asientos",
+    "bank": "Banco",
+    "bankHint": "Banco, cheques y Mobile Money, según los asientos",
+    "closings": "Cierres",
+    "noClosing": "Ningún día cerrado.",
+    "closedBy": "Cerrado por {name}, {date}",
+    "dayPdf": "Diario del día (PDF)",
+    "expected": "Según los asientos",
+    "counted": "Contado",
+    "gap": "Diferencia",
+    "close": "Cerrar el día",
+    "closeHint": "Cuente el efectivo de la caja e introduzca el total.",
+    "countedLabel": "Efectivo contado (FCFA)",
+    "closeConfirm": "¿Cerrar este día?",
+    "closeFinal": "Ya no se podrá escribir nada en este día ni en los anteriores. Es definitivo.",
+    "day": "Día",
+    "gapOver": "Hay {amount} más que en los asientos.",
+    "gapShort": "Faltan {amount} respecto a los asientos.",
+    "gapNote": "Explique la diferencia (obligatorio)",
+    "dayClosed": "Día cerrado.",
+    "changed": "Se ha añadido un asiento entretanto. Compruebe los nuevos saldos.",
+    "error": "No se pudo realizar: no se registró nada.",
+    "noAnswer": "El servidor no responde. Inténtelo de nuevo: nada se registrará dos veces.",
+    "transfer": "Caja ↔ banco",
+    "transferHint": "Para el dinero ingresado en el banco o retirado. En caso de error, registre el movimiento inverso.",
+    "transferConfirm": "¿Confirmar este movimiento?",
+    "movement": "Movimiento",
+    "slip": "N.º de resguardo o de cheque",
+    "notEnough": "Disponible: {amount}",
+    "movementSaved": "Movimiento registrado: {number}",
+    "setBalances": "Fijar los saldos",
+    "setHint": "Indique lo que hay realmente, por ejemplo al empezar. La diferencia se anotará en el diario.",
+    "setConfirm": "¿Fijar estos saldos?",
+    "cashReal": "Efectivo real en caja (FCFA)",
+    "bankReal": "Importe real en el banco (FCFA)",
+    "from": "Desde",
+    "to": "Hasta",
+    "show": "Mostrar",
+    "inFrancs": "importes en FCFA",
+    "noEntry": "Ningún asiento en este período.",
+    "date": "Fecha",
+    "number": "N.º",
+    "entry": "Concepto",
+    "method": "Medio",
+    "cashAfter": "Saldo de caja",
+    "bankAfter": "Saldo de banco",
+    "opening": "Saldo inicial",
+    "closing": "Saldo final",
+    "fromTo": "Del inicio al final del período",
+    "received": "Cobros",
+    "spent": "Gastos",
+    "adjusted": "Saldos fijados por la administración",
+    "gaps": "Diferencias de caja",
+    "inCash": "De ello en caja",
+    "atBank": "De ello en el banco",
+    "result": "Resultado",
+    "total": "Total",
+    "byYear": "Cobros por año escolar",
+    "byMonth": "Mes a mes",
+    "month": "Mes",
+    "section": "Sección",
+    "amount": "Importe (FCFA)",
+    "printed": "Emitido el {date}",
+    "signBursar": "El intendente",
+    "signPrincipal": "El director del centro",
+    "kinds": {
+      "payment": "Pago",
+      "paymentCancelled": "Anulación de pago",
+      "expense": "Gasto",
+      "expenseCancelled": "Anulación de gasto",
+      "deposit": "Ingreso en el banco",
+      "withdrawal": "Retirada del banco",
+      "adjustment": "Saldos fijados",
+      "gap": "Diferencia de caja"
+    },
+    "usual": {
+      "today": "Hoy",
+      "month": "Este mes",
+      "lastMonth": "El mes pasado",
+      "year": "Año {year}"
     }
   }
 }

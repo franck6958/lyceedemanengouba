@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const nextConfig: NextConfig = {
   // Read from the disk when a roll of honour is drawn.
   outputFileTracingIncludes: { "/**": ["./assets/fonts/*.ttf"] },
+  // Bundling it fails: a part of it that is never used names an optional package.
+  serverExternalPackages: ["exceljs"],
   experimental: {
     // forbidden(): a real 403 for pages and actions (lib/auth/session.ts).
     authInterrupts: true,

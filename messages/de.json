@@ -397,7 +397,13 @@
       "teacher_excuse_received": "Begründung zu prüfen",
       "teacher_excuse_answered": "Antwort der Verwaltung",
       "seal_update": "Schulsiegel",
-      "exam_sent": "Prüfung"
+      "exam_sent": "Prüfung",
+      "family_notice": "Nachricht der Verwaltungskasse",
+      "expense_accepted": "Ausgabe genehmigt",
+      "expense_refused": "Ausgabe abgelehnt",
+      "cancellation_accepted": "Stornierung genehmigt",
+      "cancellation_refused": "Stornierung abgelehnt",
+      "expense_threshold": "Ausgabengrenze"
     }
   },
   "push": {
@@ -1609,7 +1615,8 @@
       "parentSubtitle": "Neuigkeiten von der Schule, für Sie und alle Ihre Kinder.",
       "latest": "Letzte Mitteilung",
       "edited": "Bearbeitet am {date}",
-      "school": "Schulverwaltung"
+      "school": "Schulverwaltung",
+      "officeSubtitle": "Informationen der Schulverwaltung."
     },
     "children": {
       "absenceDays": "{count, plural, one {# Tag} other {# Tage}}",
@@ -3338,7 +3345,9 @@
       "students": "Schulgebühren",
       "unpaid": "Offene Beträge",
       "expenses": "Ausgaben",
-      "requests": "Anträge"
+      "requests": "Anträge",
+      "notices": "Nachrichten an Familien",
+      "accounting": "Buchhaltung"
     },
     "record": {
       "arrears": "Frühere Jahre",
@@ -3507,7 +3516,42 @@
       "refuseHint": "Sie wird nicht gezählt. Der Verwalter sieht Ihre Antwort.",
       "accepted": "Ausgabe genehmigt",
       "refused": "Ausgabe abgelehnt"
-    }
+    },
+    "notices": {
+      "title": "Nachrichten an Familien",
+      "hint": "Schreiben Sie den Eltern der ausgewählten Schüler: Auswahlprüfungen, Zahlungen oder andere Informationen.",
+      "write": "1. Die Nachricht",
+      "model": "Nachrichtenvorlage",
+      "models": {
+        "contest": "Prüfung",
+        "payment": "Zahlung",
+        "free": "Freier Text"
+      },
+      "contest": {
+        "subject": "Anmeldung zur Auswahlprüfung [Name der Prüfung]",
+        "message": "Liebe Eltern,\n\ndie Anmeldung zur Auswahlprüfung [Name der Prüfung] ist bis zum [Frist] möglich.\n\nGebühr: [Betrag] FCFA.\nBenötigte Unterlagen: [Liste der Unterlagen].\n\nBitte kommen Sie vor diesem Datum in die Schulkasse."
+      },
+      "payment": {
+        "subject": "Zahlungserinnerung: [Grund]",
+        "message": "Liebe Eltern,\n\nwir erinnern Sie an die Zahlung von [Betrag] FCFA für [Grund], fällig vor dem [Frist].\n\nBitte kommen Sie in die Schulkasse. Falls Sie bereits bezahlt haben, ist diese Nachricht gegenstandslos."
+      },
+      "subject": "Betreff",
+      "message": "Nachricht",
+      "messageHint": "Der Name des Schülers wird der Nachricht jeder Familie hinzugefügt.",
+      "gap": "Vor dem Senden ausfüllen: {gap}",
+      "recipients": "2. Die betroffenen Schüler",
+      "noContact": "Eltern nicht erreichbar",
+      "chosen": "{count, plural, =0 {Kein Schüler ausgewählt} one {# Schüler ausgewählt} other {# Schüler ausgewählt}}",
+      "clear": "Alle entfernen",
+      "confirmHint": "Sie erhalten „{subject}“ über die bekannten Kontaktwege. Eine gesendete Nachricht kann nicht zurückgenommen werden.",
+      "result": "Erreichte Familien: {sent}. Nicht erreicht: {unreached}. Bereits informiert: {skipped}.",
+      "interrupted": "Das Senden wurde unterbrochen. Drücken Sie erneut auf „Senden“: Niemand wird zweimal informiert.",
+      "history": "Gesendete Nachrichten",
+      "noHistory": "Keine Nachricht gesendet.",
+      "reached": "Erreichte Familien: {reached} von {total}"
+    },
+    "recovery": "Einzugsquote nach Klasse",
+    "recoveryLeft": "Noch {left} von {due}"
   },
   "paymentMethods": {
     "cash": "Bargeld",
@@ -3856,6 +3900,98 @@
       "too_early": "Der Tag der Prüfung ist noch nicht gekommen.",
       "nothing_to_send": "Wählen Sie mindestens einen Inhalt aus.",
       "no_parent": "Noch hat kein Elternteil dieser Klasse ein Konto."
+    }
+  },
+  "accounting": {
+    "pages": {
+      "label": "Seiten der Buchhaltung",
+      "cash": "Kasse und Bank",
+      "journal": "Journal",
+      "report": "Bericht"
+    },
+    "open": "Kasse offen am {date}",
+    "closed": "{date} abgeschlossen",
+    "cash": "Kasse",
+    "cashHint": "Bargeld laut Buchungen",
+    "bank": "Bank",
+    "bankHint": "Bank, Schecks und Mobile Money laut Buchungen",
+    "closings": "Abschlüsse",
+    "noClosing": "Noch kein Tag abgeschlossen.",
+    "closedBy": "Abgeschlossen von {name}, {date}",
+    "dayPdf": "Tagesjournal (PDF)",
+    "expected": "Laut Buchungen",
+    "counted": "Gezählt",
+    "gap": "Differenz",
+    "close": "Tag abschließen",
+    "closeHint": "Zählen Sie das Bargeld in der Kasse und geben Sie die Summe ein.",
+    "countedLabel": "Gezähltes Bargeld (FCFA)",
+    "closeConfirm": "Diesen Tag abschließen?",
+    "closeFinal": "An diesem Tag und davor kann nichts mehr gebucht werden. Das ist endgültig.",
+    "day": "Tag",
+    "gapOver": "Es sind {amount} mehr als laut Buchungen.",
+    "gapShort": "Es fehlen {amount} gegenüber den Buchungen.",
+    "gapNote": "Differenz erklären (Pflicht)",
+    "dayClosed": "Tag abgeschlossen.",
+    "changed": "Inzwischen kam eine Buchung hinzu. Prüfen Sie die neuen Salden.",
+    "error": "Nicht möglich: Es wurde nichts erfasst.",
+    "noAnswer": "Keine Antwort vom Server. Versuchen Sie es erneut: Nichts wird doppelt erfasst.",
+    "transfer": "Kasse ↔ Bank",
+    "transferHint": "Für Geld, das zur Bank gebracht oder abgehoben wurde. Bei einem Fehler buchen Sie die Gegenbewegung.",
+    "transferConfirm": "Diese Bewegung bestätigen?",
+    "movement": "Bewegung",
+    "slip": "Beleg- oder Schecknummer",
+    "notEnough": "Verfügbar: {amount}",
+    "movementSaved": "Bewegung erfasst: {number}",
+    "setBalances": "Salden festlegen",
+    "setHint": "Geben Sie an, was wirklich vorhanden ist, zum Beispiel zu Beginn. Die Differenz wird ins Journal eingetragen.",
+    "setConfirm": "Diese Salden festlegen?",
+    "cashReal": "Tatsächliches Bargeld (FCFA)",
+    "bankReal": "Tatsächlicher Bankbetrag (FCFA)",
+    "from": "Von",
+    "to": "Bis",
+    "show": "Anzeigen",
+    "inFrancs": "Beträge in FCFA",
+    "noEntry": "Keine Buchung in diesem Zeitraum.",
+    "date": "Datum",
+    "number": "Nr.",
+    "entry": "Buchungstext",
+    "method": "Zahlungsart",
+    "cashAfter": "Saldo Kasse",
+    "bankAfter": "Saldo Bank",
+    "opening": "Anfangssaldo",
+    "closing": "Endsaldo",
+    "fromTo": "Vom Anfang bis zum Ende des Zeitraums",
+    "received": "Einnahmen",
+    "spent": "Ausgaben",
+    "adjusted": "Von der Verwaltung festgelegte Salden",
+    "gaps": "Kassendifferenzen",
+    "inCash": "Davon in der Kasse",
+    "atBank": "Davon auf der Bank",
+    "result": "Ergebnis",
+    "total": "Summe",
+    "byYear": "Einnahmen nach betroffenem Schuljahr",
+    "byMonth": "Monat für Monat",
+    "month": "Monat",
+    "section": "Bereich",
+    "amount": "Betrag (FCFA)",
+    "printed": "Gedruckt am {date}",
+    "signBursar": "Der Verwalter",
+    "signPrincipal": "Die Schulleitung",
+    "kinds": {
+      "payment": "Zahlung",
+      "paymentCancelled": "Stornierte Zahlung",
+      "expense": "Ausgabe",
+      "expenseCancelled": "Stornierte Ausgabe",
+      "deposit": "Einzahlung bei der Bank",
+      "withdrawal": "Abhebung von der Bank",
+      "adjustment": "Salden festgelegt",
+      "gap": "Kassendifferenz"
+    },
+    "usual": {
+      "today": "Heute",
+      "month": "Dieser Monat",
+      "lastMonth": "Letzter Monat",
+      "year": "Schuljahr {year}"
     }
   }
 }

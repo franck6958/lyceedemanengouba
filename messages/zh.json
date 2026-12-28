@@ -397,7 +397,13 @@
       "teacher_excuse_received": "待审核的说明",
       "teacher_excuse_answered": "行政部门的答复",
       "seal_update": "学校公章",
-      "exam_sent": "试卷"
+      "exam_sent": "试卷",
+      "family_notice": "总务处消息",
+      "expense_accepted": "支出已批准",
+      "expense_refused": "支出被拒绝",
+      "cancellation_accepted": "取消申请已批准",
+      "cancellation_refused": "取消申请被拒绝",
+      "expense_threshold": "支出限额"
     }
   },
   "push": {
@@ -1609,7 +1615,8 @@
       "parentSubtitle": "学校发送给您和您所有孩子的消息。",
       "latest": "最新公告",
       "edited": "编辑于 {date}",
-      "school": "学校行政部门"
+      "school": "学校行政部门",
+      "officeSubtitle": "行政部门发布的信息。"
     },
     "children": {
       "absenceDays": "{count, plural, other {# 天}}",
@@ -3338,7 +3345,9 @@
       "students": "学费",
       "unpaid": "欠费",
       "expenses": "支出",
-      "requests": "申请"
+      "requests": "申请",
+      "notices": "致家长的消息",
+      "accounting": "会计"
     },
     "record": {
       "arrears": "往年",
@@ -3507,7 +3516,42 @@
       "refuseHint": "不会计入。总务将看到您的答复。",
       "accepted": "支出已批准",
       "refused": "支出已拒绝"
-    }
+    },
+    "notices": {
+      "title": "致家长的消息",
+      "hint": "给所选学生的家长写消息：选拔考试、缴费或其他信息。",
+      "write": "1. 消息内容",
+      "model": "消息模板",
+      "models": {
+        "contest": "考试",
+        "payment": "缴费",
+        "free": "自由填写"
+      },
+      "contest": {
+        "subject": "[考试名称]报名通知",
+        "message": "尊敬的家长：\n\n[考试名称]现已开始报名，截止日期为[截止日期]。\n\n应缴费用：[金额] FCFA。\n所需材料：[材料清单]。\n\n请在截止日期前到总务处办理。"
+      },
+      "payment": {
+        "subject": "缴费提醒：[事由]",
+        "message": "尊敬的家长：\n\n提醒您在[截止日期]之前缴纳[事由]的费用[金额] FCFA。\n\n请到总务处办理。如已缴费，请忽略此消息。"
+      },
+      "subject": "主题",
+      "message": "消息",
+      "messageHint": "每个家庭收到的消息中会加上学生姓名。",
+      "gap": "发送前请填写：{gap}",
+      "recipients": "2. 相关学生",
+      "noContact": "无法联系家长",
+      "chosen": "{count, plural, =0 {未选择学生} other {已选择 # 名学生}}",
+      "clear": "全部移除",
+      "confirmHint": "他们将通过已知的联系方式收到“{subject}”。消息发送后无法撤回。",
+      "result": "已联系的家庭：{sent}。未联系上：{unreached}。此前已通知：{skipped}。",
+      "interrupted": "发送中断。请再次点击“发送”：不会重复通知任何人。",
+      "history": "已发送的消息",
+      "noHistory": "尚未发送消息。",
+      "reached": "已联系的家庭：{reached}/{total}"
+    },
+    "recovery": "各班收费率",
+    "recoveryLeft": "剩余 {left}，共 {due}"
   },
   "paymentMethods": {
     "cash": "现金",
@@ -3856,6 +3900,98 @@
       "too_early": "考试日期尚未到来。",
       "nothing_to_send": "请至少选择一项发送内容。",
       "no_parent": "该班级目前没有家长拥有账户。"
+    }
+  },
+  "accounting": {
+    "pages": {
+      "label": "会计页面",
+      "cash": "现金与银行",
+      "journal": "日记账",
+      "report": "收支报表"
+    },
+    "open": "{date} 账目开放中",
+    "closed": "{date} 已结账",
+    "cash": "现金",
+    "cashHint": "根据记录的现金",
+    "bank": "银行",
+    "bankHint": "根据记录的银行、支票及 Mobile Money",
+    "closings": "结账记录",
+    "noClosing": "尚无结账记录。",
+    "closedBy": "结账人：{name}，{date}",
+    "dayPdf": "当日账目（PDF）",
+    "expected": "账面金额",
+    "counted": "清点金额",
+    "gap": "差额",
+    "close": "当日结账",
+    "closeHint": "清点现金后输入总额。",
+    "countedLabel": "清点的现金（FCFA）",
+    "closeConfirm": "确认结账？",
+    "closeFinal": "此日及之前将无法再登记任何内容。此操作不可撤销。",
+    "day": "日期",
+    "gapOver": "比账面多 {amount}。",
+    "gapShort": "比账面少 {amount}。",
+    "gapNote": "说明差额原因（必填）",
+    "dayClosed": "已结账。",
+    "changed": "期间新增了记录，请核对新余额。",
+    "error": "操作失败：未登记任何内容。",
+    "noAnswer": "服务器无响应。请重试：不会重复登记。",
+    "transfer": "现金 ↔ 银行",
+    "transferHint": "用于存入或取出银行的款项。如有错误，请登记相反的变动。",
+    "transferConfirm": "确认该变动？",
+    "movement": "变动",
+    "slip": "存款单或支票号码",
+    "notEnough": "可用：{amount}",
+    "movementSaved": "变动已登记：{number}",
+    "setBalances": "设定余额",
+    "setHint": "请输入实际金额，例如启用时。差额将记入日记账。",
+    "setConfirm": "确认设定这些余额？",
+    "cashReal": "实际现金（FCFA）",
+    "bankReal": "实际银行金额（FCFA）",
+    "from": "从",
+    "to": "到",
+    "show": "显示",
+    "inFrancs": "金额单位：FCFA",
+    "noEntry": "该期间没有记录。",
+    "date": "日期",
+    "number": "编号",
+    "entry": "摘要",
+    "method": "方式",
+    "cashAfter": "现金余额",
+    "bankAfter": "银行余额",
+    "opening": "期初余额",
+    "closing": "期末余额",
+    "fromTo": "期初至期末",
+    "received": "收款",
+    "spent": "支出",
+    "adjusted": "行政部门设定的余额",
+    "gaps": "现金差额",
+    "inCash": "其中现金",
+    "atBank": "其中银行",
+    "result": "结余",
+    "total": "合计",
+    "byYear": "按所属学年划分的收款",
+    "byMonth": "逐月",
+    "month": "月份",
+    "section": "栏目",
+    "amount": "金额（FCFA）",
+    "printed": "打印时间：{date}",
+    "signBursar": "总务",
+    "signPrincipal": "校长",
+    "kinds": {
+      "payment": "付款",
+      "paymentCancelled": "付款作废",
+      "expense": "支出",
+      "expenseCancelled": "支出作废",
+      "deposit": "存入银行",
+      "withdrawal": "银行取款",
+      "adjustment": "设定余额",
+      "gap": "现金差额"
+    },
+    "usual": {
+      "today": "今天",
+      "month": "本月",
+      "lastMonth": "上月",
+      "year": "{year} 学年"
     }
   }
 }

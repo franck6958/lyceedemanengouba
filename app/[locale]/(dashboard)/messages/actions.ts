@@ -24,6 +24,7 @@ const ALL_ROLES: UserRole[] = [
   "enseignant",
   "eleve",
   "parent",
+  "intendant",
 ];
 
 /** Alerts the other people of a conversation on their devices. */

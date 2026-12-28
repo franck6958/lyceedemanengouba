@@ -16,7 +16,12 @@ export type FeedItem = {
     | "lesson_returned"
     | "lesson_correction_accepted"
     | "lesson_correction_refused"
-    | "lesson_correction";
+    | "lesson_correction"
+    | "expense_accepted"
+    | "expense_refused"
+    | "cancellation_accepted"
+    | "cancellation_refused"
+    | "expense_threshold";
   title: string;
   text: string;
   /** Role asked for, on account requests. */
@@ -28,6 +33,8 @@ export type FeedItem = {
     after: number | null;
     days: number | null;
   };
+  /** New limit of what the bursar may spend alone; null when there is none. */
+  threshold?: number | null;
   at: string;
   href: string;
   unread: boolean;

@@ -188,7 +188,7 @@ export function GradeEntryGrid({
             </span>
           </RingGauge>
         </div>
-        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-3 sm:max-lg:grid-cols-4">
+        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-3 text-center sm:max-lg:grid-cols-4">
           {figures.map(({ label, value }) => (
             <div key={label} className="min-w-0">
               <dt className="text-xs text-white/80">{label}</dt>

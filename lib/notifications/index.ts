@@ -17,5 +17,6 @@ export {
   feeReminderTemplate,
   feeUpcomingTemplate,
   announcementTemplate,
+  familyNoticeTemplate,
 } from "./templates";
 export type { NotificationLocale, NotificationContent } from "./templates";

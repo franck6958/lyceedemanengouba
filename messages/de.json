@@ -1792,13 +1792,25 @@
         "title": "Stundenpläne",
         "text": "Die Woche jeder Klasse und jeder Lehrkraft, Tag für Tag."
       },
+      "lessonBook": {
+        "title": "Klassenbuch",
+        "text": "Unterrichtsinhalte und Hausaufgaben, Stunde für Stunde, und der Fortschritt im Lehrplan."
+      },
+      "courses": {
+        "title": "Unterricht und Prüfungen",
+        "text": "Lehrkräfte teilen ihre Unterrichtsinhalte mit den Schülern und senden Prüfungen an die Eltern."
+      },
+      "calendar": {
+        "title": "Schulkalender",
+        "text": "Prüfungen, Klassenkonferenzen und Ferien, in einem einzigen Kalender."
+      },
       "attendance": {
         "title": "Schulleben",
         "text": "Anwesenheitskontrolle nach Klasse, mit erfassten Abwesenheiten und Sanktionen."
       },
       "fees": {
         "title": "Gebühren und Zahlungen",
-        "text": "Geltende Gebühren, Raten und erfasste Zahlungen für jeden Schüler."
+        "text": "Gebühren, Raten und Zahlungen für jeden Schüler, mit nummerierter Quittung."
       },
       "announcements": {
         "title": "Mitteilungen",

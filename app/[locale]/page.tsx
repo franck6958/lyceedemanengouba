@@ -4,8 +4,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
   BookOpen,
+  Briefcase,
   Building2,
   CalendarDays,
+  CalendarRange,
   Check,
   ChevronDown,
   ClipboardList,
@@ -20,6 +22,7 @@ import {
   Megaphone,
   MessagesSquare,
   Moon,
+  NotebookText,
   Phone,
   ShieldCheck,
   Smartphone,
@@ -53,6 +56,9 @@ const FEATURES = [
   { key: "cards", icon: IdCard },
   { key: "grades", icon: ClipboardList },
   { key: "timetable", icon: CalendarDays },
+  { key: "lessonBook", icon: NotebookText },
+  { key: "courses", icon: Briefcase },
+  { key: "calendar", icon: CalendarRange },
   { key: "attendance", icon: ShieldCheck },
   { key: "fees", icon: Wallet },
   { key: "announcements", icon: Megaphone },
@@ -553,8 +559,10 @@ export default async function HomePage({
                 delay={(i % 3) * 0.1}
                 className={cn(
                   "flex gap-4 rounded-2xl border bg-card p-5 shadow-sm max-md:p-4",
-                  // The first one fills a row, so the other six stay in even rows.
+                  // The first one fills a row, so the other nine stay in rows of three.
                   i === 0 && "md:col-span-full md:items-center md:bg-brand-soft md:p-6 md:[&>span]:bg-card",
+                  // In two columns, the last one is alone.
+                  "md:last:col-span-2 lg:last:col-span-1",
                   PHONE_ROW
                 )}
               >
@@ -651,7 +659,7 @@ export default async function HomePage({
           id="guide"
           className="mx-auto max-w-7xl scroll-mt-16 px-5 pt-20 max-md:scroll-mt-0 max-md:pt-12 sm:px-8 lg:pt-28"
         >
-          <Reveal className="grid items-center gap-8 rounded-[2rem] bg-brand-soft p-10 max-md:gap-5 max-md:rounded-3xl max-md:p-4 md:grid-cols-2 lg:gap-14 lg:p-14">
+          <Reveal className="grid items-center gap-8 rounded-[2rem] bg-brand-soft p-10 max-md:grid-cols-[minmax(0,1fr)] max-md:gap-5 max-md:rounded-3xl max-md:p-4 md:grid-cols-2 lg:gap-14 lg:p-14">
             <Image
               src={guidePicture(locale, 1)}
               alt=""
@@ -670,7 +678,7 @@ export default async function HomePage({
               <Button
                 asChild
                 size="lg"
-                className={cn(PHONE_BUTTON, "mt-6 max-md:mt-5 max-md:w-full md:h-12")}
+                className={cn(PHONE_BUTTON, "mt-6 max-md:mt-5 max-md:w-full max-md:whitespace-normal md:h-12")}
               >
                 <Link href="/guide">
                   <BookOpen />

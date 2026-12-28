@@ -11,7 +11,7 @@ import { logAudit } from "@/lib/audit";
 import type { SessionProfile } from "@/lib/auth/session";
 import { isPng, STAMP_MAX_BYTES } from "@/lib/png";
 import { prisma } from "@/lib/prisma";
-import { getStamps } from "@/lib/school-stamps";
+import { getOtherStamps, getStamps } from "@/lib/school-stamps";
 import { mayUseSeal } from "@/lib/seal-rules";
 
 /** A signature and a stamp, when they were given. */
@@ -102,21 +102,15 @@ export async function takeSchoolStamps(
     // A school card only has room for the seal.
     document === "school_cards"
       ? []
-      : prisma.principalStamp.findMany({
-          where: {
-            establishmentId,
-            ...(document === "certificate"
-              ? { onCertificates: true }
-              : { onReportCards: true }),
-          },
-          select: { data: true },
-          orderBy: { createdAt: "asc" },
-        }),
+      : getOtherStamps(
+          establishmentId,
+          document === "certificate" ? "onCertificates" : "onReportCards"
+        ),
   ]);
   const stamps: SchoolMarks = {
     seal,
     ...(document !== "school_cards" && { signature }),
-    others: others.map((o) => Buffer.from(o.data)),
+    others,
   };
   if (stamps.seal || stamps.signature || stamps.others.length > 0) {
     await logAudit(profile, "use_seal", document, entityId, about);

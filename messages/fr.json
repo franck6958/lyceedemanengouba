@@ -1575,13 +1575,14 @@
       "seal": "Cachet du lycée",
       "others": {
         "title": "Autres cachets du proviseur",
-        "text": "Par exemple le cachet qui porte son nom. Ils s'impriment sous sa signature, avec le cachet du lycée, sur les documents cochés.",
+        "text": "Par exemple le cachet qui porte son nom. Ils s'impriment près de sa signature, avec le cachet du lycée, sur les documents cochés.",
         "add": "Ajouter un cachet",
         "name": "Nom du cachet",
         "defaultName": "Cachet nominatif",
         "printedOn": "S'imprime sur",
         "onReportCards": "Bulletins",
-        "onCertificates": "Certificats de scolarité"
+        "onCertificates": "Certificats de scolarité",
+        "onHonourRolls": "Tableaux d'honneur"
       }
     }
   },

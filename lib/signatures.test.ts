@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import type { SessionProfile, UserRole } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { getOtherStamps } from "@/lib/school-stamps";
 import { takeSchoolStamps } from "@/lib/signatures";
 import { assertTestDatabase, emptyTestDatabase } from "@/lib/test-database";
 
@@ -44,7 +45,7 @@ before(async () => {
   });
   await prisma.principalStamp.createMany({
     data: [
-      { establishmentId: school, name: "Nom", data: png("both"), createdAt: new Date(1) },
+      { establishmentId: school, name: "Nom", data: png("both"), onHonourRolls: false, createdAt: new Date(1) },
       { establishmentId: school, name: "B", data: png("report"), onCertificates: false, createdAt: new Date(2) },
       { establishmentId: school, name: "C", data: png("certificate"), onReportCards: false, createdAt: new Date(3) },
       { establishmentId: other, name: "D", data: png("elsewhere") },
@@ -61,6 +62,10 @@ test("each document carries the stamps chosen for it", async () => {
   assert.deepEqual(await take(principal, "certificate"), ["seal", "signature", "both", "certificate"]);
   // The seal alone, across the photo.
   assert.deepEqual(await take(principal, "school_cards"), ["seal", "-"]);
+  assert.deepEqual(
+    (await getOtherStamps(school, "onHonourRolls")).map(String),
+    ["report", "certificate"]
+  );
 });
 
 test("a teacher signs for the principal in their own class only, once entrusted", async () => {

@@ -1575,13 +1575,14 @@
       "seal": "Sello del centro",
       "others": {
         "title": "Otros sellos del director",
-        "text": "Por ejemplo, el sello con su nombre. Se imprimen debajo de la firma, junto con el sello del centro, en los documentos marcados.",
+        "text": "Por ejemplo, el sello con su nombre. Se imprimen junto a la firma, junto con el sello del centro, en los documentos marcados.",
         "add": "Añadir un sello",
         "name": "Nombre del sello",
         "defaultName": "Sello con el nombre",
         "printedOn": "Se imprime en",
         "onReportCards": "Boletines",
-        "onCertificates": "Certificados de escolaridad"
+        "onCertificates": "Certificados de escolaridad",
+        "onHonourRolls": "Cuadros de honor"
       }
     }
   },

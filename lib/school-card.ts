@@ -90,7 +90,7 @@ export const BLANK = "—";
 export type CardRow = { label: string; value: string; width: number }[];
 
 /** The texts of a card, in the language of its section. With the principal's
- *  other stamps, the birth leaves them their place. */
+ *  signature or other stamps, the birth leaves them their place. */
 export function cardTexts(card: SchoolCard, stamped = false) {
   const t = LABELS[card.lang];
   const born = [card.dob, card.pob && `${t.at} ${card.pob}`]
@@ -151,7 +151,7 @@ export const CARD = {
   gap: 20,
   /** Under the date of birth, against the right edge of the information. */
   qr: { size: 164, top: 334 },
-  /** The principal's other stamps, between the date of birth and the QR code. */
+  /** The principal's signature and other stamps, between the date of birth and the QR code. */
   stamps: { left: 648, top: 254, width: 176, height: 76 },
 } as const;
 

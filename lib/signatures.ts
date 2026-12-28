@@ -111,8 +111,7 @@ export async function takeSchoolStamps(
   ]);
   const stamps: SchoolMarks = {
     seal,
-    // A school card has no room for it.
-    ...(document !== "school_cards" && { signature }),
+    signature,
     others,
   };
   if (stamps.seal || stamps.signature || stamps.others.length > 0) {

@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { after, before, test } from "node:test";
+import { after, before, mock, test } from "node:test";
 import bcrypt from "bcryptjs";
 import { encode } from "next-auth/jwt";
 import type { UserRole } from "@/lib/generated/prisma/client";
@@ -226,4 +226,83 @@ test("alerts are only sent to the push services of the browsers", async () => {
   ];
   for (const endpoint of good) await save(endpoint + randomUUID());
   assert.equal(await prisma.pushSubscription.count({ where: { userId: user.id } }), good.length);
+});
+
+test("scheduled tasks answer nobody but the scheduler", async () => {
+  for (const path of ["/api/cron/fee-reminders", "/api/cron/teacher-attendance"]) {
+    assert.equal((await get(path, "")).status, 401, path);
+    const wrong = await get(path, "", { headers: { authorization: "Bearer undefined" } });
+    assert.equal(wrong.status, 401, path);
+  }
+});
+
+test("a failure of the database is not told to the browser", async () => {
+  const user = await account("direction");
+  const answer = await act(
+    "removeClassSubject", "/fr/classes/none", `${COOKIE}=${await sessionToken(user)}`, "none", "none"
+  );
+  const body = await answer.text();
+  assert.match(body, /"error":"unknown"/);
+  assert.doesNotMatch(body, /prisma|invocation|constraint/i);
+});
+
+test("no page tells what the site is built with, and unknown files are not found", async () => {
+  assert.equal((await get("/fr/login", "")).headers.get("x-powered-by"), null);
+  for (const path of ["/.env", "/.env.local", "/package.json", "/robots.txt"]) {
+    assert.equal((await get(path, "")).status, 404, path);
+  }
+});
+
+test("a file of a conversation or a photo is asked for again each time", async () => {
+  const user = await account("eleve");
+  const cookie = `${COOKIE}=${await sessionToken(user)}`;
+  await prisma.userPhoto.create({
+    data: { userId: user.id, data: new Uint8Array([255, 216, 255, 1]) },
+  });
+  const thread = await prisma.thread.create({
+    data: {
+      establishmentId, subject: "x", createdById: user.id,
+      participants: { create: { userId: user.id } },
+      messages: { create: { authorId: user.id, body: "x" } },
+    },
+    include: { messages: true },
+  });
+  const file = await prisma.messageAttachment.create({
+    data: {
+      threadId: thread.id, messageId: thread.messages[0].id, uploaderId: user.id,
+      name: "a.txt", mime: "text/plain", size: 1, data: new Uint8Array([65]),
+    },
+  });
+  for (const path of [`/api/messages/attachments/${file.id}`, "/api/profile-photo?v=1"]) {
+    const first = await get(path, cookie);
+    assert.equal(first.status, 200, path);
+    assert.equal(first.headers.get("cache-control"), "private, no-cache", path);
+    const etag = first.headers.get("etag");
+    assert.ok(etag, path);
+    const again = { headers: { "if-none-match": etag } };
+    // Not sent twice; and not even confirmed to someone who has left.
+    assert.equal((await get(path, cookie, again)).status, 304, path);
+    assert.equal((await get(path, "", again)).status, 401, path);
+  }
+});
+
+test("a session nobody uses ends, sooner for the administration", async () => {
+  const HOUR = 3_600_000;
+  const opens = async (role: UserRole, hours: number) => {
+    const user = await account(role);
+    mock.timers.enable({ apis: ["Date"], now: Date.now() - hours * HOUR });
+    const token = await sessionToken(user);
+    mock.timers.reset();
+    const page = await get("/fr/account", `${COOKIE}=${token}`);
+    const file = await get("/api/notifications/unread", `${COOKIE}=${token}`);
+    assert.equal(page.status === 200, file.status === 200, `${role}: page and file agree`);
+    return page.status === 200;
+  };
+  assert.equal(await opens("direction", 11), true);
+  assert.equal(await opens("direction", 13), false);
+  assert.equal(await opens("super_admin", 13), false);
+  assert.equal(await opens("intendant", 13), false);
+  assert.equal(await opens("enseignant", 24 * 6), true);
+  assert.equal(await opens("enseignant", 24 * 8), false);
+  assert.equal(await opens("parent", 24 * 20), true);
 });

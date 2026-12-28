@@ -4,6 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Read from the disk when a roll of honour is drawn.
   outputFileTracingIncludes: { "/**": ["./assets/fonts/*.ttf"] },
   // Bundling it fails: a part of it that is never used names an optional package.

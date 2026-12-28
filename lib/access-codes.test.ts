@@ -28,7 +28,7 @@ import { parentAccessSchema, pupilAccessSchema } from "@/lib/validation/access-c
 assertTestDatabase();
 process.env.AUTH_SECRET ??= "secret-for-tests";
 
-const PASSWORD = "Bonjour2026";
+const PASSWORD = "Mangue2026";
 let school: string;
 let year: string;
 let klass: string;

@@ -521,7 +521,60 @@
       "error": "Sending failed. Please try again."
     },
     "council": "Class council",
-    "honourRoll": "Honour roll"
+    "honourRoll": "Honour roll",
+    "help": {
+      "title": "Prepare and send report cards",
+      "intro": "Report cards fill themselves in from the saved grades. You complete them, check them and tell the parents.",
+      "warning": "Sending cannot be undone: parents with an account get a message with the average and rank. Check the PDF first.",
+      "steps": {
+        "grades": {
+          "title": "Check that all grades are entered",
+          "text": "A missing grade does not count in the average, so a report card can look complete when a subject is missing."
+        },
+        "council": {
+          "title": "Hold the council with “Class council”",
+          "text": "For each student, tick the decisions, check the remark, then press “Save and next”."
+        },
+        "remark": {
+          "title": "Complete the remark if needed",
+          "text": "In “Students”, open the student, then the “Report card” tab. Council decisions are recorded by the principal or the vice-principal."
+        },
+        "pdf": {
+          "title": "Press “PDF” and read it through",
+          "text": "It holds the whole class, one student per page. Allow about twenty seconds. You can also print it."
+        },
+        "send": {
+          "title": "Press “Send to parents”",
+          "text": "Confirm. The date it was sent then appears under the term."
+        }
+      },
+      "notes": {
+        "title": "Good to know",
+        "before": "Students and their parents can open the report card in the app as soon as grades are saved, even before you send it. “Send to parents” is there to tell them.",
+        "fix": "A mistake in a grade? Correct the grade, then open the PDF again: averages and ranks are worked out again.",
+        "again": "If the report cards were already sent, parents will see the correction when they open the report card again. To tell them, press “Send again”.",
+        "one": "For a single student: “Students”, their name, the “Report card” tab, then “Report card PDF”."
+      },
+      "trouble": {
+        "title": "If something goes wrong",
+        "term": {
+          "title": "A term is not listed",
+          "text": "It appears as soon as a first grade of that term is saved for the class."
+        },
+        "parent": {
+          "title": "Some students have no parent with an account",
+          "text": "Their parents are not told. Print the report card and give it to the student."
+        },
+        "seal": {
+          "title": "The principal's stamp or signature is missing",
+          "text": "They are printed only if they are saved in “School & Academic Years”, and if the PDF is opened by the principal or by someone entrusted with the stamp."
+        },
+        "error": {
+          "title": "Sending failed",
+          "text": "Check the Internet connection, reload the page and look at the date under the term. If it has not changed, try again."
+        }
+      }
+    }
   },
   "import": {
     "title": "Data import",

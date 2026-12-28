@@ -521,7 +521,60 @@
       "error": "El envío ha fallado. Inténtelo de nuevo."
     },
     "council": "Consejo de clase",
-    "honourRoll": "Cuadro de honor"
+    "honourRoll": "Cuadro de honor",
+    "help": {
+      "title": "Preparar y enviar los boletines",
+      "intro": "Los boletines se rellenan solos con las notas guardadas. Falta completarlos, revisarlos y avisar a los padres.",
+      "warning": "Un envío no se puede anular: los padres que tienen cuenta reciben un mensaje con la media y el puesto. Revise antes el PDF.",
+      "steps": {
+        "grades": {
+          "title": "Compruebe que están todas las notas",
+          "text": "Una nota que falta no cuenta en la media: el boletín puede parecer completo aunque falte una asignatura."
+        },
+        "council": {
+          "title": "Celebre el consejo con «Consejo de clase»",
+          "text": "Para cada alumno, marque las decisiones, revise la observación y pulse «Guardar y siguiente»."
+        },
+        "remark": {
+          "title": "Complete la observación si hace falta",
+          "text": "En «Alumnos», abra el alumno y luego la pestaña «Boletín». Las decisiones del consejo las registra la dirección o la jefatura de estudios."
+        },
+        "pdf": {
+          "title": "Pulse «PDF» y revíselo",
+          "text": "Contiene toda la clase, un alumno por página. Espere unos veinte segundos. También puede imprimirlo."
+        },
+        "send": {
+          "title": "Pulse «Enviar a los padres»",
+          "text": "Confirme. La fecha del envío aparece después debajo del período."
+        }
+      },
+      "notes": {
+        "title": "Conviene saber",
+        "before": "El alumno y sus padres pueden abrir el boletín en la aplicación en cuanto se guardan notas, incluso antes del envío. «Enviar a los padres» sirve para avisarles.",
+        "fix": "¿Un error en una nota? Corrija la nota y vuelva a abrir el PDF: las medias y los puestos se calculan de nuevo.",
+        "again": "Si los boletines ya se habían enviado, los padres verán la corrección al volver a abrir el boletín. Para avisarles, pulse «Enviar de nuevo».",
+        "one": "Para un solo alumno: «Alumnos», su nombre, la pestaña «Boletín» y luego «Boletín en PDF»."
+      },
+      "trouble": {
+        "title": "Si hay un problema",
+        "term": {
+          "title": "Falta un período",
+          "text": "Aparece en cuanto se guarda una primera nota de ese período para la clase."
+        },
+        "parent": {
+          "title": "Hay alumnos sin padres con cuenta",
+          "text": "No se avisa a sus padres. Imprima el boletín y entréguelo al alumno."
+        },
+        "seal": {
+          "title": "Falta el sello o la firma del director",
+          "text": "Solo se imprimen si están guardados en «Centro y cursos» y si abre el PDF la dirección o una persona a quien se ha confiado el sello."
+        },
+        "error": {
+          "title": "El envío ha fallado",
+          "text": "Compruebe Internet, recargue la página y mire la fecha debajo del período. Si no ha cambiado, inténtelo de nuevo."
+        }
+      }
+    }
   },
   "import": {
     "title": "Importación de datos",

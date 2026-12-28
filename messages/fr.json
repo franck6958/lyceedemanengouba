@@ -521,7 +521,60 @@
       "error": "L’envoi a échoué. Réessayez."
     },
     "council": "Conseil de classe",
-    "honourRoll": "Tableau d'honneur"
+    "honourRoll": "Tableau d'honneur",
+    "help": {
+      "title": "Préparer et envoyer les bulletins",
+      "intro": "Les bulletins se remplissent tout seuls avec les notes enregistrées. Il reste à les compléter, les relire et prévenir les parents.",
+      "warning": "Un envoi ne s'annule pas : les parents qui ont un compte reçoivent un message avec la moyenne et le rang. Relisez d'abord le PDF.",
+      "steps": {
+        "grades": {
+          "title": "Vérifiez que toutes les notes sont saisies",
+          "text": "Une note absente ne compte pas dans la moyenne : le bulletin peut donc paraître complet alors qu'il manque une matière."
+        },
+        "council": {
+          "title": "Tenez le conseil avec « Conseil de classe »",
+          "text": "Pour chaque élève, cochez les décisions, relisez l'appréciation, puis touchez « Enregistrer et suivant »."
+        },
+        "remark": {
+          "title": "Complétez l'appréciation si besoin",
+          "text": "Dans « Élèves », ouvrez l'élève, puis l'onglet « Bulletin ». Les décisions du conseil, elles, sont enregistrées par la direction ou le censeur."
+        },
+        "pdf": {
+          "title": "Touchez « PDF » et relisez",
+          "text": "Il contient toute la classe, un élève par page. Patientez une vingtaine de secondes. Vous pouvez aussi l'imprimer."
+        },
+        "send": {
+          "title": "Touchez « Envoyer aux parents »",
+          "text": "Confirmez. La date de l'envoi s'affiche ensuite sous la période."
+        }
+      },
+      "notes": {
+        "title": "Bon à savoir",
+        "before": "L'élève et ses parents peuvent ouvrir le bulletin dans l'application dès que des notes sont enregistrées, même avant l'envoi. « Envoyer aux parents » sert à les prévenir.",
+        "fix": "Une erreur dans une note ? Corrigez la note, puis rouvrez le PDF : les moyennes et les rangs sont recalculés.",
+        "again": "Si les bulletins étaient déjà envoyés, les parents verront la correction en rouvrant le bulletin. Pour les prévenir, touchez « Renvoyer aux parents ».",
+        "one": "Pour un seul élève : « Élèves », son nom, l'onglet « Bulletin », puis « Bulletin PDF »."
+      },
+      "trouble": {
+        "title": "En cas de problème",
+        "term": {
+          "title": "Une période n'apparaît pas",
+          "text": "Elle s'affiche dès qu'une première note de cette période est enregistrée pour la classe."
+        },
+        "parent": {
+          "title": "Des élèves n'ont pas de parent avec un compte",
+          "text": "Leurs parents ne sont pas prévenus. Imprimez le bulletin et remettez-le à l'élève."
+        },
+        "seal": {
+          "title": "Le cachet ou la signature du proviseur manque",
+          "text": "Ils s'impriment seulement s'ils sont enregistrés dans « Établissement & Années », et si le PDF est ouvert par la direction ou par une personne à qui le cachet est confié."
+        },
+        "error": {
+          "title": "L'envoi a échoué",
+          "text": "Vérifiez Internet, rechargez la page et regardez la date sous la période. Si elle n'a pas changé, recommencez."
+        }
+      }
+    }
   },
   "import": {
     "title": "Import de données",

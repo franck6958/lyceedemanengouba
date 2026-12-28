@@ -521,7 +521,60 @@
       "error": "Senden fehlgeschlagen. Bitte versuchen Sie es erneut."
     },
     "council": "Klassenkonferenz",
-    "honourRoll": "Ehrentafel"
+    "honourRoll": "Ehrentafel",
+    "help": {
+      "title": "Zeugnisse vorbereiten und senden",
+      "intro": "Die Zeugnisse füllen sich mit den gespeicherten Noten von selbst. Sie ergänzen und prüfen sie und benachrichtigen die Eltern.",
+      "warning": "Das Senden lässt sich nicht rückgängig machen: Eltern mit Konto erhalten eine Nachricht mit Durchschnitt und Rang. Prüfen Sie zuerst das PDF.",
+      "steps": {
+        "grades": {
+          "title": "Prüfen Sie, ob alle Noten eingegeben sind",
+          "text": "Eine fehlende Note zählt nicht im Durchschnitt: Ein Zeugnis kann vollständig aussehen, obwohl ein Fach fehlt."
+        },
+        "council": {
+          "title": "Halten Sie die Konferenz mit „Klassenkonferenz“ ab",
+          "text": "Kreuzen Sie für jeden Schüler die Entscheidungen an, prüfen Sie die Bemerkung und tippen Sie auf „Speichern und weiter“."
+        },
+        "remark": {
+          "title": "Ergänzen Sie bei Bedarf die Bemerkung",
+          "text": "Öffnen Sie unter „Schüler“ den Schüler und dann den Reiter „Zeugnis“. Die Entscheidungen der Konferenz trägt die Schulleitung oder ihre Stellvertretung ein."
+        },
+        "pdf": {
+          "title": "Tippen Sie auf „PDF“ und lesen Sie es durch",
+          "text": "Es enthält die ganze Klasse, ein Schüler pro Seite. Das dauert etwa zwanzig Sekunden. Sie können es auch drucken."
+        },
+        "send": {
+          "title": "Tippen Sie auf „An die Eltern senden“",
+          "text": "Bestätigen Sie. Danach steht das Sendedatum unter dem Zeitraum."
+        }
+      },
+      "notes": {
+        "title": "Gut zu wissen",
+        "before": "Schüler und Eltern können das Zeugnis in der App öffnen, sobald Noten gespeichert sind, auch vor dem Senden. „An die Eltern senden“ dient dazu, sie zu benachrichtigen.",
+        "fix": "Ein Fehler in einer Note? Korrigieren Sie die Note und öffnen Sie das PDF erneut: Durchschnitte und Ränge werden neu berechnet.",
+        "again": "Wurden die Zeugnisse schon gesendet, sehen die Eltern die Korrektur, wenn sie das Zeugnis erneut öffnen. Um sie zu benachrichtigen, tippen Sie auf „Erneut senden“.",
+        "one": "Für einen einzelnen Schüler: „Schüler“, der Name, der Reiter „Zeugnis“, dann „Zeugnis als PDF“."
+      },
+      "trouble": {
+        "title": "Bei Problemen",
+        "term": {
+          "title": "Ein Zeitraum fehlt",
+          "text": "Er erscheint, sobald eine erste Note dieses Zeitraums für die Klasse gespeichert ist."
+        },
+        "parent": {
+          "title": "Schüler haben keinen Elternteil mit Konto",
+          "text": "Ihre Eltern werden nicht benachrichtigt. Drucken Sie das Zeugnis und geben Sie es dem Schüler mit."
+        },
+        "seal": {
+          "title": "Stempel oder Unterschrift der Schulleitung fehlt",
+          "text": "Sie werden nur gedruckt, wenn sie unter „Schule und Schuljahre“ gespeichert sind und die Schulleitung oder eine Person, der der Stempel anvertraut ist, das PDF öffnet."
+        },
+        "error": {
+          "title": "Das Senden ist fehlgeschlagen",
+          "text": "Prüfen Sie das Internet, laden Sie die Seite neu und sehen Sie auf das Datum unter dem Zeitraum. Hat es sich nicht geändert, versuchen Sie es erneut."
+        }
+      }
+    }
   },
   "import": {
     "title": "Datenimport",

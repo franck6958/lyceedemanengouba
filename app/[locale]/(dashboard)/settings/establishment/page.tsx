@@ -171,6 +171,7 @@ export default async function EstablishmentSettingsPage() {
               onReportCards: s.onReportCards,
               onCertificates: s.onCertificates,
               onHonourRolls: s.onHonourRolls,
+              onSchoolCards: s.onSchoolCards,
             }))}
             people={people}
           />

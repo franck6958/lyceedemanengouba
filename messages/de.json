@@ -1570,19 +1570,20 @@
     },
     "stamps": {
       "title": "Unterschrift und Siegel",
-      "text": "Sie werden auf Ehrentafeln, Zeugnisse und Schulbescheinigungen gedruckt; Schülerausweise tragen nur das Siegel. Unterschreiben und stempeln Sie ein weißes Blatt und fotografieren Sie beides einzeln aus der Nähe: Das Weiß des Papiers wird automatisch entfernt. Sie können auch direkt hier unterschreiben.",
+      "text": "Sie werden auf Ehrentafeln, Zeugnisse und Schulbescheinigungen gedruckt; Schülerausweise tragen keine Unterschrift. Unterschreiben und stempeln Sie ein weißes Blatt und fotografieren Sie beides einzeln aus der Nähe: Das Weiß des Papiers wird automatisch entfernt. Sie können auch direkt hier unterschreiben.",
       "signature": "Unterschrift der Schulleitung",
       "seal": "Siegel der Schule",
       "others": {
         "title": "Weitere Stempel der Schulleitung",
-        "text": "Zum Beispiel der Namensstempel. Sie werden mit dem Schulsiegel neben die Unterschrift gedruckt, auf die angekreuzten Dokumente.",
+        "text": "Zum Beispiel der Namensstempel. Sie werden mit dem Schulsiegel neben die Unterschrift gedruckt, auf die angekreuzten Dokumente. Der Schülerausweis ist klein: Ein einziger Stempel bleibt dort am besten lesbar.",
         "add": "Stempel hinzufügen",
         "name": "Name des Stempels",
         "defaultName": "Namensstempel",
         "printedOn": "Wird gedruckt auf",
         "onReportCards": "Zeugnisse",
         "onCertificates": "Schulbescheinigungen",
-        "onHonourRolls": "Ehrentafeln"
+        "onHonourRolls": "Ehrentafeln",
+        "onSchoolCards": "Schülerausweise"
       }
     }
   },

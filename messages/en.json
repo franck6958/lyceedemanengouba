@@ -1570,19 +1570,20 @@
     },
     "stamps": {
       "title": "Signature and seal",
-      "text": "They are printed on rolls of honour, report cards and enrolment certificates; school cards only carry the seal. Sign and stamp a white sheet, then photograph them close up, separately: the white of the paper is removed automatically. You can also sign directly here.",
+      "text": "They are printed on rolls of honour, report cards and enrolment certificates; school cards do not carry the signature. Sign and stamp a white sheet, then photograph them close up, separately: the white of the paper is removed automatically. You can also sign directly here.",
       "signature": "Principal's signature",
       "seal": "School seal",
       "others": {
         "title": "Principal's other stamps",
-        "text": "For example the stamp with their name. They are printed next to the signature, with the school seal, on the documents ticked.",
+        "text": "For example the stamp with their name. They are printed next to the signature, with the school seal, on the documents ticked. A school card is small: a single stamp stays the easiest to read there.",
         "add": "Add a stamp",
         "name": "Name of the stamp",
         "defaultName": "Name stamp",
         "printedOn": "Printed on",
         "onReportCards": "Report cards",
         "onCertificates": "Enrolment certificates",
-        "onHonourRolls": "Rolls of honour"
+        "onHonourRolls": "Rolls of honour",
+        "onSchoolCards": "School cards"
       }
     }
   },

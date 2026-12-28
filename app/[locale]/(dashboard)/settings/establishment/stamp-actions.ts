@@ -77,6 +77,7 @@ export async function setPrincipalStampUse(
     onReportCards: boolean;
     onCertificates: boolean;
     onHonourRolls: boolean;
+    onSchoolCards: boolean;
   }
 ) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
@@ -84,6 +85,7 @@ export async function setPrincipalStampUse(
     onReportCards: use?.onReportCards === true,
     onCertificates: use?.onCertificates === true,
     onHonourRolls: use?.onHonourRolls === true,
+    onSchoolCards: use?.onSchoolCards === true,
   };
   const { count } = await prisma.principalStamp.updateMany({
     where: { id: String(id), establishmentId: profile.establishmentId },

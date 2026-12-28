@@ -14,7 +14,7 @@ export async function getStamps(establishmentId: string) {
 /** The principal's other stamps chosen for a kind of document. */
 export async function getOtherStamps(
   establishmentId: string,
-  use: "onReportCards" | "onCertificates" | "onHonourRolls"
+  use: "onReportCards" | "onCertificates" | "onHonourRolls" | "onSchoolCards"
 ) {
   const rows = await prisma.principalStamp.findMany({
     where: { establishmentId, [use]: true },

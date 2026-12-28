@@ -1570,19 +1570,20 @@
     },
     "stamps": {
       "title": "Signature et cachet",
-      "text": "Ils s'impriment sur les tableaux d'honneur, les bulletins et les certificats de scolarité ; les cartes scolaires ne portent que le cachet. Signez et tamponnez une feuille blanche, puis photographiez-les de près, séparément : le blanc du papier est retiré automatiquement. Vous pouvez aussi signer directement ici.",
+      "text": "Ils s'impriment sur les tableaux d'honneur, les bulletins et les certificats de scolarité ; les cartes scolaires ne portent pas la signature. Signez et tamponnez une feuille blanche, puis photographiez-les de près, séparément : le blanc du papier est retiré automatiquement. Vous pouvez aussi signer directement ici.",
       "signature": "Signature du proviseur",
       "seal": "Cachet du lycée",
       "others": {
         "title": "Autres cachets du proviseur",
-        "text": "Par exemple le cachet qui porte son nom. Ils s'impriment près de sa signature, avec le cachet du lycée, sur les documents cochés.",
+        "text": "Par exemple le cachet qui porte son nom. Ils s'impriment près de sa signature, avec le cachet du lycée, sur les documents cochés. La carte scolaire est petite : un seul cachet y reste le plus lisible.",
         "add": "Ajouter un cachet",
         "name": "Nom du cachet",
         "defaultName": "Cachet nominatif",
         "printedOn": "S'imprime sur",
         "onReportCards": "Bulletins",
         "onCertificates": "Certificats de scolarité",
-        "onHonourRolls": "Tableaux d'honneur"
+        "onHonourRolls": "Tableaux d'honneur",
+        "onSchoolCards": "Cartes scolaires"
       }
     }
   },

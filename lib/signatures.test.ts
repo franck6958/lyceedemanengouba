@@ -47,7 +47,7 @@ before(async () => {
     data: [
       { establishmentId: school, name: "Nom", data: png("both"), onHonourRolls: false, createdAt: new Date(1) },
       { establishmentId: school, name: "B", data: png("report"), onCertificates: false, createdAt: new Date(2) },
-      { establishmentId: school, name: "C", data: png("certificate"), onReportCards: false, createdAt: new Date(3) },
+      { establishmentId: school, name: "C", data: png("certificate"), onReportCards: false, onSchoolCards: false, createdAt: new Date(3) },
       { establishmentId: other, name: "D", data: png("elsewhere") },
     ],
   });
@@ -60,8 +60,8 @@ test("each document carries the stamps chosen for it", async () => {
   assert.deepEqual(await take(principal, "report_card"), report);
   assert.deepEqual(await take(principal, "class_report_cards"), report);
   assert.deepEqual(await take(principal, "certificate"), ["seal", "signature", "both", "certificate"]);
-  // The seal alone, across the photo.
-  assert.deepEqual(await take(principal, "school_cards"), ["seal", "-"]);
+  // No room for the signature.
+  assert.deepEqual(await take(principal, "school_cards"), ["seal", "-", "both", "report"]);
   assert.deepEqual(
     (await getOtherStamps(school, "onHonourRolls")).map(String),
     ["report", "certificate"]

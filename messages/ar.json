@@ -342,6 +342,8 @@
     "myNotifications": "الإشعارات",
     "myAnnouncements": "الإعلانات",
     "menu": "القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "openMenu": "فتح القائمة",
     "children": "أبنائي",
     "childrenResults": "درجات أبنائي",
     "childrenTimetable": "جداولهم الدراسية",

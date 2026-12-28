@@ -342,6 +342,8 @@
     "myNotifications": "Benachrichtigungen",
     "myAnnouncements": "Mitteilungen",
     "menu": "Menü",
+    "closeMenu": "Menü schließen",
+    "openMenu": "Menü öffnen",
     "children": "Meine Kinder",
     "childrenResults": "Noten meiner Kinder",
     "childrenTimetable": "Ihre Stundenpläne",

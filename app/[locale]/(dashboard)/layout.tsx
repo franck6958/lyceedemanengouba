@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { ClassSync } from "@/components/briefcase/class/sync";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
+import { MENU_COOKIE } from "@/components/menu-state";
 import { LessonSync } from "@/components/lesson-book/sync";
 import { NotificationBell } from "@/components/notification-bell";
 import { SecondStepReminder } from "@/components/second-step-reminder";
@@ -19,6 +21,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const profile = await requireAccount();
+  const menuClosed = (await cookies()).get(MENU_COOKIE)?.value === "closed";
   // All at once: every page waits for this.
   const [t, own, photoUrl, identityPhoto, pendingRequests, secondStep] = await Promise.all([
     getTranslations(),
@@ -60,6 +63,7 @@ export default async function DashboardLayout({
           initials: own.initials,
         }}
         items={items}
+        menuClosed={menuClosed}
         searchRecords={INTERNAL_ROLES.includes(profile.role)}
         headerAction={<NotificationBell showAll={profile.role === "parent"} />}
       >

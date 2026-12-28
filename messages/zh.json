@@ -342,6 +342,8 @@
     "myNotifications": "通知",
     "myAnnouncements": "公告",
     "menu": "菜单",
+    "closeMenu": "收起菜单",
+    "openMenu": "展开菜单",
     "children": "我的孩子",
     "childrenResults": "孩子的成绩",
     "childrenTimetable": "孩子的课程表",

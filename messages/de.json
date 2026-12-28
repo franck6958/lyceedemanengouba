@@ -873,6 +873,10 @@
     "pages": "Seiten der Liste",
     "perPage": "Zeilen pro Seite"
   },
+  "help": {
+    "open": "Wie geht das?",
+    "close": "Verstanden"
+  },
   "discipline": {
     "title": "Schulleben",
     "subtitle": "Die Anwesenheitskontrolle jeder Stunde, Tag für Tag, und die Sanktionen.",
@@ -954,7 +958,67 @@
     "teacherAbsent": "{name} ist abwesend: Ich führe die Kontrolle stattdessen durch",
     "teacherWasAbsent": "Lehrkraft abwesend, Kontrolle durchgeführt",
     "missedBefore": "In der vorigen Stunde abwesend",
-    "parentsNotifiedLesson": "Eltern werden bei der ersten Kontrolle des Tages informiert, danach nur, wenn sich für ihr Kind etwas ändert: eine versäumte Stunde, eine Verspätung oder die Rückkehr in den Unterricht."
+    "parentsNotifiedLesson": "Eltern werden bei der ersten Kontrolle des Tages informiert, danach nur, wenn sich für ihr Kind etwas ändert: eine versäumte Stunde, eine Verspätung oder die Rückkehr in den Unterricht.",
+    "help": {
+      "title": "Anwesenheit kontrollieren",
+      "intro": "Die Kontrolle erfolgt in jeder Stunde. Anfangs gelten alle als anwesend, außer denen, auf die das Tor oder die vorige Stunde hinweist.",
+      "warning": "„Speichern“ benachrichtigt die Eltern sofort. Lesen Sie die Liste noch einmal, bevor Sie auf die Schaltfläche tippen.",
+      "steps": {
+        "lesson": {
+          "title": "Prüfen Sie die gewählte Stunde",
+          "text": "Oben steht der Unterricht des Tages, die geöffnete Stunde ist farbig. Ohne Stundenplan an diesem Tag gibt es nur eine Kontrolle für den ganzen Tag."
+        },
+        "mark": {
+          "title": "Markieren Sie Abwesende und Verspätete",
+          "text": "Tippen Sie neben dem Namen auf „Abwesend“ oder „Verspätet“."
+        },
+        "reason": {
+          "title": "Ergänzen Sie den Grund, wenn Sie ihn kennen",
+          "text": "Haken Sie „Entschuldigte Abwesenheit“ nur an, wenn die Schule den Grund akzeptiert."
+        },
+        "save": {
+          "title": "Tippen Sie auf „Speichern“",
+          "text": "Die Schaltfläche steht unten auf dem Bildschirm. „Alles ist gespeichert“ bestätigt, dass Sie fertig sind."
+        }
+      },
+      "signs": {
+        "title": "Die Hinweise unter dem Namen",
+        "gate": {
+          "title": "Tor um 07:12",
+          "text": "Der Ausweis wurde zu dieser Uhrzeit am Eingang gescannt."
+        },
+        "missed": {
+          "title": "Nicht am Tor gesehen",
+          "text": "Der Ausweis wurde nicht gescannt. Der Schüler kann trotzdem da sein: Schauen Sie in der Klasse nach."
+        },
+        "before": {
+          "title": "In der vorigen Stunde abwesend",
+          "text": "Der Schüler ist schon als abwesend markiert. Tippen Sie auf „Anwesend“, wenn er wieder da ist."
+        },
+        "parent": {
+          "title": "Kein verknüpfter Elternteil oder Elternteil ohne Konto",
+          "text": "Dieser Elternteil erhält keine Nachricht in der Anwendung. Informieren Sie die Familie auf anderem Weg."
+        }
+      },
+      "notes": {
+        "title": "Gut zu wissen",
+        "parents": "Die Eltern werden bei der ersten Kontrolle des Tages benachrichtigt, danach nur, wenn sich für ihr Kind etwas ändert.",
+        "fix": "Ein Fehler? Korrigieren Sie die Zeile und speichern Sie erneut: Die Eltern erhalten die Korrektur.",
+        "colleague": "Vertreten Sie jemanden? Haken Sie das Feld mit dem Namen über der Liste nur an, wenn die Lehrkraft wirklich abwesend ist.",
+        "offline": "Ohne Internet speichert diese Seite nichts. Lehrkräfte können die Kontrolle mit „Zum Unterricht“ durchführen, das vor der Stunde vorbereitet wird."
+      },
+      "refused": {
+        "title": "Wenn das Speichern abgelehnt wird",
+        "changed": {
+          "title": "Die Schülerliste oder der Stundenplan hat sich geändert",
+          "text": "Laden Sie die Seite neu und markieren Sie die Abwesenden erneut: Nicht Gespeichertes geht verloren."
+        },
+        "subject": {
+          "title": "Das Fach ist nicht gewählt",
+          "text": "Wählen Sie es über der Liste und speichern Sie."
+        }
+      }
+    }
   },
   "holidays": {
     "past": "Vorbei",
@@ -3282,8 +3346,6 @@
       "lessonsWithoutRoom": "{count, plural, one {# Stunde ohne Raum: Der Code jedes Raums wird akzeptiert} other {# Stunden ohne Raum: Der Code jedes Raums wird akzeptiert}}",
       "allGood": "Alles ist bereit.",
       "help": {
-        "open": "Wie geht das?",
-        "close": "Verstanden",
         "rules": {
           "title": "Erfassung einrichten",
           "intro": "Diese Einstellungen legen fest, wann eine Lehrkraft einchecken kann und was geschieht, wenn sie es nicht tut.",

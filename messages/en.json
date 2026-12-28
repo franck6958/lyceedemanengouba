@@ -873,6 +873,10 @@
     "pages": "List pages",
     "perPage": "Rows per page"
   },
+  "help": {
+    "open": "How do I do this?",
+    "close": "Got it"
+  },
   "discipline": {
     "title": "Student life",
     "subtitle": "The roll call of each lesson, day by day, and sanctions.",
@@ -954,7 +958,67 @@
     "teacherAbsent": "{name} is absent: I am taking the roll call instead",
     "teacherWasAbsent": "Teacher absent, roll call taken",
     "missedBefore": "Absent from the previous lesson",
-    "parentsNotifiedLesson": "Parents are told at the first roll call of the day, then only when something changes for their child: a missed lesson, a lateness or a return to class."
+    "parentsNotifiedLesson": "Parents are told at the first roll call of the day, then only when something changes for their child: a missed lesson, a lateness or a return to class.",
+    "help": {
+      "title": "Take the roll call",
+      "intro": "The roll call is taken at each lesson. Students start as present, except those pointed out by the gate or the previous lesson.",
+      "warning": "“Save” tells the parents straight away. Read the list again before you tap the button.",
+      "steps": {
+        "lesson": {
+          "title": "Check the lesson chosen",
+          "text": "The lessons of the day are at the top, and the one that is open is coloured. Without a timetable that day, there is a single roll call for the day."
+        },
+        "mark": {
+          "title": "Mark who is absent or late",
+          "text": "Next to the name, tap “Absent” or “Late”."
+        },
+        "reason": {
+          "title": "Add the reason if you know it",
+          "text": "Tick “Justified absence” only if the school accepts the reason."
+        },
+        "save": {
+          "title": "Tap “Save”",
+          "text": "The button is at the bottom of the screen. “Everything is saved” confirms that it is done."
+        }
+      },
+      "signs": {
+        "title": "The notes under the name",
+        "gate": {
+          "title": "Gate at 07:12",
+          "text": "The student's card was scanned at the entrance, at that time."
+        },
+        "missed": {
+          "title": "Not seen at the gate",
+          "text": "The card was not scanned. The student may still be there: look around the class."
+        },
+        "before": {
+          "title": "Absent from the previous lesson",
+          "text": "The student is already marked absent. Tap “Present” if they are back."
+        },
+        "parent": {
+          "title": "No linked parent, or a parent without an account",
+          "text": "No message reaches this parent in the application. Tell the family another way."
+        }
+      },
+      "notes": {
+        "title": "Good to know",
+        "parents": "Parents are told at the first roll call of the day, then only if something changes for their child.",
+        "fix": "A mistake? Correct the line and save again: the parents receive the correction.",
+        "colleague": "Standing in for a colleague? Tick the box with their name, above the list, only if that colleague is really absent.",
+        "offline": "Without Internet, this page saves nothing. Teachers can take the roll call with “Enter class”, prepared before the lesson."
+      },
+      "refused": {
+        "title": "If saving is refused",
+        "changed": {
+          "title": "The list of students or the timetable has changed",
+          "text": "Reload the page, then mark the absent students again: what was not saved is lost."
+        },
+        "subject": {
+          "title": "The subject has not been chosen",
+          "text": "Choose it above the list, then save."
+        }
+      }
+    }
   },
   "holidays": {
     "past": "Over",
@@ -3282,8 +3346,6 @@
       "lessonsWithoutRoom": "{count, plural, one {# lesson without a room: the code of any room is accepted} other {# lessons without a room: the code of any room is accepted}}",
       "allGood": "Everything is ready.",
       "help": {
-        "open": "How do I do this?",
-        "close": "Got it",
         "rules": {
           "title": "Set up the follow-up",
           "intro": "These settings say when a teacher can check in, and what happens if they do not.",

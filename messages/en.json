@@ -3251,6 +3251,52 @@
       "placeVague": "Location too vague ({metres} m). Try again outdoors with a phone.",
       "radius": "Accepted radius (m)",
       "removePlace": "Remove the location",
+      "placeHelp": {
+        "open": "How do I do this?",
+        "title": "Save the location of the school",
+        "intro": "Once the location is known, a check-in made far from the school is refused, even with a photo of the code.",
+        "warning": "Do this at the school, with a phone. The location is saved as soon as you tap the button: from home, the site would take your house for the school.",
+        "steps": {
+          "outside": {
+            "title": "Go outdoors, in the middle of the school",
+            "text": "Under open sky, away from walls and metal roofs."
+          },
+          "phone": {
+            "title": "Turn on location on the phone",
+            "text": "Choose the precise location, and check that you have Internet."
+          },
+          "radius": {
+            "title": "Check the accepted radius",
+            "text": "200 m is usually right. If a building is more than 200 m away from you, enter 300 before you go on."
+          },
+          "tap": {
+            "title": "Tap “Use my location”",
+            "text": "If the phone asks, tap “Allow”. The search takes 30 seconds at most."
+          },
+          "read": {
+            "title": "Read “Location saved”",
+            "text": "Two numbers appear: you are done."
+          }
+        },
+        "check": "Check the location",
+        "checks": {
+          "numbers": "In Nkongsamba, the two numbers are close to 4.9 and 9.9.",
+          "map": "Copy them into Google Maps: the pin must fall in the middle of the school.",
+          "again": "If it falls elsewhere, go back to the middle of the school and tap the button again."
+        },
+        "problem": "If an error message appears",
+        "problems": {
+          "vague": {
+            "title": "Location too vague",
+            "text": "The device is off by more than 60 m, which is common on a computer or indoors. Go outdoors with a phone, wait a minute, then try again."
+          },
+          "failed": {
+            "title": "Location not found",
+            "text": "Location is refused or turned off. Allow it for this site in the phone's settings, then try again outdoors."
+          }
+        },
+        "close": "Got it"
+      },
       "rooms": "Rooms and QR codes",
       "roomsHint": "Print one code per room and put it up inside, near the desk.",
       "roomName": "Room name",

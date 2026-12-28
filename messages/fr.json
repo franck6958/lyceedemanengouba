@@ -3251,6 +3251,52 @@
       "placeVague": "Position trop imprécise ({metres} m). Réessayez dehors avec un téléphone.",
       "radius": "Rayon accepté (m)",
       "removePlace": "Effacer la position",
+      "placeHelp": {
+        "open": "Comment faire ?",
+        "title": "Enregistrer la position du lycée",
+        "intro": "Une fois la position connue, un pointage fait loin du lycée est refusé, même avec une photo du code.",
+        "warning": "À faire au lycée, avec un téléphone. La position s'enregistre dès que vous touchez le bouton : depuis chez vous, le site prendrait votre maison pour le lycée.",
+        "steps": {
+          "outside": {
+            "title": "Allez dehors, au milieu du lycée",
+            "text": "À ciel ouvert, loin des murs et des toits en tôle."
+          },
+          "phone": {
+            "title": "Activez la localisation du téléphone",
+            "text": "Choisissez la position exacte, et vérifiez que vous avez Internet."
+          },
+          "radius": {
+            "title": "Vérifiez le rayon accepté",
+            "text": "200 m convient en général. Si un bâtiment est à plus de 200 m de vous, écrivez 300 avant de continuer."
+          },
+          "tap": {
+            "title": "Touchez « Utiliser ma position »",
+            "text": "Si le téléphone le demande, touchez « Autoriser ». La recherche dure 30 secondes au plus."
+          },
+          "read": {
+            "title": "Lisez « Position enregistrée »",
+            "text": "Deux nombres s'affichent : c'est terminé."
+          }
+        },
+        "check": "Vérifier la position",
+        "checks": {
+          "numbers": "À Nkongsamba, les deux nombres sont proches de 4,9 et 9,9.",
+          "map": "Copiez-les dans Google Maps : le repère doit tomber au milieu du lycée.",
+          "again": "S'il tombe ailleurs, retournez au milieu du lycée et touchez de nouveau le bouton."
+        },
+        "problem": "Si un message d'erreur s'affiche",
+        "problems": {
+          "vague": {
+            "title": "Position trop imprécise",
+            "text": "L'appareil se situe à plus de 60 m près : c'est fréquent sur un ordinateur ou à l'intérieur. Sortez avec un téléphone, attendez une minute, puis réessayez."
+          },
+          "failed": {
+            "title": "Position introuvable",
+            "text": "La localisation est refusée ou éteinte. Autorisez-la pour ce site dans les réglages du téléphone, puis réessayez dehors."
+          }
+        },
+        "close": "J'ai compris"
+      },
       "rooms": "Salles et codes QR",
       "roomsHint": "Imprimez un code par salle et affichez-le à l'intérieur, près du bureau.",
       "roomName": "Nom de la salle",

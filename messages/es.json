@@ -3251,6 +3251,52 @@
       "placeVague": "Ubicación demasiado imprecisa ({metres} m). Inténtelo de nuevo al aire libre con un teléfono.",
       "radius": "Radio aceptado (m)",
       "removePlace": "Quitar la ubicación",
+      "placeHelp": {
+        "open": "¿Cómo se hace?",
+        "title": "Guardar la ubicación del centro",
+        "intro": "Una vez conocida la ubicación, se rechaza un fichaje hecho lejos del centro, incluso con una foto del código.",
+        "warning": "Hágalo en el centro, con un teléfono. La ubicación se guarda en cuanto pulsa el botón: desde su casa, el sitio tomaría su casa por el centro.",
+        "steps": {
+          "outside": {
+            "title": "Salga al exterior, en medio del centro",
+            "text": "A cielo abierto, lejos de paredes y tejados de chapa."
+          },
+          "phone": {
+            "title": "Active la ubicación del teléfono",
+            "text": "Elija la ubicación exacta y compruebe que tiene Internet."
+          },
+          "radius": {
+            "title": "Compruebe el radio aceptado",
+            "text": "200 m suele ser suficiente. Si un edificio está a más de 200 m de usted, escriba 300 antes de continuar."
+          },
+          "tap": {
+            "title": "Pulse «Usar mi ubicación»",
+            "text": "Si el teléfono lo pide, pulse «Permitir». La búsqueda dura 30 segundos como máximo."
+          },
+          "read": {
+            "title": "Lea «Ubicación guardada»",
+            "text": "Aparecen dos números: ya está."
+          }
+        },
+        "check": "Comprobar la ubicación",
+        "checks": {
+          "numbers": "En Nkongsamba, los dos números están cerca de 4,9 y 9,9.",
+          "map": "Cópielos en Google Maps: el marcador debe caer en medio del centro.",
+          "again": "Si cae en otro lugar, vuelva al medio del centro y pulse de nuevo el botón."
+        },
+        "problem": "Si aparece un mensaje de error",
+        "problems": {
+          "vague": {
+            "title": "Ubicación demasiado imprecisa",
+            "text": "El dispositivo se equivoca en más de 60 m: es frecuente en un ordenador o en interiores. Salga con un teléfono, espere un minuto e inténtelo de nuevo."
+          },
+          "failed": {
+            "title": "Ubicación no encontrada",
+            "text": "La ubicación está rechazada o apagada. Autorícela para este sitio en los ajustes del teléfono e inténtelo de nuevo al aire libre."
+          }
+        },
+        "close": "Entendido"
+      },
       "rooms": "Aulas y códigos QR",
       "roomsHint": "Imprima un código por aula y colóquelo dentro, cerca de la mesa del docente.",
       "roomName": "Nombre del aula",

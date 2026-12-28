@@ -1820,7 +1820,9 @@
         "p3": "Absences et sanctions",
         "p4": "Annonces du lycée",
         "p5": "Carte scolaire avec QR code",
-        "p6": "Messagerie"
+        "p6": "Messagerie",
+        "p7": "Cahier de textes et devoirs",
+        "p8": "Cours partagés à relire"
       },
       "parent": {
         "title": "Parent",
@@ -1830,7 +1832,9 @@
         "p3": "Frais et versements",
         "p4": "Messagerie avec le lycée",
         "p5": "Alertes d'absence et de bulletin",
-        "p6": "Carte scolaire de l'enfant"
+        "p6": "Carte scolaire de l'enfant",
+        "p7": "Cahier de textes et devoirs",
+        "p8": "Cours et épreuves à relire"
       },
       "teacher": {
         "title": "Enseignant",
@@ -1840,7 +1844,21 @@
         "p3": "Emploi du temps",
         "p4": "Annonces et messages",
         "p5": "Cahier de textes",
-        "p6": "Prof principal : bulletins, cartes"
+        "p6": "Prof principal : bulletins, cartes",
+        "p7": "Cartable : cours et épreuves",
+        "p8": "Pointage de présence"
+      },
+      "censor": {
+        "title": "Censeur",
+        "text": "Suivre la vie scolaire",
+        "p1": "Visa des cahiers de textes",
+        "p2": "Appel et absences",
+        "p3": "Sanctions",
+        "p4": "Conseils de classe",
+        "p5": "Contrôle des cartes au portail",
+        "p6": "Présence des enseignants",
+        "p7": "Emplois du temps",
+        "p8": "Annonces et messages"
       },
       "admin": {
         "title": "Administration",
@@ -1850,7 +1868,9 @@
         "p3": "Vie scolaire et statistiques",
         "p4": "Comptes et permissions",
         "p5": "Présence des enseignants",
-        "p6": "Corbeille : 30 jours"
+        "p6": "Corbeille : 30 jours",
+        "p7": "Codes d'accès des familles",
+        "p8": "Conseils de classe"
       },
       "bursar": {
         "title": "Intendant",
@@ -1860,7 +1880,9 @@
         "p3": "Suivi des impayés",
         "p4": "Rappels aux parents",
         "p5": "Dépenses et justificatifs",
-        "p6": "Tableau de bord des comptes"
+        "p6": "Tableau de bord des comptes",
+        "p7": "Journal et bilan",
+        "p8": "Messagerie avec l'administration"
       },
       "inspector": {
         "title": "Inspecteur pédagogique",
@@ -1868,14 +1890,16 @@
         "p1": "Cahiers des enseignants",
         "p2": "Contenu de chaque séance",
         "p3": "Consultation sans modification",
-        "p4": "Compte créé par le lycée"
+        "p4": "Compte créé par le lycée",
+        "p5": "Avancement des programmes",
+        "p6": "Séances en retard"
       }
     },
     "faq": {
       "title": "Vos questions, nos réponses",
       "account": {
         "q": "Comment obtenir un compte ?",
-        "a": "Sur la page de connexion, choisissez « Créer un compte », puis Parent, Enseignant ou Administration. Votre accès s'ouvre dès que le lycée a accepté la demande. Les élèves reçoivent leurs identifiants auprès de la direction."
+        "a": "Élèves et parents : sur la page de connexion, choisissez « J'ai un code du lycée » et saisissez le code de votre coupon. Votre compte s'ouvre aussitôt. Enseignants et administration : choisissez « Créer un compte » ; votre accès s'ouvre dès que le lycée a accepté la demande. Un parent sans coupon peut faire de même."
       },
       "children": {
         "q": "J'ai plusieurs enfants au lycée, me faut-il plusieurs comptes ?",

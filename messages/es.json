@@ -1820,7 +1820,9 @@
         "p3": "Ausencias y sanciones",
         "p4": "Anuncios del centro",
         "p5": "Carné escolar con código QR",
-        "p6": "Mensajes"
+        "p6": "Mensajes",
+        "p7": "Libro de clase y deberes",
+        "p8": "Lecciones compartidas para repasar"
       },
       "parent": {
         "title": "Padre o madre",
@@ -1830,7 +1832,9 @@
         "p3": "Tasas y pagos",
         "p4": "Mensajes con el centro",
         "p5": "Avisos de ausencia y de boletín",
-        "p6": "Carné escolar del hijo"
+        "p6": "Carné escolar del hijo",
+        "p7": "Libro de clase y deberes",
+        "p8": "Lecciones y exámenes para repasar"
       },
       "teacher": {
         "title": "Docente",
@@ -1840,7 +1844,21 @@
         "p3": "Horario",
         "p4": "Anuncios y mensajes",
         "p5": "Libro de clase",
-        "p6": "Tutor: boletines y carnés"
+        "p6": "Tutor: boletines y carnés",
+        "p7": "Mi cartera: lecciones y exámenes",
+        "p8": "Registro de asistencia"
+      },
+      "censor": {
+        "title": "Jefatura de estudios",
+        "text": "Supervise la vida escolar",
+        "p1": "Visado de los libros de clase",
+        "p2": "Lista y ausencias",
+        "p3": "Sanciones",
+        "p4": "Consejos de clase",
+        "p5": "Control de carnés en la entrada",
+        "p6": "Asistencia de docentes",
+        "p7": "Horarios",
+        "p8": "Anuncios y mensajes"
       },
       "admin": {
         "title": "Administración",
@@ -1850,7 +1868,9 @@
         "p3": "Vida escolar y estadísticas",
         "p4": "Cuentas y permisos",
         "p5": "Asistencia de docentes",
-        "p6": "Papelera: 30 días"
+        "p6": "Papelera: 30 días",
+        "p7": "Códigos de acceso para las familias",
+        "p8": "Consejos de clase"
       },
       "bursar": {
         "title": "Administrador económico",
@@ -1860,7 +1880,9 @@
         "p3": "Seguimiento de los impagos",
         "p4": "Recordatorios a los padres",
         "p5": "Gastos y justificantes",
-        "p6": "Resumen de las cuentas"
+        "p6": "Resumen de las cuentas",
+        "p7": "Diario y balance",
+        "p8": "Mensajes con la administración"
       },
       "inspector": {
         "title": "Inspector pedagógico",
@@ -1868,14 +1890,16 @@
         "p1": "Libros de los docentes",
         "p2": "Contenido de cada sesión",
         "p3": "Consulta sin modificación",
-        "p4": "Cuenta creada por el centro"
+        "p4": "Cuenta creada por el centro",
+        "p5": "Avance de los programas",
+        "p6": "Sesiones atrasadas"
       }
     },
     "faq": {
       "title": "Respuestas a sus preguntas",
       "account": {
         "q": "¿Cómo consigo una cuenta?",
-        "a": "En la página de inicio de sesión, elija «Crear una cuenta» y después Padre o madre, Docente o Administración. Su acceso se abre en cuanto el centro acepta la solicitud. Los alumnos reciben sus datos de acceso de la dirección."
+        "a": "Alumnos y padres: en la página de inicio de sesión, elija «Tengo un código del instituto» e introduzca el código de su cupón. Su cuenta se abre enseguida. Docentes y administración: elija «Crear una cuenta»; su acceso se abre en cuanto el centro acepta la solicitud. Un padre o una madre sin cupón puede hacer lo mismo."
       },
       "children": {
         "q": "Tengo varios hijos en el centro. ¿Necesito varias cuentas?",

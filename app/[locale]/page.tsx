@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  ClipboardCheck,
   ClipboardList,
   Eye,
   GraduationCap,
@@ -63,13 +64,14 @@ const SPACES = [
   { key: "student", icon: GraduationCap },
   { key: "parent", icon: Users },
   { key: "teacher", icon: BookOpen },
+  { key: "censor", icon: ClipboardCheck },
   { key: "admin", icon: Building2 },
   { key: "bursar", icon: HandCoins },
   { key: "inspector", icon: Eye },
 ] as const;
 
 /** A card may have fewer. */
-const POINTS = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
+const POINTS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"] as const;
 const QUESTIONS = ["account", "children", "phone", "language"] as const;
 /** Those an account can still be given. */
 const ROLE_COUNT = Object.values(UserRole).filter(
@@ -588,14 +590,20 @@ export default async function HomePage({
               title={t("spaces.title")}
               text={t("spaces.text")}
             />
-            {/* Phones: cards to swipe through, the next one peeking in. */}
-            <div className="mt-14 grid gap-5 max-md:-mx-5 max-md:mt-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] sm:max-md:-mx-8 sm:max-md:scroll-px-8 sm:max-md:px-8 md:grid-cols-2 xl:grid-cols-3">
+            {/* Phones: cards to swipe through, the next one peeking in. Seven
+                cards fill every row: 4 + 3 when wide, the last one alone
+                across both columns on a tablet. */}
+            <div className="mt-14 grid gap-5 max-md:-mx-5 max-md:mt-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] sm:max-md:-mx-8 sm:max-md:scroll-px-8 sm:max-md:px-8 md:grid-cols-2 xl:grid-cols-12">
               {SPACES.map(({ key, icon: Icon }, i) => (
                 <Reveal
                   as="article"
                   key={key}
                   delay={i * 0.12}
-                  className="overflow-hidden rounded-2xl border bg-card shadow-sm max-md:w-[78%] max-md:max-w-72 max-md:shrink-0 max-md:snap-start max-md:rounded-3xl max-md:border-0 max-md:shadow-none"
+                  className={cn(
+                    "overflow-hidden rounded-2xl border bg-card shadow-sm max-md:w-[78%] max-md:max-w-72 max-md:shrink-0 max-md:snap-start max-md:rounded-3xl max-md:border-0 max-md:shadow-none",
+                    i < 4 ? "xl:col-span-3" : "xl:col-span-4",
+                    i === SPACES.length - 1 && "md:max-xl:col-span-2"
+                  )}
                 >
                   <header
                     className={cn(
@@ -618,7 +626,12 @@ export default async function HomePage({
                       </p>
                     </div>
                   </header>
-                  <ul className="flex flex-col gap-3 p-5 max-md:p-4">
+                  <ul
+                    className={cn(
+                      "grid gap-3 p-5 max-md:p-4",
+                      i === SPACES.length - 1 && "md:max-xl:grid-cols-2"
+                    )}
+                  >
                     {POINTS.filter((point) =>
                       t.has(`spaces.${key}.${point}`)
                     ).map((point, n) => (

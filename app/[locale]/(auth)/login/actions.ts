@@ -3,7 +3,7 @@
 import { AuthError, CredentialsSignin } from "next-auth";
 import { getLocale } from "next-intl/server";
 import { signIn } from "@/auth";
-import { serverPass } from "@/lib/auth/turnstile";
+import { serverPass, stepPass } from "@/lib/auth/turnstile";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 
 export async function login(values: LoginValues, captcha: string) {
@@ -29,7 +29,10 @@ export async function login(values: LoginValues, captcha: string) {
       return { error: "captcha" as const };
     }
     const code = error instanceof CredentialsSignin && error.code;
-    if (code === "too_many" || code === "code_needed" || code === "wrong_code") {
+    if (code === "code_needed") {
+      return { error: code, pass: stepPass(parsed.data.email) } as const;
+    }
+    if (code === "too_many" || code === "wrong_code") {
       return { error: code } as const;
     }
     if (error instanceof AuthError) {

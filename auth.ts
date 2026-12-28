@@ -22,7 +22,7 @@ import {
   rememberSecondStep,
   takeSecondFactor,
 } from "@/lib/auth/second-factor";
-import { isServerPass, passesTurnstile } from "@/lib/auth/turnstile";
+import { isServerPass, isStepPass, passesTurnstile } from "@/lib/auth/turnstile";
 import type { User as Account } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { RETIRED_ROLES } from "@/lib/roles";
@@ -258,7 +258,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
       authorize: async (credentials) => {
         // Checked here because this can be called without the sign-in page.
-        if (!(await passesTurnstile(credentials.captcha, "login"))) {
+        // Wrong codes are counted below, as wrong passwords are.
+        const checked =
+          !!credentials.code && isStepPass(credentials.captcha, credentials.email);
+        if (!checked && !(await passesTurnstile(credentials.captcha, "login"))) {
           throw new CaptchaError();
         }
         // The server signs its owner back in after a change on their account:

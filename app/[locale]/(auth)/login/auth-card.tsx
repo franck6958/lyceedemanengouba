@@ -63,21 +63,27 @@ function SignInPanel({
   // The password is right: what is left is the code of the second step.
   const [askCode, setAskCode] = useState(false);
   const [code, setCode] = useState("");
+  // The anti-robot check already passed, for the second step.
+  const [pass, setPass] = useState<string | null>(null);
 
   const onSubmit = (values: LoginValues) => {
     setError(null);
     startTransition(async () => {
-      const check = await captcha.current?.take();
+      const check = pass ?? (await captcha.current?.take());
       if (typeof check !== "string") return setError(t("auth.captcha"));
       const result = await attempt(login({ ...values, code: askCode ? code : undefined }, check));
       if (result === null) return;
-      if (result?.error === "code_needed") return setAskCode(true);
+      if (result?.error === "code_needed") {
+        setPass(result.pass);
+        return setAskCode(true);
+      }
       if (result?.error === "wrong_code") {
         setCode("");
         return setError(t("secondStep.errors.wrong_code"));
       }
       if (result?.error) {
         setAskCode(false);
+        setPass(null);
         setCode("");
         setError(
           t(
@@ -161,7 +167,9 @@ function SignInPanel({
             </p>
           )}
           </div>
-          <Turnstile ref={captcha} siteKey={features.turnstileKey} action="login" />
+          {!pass && (
+            <Turnstile ref={captcha} siteKey={features.turnstileKey} action="login" />
+          )}
           {error && <ErrorBox>{error}</ErrorBox>}
           <Button
             type="submit"

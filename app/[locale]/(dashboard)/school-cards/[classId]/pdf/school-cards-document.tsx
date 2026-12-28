@@ -46,13 +46,15 @@ export function SchoolCardsDocument({
   title,
   cards,
   seal,
+  signature,
   others,
 }: {
   title: string;
   cards: PrintedCard[];
   /** For those who may use it only. */
   seal?: Buffer;
-  /** The principal's other stamps, under the same rule. */
+  /** The principal's signature and other stamps, under the same rule. */
+  signature?: Buffer;
   others: Buffer[];
 }) {
   const perPage = COLUMNS * ROWS;
@@ -74,7 +76,7 @@ export function SchoolCardsDocument({
                 height: u(CARD.height),
               }}
             >
-              <Card card={card} seal={seal} others={others} />
+              <Card card={card} seal={seal} signature={signature} others={others} />
             </View>
           ))}
         </Page>
@@ -86,13 +88,16 @@ export function SchoolCardsDocument({
 function Card({
   card,
   seal,
+  signature,
   others,
 }: {
   card: PrintedCard;
   seal?: Buffer;
+  signature?: Buffer;
   others: Buffer[];
 }) {
-  const text = cardTexts(card, others.length > 0);
+  const signed = Boolean(signature) || others.length > 0;
+  const text = cardTexts(card, signed);
   const qr = qrCode(card.checkUrl);
   const school = card.school.toUpperCase();
   const lastName = card.lastName.toUpperCase();
@@ -238,7 +243,7 @@ function Card({
           left: u(CARD.left),
           top: u(CARD.photo.top - 4),
           width: u(CARD.info),
-          gap: u(others.length > 0 ? 4 : 7),
+          gap: u(signed ? 4 : 7),
         }}
       >
         <View>
@@ -333,6 +338,20 @@ function Card({
             />
           ))}
         </View>
+      )}
+      {/* Over the stamps, as by hand: there is no other place for it. */}
+      {signature && (
+        <Picture
+          src={{ data: signature, format: "png" }}
+          style={{
+            position: "absolute",
+            left: u(CARD.stamps.left),
+            top: u(CARD.stamps.top),
+            width: u(CARD.stamps.width),
+            height: u(CARD.stamps.height),
+            objectFit: "contain",
+          }}
+        />
       )}
 
       <Svg

@@ -60,8 +60,7 @@ test("each document carries the stamps chosen for it", async () => {
   assert.deepEqual(await take(principal, "report_card"), report);
   assert.deepEqual(await take(principal, "class_report_cards"), report);
   assert.deepEqual(await take(principal, "certificate"), ["seal", "signature", "both", "certificate"]);
-  // No room for the signature.
-  assert.deepEqual(await take(principal, "school_cards"), ["seal", "-", "both", "report"]);
+  assert.deepEqual(await take(principal, "school_cards"), ["seal", "signature", "both", "report"]);
   assert.deepEqual(
     (await getOtherStamps(school, "onHonourRolls")).map(String),
     ["report", "certificate"]

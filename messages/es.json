@@ -1776,18 +1776,36 @@
         "p2": "Pasar lista",
         "p3": "Horario",
         "p4": "Anuncios y mensajes",
-        "p5": "Expedientes de los alumnos",
+        "p5": "Libro de clase",
         "p6": "Tutor: boletines y carnés"
       },
       "admin": {
         "title": "Administración",
         "text": "Dirija el centro",
         "p1": "Alumnos, clases y personal",
-        "p2": "Tasas y pagos",
-        "p3": "Estadísticas de resultados",
+        "p2": "Seguimiento de las cuentas",
+        "p3": "Vida escolar y estadísticas",
         "p4": "Cuentas y permisos",
-        "p5": "Importación de alumnos, exportación a Excel",
-        "p6": "Vida escolar y boletines"
+        "p5": "Asistencia de docentes",
+        "p6": "Papelera: 30 días"
+      },
+      "bursar": {
+        "title": "Administrador económico",
+        "text": "Lleve las cuentas",
+        "p1": "Pagos y recibos",
+        "p2": "Tasas de cada alumno",
+        "p3": "Seguimiento de los impagos",
+        "p4": "Recordatorios a los padres",
+        "p5": "Solicitudes de anulación",
+        "p6": "Resumen de las cuentas"
+      },
+      "inspector": {
+        "title": "Inspector pedagógico",
+        "text": "Siga la enseñanza",
+        "p1": "Libros de los docentes",
+        "p2": "Contenido de cada sesión",
+        "p3": "Consulta sin modificación",
+        "p4": "Cuenta creada por el centro"
       }
     },
     "faq": {

@@ -9,7 +9,9 @@ import {
   Check,
   ChevronDown,
   ClipboardList,
+  Eye,
   GraduationCap,
+  HandCoins,
   IdCard,
   Languages,
   LayoutDashboard,
@@ -39,6 +41,7 @@ import { PHONE_BUTTON } from "@/lib/phone-button";
 import { guidePicture } from "@/lib/guide";
 import { getPublicContact, type PublicContact } from "@/lib/public-contact";
 import { getPublicStudentCount } from "@/lib/public-student-count";
+import { RETIRED_ROLES } from "@/lib/roles";
 import { SCHOOL } from "@/lib/school";
 import { cn } from "@/lib/utils";
 import { PhoneHero } from "./phone-hero";
@@ -61,14 +64,21 @@ const SPACES = [
   { key: "parent", icon: Users },
   { key: "teacher", icon: BookOpen },
   { key: "admin", icon: Building2 },
+  { key: "bursar", icon: HandCoins },
+  { key: "inspector", icon: Eye },
 ] as const;
 
+/** A card may have fewer. */
 const POINTS = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
 const QUESTIONS = ["account", "children", "phone", "language"] as const;
+/** Those an account can still be given. */
+const ROLE_COUNT = Object.values(UserRole).filter(
+  (role) => !RETIRED_ROLES.includes(role)
+).length;
 /** Counted from the app itself, so the figures follow it. */
 const FACTS = [
   { key: "spaces", icon: LayoutDashboard, value: SPACES.length },
-  { key: "roles", icon: Users, value: Object.keys(UserRole).length },
+  { key: "roles", icon: Users, value: ROLE_COUNT },
   { key: "languages", icon: Languages, value: routing.locales.length },
 ] as const;
 
@@ -579,7 +589,7 @@ export default async function HomePage({
               text={t("spaces.text")}
             />
             {/* Phones: cards to swipe through, the next one peeking in. */}
-            <div className="mt-14 grid gap-5 max-md:-mx-5 max-md:mt-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] sm:max-md:-mx-8 sm:max-md:scroll-px-8 sm:max-md:px-8 md:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-14 grid gap-5 max-md:-mx-5 max-md:mt-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] sm:max-md:-mx-8 sm:max-md:scroll-px-8 sm:max-md:px-8 md:grid-cols-2 xl:grid-cols-3">
               {SPACES.map(({ key, icon: Icon }, i) => (
                 <Reveal
                   as="article"
@@ -609,7 +619,9 @@ export default async function HomePage({
                     </div>
                   </header>
                   <ul className="flex flex-col gap-3 p-5 max-md:p-4">
-                    {POINTS.map((point, n) => (
+                    {POINTS.filter((point) =>
+                      t.has(`spaces.${key}.${point}`)
+                    ).map((point, n) => (
                       <li key={point} className="flex items-start gap-2.5 text-sm">
                         <span
                           aria-hidden

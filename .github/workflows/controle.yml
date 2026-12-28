@@ -1,0 +1,70 @@
+name: Contrôle
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: controle_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      # Une base vide, le temps du contrôle. Aucun secret du site n'est utilisé.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/controle_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/controle_test
+      AUTH_SECRET: pour-le-controle-seulement
+      AUTH_TRUST_HOST: "true"
+      MOMO_WEBHOOK_SECRET: pour-le-controle-seulement
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Failles connues des paquets
+        run: npm audit --audit-level=high
+      - run: npx prisma migrate deploy
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:db
+      - run: npm run build
+      - name: Essais d'attaque
+        run: |
+          npm start -- -p 3000 > serveur.log 2>&1 &
+          for i in $(seq 40); do curl -sf -o /dev/null http://localhost:3000/api/auth/csrf && break; sleep 1; done
+          BASE_URL=http://localhost:3000 npm run test:security || { tail -50 serveur.log; exit 1; }
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Clés et mots de passe oubliés dans le code
+        run: >-
+          docker run --rm -v "$PWD:/depot:ro"
+          zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /depot --redact --no-banner

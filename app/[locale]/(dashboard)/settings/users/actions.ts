@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import type { UserRole } from "@/lib/generated/prisma/client";
@@ -409,7 +410,7 @@ export async function deleteUserAccount(userId: string) {
   try {
     if (!(await trashUser(profile, userId))) return { error: "not_found" as const };
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "delete", "user_account", userId, { role: user.role });

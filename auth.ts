@@ -7,7 +7,15 @@ import bcrypt from "bcryptjs";
 import { authConfig } from "@/auth.config";
 import { findAccountWithoutEmail } from "@/lib/access-codes";
 import { authFeatures } from "@/lib/auth/features";
+import { isIdle } from "@/lib/auth/idle";
 import { forgetGoogleProfile, rememberGoogleProfile } from "@/lib/auth/google-signup";
+import { requestSource } from "@/lib/auth/keyed-hash";
+import {
+  hasFailedTooMuch,
+  logFailure,
+  logLock,
+  logSignIn,
+} from "@/lib/auth/sign-in-log";
 import { passesTurnstile } from "@/lib/auth/turnstile";
 import type { User as Account } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -120,6 +128,7 @@ export async function refreshToken(token: JWT): Promise<JWT | null> {
   if (
     !account ||
     isClosed(account) ||
+    isIdle(account.role, token.iat) ||
     (account.role === "inspecteur" &&
       !inspectorMayEnter(account.inspectorAccess)) ||
     token.credentialVersion !== credentialVersion(account.passwordHash)
@@ -140,6 +149,11 @@ export async function refreshToken(token: JWT): Promise<JWT | null> {
 
 class CaptchaError extends CredentialsSignin {
   code = "captcha";
+}
+
+/** Too many wrong passwords from this connection (sign-in-log.ts). */
+class TooManyError extends CredentialsSignin {
+  code = "too_many";
 }
 
 /**
@@ -178,6 +192,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
+        const source = await requestSource();
+        if (await hasFailedTooMuch(source)) throw new TooManyError();
+
         // Accounts from sign-up requests are stored in lower case; phones like
         // to capitalise the first letter.
         const { email } = parsed.data;
@@ -191,6 +208,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Unknown, closed by the administration, or locked for a while.
         if (!user || isClosed(user) || !(await countAttempt(user.id))) {
           await bcrypt.compare(parsed.data.password, await noAccountHash());
+          await logFailure(user, source);
           return null;
         }
 
@@ -198,7 +216,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           parsed.data.password,
           user.passwordHash
         );
-        if (!valid) return null;
+        if (!valid) {
+          await logFailure(user, source);
+          const now = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: { lockedUntil: true },
+          });
+          if (now?.lockedUntil && now.lockedUntil > new Date()) {
+            await logLock(user, source);
+          }
+          return null;
+        }
 
         // The right password: clear the failure counters.
         await prisma.user.update({
@@ -213,6 +241,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (!inspectorMayEnter(access)) return null;
         }
 
+        await logSignIn(user, source, "password");
         return sessionUser(user);
       },
     }),
@@ -234,6 +263,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // The session is made from this object, right after.
         Object.assign(user, sessionUser(found));
         await forgetGoogleProfile();
+        await logSignIn(found, await requestSource(), "google");
         return true;
       }
       // An account exists, but it belongs to another Google identity.

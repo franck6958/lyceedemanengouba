@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
@@ -87,7 +88,7 @@ export async function removeStaffAssignment(
       },
     });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "delete", "staff_assignment", staffId, {

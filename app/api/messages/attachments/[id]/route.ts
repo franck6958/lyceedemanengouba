@@ -1,4 +1,5 @@
 import { getSessionProfile } from "@/lib/auth/session";
+import { keptFile } from "@/lib/etag";
 import { fileHeaders } from "@/lib/file-headers";
 import { prisma } from "@/lib/prisma";
 
@@ -20,10 +21,13 @@ export async function GET(
   });
   if (!file) return new Response(null, { status: 404 });
 
+  // A file never changes under the same id.
+  const { headers, unchanged } = keptFile(request, id);
+  if (unchanged) return unchanged;
   return new Response(file.data, {
     headers: {
       ...fileHeaders(file, new URL(request.url).searchParams.has("download")),
-      "Cache-Control": "private, max-age=31536000, immutable",
+      ...headers,
     },
   });
 }

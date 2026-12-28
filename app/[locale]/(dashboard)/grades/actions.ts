@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import {
   requireActionProfile,
@@ -226,7 +227,7 @@ export async function saveGrades(values: GradesBatchValues) {
         ),
     ]);
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "update", "grades", parsed.data.class_id, {
@@ -384,7 +385,7 @@ export async function saveRemark(values: RemarkValues) {
       }),
     ]);
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(

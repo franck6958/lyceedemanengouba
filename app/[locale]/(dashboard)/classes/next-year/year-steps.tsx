@@ -86,7 +86,7 @@ export function StartYear({
     startTransition(async () => {
       const result = await attempt(setCurrentSchoolYear(yearId));
       if (result === null) return;
-      if (result?.error) toast.error(t("error"));
+      if ("error" in result) toast.error(t("error"));
       else toast.success(t("started", { year: label }));
     });
   };

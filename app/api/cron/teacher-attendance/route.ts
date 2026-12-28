@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isScheduler } from "@/lib/cron-auth";
 import { prisma } from "@/lib/prisma";
 import { tick } from "@/lib/teacher-attendance/tick";
 
@@ -10,8 +11,7 @@ export const maxDuration = 60;
  * "Authorization: Bearer CRON_SECRET". It only does what is due, once.
  */
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!isScheduler(request)) {
     return NextResponse.json({ error: "forbidden" }, { status: 401 });
   }
   const schools = await prisma.teacherAttendanceSettings.findMany({

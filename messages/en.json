@@ -24,12 +24,17 @@
     }
   },
   "auth": {
+    "lockAlert": {
+      "title": "Account locked",
+      "body": "Too many wrong passwords for {account}. The account is locked for 15 minutes."
+    },
     "login": {
       "title": "Sign in",
       "subtitle": "Access your LYMANKONG workspace",
       "email": "Email address",
       "password": "Password",
       "submit": "Sign in",
+      "tooMany": "Too many attempts from this connection. Try again in 15 minutes.",
       "error": "Incorrect credentials. Please try again.",
       "passwordError": "Enter your password (at least 6 characters).",
       "pendingNote": "Just asked for an account? You can sign in as soon as the school accepts your request.",
@@ -83,7 +88,7 @@
       "addChild": "Add a child",
       "removeChild": "Remove child {number}",
       "password": "Password",
-      "passwordHint": "At least 8 characters, with letters and digits.",
+      "passwordHint": "At least 8 characters, with letters and digits. Avoid very common words.",
       "submit": "Send my request",
       "approvalNote": "Your account only opens once the school has agreed.",
       "pupilNote": "Student? Use the code given by your class teacher.",
@@ -94,7 +99,7 @@
         "required": "This field is required.",
         "email": "This email address is not valid.",
         "phone": "This phone number is not valid.",
-        "weak": "At least 8 characters, with letters and digits.",
+        "weak": "At least 8 characters, with letters and digits. Avoid very common words.",
         "invalid": "Please check the form.",
         "too_many": "Too many requests sent. Please try again in an hour.",
         "unavailable": "The request could not be sent. Please try again.",
@@ -1647,7 +1652,7 @@
         "staff_linked": "This staff member already has an account.",
         "student_linked": "This student already has an account.",
         "guardian_linked": "This guardian already has an account.",
-        "weak_password": "Password too weak: at least 8 characters with letters and digits.",
+        "weak_password": "Password too weak: at least 8 characters with letters and digits. Avoid very common words.",
         "retired_role": "The registrar role no longer exists. Give this account another role first.",
         "self_role": "You cannot change your own role.",
         "self_disable": "You cannot disable your own account.",
@@ -2758,7 +2763,7 @@
       "unchanged": "You have not changed anything.",
       "already_asked": "A correction is already waiting for the vice-principal.",
       "overlap": "Two sequences of the same section overlap.",
-      "password": "Password too weak: at least 8 characters, with letters and digits.",
+      "password": "Password too weak: at least 8 characters, with letters and digits. Avoid very common words.",
       "emailTaken": "This email address already has an account."
     },
     "error": "This could not be done. Try again.",

@@ -94,7 +94,7 @@ export function ClassSubjectsManager({
     startTransition(async () => {
       const result = await attempt(removeClassSubject(classId, subjectId));
       if (result === null) return;
-      if (result?.error) toast.error(result.error);
+      if (result && "error" in result) toast.error(t("error"));
     });
   };
 

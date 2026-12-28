@@ -76,7 +76,7 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
     startTransition(async () => {
       const result = await attempt(setCurrentSchoolYear(id));
       if (result === null) return;
-      if (result?.error) toast.error(result.error);
+      if (result && "error" in result) toast.error(t("error"));
     });
   };
 

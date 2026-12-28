@@ -3,7 +3,33 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
+const captcha = "https://challenges.cloudflare.com";
+
+/**
+ * What the pages may load. Only watched for now: browsers report what would be
+ * refused to /api/csp-report, and block nothing. Once the log stays empty, the
+ * header can become Content-Security-Policy, except on the PDF files: some
+ * browsers draw them with a plug-in that object-src refuses.
+ */
+const watchedPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${captcha}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "media-src 'self' data: blob:",
+  `connect-src 'self' ${captcha}`,
+  `frame-src 'self' ${captcha}`,
+  "worker-src 'self' blob:",
+  "form-action 'self' https://accounts.google.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  "report-uri /api/csp-report",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Read from the disk when a roll of honour is drawn.
   outputFileTracingIncludes: { "/**": ["./assets/fonts/*.ttf"] },
   // Bundling it fails: a part of it that is never used names an optional package.
@@ -46,11 +72,29 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Not on /api: the files people send have a stricter policy of their
+        // own (lib/file-headers.ts), which this one would replace.
+        source: "/((?!api/).*)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "base-uri 'self'; frame-ancestors 'none'",
+          },
+          { key: "Content-Security-Policy-Report-Only", value: watchedPolicy },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            // Cards and pages are scanned, grades dictated, presence located.
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()",
+          },
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
         ],
       },
     ];

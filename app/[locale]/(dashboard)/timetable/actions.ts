@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { actionFailed } from "@/lib/action-error";
 import { schoolToday } from "@/lib/attendance";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
@@ -51,7 +52,7 @@ export async function createLesson(values: LessonValues) {
     });
     lessonId = lesson.id;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "create", "lesson", lessonId);

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
@@ -109,7 +110,7 @@ export async function removeClassSubject(classId: string, subjectId: string) {
       where: { classId_subjectId: { classId, subjectId } },
     });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "delete", "class_subject", classId, {

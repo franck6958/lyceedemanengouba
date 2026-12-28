@@ -96,7 +96,7 @@ export function StaffAssignmentsManager({
     startTransition(async () => {
       const result = await attempt(removeStaffAssignment(staffId, subjectId, classId));
       if (result === null) return;
-      if (result?.error) toast.error(result.error);
+      if (result && "error" in result) toast.error(tClasses("error"));
     });
   };
 

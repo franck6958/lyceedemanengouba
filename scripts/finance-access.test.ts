@@ -127,10 +127,10 @@ test("a cookie from before the role changed opens nothing more", async () => {
   assert.doesNotMatch(body, AMOUNT);
 });
 
-/** Not about the school: signing in, own language, callbacks with their own
- *  key; and the bursar's own, tested below. */
+/** Not about the school: signing in, own language, reports on the pages' rules,
+ *  callbacks with their own key; and the bursar's own, tested below. */
 const OTHER_APIS =
-  /^\/api\/(auth|cron|language|payments|intendance|messages|notifications)\b/;
+  /^\/api\/(auth|cron|csp-report|language|payments|intendance|messages|notifications)\b/;
 
 test("the bursar gets a 403 on every API route of the school", async () => {
   await each(apis.filter((p) => !OTHER_APIS.test(p)), async (path) => {
@@ -416,8 +416,18 @@ test("a Mobile Money confirmation sent twice makes one numbered receipt", async 
       studentId: enrollment.studentId, schoolYearId: enrollment.schoolYearId,
     },
   });
+  const signed = (text: string) =>
+    createHmac("sha256", process.env.MOMO_WEBHOOK_SECRET!).update(text).digest("hex");
+  // Without the sum, or with another one: no receipt.
+  for (const wrong of [{}, { amount: null }, { amount: "" }, { amount: 1 }]) {
+    const text = JSON.stringify({ externalRef, status: "success", ...wrong });
+    const answer = await get("/api/payments/momo", "", {
+      method: "POST", body: text, headers: { "x-momo-signature": signed(text) },
+    });
+    assert.equal(answer.status, 422, text);
+  }
   const body = JSON.stringify({ externalRef, status: "success", amount: 1234, currency: "XAF" });
-  const signature = createHmac("sha256", process.env.MOMO_WEBHOOK_SECRET!).update(body).digest("hex");
+  const signature = signed(body);
   const send = (sign: string) =>
     get("/api/payments/momo", "", { method: "POST", body, headers: { "x-momo-signature": sign } });
   assert.equal((await send("0".repeat(64))).status, 401);

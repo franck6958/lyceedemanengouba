@@ -18,10 +18,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   }
   const asked = request.nextUrl.searchParams;
-  const kind = asked.get("kind");
-  if (kind !== "pupil" && kind !== "parent") {
-    return NextResponse.json({ error: "invalid" }, { status: 400 });
-  }
   const classId = asked.get("class");
   const level = asked.get("level");
   // Only among the classes the user may give codes to.
@@ -30,6 +26,11 @@ export async function GET(request: NextRequest) {
   );
   if (classes.length === 0) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  const kind = asked.get("kind");
+  if (kind !== "pupil" && kind !== "parent") {
+    return NextResponse.json({ error: "invalid" }, { status: 400 });
   }
 
   const coupons = await takeCoupons(classes.map((c) => c.id), kind);

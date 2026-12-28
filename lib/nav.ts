@@ -76,13 +76,6 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["eleve"],
   },
   {
-    href: "/me/fees",
-    labelKey: "myFees",
-    icon: "fees",
-    group: "portal",
-    roles: ["eleve"],
-  },
-  {
     href: "/me/homework",
     labelKey: "lessonBook",
     icon: "lessonBook",

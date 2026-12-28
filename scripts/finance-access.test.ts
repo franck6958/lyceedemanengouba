@@ -232,6 +232,54 @@ test("only the bursar's office and the family open a receipt", async () => {
   assert.doesNotMatch(student, AMOUNT);
 });
 
+test("a pupil sees no fees anywhere, their parent does", async () => {
+  const { student, class: klass, schoolYearId } = await prisma.enrollment.findFirstOrThrow({
+    where: {
+      schoolYear: { isCurrent: true },
+      student: { establishmentId, userLink: null },
+    },
+    include: { student: true, class: true },
+  });
+  const guardian = await prisma.guardian.create({
+    data: {
+      establishmentId, firstName: "A", lastName: "TEST",
+      students: { create: { studentId: student.id, relationship: "Mère" } },
+    },
+  });
+  const account = async (role: UserRole, link: object) => {
+    const user = await prisma.user.create({
+      data: { establishmentId, role, passwordHash: PASSWORD_HASH, ...link },
+    });
+    return session(user.id, role);
+  };
+  const pupil = await account("eleve", { studentId: student.id });
+  const parent = await account("parent", { guardianId: guardian.id });
+  const payment = await prisma.payment.create({
+    data: {
+      establishmentId, studentId: student.id, schoolYearId, amount: 1000, method: "cash",
+      receiptNumber: `REC-${randomUUID()}`, cashDay: new Date("2026-12-01"),
+    },
+  });
+  await prisma.feeSchedule.create({
+    data: { establishmentId, schoolYearId, classId: klass.id, category: "TEST-FRAIS", amount: 98765 },
+  });
+
+  // What is left to pay, whatever the space between the digits.
+  const OWED = /97\s765/;
+  const home = await (await get("/fr/dashboard", pupil)).text();
+  assert.ok(home.includes("/me/results"), "the pupil's home is drawn");
+  assert.doesNotMatch(home, OWED);
+  assert.ok(!home.includes("/me/fees"));
+  const fees = await (await get("/fr/me/fees", pupil)).text();
+  assert.doesNotMatch(fees, OWED);
+  assert.ok(!fees.includes("TEST-FRAIS"));
+  assert.equal((await get(`/fr/receipts/${payment.id}`, pupil)).status, 403);
+
+  assert.match(await (await get("/fr/dashboard", parent)).text(), OWED);
+  assert.match(await (await get("/fr/me/fees", parent)).text(), /TEST-FRAIS/);
+  assert.equal((await get(`/fr/receipts/${payment.id}`, parent)).status, 200);
+});
+
 type Manifest = {
   node: Record<
     string,

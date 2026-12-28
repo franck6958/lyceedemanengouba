@@ -37,7 +37,11 @@ export async function GET(
   }
   if (
     !FINANCE_ROLES.includes(profile.role) &&
-    !(await canPortalViewStudent(profile, payment.studentId))
+    // Not the pupil: fees are for their parents.
+    !(
+      profile.role === "parent" &&
+      (await canPortalViewStudent(profile, payment.studentId))
+    )
   ) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }

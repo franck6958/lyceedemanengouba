@@ -17,7 +17,8 @@ export default async function MyFeesPage({
 }: {
   searchParams: Promise<{ child?: string }>;
 }) {
-  const profile = await requireRole("eleve", "parent");
+  // The parents' business: pupils do not see what is owed.
+  const profile = await requireRole("parent");
   const { child } = await searchParams;
   const t = await getTranslations("portal");
   const { students, active } = await resolvePortalContext(profile, child);

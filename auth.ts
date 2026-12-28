@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { authConfig } from "@/auth.config";
 import { findAccountWithoutEmail } from "@/lib/access-codes";
 import { authFeatures } from "@/lib/auth/features";
+import { isIdle } from "@/lib/auth/idle";
 import { forgetGoogleProfile, rememberGoogleProfile } from "@/lib/auth/google-signup";
 import { passesTurnstile } from "@/lib/auth/turnstile";
 import type { User as Account } from "@/lib/generated/prisma/client";
@@ -120,6 +121,7 @@ export async function refreshToken(token: JWT): Promise<JWT | null> {
   if (
     !account ||
     isClosed(account) ||
+    isIdle(account.role, token.iat) ||
     (account.role === "inspecteur" &&
       !inspectorMayEnter(account.inspectorAccess)) ||
     token.credentialVersion !== credentialVersion(account.passwordHash)

@@ -95,6 +95,7 @@
         "invalid": "Please check the form.",
         "too_many": "Too many requests sent. Please try again in an hour.",
         "unavailable": "The request could not be sent. Please try again.",
+        "bursar_exists": "The school already has a bursar. To add another one, please contact the administration.",
         "google_expired": "Your Google sign-in has expired. Tap \"Continue with Google\" again."
       },
       "next": "Continue",
@@ -3316,10 +3317,7 @@
     "today": "Collected today",
     "month": "Collected this month",
     "total": "Collected this school year",
-    "left": "Left to collect",
     "payments": "{count, plural, =0 {No payment} one {# payment} other {# payments}}",
-    "expected": "of {amount} expected",
-    "expectedArrears": "of {amount} expected; plus {arrears} in arrears",
     "pages": {
       "label": "Bursar's pages",
       "home": "Overview",
@@ -3498,7 +3496,6 @@
       "refused": "Expense refused"
     },
     "recovery": "Share of fees paid, by class",
-    "recoveryAll": "Whole school: {rate}",
     "recoveryLeft": "{left} left of {due}"
   },
   "paymentMethods": {

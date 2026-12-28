@@ -95,6 +95,7 @@
         "invalid": "Revise el formulario.",
         "too_many": "Se han enviado demasiadas solicitudes. Inténtelo de nuevo dentro de una hora.",
         "unavailable": "No se ha podido enviar la solicitud. Inténtelo de nuevo.",
+        "bursar_exists": "El instituto ya tiene un administrador económico. Para añadir otro, diríjase a la administración.",
         "google_expired": "Su conexión con Google ha caducado. Pulse de nuevo «Continuar con Google»."
       },
       "next": "Continuar",
@@ -3316,10 +3317,7 @@
     "today": "Cobrado hoy",
     "month": "Cobrado este mes",
     "total": "Cobrado este año escolar",
-    "left": "Pendiente de cobro",
     "payments": "{count, plural, =0 {Ningún pago} one {# pago} other {# pagos}}",
-    "expected": "de {amount} previstos",
-    "expectedArrears": "de {amount} previstos; además, {arrears} de atrasos",
     "pages": {
       "label": "Páginas de intendencia",
       "home": "Resumen",
@@ -3498,7 +3496,6 @@
       "refused": "Gasto rechazado"
     },
     "recovery": "Tasa de cobro por clase",
-    "recoveryAll": "Todo el centro: {rate}",
     "recoveryLeft": "Quedan {left} de {due}"
   },
   "paymentMethods": {

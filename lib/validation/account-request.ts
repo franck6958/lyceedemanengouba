@@ -6,6 +6,8 @@ import { passwordSchema } from "@/lib/validation/auth";
 export const ADMINISTRATION_ROLES = [
   "direction",
   "censeur",
+  // Only until the school has one (lib/auth/bursar-signup.ts).
+  "intendant",
 ] as const;
 export const REQUESTABLE_ROLES = [
   "parent",

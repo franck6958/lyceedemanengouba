@@ -95,6 +95,7 @@
         "invalid": "Bitte prüfen Sie das Formular.",
         "too_many": "Zu viele Anträge gesendet. Bitte versuchen Sie es in einer Stunde erneut.",
         "unavailable": "Der Antrag konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+        "bursar_exists": "Die Schule hat bereits einen Verwalter. Für einen weiteren wenden Sie sich bitte an die Schulleitung.",
         "google_expired": "Ihre Google-Anmeldung ist abgelaufen. Tippen Sie erneut auf „Weiter mit Google“."
       },
       "next": "Weiter",
@@ -3316,10 +3317,7 @@
     "today": "Heute eingenommen",
     "month": "Diesen Monat eingenommen",
     "total": "In diesem Schuljahr eingenommen",
-    "left": "Noch offen",
     "payments": "{count, plural, =0 {Keine Zahlung} one {# Zahlung} other {# Zahlungen}}",
-    "expected": "von {amount} erwartet",
-    "expectedArrears": "von {amount} erwartet; dazu {arrears} Rückstände",
     "pages": {
       "label": "Seiten der Verwaltung",
       "home": "Übersicht",
@@ -3498,7 +3496,6 @@
       "refused": "Ausgabe abgelehnt"
     },
     "recovery": "Einzugsquote nach Klasse",
-    "recoveryAll": "Ganze Schule: {rate}",
     "recoveryLeft": "Noch {left} von {due}"
   },
   "paymentMethods": {

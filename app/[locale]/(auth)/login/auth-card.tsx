@@ -159,12 +159,14 @@ export function AuthCard({
   initialMode,
   phone,
   features,
+  bursarOpen,
   google,
 }: {
   initialMode: Mode;
   /** The school's number, for a forgotten password. */
   phone?: string;
   features: AuthFeatures;
+  bursarOpen: boolean;
   /** Set when the sign-up was started with Google. */
   google?: GoogleIdentity;
 }) {
@@ -202,7 +204,7 @@ export function AuthCard({
         {mode === "signin" ? (
           <SignInPanel phone={phone} features={features} />
         ) : (
-          <SignUpPanel features={features} google={google} onDone={() => setMode("signin")} />
+          <SignUpPanel features={features} bursarOpen={bursarOpen} google={google} onDone={() => setMode("signin")} />
         )}
       </div>
     </AuthShell>

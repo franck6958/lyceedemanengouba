@@ -19,7 +19,9 @@ import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -29,6 +31,12 @@ import { useAttempt } from "@/components/use-attempt";
 import { createLesson, deleteLesson } from "../../actions";
 
 type Option = { id: string; name: string };
+type Teacher = Option & {
+  position: string;
+  /** Subjects taught in this class, then in the whole school. */
+  here: string[];
+  subjects: string[];
+};
 const NO_TEACHER = "none";
 
 export function ClassTimetableManager({
@@ -43,7 +51,7 @@ export function ClassTimetableManager({
   classId: string;
   lessons: GridLesson[];
   subjects: Option[];
-  teachers: Option[];
+  teachers: Teacher[];
   /** The rooms with a code on the wall, proposed as one types. */
   rooms: string[];
   holidays: { start: string; end: string }[];
@@ -72,6 +80,29 @@ export function ClassTimetableManager({
     t("days.sat"),
   ];
 
+  // The most likely ones first: of this class, then of this subject.
+  const ofClass = teachers.filter((s) => s.here.includes(subjectId));
+  const ofSubject = teachers.filter(
+    (s) => !ofClass.includes(s) && s.subjects.includes(subjectId)
+  );
+  const groups = [
+    { label: t("teachersOfClass"), list: ofClass },
+    { label: t("teachersOfSubject"), list: ofSubject },
+    {
+      label: t("otherStaff"),
+      list: teachers.filter((s) => !ofClass.includes(s) && !ofSubject.includes(s)),
+    },
+  ].filter(({ list }) => list.length > 0);
+  const chosen = teachers.find((s) => s.id === staffId);
+  const subject = subjects.find((s) => s.id === subjectId);
+
+  const chooseSubject = (id: string) => {
+    setSubjectId(id);
+    // Only one teacher has it in this class: no need to look for them.
+    const own = teachers.filter((s) => s.here.includes(id));
+    setStaffId(own.length === 1 ? own[0].id : NO_TEACHER);
+  };
+
   const submit = () => {
     startTransition(async () => {
       const res = await attempt(createLesson({
@@ -95,6 +126,7 @@ export function ClassTimetableManager({
       toast.success(t("added"));
       setOpen(false);
       setSubjectId("");
+      setStaffId(NO_TEACHER);
       setRoom("");
       router.refresh();
     });
@@ -139,7 +171,7 @@ export function ClassTimetableManager({
                 <div className="flex flex-col gap-1.5">
                   <Label>{t("day")}</Label>
                   <Select value={day} onValueChange={setDay}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("day")} className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -173,8 +205,8 @@ export function ClassTimetableManager({
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label>{t("subject")}</Label>
-                  <Select value={subjectId} onValueChange={setSubjectId}>
-                    <SelectTrigger>
+                  <Select value={subjectId} onValueChange={chooseSubject}>
+                    <SelectTrigger aria-label={t("subject")} className="w-full">
                       <SelectValue placeholder="—" />
                     </SelectTrigger>
                     <SelectContent>
@@ -189,18 +221,31 @@ export function ClassTimetableManager({
                 <div className="flex flex-col gap-1.5">
                   <Label>{t("teacher")}</Label>
                   <Select value={staffId} onValueChange={setStaffId}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("teacher")} className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value={NO_TEACHER}>{t("noTeacher")}</SelectItem>
-                      {teachers.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          {s.name}
-                        </SelectItem>
+                      {groups.map(({ label, list }) => (
+                        <SelectGroup key={label}>
+                          <SelectLabel>{label}</SelectLabel>
+                          {list.map((s) => (
+                            <SelectItem key={s.id} value={s.id}>
+                              {s.position ? `${s.name} · ${s.position}` : s.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       ))}
                     </SelectContent>
                   </Select>
+                  {chosen && subject && !chosen.here.includes(subject.id) && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("willAssign", { name: chosen.name, subject: subject.name })}
+                    </p>
+                  )}
+                  {teachers.length === 0 && (
+                    <p className="text-xs text-muted-foreground">{t("noTeachers")}</p>
+                  )}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="room">{t("room")}</Label>

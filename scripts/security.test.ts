@@ -160,6 +160,25 @@ test("a few mistakes do not lock, and signing in forgets them", async () => {
   assert.equal(found.lockedUntil, null);
 });
 
+test("the right password is not refused because another sign-in clears the mistakes", async () => {
+  const user = await account("direction");
+  const setMistakes = (failedLoginAttempts: number) =>
+    prisma.user.update({ where: { id: user.id }, data: { failedLoginAttempts } });
+  let done = false;
+  const others = (async () => {
+    while (!done) {
+      await setMistakes(4);
+      await setMistakes(0);
+    }
+  })();
+  try {
+    for (let i = 0; i < 25; i++) assert.equal(await signIn(user.email!, PASSWORD), true, `sign-in ${i}`);
+  } finally {
+    done = true;
+    await others;
+  }
+});
+
 test("a teacher only grades the pupils of the class they teach", async () => {
   const staff = await prisma.staff.create({
     data: { establishmentId, firstName: "A", lastName: "PROF", position: "Enseignant" },
@@ -491,6 +510,8 @@ test("codes cannot be guessed one after the other", async () => {
   await Promise.all(Array.from({ length: 8 }, (_, i) => signInPage(user.email!, PASSWORD, `00000${i}`)));
   const { lockedUntil } = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
   assert.ok(lockedUntil && lockedUntil > new Date(), "locked");
+  const minutes = (lockedUntil.getTime() - Date.now()) / 60_000;
+  assert.ok(minutes > 13 && minutes <= 15, `for a quarter of an hour, not ${minutes}`);
   assert.notEqual(await signInPage(user.email!, PASSWORD, recovery[0]), null);
 });
 

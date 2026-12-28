@@ -3170,7 +3170,8 @@
       "civilityCount": "{count, plural, =0 {尚未选择} other {已选择 #/{total}}}",
       "civilitySaved": "称谓已保存。",
       "civilityPropose": "根据名字建议",
-      "civilityProposed": "这些只是建议：保存前请逐一核对。无法识别或男女通用的名字会留空。",
+      "civilityProposed": "这些只是建议：保存前请逐一核对，尤其是标有“待核对”的名字，因为男女都可使用。无法识别的名字会留空。",
+      "civilityCheck": "待核对",
       "lessonsWithoutTeacher": "{count, plural, other {课程表中有 # 节课没有教师：不予跟踪}}",
       "lessonsWithoutRoom": "{count, plural, other {# 节课没有教室：接受任何教室的二维码}}",
       "allGood": "一切就绪。"

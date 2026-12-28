@@ -1,7 +1,7 @@
 /*
  * M. or Mme, proposed from the first name and always shown to someone before
- * it is saved. A name that is unknown, or given to both men and women, gets no
- * proposal: better a blank to fill in than a mistake nobody notices.
+ * it is saved. A name given to both men and women gets the more common one, marked
+ * as unsure; an unknown name gets no proposal.
  */
 const words = (text: string) => new Set(text.trim().split(/\s+/));
 
@@ -217,36 +217,45 @@ const WOMEN = words(`
   zita zoe zouleiha zouleyha zubaida
 `);
 
-/** Known, but given to both. */
-const EITHER = words(`
-  adama aissa alex alix andrea ange angel ariel ashley baby baraka bibi blessing
-  bridel camille carol celeste chance chanel charlie charly cherif christ claude
-  concorde cyriaque cyrille danie dany destin divine dominique ebenezer
-  eden esperant espoir etoile fale favour fidele fortune frances frederique
-  georgie gift godlove goodness gracias happy hawaou hyacinthe idrisse jackie
-  jacky jacquelin jessie jordane jos joy juste justice kelly kerry kim lafortune
-  laurel leslie lilian lois lorent love lucky lumiere mael marcellus maxence
-  melaine merci merry miracle morgan nana nene nicky noel nyanga peace pearl peguy
-  perfect praise precious presley promesse prudence quincy robin rochel sacha saly
-  sam sandy santa saphir septime shalom sidney sidoine silver stephy success
-  sunday sunshine sydney therence tracy trinity unity valery verlaine vicky
-  victory vivian wisdom yanick yanis yannick yvanne
+/** Given to both, but more often to men: proposed, and marked as unsure. */
+const RATHER_MEN = words(`
+  alex ariel baraka chance charlie charly cherif christ claude cyriaque cyrille
+  dany destin dominique ebenezer esperant espoir fidele fortune gift godlove
+  hyacinthe idrisse jacky jacquelin juste kerry lafortune lorent lucky mael
+  marcellus maxence morgan nicky noel perfect presley quincy robin rochel sam
+  septime shalom sidney sidoine silver success sunday sydney therence valery
+  verlaine wisdom yanick yanis yannick
 `);
 
-export function suggestCivility(firstName: string): "M." | "Mme" | null {
+/** Given to both, but more often to women. */
+const RATHER_WOMEN = words(`
+  adama aissa alix andrea ange angel ashley baby bibi blessing bridel camille
+  carol celeste chanel concorde danie divine eden etoile favour frances frederique
+  georgie goodness gracias happy hawaou jackie jessie jordane joy justice kelly
+  kim laurel leslie lilian lois love lumiere melaine merci merry miracle nene
+  peace pearl peguy praise precious promesse prudence sacha saly sandy santa
+  saphir stephy sunshine tracy trinity unity vicky victory vivian yvanne
+`);
+
+export type Suggestion = { civility: "M." | "Mme"; sure: boolean };
+
+export function suggestCivility(firstName: string): Suggestion | null {
   const parts = firstName
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .split(/[^\p{L}]+/u)
     .filter(Boolean);
+  let unsure: Suggestion | null = null;
   // Jean-Marie is a man and Marie-Claude a woman: the first one known decides.
   for (const part of parts) {
-    if (EITHER.has(part)) return null;
-    if (MEN.has(part)) return "M.";
-    if (WOMEN.has(part)) return "Mme";
+    if (MEN.has(part)) return { civility: "M.", sure: !unsure };
+    if (WOMEN.has(part)) return { civility: "Mme", sure: !unsure };
+    // Goes on: Claude Bernard says more than Claude.
+    if (RATHER_MEN.has(part)) unsure ??= { civility: "M.", sure: false };
+    if (RATHER_WOMEN.has(part)) unsure ??= { civility: "Mme", sure: false };
   }
-  return null;
+  return unsure;
 }
 
-export const NAME_LISTS = { MEN, WOMEN, EITHER };
+export const NAME_LISTS = { MEN, WOMEN, RATHER_MEN, RATHER_WOMEN };

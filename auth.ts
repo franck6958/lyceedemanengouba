@@ -42,26 +42,24 @@ const noAccountHash = () =>
 /**
  * Counts a sign-in before its password is looked at, so that passwords tried
  * all at once can't exceed the limit. False while the account is locked. The
- * last try allowed locks it at once; signing in opens it again.
+ * last try allowed locks it at once; signing in opens it again. One statement:
+ * a sign-in that clears the mistakes meanwhile must not get this one refused.
  */
 export async function countAttempt(id: string): Promise<"counted" | "last" | false> {
-  const open = {
-    id,
-    OR: [{ lockedUntil: null }, { lockedUntil: { lte: new Date() } }],
-  };
-  const counted = await prisma.user.updateMany({
-    where: { ...open, failedLoginAttempts: { lt: MAX_ATTEMPTS - 1 } },
-    data: { failedLoginAttempts: { increment: 1 } },
-  });
-  if (counted.count > 0) return "counted";
-  const last = await prisma.user.updateMany({
-    where: { ...open, failedLoginAttempts: { gte: MAX_ATTEMPTS - 1 } },
-    data: {
-      failedLoginAttempts: 0,
-      lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000),
-    },
-  });
-  return last.count > 0 && "last";
+  const now = new Date();
+  const until = new Date(now.getTime() + LOCK_MINUTES * 60_000);
+  const [counted] = await prisma.$queryRaw<{ failedLoginAttempts: number }[]>`
+    UPDATE "User" SET
+      "failedLoginAttempts" = CASE
+        WHEN "failedLoginAttempts" >= ${MAX_ATTEMPTS - 1} THEN 0
+        ELSE "failedLoginAttempts" + 1 END,
+      "lockedUntil" = CASE
+        WHEN "failedLoginAttempts" >= ${MAX_ATTEMPTS - 1} THEN ${until}::timestamp
+        ELSE "lockedUntil" END
+    WHERE "id" = ${id} AND ("lockedUntil" IS NULL OR "lockedUntil" <= ${now}::timestamp)
+    RETURNING "failedLoginAttempts"`;
+  if (!counted) return false;
+  return counted.failedLoginAttempts === 0 ? "last" : "counted";
 }
 
 /** The password was right and the code is still to be given: not a mistake. */

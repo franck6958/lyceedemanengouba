@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import {
-  BadgeCheck,
   Camera,
   CircleCheck,
   Clock,
-  FileText,
   FileUp,
-  ListChecks,
   LoaderCircle,
-  type LucideIcon,
   MailCheck,
   Pencil,
   RefreshCw,
@@ -29,10 +25,12 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { DraftPage } from "@/lib/briefcase/device";
+import { takeOverExam } from "@/lib/briefcase/handoff";
 import { framePage } from "@/lib/briefcase/pictures";
 import { MAX_EXAM_PAGES } from "@/lib/briefcase/rules";
 import { EXAM_PARTS, type ExamDetail, type ExamPart } from "@/lib/briefcase/types";
 import { cn } from "@/lib/utils";
+import { PARTS } from "./exam-files";
 import { examHref, useExamDay } from "./exams-home";
 import { IMAGE_ACCEPT, PDF_ACCEPT, sortFiles } from "./files";
 import { PageCamera } from "./page-camera";
@@ -42,12 +40,6 @@ import { codeOf, send } from "./send";
 import { ScreenFrame } from "./ui";
 import { useExamError } from "./use-exam-error";
 import { usePageMaker } from "./use-page-maker";
-
-const PARTS: Record<ExamPart, { icon: LucideIcon; chip: string }> = {
-  paper: { icon: FileText, chip: "chip-lavender" },
-  correction: { icon: BadgeCheck, chip: "chip-mint" },
-  marking: { icon: ListChecks, chip: "chip-aqua" },
-};
 
 /** A page on the server (`src`) or made here (`draft`), sent as it is made. */
 type Item = {
@@ -142,6 +134,19 @@ export function ExamEditor({ exam }: { exam: ExamDetail }) {
       else toast.error(t("noOffice", { name: b.files[0].name }));
     }
   };
+
+  // Those chosen while filing it.
+  const begin = useEffectEvent(() => {
+    for (const { part, kind, blob, name } of takeOverExam(exam.id)) {
+      if (kind === "pdf") addPdf(new File([blob], name), part);
+      else addPhotos([blob], kind === "photo", part);
+    }
+  });
+  useEffect(() => {
+    // Once the page is there: React may set effects up twice while developing.
+    const timer = setTimeout(begin);
+    return () => clearTimeout(timer);
+  }, []);
 
   const unsent = items.filter((i) => i.state !== "sent").length + making.total - making.done;
   useEffect(() => {

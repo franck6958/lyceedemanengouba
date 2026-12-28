@@ -74,12 +74,15 @@ export function ClassesBrowser({
   subjects,
   canManage,
   hasYear,
+  noClass,
 }: {
   sections: SectionOption[];
   classes: ClassItem[];
   subjects: SubjectItem[];
   canManage: boolean;
   hasYear: boolean;
+  /** Said to a teacher who has no class yet. */
+  noClass?: string;
 }) {
   const t = useTranslations("classes");
   const tCommon = useTranslations("common");
@@ -197,7 +200,9 @@ export function ClassesBrowser({
             ? tCommon("noResults")
             : view === "subjects"
               ? t("noSubjects")
-              : t(hasYear ? "noClasses" : "noYear")}
+              : hasYear
+                ? (noClass ?? t("noClasses"))
+                : t("noYear")}
         </p>
       )}
 

@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { SessionProfile } from "@/lib/auth/session";
 import { contactRoles } from "@/lib/roles";
+import { visibleStudents } from "@/lib/student-access";
 import {
   messageStatus,
   type Contact,
@@ -11,7 +12,7 @@ import {
 } from "@/lib/messaging-types";
 import { contactPhotoUrl } from "@/lib/profile-photo";
 import { nameSelect, userDisplayName } from "@/lib/user-name";
-import type { UserRole } from "@/lib/generated/prisma/client";
+import type { Prisma, UserRole } from "@/lib/generated/prisma/client";
 
 const contactSelect = {
   id: true,
@@ -58,16 +59,32 @@ function toContacts(
     }));
 }
 
-/** Users the current account may start a conversation with (contactRoles).
+/** Who the account may start a conversation with: contactRoles, and among the
+ *  families, a teacher only those of their classes. */
+export function contactFilter(profile: SessionProfile): Prisma.UserWhereInput {
+  const roles = contactRoles(profile.role);
+  const { establishmentId } = profile;
+  if (profile.role !== "enseignant") return { establishmentId, role: { in: roles } };
+  const student = visibleStudents(profile);
+  return {
+    establishmentId,
+    OR: [
+      { role: { in: roles.filter((role) => role !== "eleve" && role !== "parent") } },
+      { role: "eleve", student },
+      { role: "parent", guardian: { students: { some: { student } } } },
+    ],
+  };
+}
+
+/** Users the current account may start a conversation with (contactFilter).
  *  Self is always excluded. */
 export async function getMessagingDirectory(
   profile: SessionProfile
 ): Promise<DirectoryEntry[]> {
   const users = await prisma.user.findMany({
     where: {
-      establishmentId: profile.establishmentId,
+      ...contactFilter(profile),
       id: { not: profile.id },
-      role: { in: contactRoles(profile.role) },
     },
     select: contactSelect,
     orderBy: { email: "asc" },
@@ -82,9 +99,8 @@ export async function assertRecipientsAllowed(
 ): Promise<boolean> {
   const count = await prisma.user.count({
     where: {
+      ...contactFilter(profile),
       id: { in: recipientIds },
-      establishmentId: profile.establishmentId,
-      role: { in: contactRoles(profile.role) },
     },
   });
   return count === recipientIds.length;

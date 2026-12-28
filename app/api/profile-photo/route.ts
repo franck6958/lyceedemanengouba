@@ -5,13 +5,15 @@ import {
   type SessionProfile,
 } from "@/lib/auth/session";
 import { keptFile } from "@/lib/etag";
+import { contactFilter } from "@/lib/messaging";
 import { prisma } from "@/lib/prisma";
 
 /** People who may write to each other, or already share a conversation. */
 async function canSeePhoto(profile: SessionProfile, userId: string) {
   if (userId === profile.id) return true;
   if (outsideSchool(profile)) return false;
-  const isStaff = INTERNAL_ROLES.includes(profile.role);
+  const isTeacher = profile.role === "enseignant";
+  const isStaff = INTERNAL_ROLES.includes(profile.role) && !isTeacher;
   const user = await prisma.user.findFirst({
     where: {
       id: userId,
@@ -20,7 +22,9 @@ async function canSeePhoto(profile: SessionProfile, userId: string) {
         ? {}
         : {
             OR: [
-              { role: { in: INTERNAL_ROLES } },
+              isTeacher
+                ? contactFilter(profile)
+                : { role: { in: INTERNAL_ROLES } },
               {
                 threadParticipations: {
                   some: {

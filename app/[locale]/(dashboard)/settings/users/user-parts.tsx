@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Ban, Link2, Lock, Unlink } from "lucide-react";
+import { Ban, Link2, Lock, ShieldCheck, Unlink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { UserRow } from "./types";
@@ -48,6 +48,12 @@ export function UserBadges({ user }: { user: UserRow }) {
       {user.section_scope && (
         <Badge variant="secondary" className="py-1">
           {tSections(user.section_scope)}
+        </Badge>
+      )}
+      {user.secondStep && (
+        <Badge variant="secondary" className="py-1">
+          <ShieldCheck aria-hidden />
+          {t("secondStep")}
         </Badge>
       )}
       {user.disabled && (

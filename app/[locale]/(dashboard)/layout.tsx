@@ -3,7 +3,9 @@ import { ClassSync } from "@/components/briefcase/class/sync";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
 import { LessonSync } from "@/components/lesson-book/sync";
 import { NotificationBell } from "@/components/notification-bell";
+import { SecondStepReminder } from "@/components/second-step-reminder";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
+import { shouldHaveSecondFactor } from "@/lib/auth/second-factor";
 import { ADMIN_ROLES, INTERNAL_ROLES, requireAccount } from "@/lib/auth/session";
 import { isRecentUpdate, NAV_ITEMS } from "@/lib/nav";
 import { getOwnIdentityPhoto } from "@/lib/portal";
@@ -18,7 +20,7 @@ export default async function DashboardLayout({
 }) {
   const profile = await requireAccount();
   // All at once: every page waits for this.
-  const [t, own, photoUrl, identityPhoto, pendingRequests] = await Promise.all([
+  const [t, own, photoUrl, identityPhoto, pendingRequests, secondStep] = await Promise.all([
     getTranslations(),
     getOwnName(profile),
     getPhotoUrl(profile.id),
@@ -28,6 +30,11 @@ export default async function DashboardLayout({
           where: { establishmentId: profile.establishmentId },
         })
       : 0,
+    shouldHaveSecondFactor(profile.role)
+      ? prisma.secondFactor.count({
+          where: { userId: profile.id, enabledAt: { not: null } },
+        })
+      : 1,
   ]);
 
   const items: ShellNavItem[] = NAV_ITEMS.filter((item) =>
@@ -62,6 +69,7 @@ export default async function DashboardLayout({
             <ClassSync user={profile.id} />
           </>
         )}
+        {secondStep === 0 && <SecondStepReminder />}
         {children}
       </DashboardShell>
     </ConfirmProvider>

@@ -12,7 +12,7 @@ export function serverPass(): string {
   return `server.${time}.${keyedHash("server-pass", time)}`;
 }
 
-function isServerPass(token: string): boolean {
+export function isServerPass(token: string): boolean {
   const [kind, time, hash] = token.split(".");
   return (
     kind === "server" &&

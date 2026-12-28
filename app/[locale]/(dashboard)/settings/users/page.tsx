@@ -26,6 +26,7 @@ export default async function UsersSettingsPage() {
         sectionScope: true,
         lockedUntil: true,
         disabledAt: true,
+        secondFactor: { select: { enabledAt: true } },
         staffId: true,
         studentId: true,
         guardianId: true,
@@ -96,6 +97,7 @@ export default async function UsersSettingsPage() {
             : null,
       linkedName: linked ? `${linked.lastName} ${linked.firstName}` : null,
       locked: u.lockedUntil ? u.lockedUntil > now : false,
+      secondStep: !!u.secondFactor?.enabledAt,
       disabled: u.disabledAt !== null,
     };
   });

@@ -12,6 +12,8 @@ import { after, before, mock, test } from "node:test";
 import bcrypt from "bcryptjs";
 import { encode } from "next-auth/jwt";
 import type { UserRole } from "@/lib/generated/prisma/client";
+import { codeAt } from "@/lib/auth/totp";
+import { cardUrl } from "@/lib/card-token";
 import { prisma } from "@/lib/prisma";
 import { assertTestDatabase } from "@/lib/test-database";
 
@@ -67,8 +69,10 @@ async function sessionToken(user: { id: string; role: UserRole }) {
   });
 }
 
+/** A connection of its own for each run: mistakes are counted by connection. */
+const HERE = { "x-forwarded-for": `run-${randomUUID()}` };
 const get = (path: string, cookie: string, init: RequestInit = {}) =>
-  fetch(BASE + path, { redirect: "manual", ...init, headers: { cookie, ...init.headers } });
+  fetch(BASE + path, { redirect: "manual", ...init, headers: { cookie, ...HERE, ...init.headers } });
 
 /** Runs a server action the way the browser does. */
 function act(name: string, path: string, cookie: string, ...args: unknown[]) {
@@ -133,7 +137,7 @@ async function signIn(email: string, password: string, headers: Record<string, s
   const answer = await fetch(`${BASE}/api/auth/callback/credentials`, {
     method: "POST",
     redirect: "manual",
-    headers: { ...headers, cookie: start.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") },
+    headers: { ...HERE, ...headers, cookie: start.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") },
     body: new URLSearchParams({ csrfToken, email, password }),
   });
   return answer.headers.getSetCookie().some((c) => c.startsWith(`${COOKIE}=ey`));
@@ -372,4 +376,185 @@ test("a report on the page's rules is accepted, a big one is not", async () => {
   assert.equal(await send('{"csp-report":{"violated-directive":"img-src"}}'), 204);
   assert.equal(await send("pas du json"), 204);
   assert.equal(await send("x".repeat(20_000)), 413);
+});
+
+test("only a super administrator makes an account of the direction", async () => {
+  const teacher = await account("enseignant", {
+    staffId: (
+      await prisma.staff.create({
+        data: { establishmentId, firstName: "B", lastName: "PROF", position: "Enseignant" },
+      })
+    ).id,
+  });
+  const as = async (role: UserRole) => `${COOKIE}=${await sessionToken(await account(role))}`;
+  const [direction, admin] = [await as("direction"), await as("super_admin")];
+  const create = async (cookie: string, role: UserRole) => {
+    const email = `new-${randomUUID()}@example.test`;
+    await act("createUserAccount", "/fr/settings/users", cookie, {
+      email, password: "Mangue-verte-48", role, section_scope: "BOTH",
+    });
+    return prisma.user.count({ where: { email } });
+  };
+  const promote = async (cookie: string) => {
+    await act("changeUserRole", "/fr/settings/users", cookie, teacher.id, {
+      role: "direction", section_scope: "BOTH",
+    });
+    return (await prisma.user.findUniqueOrThrow({ where: { id: teacher.id } })).role;
+  };
+  assert.equal(await create(direction, "censeur"), 1, "the others, the direction still can");
+  assert.equal(await create(direction, "direction"), 0);
+  assert.equal(await promote(direction), "enseignant");
+  assert.equal(await create(admin, "direction"), 1);
+  assert.equal(await promote(admin), "direction");
+});
+
+test("the code of a school card tells no more than the photo, the name and the class", async () => {
+  const klass = await prisma.class.create({
+    data: { establishmentId, sectionId, schoolYearId, name: "5e CARTE", level: "5e", capacity: 60 },
+  });
+  const pupil = await prisma.student.create({
+    data: {
+      establishmentId, matricule: `MATR${randomUUID().slice(0, 8)}`,
+      firstName: "Aline", lastName: "CARTEPUB", gender: "F",
+      dob: new Date("2012-03-17"), pob: "VILLESECRETE",
+      fatherName: "PERESECRET", motherName: "MERESECRETE",
+      enrollments: { create: { classId: klass.id, schoolYearId } },
+    },
+  });
+  const page = await (await get(`/fr${new URL(cardUrl(pupil.id, schoolYearId)).pathname}`, "")).text();
+  for (const shown of ["CARTEPUB", "Aline", "5e CARTE"]) assert.ok(page.includes(shown), shown);
+  for (const hidden of [pupil.matricule, "VILLESECRETE", "PERESECRET", "MERESECRETE", "2012"]) {
+    assert.ok(!page.includes(hidden), hidden);
+  }
+});
+
+/** Signs in through the page's own action; the error it answers, or null. */
+async function signInPage(email: string, password: string, code?: string) {
+  const answer = await act("login", "/fr/login", "", { email, password, code }, "");
+  if (answer.headers.getSetCookie().some((c) => c.startsWith(`${COOKIE}=ey`))) return null;
+  return /"error":"(\w+)"/.exec(await answer.text())?.[1] ?? "none";
+}
+/** Turns the second step on, the way the account page does. */
+async function withSecondStep(role: UserRole = "direction") {
+  const user = await account(role);
+  const token = await sessionToken(user);
+  const cookie = `${COOKIE}=${token}`;
+  assert.doesNotMatch(
+    await (await act("startSecondFactor", "/fr/account", cookie, "Mauvais000")).text(), /"key":"[A-Z2-7]{32}"/
+  );
+  const started = await (await act("startSecondFactor", "/fr/account", cookie, PASSWORD)).text();
+  const key = /"key":"([A-Z2-7]{32})"/.exec(started)![1];
+  const step = Math.floor(Date.now() / 30_000);
+  const wrong = await act("confirmSecondFactor", "/fr/account", cookie, PASSWORD, "000000");
+  assert.match(await wrong.text(), /"error":"wrong_code"/);
+  const answer = await act("confirmSecondFactor", "/fr/account", cookie, PASSWORD, codeAt(key, step));
+  const renewed = answer.headers.getSetCookie()
+    .findLast((c) => c.startsWith(`${COOKIE}=ey`))?.split(";")[0];
+  const recovery = [...(await answer.text()).matchAll(/"([a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4})"/g)]
+    .map((m) => m[1]);
+  assert.equal(recovery.length, 10);
+  return { user, key, step, cookie, renewed: renewed!, recovery };
+}
+const opens = async (cookie: string) => (await get("/fr/account", cookie)).status === 200;
+
+test("with a second step, the password alone opens nothing", async () => {
+  const { user, key, step, cookie, renewed, recovery } = await withSecondStep();
+  assert.equal(await opens(renewed), true, "this session goes on");
+  assert.equal(await opens(cookie), false, "the others end");
+
+  const stored = await prisma.secondFactor.findUniqueOrThrow({ where: { userId: user.id } });
+  assert.ok(!JSON.stringify(stored).includes(key), "the key is not readable in the database");
+  const codes = JSON.stringify(await prisma.recoveryCode.findMany({ where: { userId: user.id } }));
+  assert.ok(!recovery.some((code) => codes.includes(code)), "nor the recovery codes");
+
+  assert.equal(await signIn(user.email!, PASSWORD), false, "nor from outside the page");
+  assert.equal(await signInPage(user.email!, PASSWORD), "code_needed");
+  assert.equal(await signInPage(user.email!, "Mauvais000", codeAt(key, step + 1)), "invalid_credentials");
+  assert.equal(await signInPage(user.email!, PASSWORD, "000000"), "wrong_code");
+  assert.equal(await signInPage(user.email!, PASSWORD, codeAt(key, step)), "wrong_code", "already used");
+  // Two at once with the same code: one gets in.
+  const both = await Promise.all([1, 2].map(() => signInPage(user.email!, PASSWORD, codeAt(key, step + 1))));
+  assert.deepEqual(both.toSorted(), [null, "wrong_code"].toSorted());
+});
+
+test("a recovery code replaces the phone, once", async () => {
+  const { user, recovery } = await withSecondStep("super_admin");
+  assert.equal(await signInPage(user.email!, PASSWORD, recovery[0].toUpperCase()), null);
+  assert.equal(await signInPage(user.email!, PASSWORD, recovery[0]), "wrong_code");
+  assert.equal(await signInPage(user.email!, PASSWORD, recovery[1].replaceAll("-", " ")), null);
+});
+
+test("codes cannot be guessed one after the other", async () => {
+  const { user, recovery } = await withSecondStep();
+  // Asking for the code is not a mistake, however often.
+  for (let i = 0; i < 7; i++) assert.equal(await signInPage(user.email!, PASSWORD), "code_needed");
+  await Promise.all(Array.from({ length: 8 }, (_, i) => signInPage(user.email!, PASSWORD, `00000${i}`)));
+  const { lockedUntil } = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  assert.ok(lockedUntil && lockedUntil > new Date(), "locked");
+  assert.notEqual(await signInPage(user.email!, PASSWORD, recovery[0]), null);
+});
+
+test("coming back from Google also asks for the code", async () => {
+  const { user, recovery } = await withSecondStep();
+  const waiting = (id: string, salt = "second-step") =>
+    encode({ token: { sub: id }, secret: process.env.AUTH_SECRET!, salt, maxAge: 600 });
+  const confirm = async (value: string, code: string) => {
+    const answer = await act("confirmGoogle", "/fr/login/verify", `second-step=${value}`, code);
+    return answer.headers.getSetCookie().some((c) => c.startsWith(`${COOKIE}=ey`));
+  };
+  assert.equal(await confirm(await waiting(user.id), "000000"), false);
+  assert.equal(await confirm(await waiting(user.id, "other"), recovery[0]), false, "made elsewhere");
+  assert.equal(await confirm(await waiting(user.id), recovery[0]), true);
+});
+
+test("the second step is removed by its owner, or by a super administrator", async () => {
+  const { user, renewed, recovery } = await withSecondStep();
+  const has = () => prisma.secondFactor.count({ where: { userId: user.id } });
+  await act("removeSecondFactor", "/fr/account", renewed, PASSWORD, "000000");
+  await act("removeSecondFactor", "/fr/account", renewed, "Mauvais000", recovery[0]);
+  assert.equal(await has(), 1);
+  const as = async (role: UserRole) => `${COOKIE}=${await sessionToken(await account(role))}`;
+  await act("resetSecondFactor", "/fr/settings/users", await as("direction"), user.id);
+  assert.equal(await has(), 1, "not by the direction");
+  await act("resetSecondFactor", "/fr/settings/users", await as("super_admin"), user.id);
+  assert.equal(await has(), 0);
+  assert.equal(await signIn(user.email!, PASSWORD), true);
+
+  const other = await withSecondStep();
+  await act("removeSecondFactor", "/fr/account", other.renewed, PASSWORD, other.recovery[0]);
+  assert.equal(await prisma.secondFactor.count({ where: { userId: other.user.id } }), 0);
+});
+
+test("changing one's password keeps the second step and this session", async () => {
+  const { user, renewed } = await withSecondStep();
+  const answer = await act("changePassword", "/fr/account", renewed, {
+    currentPassword: PASSWORD, newPassword: "Tortue-verte-48", confirmPassword: "Tortue-verte-48",
+  });
+  const next = answer.headers.getSetCookie().findLast((c) => c.startsWith(`${COOKIE}=ey`))!.split(";")[0];
+  assert.equal(await opens(next), true);
+  assert.equal(await opens(renewed), false);
+  assert.equal(await signInPage(user.email!, "Tortue-verte-48"), "code_needed");
+});
+
+test("mistakes made by others on the same connection do not cut these changes short", async () => {
+  await prisma.auditLog.createMany({
+    data: Array.from({ length: 100 }, () => ({
+      establishmentId, action: "sign_in_failed", entityType: "user_account",
+      metadata: { source: sourceOf(HERE["x-forwarded-for"]) },
+    })),
+  });
+  // Checks that the recovery codes are shown and that the session goes on.
+  const { user, renewed } = await withSecondStep();
+  assert.equal(await opens(renewed), true);
+  assert.equal(await signInPage(user.email!, PASSWORD), "too_many", "still closed to sign-ins");
+});
+
+test("families are not asked for a second step", async () => {
+  for (const role of ["eleve", "parent"] as const) {
+    const user = await account(role);
+    const answer = await act(
+      "startSecondFactor", "/fr/account", `${COOKIE}=${await sessionToken(user)}`, PASSWORD
+    );
+    assert.doesNotMatch(await answer.text(), /"key":"[A-Z2-7]{32}"/);
+  }
 });

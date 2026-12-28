@@ -3,6 +3,7 @@
 import { AuthError, CredentialsSignin } from "next-auth";
 import { getLocale } from "next-intl/server";
 import { signIn } from "@/auth";
+import { serverPass } from "@/lib/auth/turnstile";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 
 export async function login(values: LoginValues, captcha: string) {
@@ -19,6 +20,7 @@ export async function login(values: LoginValues, captcha: string) {
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
+      code: parsed.data.code ?? "",
       captcha,
       redirectTo: `/${locale}/dashboard`,
     });
@@ -26,11 +28,31 @@ export async function login(values: LoginValues, captcha: string) {
     if (error instanceof CredentialsSignin && error.code === "captcha") {
       return { error: "captcha" as const };
     }
-    if (error instanceof CredentialsSignin && error.code === "too_many") {
-      return { error: "too_many" as const };
+    const code = error instanceof CredentialsSignin && error.code;
+    if (code === "too_many" || code === "code_needed" || code === "wrong_code") {
+      return { error: code } as const;
     }
     if (error instanceof AuthError) {
       return { error: "invalid_credentials" as const };
+    }
+    throw error;
+  }
+}
+
+/** The second step, for someone who has just come back from Google. */
+export async function confirmGoogle(code: string) {
+  const locale = await getLocale();
+  try {
+    await signIn("credentials", {
+      google: "1",
+      code: typeof code === "string" ? code.slice(0, 40) : "",
+      captcha: serverPass(),
+      redirectTo: `/${locale}/dashboard`,
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      const wrong = error instanceof CredentialsSignin && error.code === "wrong_code";
+      return { error: wrong ? ("wrong_code" as const) : ("expired" as const) };
     }
     throw error;
   }

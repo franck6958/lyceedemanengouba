@@ -11,6 +11,8 @@ export type UserRow = {
   /** Chosen by a staff member without a record. */
   displayName: string | null;
   locked: boolean;
+  /** Signs in with a code from their phone as well. */
+  secondStep: boolean;
   disabled: boolean;
 };
 

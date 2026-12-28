@@ -10,6 +10,7 @@ import {
   Link2,
   LockOpen,
   MoreHorizontal,
+  ShieldOff,
   ShieldUser,
   Trash2,
 } from "lucide-react";
@@ -35,6 +36,7 @@ import { useAttempt } from "@/components/use-attempt";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import {
   deleteUserAccount,
+  resetSecondFactor,
   resetUserPassword,
   setUserDisabled,
   unlockUserAccount,
@@ -91,6 +93,17 @@ export function UserActions({
     run(() => deleteUserAccount(user.id), t("deleted"));
   };
 
+  const handleSecondStep = async () => {
+    const ok = await confirm({
+      title: t("secondStepTitle", { name }),
+      description: t("secondStepText"),
+      confirmLabel: t("actionSecondStep"),
+      destructive: true,
+    });
+    if (!ok) return;
+    run(() => resetSecondFactor(user.id), t("secondStepRemoved"));
+  };
+
   const handleDisable = async () => {
     const ok = await confirm({
       title: t("disableTitle", { name }),
@@ -135,6 +148,13 @@ export function UserActions({
             <KeyRound className="size-4" />
             {t("actionResetPassword")}
           </DropdownMenuItem>
+          {/* Only a super administrator; their own, on their account page. */}
+          {user.secondStep && !isSelf && roles.includes("super_admin") && (
+            <DropdownMenuItem onSelect={handleSecondStep}>
+              <ShieldOff className="size-4" />
+              {t("actionSecondStep")}
+            </DropdownMenuItem>
+          )}
           {user.locked && (
             <DropdownMenuItem
               onSelect={() => run(() => unlockUserAccount(user.id))}

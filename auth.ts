@@ -16,7 +16,13 @@ import {
   logLock,
   logSignIn,
 } from "@/lib/auth/sign-in-log";
-import { passesTurnstile } from "@/lib/auth/turnstile";
+import {
+  forgetSecondStep,
+  readSecondStep,
+  rememberSecondStep,
+  takeSecondFactor,
+} from "@/lib/auth/second-factor";
+import { isServerPass, passesTurnstile } from "@/lib/auth/turnstile";
 import type { User as Account } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { RETIRED_ROLES } from "@/lib/roles";
@@ -36,9 +42,9 @@ const noAccountHash = () =>
 /**
  * Counts a sign-in before its password is looked at, so that passwords tried
  * all at once can't exceed the limit. False while the account is locked. The
- * last try allowed locks it at once; a right password opens it again.
+ * last try allowed locks it at once; signing in opens it again.
  */
-async function countAttempt(id: string): Promise<boolean> {
+export async function countAttempt(id: string): Promise<"counted" | "last" | false> {
   const open = {
     id,
     OR: [{ lockedUntil: null }, { lockedUntil: { lte: new Date() } }],
@@ -47,7 +53,7 @@ async function countAttempt(id: string): Promise<boolean> {
     where: { ...open, failedLoginAttempts: { lt: MAX_ATTEMPTS - 1 } },
     data: { failedLoginAttempts: { increment: 1 } },
   });
-  if (counted.count > 0) return true;
+  if (counted.count > 0) return "counted";
   const last = await prisma.user.updateMany({
     where: { ...open, failedLoginAttempts: { gte: MAX_ATTEMPTS - 1 } },
     data: {
@@ -55,23 +61,50 @@ async function countAttempt(id: string): Promise<boolean> {
       lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000),
     },
   });
-  return last.count > 0;
+  return last.count > 0 && "last";
+}
+
+/** The password was right and the code is still to be given: not a mistake. */
+export async function forgetAttempt(id: string, attempt: "counted" | "last") {
+  if (attempt === "last") {
+    await prisma.user.update({
+      where: { id },
+      data: { failedLoginAttempts: MAX_ATTEMPTS - 1, lockedUntil: null },
+    });
+  } else {
+    await prisma.user.updateMany({
+      where: { id, failedLoginAttempts: { gt: 0 } },
+      data: { failedLoginAttempts: { decrement: 1 } },
+    });
+  }
 }
 
 /**
  * Fingerprint of the stored password hash, kept in the (encrypted) session
- * token. It changes with the password, which revokes older sessions.
+ * token. It changes with the password, and when the second step is turned on or
+ * off, which revokes older sessions.
  */
-function credentialVersion(passwordHash: string): string {
-  return createHash("sha256").update(passwordHash).digest("base64url");
+function credentialVersion(passwordHash: string, secondStepSince?: Date | null): string {
+  return createHash("sha256")
+    .update(passwordHash + (secondStepSince?.toISOString() ?? ""))
+    .digest("base64url");
 }
+
+type AccountWithStep = Account & { secondFactor: { enabledAt: Date | null } | null };
+const withStep = { secondFactor: { select: { enabledAt: true } } };
 
 /** Closed by the school, or left with a role that no longer exists. */
 const isClosed = (account: Pick<Account, "disabledAt" | "role">) =>
   account.disabledAt !== null || RETIRED_ROLES.includes(account.role);
 
+/** Accounts opened with a code are the families': they have no second step.
+ *  Read all the same, so that none is ever skipped by mistake. */
+const readStep = async (account: Account | null): Promise<AccountWithStep | null> =>
+  account &&
+  prisma.user.findUnique({ where: { id: account.id }, include: withStep });
+
 /** What the session keeps of an account. */
-function sessionUser(user: Account) {
+function sessionUser(user: AccountWithStep) {
   return {
     id: user.id,
     email: user.email,
@@ -82,7 +115,7 @@ function sessionUser(user: Account) {
     studentId: user.studentId,
     guardianId: user.guardianId,
     preferredLocale: user.preferredLocale,
-    credentialVersion: credentialVersion(user.passwordHash),
+    credentialVersion: credentialVersion(user.passwordHash, user.secondFactor?.enabledAt),
   };
 }
 
@@ -122,6 +155,7 @@ export async function refreshToken(token: JWT): Promise<JWT | null> {
       studentId: true,
       guardianId: true,
       preferredLocale: true,
+      ...withStep,
       inspectorAccess: { select: { startsOn: true, endsOn: true } },
     },
   });
@@ -131,7 +165,7 @@ export async function refreshToken(token: JWT): Promise<JWT | null> {
     isIdle(account.role, token.iat) ||
     (account.role === "inspecteur" &&
       !inspectorMayEnter(account.inspectorAccess)) ||
-    token.credentialVersion !== credentialVersion(account.passwordHash)
+    token.credentialVersion !== credentialVersion(account.passwordHash, account.secondFactor?.enabledAt)
   ) {
     return null;
   }
@@ -156,6 +190,43 @@ class TooManyError extends CredentialsSignin {
   code = "too_many";
 }
 
+/** The password is right; the code of the second step is missing, or wrong. */
+class CodeNeededError extends CredentialsSignin {
+  code = "code_needed";
+}
+class WrongCodeError extends CredentialsSignin {
+  code = "wrong_code";
+}
+
+/** Writes a mistake down, and the lock it may have caused. */
+async function noteMistake(user: Account, source: string | null) {
+  await logFailure(user, source);
+  const now = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { lockedUntil: true },
+  });
+  if (now?.lockedUntil && now.lockedUntil > new Date()) await logLock(user, source);
+}
+
+/** The person is who they say: clears the mistakes and opens the session. */
+async function welcome(
+  user: AccountWithStep,
+  source: string | null,
+  via: "password" | "google",
+  step?: "phone" | "recovery"
+) {
+  if (user.role === "inspecteur") {
+    const access = await prisma.inspectorAccess.findUnique({ where: { userId: user.id } });
+    if (!inspectorMayEnter(access)) return null;
+  }
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { failedLoginAttempts: 0, lockedUntil: null },
+  });
+  await logSignIn(user, source, via, step);
+  return sessionUser(user);
+}
+
 /**
  * The account behind a Google identity. The first time, it is recognised by its
  * address, which Google has verified; from then on by Google's identifier.
@@ -163,15 +234,15 @@ class TooManyError extends CredentialsSignin {
 async function findGoogleAccount(
   googleId: string,
   email: string
-): Promise<Account | null> {
-  const known = await prisma.user.findUnique({ where: { googleId } });
+): Promise<AccountWithStep | null> {
+  const known = await prisma.user.findUnique({ where: { googleId }, include: withStep });
   if (known) return known;
   const match = await prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" }, googleId: null },
   });
   return (
     match &&
-    prisma.user.update({ where: { id: match.id }, data: { googleId } })
+    prisma.user.update({ where: { id: match.id }, data: { googleId }, include: withStep })
   );
 }
 
@@ -183,66 +254,75 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: {},
         password: {},
         captcha: {},
+        code: {},
+        google: {},
+        pass: {},
       },
       authorize: async (credentials) => {
         // Checked here because this can be called without the sign-in page.
         if (!(await passesTurnstile(credentials.captcha, "login"))) {
           throw new CaptchaError();
         }
+        // The server signs its owner back in after a change on their account:
+        // not a guess, whatever happened on this connection.
+        const trusted = isServerPass(String(credentials.pass ?? ""));
+        const source = await requestSource();
+        if (!trusted && (await hasFailedTooMuch(source))) throw new TooManyError();
+
+        if (credentials.google) {
+          // Google has recognised them: an encrypted cookie says who.
+          const id = await readSecondStep();
+          const user =
+            id && (await prisma.user.findUnique({ where: { id }, include: withStep }));
+          if (!user || isClosed(user) || !user.secondFactor?.enabledAt) return null;
+          if (!(await countAttempt(user.id))) return null;
+          const step = await takeSecondFactor(user.id, String(credentials.code ?? ""));
+          if (!step) {
+            await noteMistake(user, source);
+            throw new WrongCodeError();
+          }
+          await forgetSecondStep();
+          return welcome(user, source, "google", step);
+        }
+
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        const source = await requestSource();
-        if (await hasFailedTooMuch(source)) throw new TooManyError();
-
         // Accounts from sign-up requests are stored in lower case; phones like
         // to capitalise the first letter.
-        const { email } = parsed.data;
+        const { email, code } = parsed.data;
+        const byEmail = (address: string) =>
+          prisma.user.findUnique({ where: { email: address }, include: withStep });
         // Families who opened their account with a code may have no address.
         const user = email.includes("@")
-          ? ((await prisma.user.findUnique({ where: { email } })) ??
-            (await prisma.user.findUnique({
-              where: { email: email.toLowerCase() },
-            })))
-          : await findAccountWithoutEmail(email);
+          ? ((await byEmail(email)) ?? (await byEmail(email.toLowerCase())))
+          : await readStep(await findAccountWithoutEmail(email));
         // Unknown, closed by the administration, or locked for a while.
-        if (!user || isClosed(user) || !(await countAttempt(user.id))) {
+        const attempt = user && !isClosed(user) && (await countAttempt(user.id));
+        if (!attempt) {
           await bcrypt.compare(parsed.data.password, await noAccountHash());
           await logFailure(user, source);
           return null;
         }
 
-        const valid = await bcrypt.compare(
-          parsed.data.password,
-          user.passwordHash
-        );
-        if (!valid) {
-          await logFailure(user, source);
-          const now = await prisma.user.findUnique({
-            where: { id: user.id },
-            select: { lockedUntil: true },
-          });
-          if (now?.lockedUntil && now.lockedUntil > new Date()) {
-            await logLock(user, source);
-          }
+        if (!(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+          await noteMistake(user, source);
           return null;
         }
 
-        // The right password: clear the failure counters.
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { failedLoginAttempts: 0, lockedUntil: null },
-        });
-
-        if (user.role === "inspecteur") {
-          const access = await prisma.inspectorAccess.findUnique({
-            where: { userId: user.id },
-          });
-          if (!inspectorMayEnter(access)) return null;
+        if (!user.secondFactor?.enabledAt || trusted) {
+          return welcome(user, source, "password");
         }
-
-        await logSignIn(user, source, "password");
-        return sessionUser(user);
+        if (!code) {
+          await forgetAttempt(user.id, attempt);
+          throw new CodeNeededError();
+        }
+        const step = await takeSecondFactor(user.id, code);
+        if (!step) {
+          await noteMistake(user, source);
+          throw new WrongCodeError();
+        }
+        return welcome(user, source, "password", step);
       },
     }),
     ...(authFeatures().google
@@ -259,6 +339,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       const found = await findGoogleAccount(profile.sub, email);
       if (found && isClosed(found)) return "/login?error=google";
+      if (found?.secondFactor?.enabledAt) {
+        await forgetGoogleProfile();
+        await rememberSecondStep(found.id);
+        return "/login/verify";
+      }
       if (found) {
         // The session is made from this object, right after.
         Object.assign(user, sessionUser(found));

@@ -41,6 +41,8 @@ export const loginSchema = z.object({
   /** An e-mail, a pupil's matricule or a parent's phone number. */
   email: z.string().trim().min(3).max(200),
   password: z.string().min(6).max(500),
+  /** Second step, asked for once the password is right. */
+  code: z.string().trim().max(40).optional(),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;

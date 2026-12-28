@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check, Trophy, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useAttempt } from "@/components/use-attempt";
 import { setPosterConsent } from "@/lib/poster-consent-actions";
 
 /** Asks a parent whether their child may appear on the roll of honour. */
@@ -16,10 +17,12 @@ export function PosterConsent({
   consent: boolean | null;
 }) {
   const t = useTranslations("honourRoll");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const answer = (value: boolean) =>
     startTransition(async () => {
-      const result = await setPosterConsent(studentId, value);
+      const result = await attempt(setPosterConsent(studentId, value));
+      if (result === null) return;
       if ("error" in result) toast.error(t("error"));
       else toast.success(t(value ? "accepted" : "refused"));
     });

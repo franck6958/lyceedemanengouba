@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import {
   type ImportEntity,
   TEMPLATE_HEADERS,
@@ -65,6 +66,7 @@ export function ImportWizard() {
   const [rows, setRows] = useState<ParsedRow[]>([]);
   const preview = usePaged(rows);
   const [result, setResult] = useState<ImportResult | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const schema =
@@ -163,8 +165,9 @@ export function ImportWizard() {
     startTransition(async () => {
       const res =
         entity === "students"
-          ? await importStudents(payload)
-          : await importStaff(payload);
+          ? await attempt(importStudents(payload))
+          : await attempt(importStaff(payload));
+      if (res === null) return;
       // Only the valid rows were sent: back to the line numbers of the table.
       const placed = <T extends { row: number }>(notes: T[]) =>
         notes.map((n) => ({ ...n, row: validRows[n.row - 1]?.line ?? n.row }));

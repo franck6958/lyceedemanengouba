@@ -924,7 +924,11 @@
     "pageOf": "Página {page} de {total}",
     "range": "{from}–{to} de {total, number}",
     "pages": "Páginas de la lista",
-    "perPage": "Filas por página"
+    "perPage": "Filas por página",
+    "noAnswer": {
+      "title": "El sitio no ha respondido",
+      "text": "Compruebe Internet. Antes de repetir, mire si su acción ya se había guardado."
+    }
   },
   "help": {
     "open": "¿Cómo se hace?",

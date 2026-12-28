@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import { Link, useRouter } from "@/i18n/navigation";
 import { STEP_KINDS } from "@/lib/lesson-book/rules";
 import type { CorrectionRow, VisaRow } from "@/lib/lesson-book/types";
@@ -38,6 +39,7 @@ export function VisaQueue({
   const t = useTranslations("lessonBook");
   const format = useFormatter();
   const router = useRouter();
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   // Everything in order starts ticked; the rest is looked at one by one.
   const [off, setOff] = useState<Set<string>>(new Set());
@@ -121,7 +123,8 @@ export function VisaQueue({
                       disabled={isPending}
                       onClick={() =>
                         startTransition(async () => {
-                          const result = await decideCorrection(c.id, accept);
+                          const result = await attempt(decideCorrection(c.id, accept));
+                          if (result === null) return;
                           if ("error" in result) {
                             toast.error(t(`errors.${result.error}`));
                           } else {
@@ -190,10 +193,11 @@ export function VisaQueue({
               disabled={isPending || chosen.length === 0}
               onClick={() =>
                 startTransition(async () => {
-                  const result = await reviewSessions(
+                  const result = await attempt(reviewSessions(
                     chosen.map((r) => ({ id: r.noteId!, version: r.version })),
                     "visaed"
-                  );
+                  ));
+                  if (result === null) return;
                   if ("error" in result) {
                     toast.error(t(`errors.${result.error}`));
                     return;

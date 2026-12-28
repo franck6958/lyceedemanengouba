@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import { addChild } from "@/lib/access-code-actions";
 
 const ERRORS = ["code", "used", "already_linked", "no_record"] as const;
@@ -15,6 +16,7 @@ const ERRORS = ["code", "used", "already_linked", "no_record"] as const;
 export function AddChild() {
   const t = useTranslations("accessCodes.addChild");
   const [error, setError] = useState<string | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -23,10 +25,11 @@ export function AddChild() {
     const data = new FormData(form);
     setError(null);
     startTransition(async () => {
-      const result = await addChild({
+      const result = await attempt(addChild({
         matricule: String(data.get("matricule")),
         code: String(data.get("code")),
-      });
+      }));
+      if (result === null) return;
       if ("error" in result) {
         setError(t(`errors.${ERRORS.find((e) => e === result.error) ?? "code"}`));
       } else {

@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import type { SectionCode, UserRole } from "@/lib/generated/prisma/enums";
 import { createAnnouncement } from "./actions";
 
@@ -75,6 +76,7 @@ export function NewAnnouncementDialog({
   const [audience, setAudience] = useState<Audience>("everyone");
   /** The section, class or role chosen; empty until one is. */
   const [target, setTarget] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const options = {
@@ -94,13 +96,14 @@ export function NewAnnouncementDialog({
 
   const submit = () => {
     startTransition(async () => {
-      const result = await createAnnouncement({
+      const result = await attempt(createAnnouncement({
         title: title.trim(),
         body: body.trim(),
         section_id: audience === "section" ? target : undefined,
         class_id: audience === "class" ? target : undefined,
         role: audience === "role" ? (target as AnnouncementRole) : undefined,
-      });
+      }));
+      if (result === null) return;
       if (result.error) {
         toast.error(t("error"));
         return;

@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import type { ChangeRoleValues } from "@/lib/validation/users";
 import { changeUserRole } from "./actions";
@@ -49,6 +50,7 @@ export function RoleDialog({
   const currentScope = user.section_scope ?? "BOTH";
   const [scope, setScope] =
     useState<ChangeRoleValues["section_scope"]>(currentScope);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const changed =
@@ -57,10 +59,11 @@ export function RoleDialog({
 
   const submit = () =>
     startTransition(async () => {
-      const result = await changeUserRole(user.id, {
+      const result = await attempt(changeUserRole(user.id, {
         role: role as ChangeRoleValues["role"],
         section_scope: scope,
-      });
+      }));
+      if (result === null) return;
       if ("error" in result && result.error) {
         toast.error(errorMessage(result.error));
         return;

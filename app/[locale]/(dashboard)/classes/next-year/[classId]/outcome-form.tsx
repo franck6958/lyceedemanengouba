@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import { cn } from "@/lib/utils";
 import { saveOutcomes } from "../actions";
 
@@ -82,6 +83,7 @@ export function OutcomeForm({
   const t = useTranslations("nextYear");
   const format = useFormatter();
   const tColumns = useTranslations("columns");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const [upTo, setUpTo] = useState(isLastLevel ? NONE : (promotedTo ?? ""));
   const [again, setAgain] = useState(repeatingIn ?? "");
@@ -128,7 +130,7 @@ export function OutcomeForm({
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveOutcomes(
+      const result = await attempt(saveOutcomes(
         classId,
         decided.map((r) => {
           const target = targetOf(r);
@@ -138,7 +140,8 @@ export function OutcomeForm({
             classId: target && target !== NONE ? target : null,
           };
         })
-      );
+      ));
+      if (result === null) return;
       if ("error" in result) toast.error(t("error"));
       else toast.success(t("saved", { count: result.enrolled }));
     });

@@ -924,7 +924,11 @@
     "pageOf": "Page {page} of {total}",
     "range": "{from}–{to} of {total, number}",
     "pages": "List pages",
-    "perPage": "Rows per page"
+    "perPage": "Rows per page",
+    "noAnswer": {
+      "title": "The site did not answer",
+      "text": "Check the Internet connection. Before trying again, see whether your action was already saved."
+    }
   },
   "help": {
     "open": "How do I do this?",

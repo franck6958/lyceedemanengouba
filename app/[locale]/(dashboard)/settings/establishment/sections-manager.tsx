@@ -33,6 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import type { Section } from "@/lib/generated/prisma/client";
 import { sectionSchema, type SectionValues } from "@/lib/validation/settings";
 import { createSection } from "./actions";
@@ -42,6 +43,7 @@ export function SectionsManager({ sections }: { sections: Section[] }) {
   const tSections = useTranslations("sections");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const usedCodes = sections.map((s) => s.code);
@@ -59,7 +61,8 @@ export function SectionsManager({ sections }: { sections: Section[] }) {
 
   const onSubmit = (values: SectionValues) => {
     startTransition(async () => {
-      const result = await createSection(values);
+      const result = await attempt(createSection(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(tCommon("requiredField"));
       } else {

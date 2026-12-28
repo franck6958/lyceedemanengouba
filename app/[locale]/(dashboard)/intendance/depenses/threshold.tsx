@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import { thresholdSchema } from "@/lib/validation/finance";
 import { setExpenseThreshold } from "../actions";
 
@@ -28,6 +29,7 @@ export function Threshold({ current }: { current: number | null }) {
   const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const amount = value.trim() === "" ? null : Number(value);
   const valid = thresholdSchema.safeParse(amount).success;
@@ -42,7 +44,8 @@ export function Threshold({ current }: { current: number | null }) {
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await setExpenseThreshold(amount);
+      const result = await attempt(setExpenseThreshold(amount));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t("error"));
         return;

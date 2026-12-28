@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Field } from "@/components/lesson-book/ui";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import { useRouter } from "@/i18n/navigation";
 import { addComment, reviewSessions } from "../../actions";
 
@@ -14,6 +15,7 @@ export function CommentForm({ id }: { id: string }) {
   const t = useTranslations("lessonBook");
   const router = useRouter();
   const [text, setText] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   return (
     <form
@@ -21,7 +23,8 @@ export function CommentForm({ id }: { id: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         startTransition(async () => {
-          const result = await addComment(id, text);
+          const result = await attempt(addComment(id, text));
+          if (result === null) return;
           if ("error" in result) {
             toast.error(t(`errors.${result.error}`));
             return;
@@ -57,10 +60,12 @@ export function ReviewButtons({
   const t = useTranslations("lessonBook");
   const router = useRouter();
   const [remark, setRemark] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const review = (decision: "visaed" | "returned") =>
     startTransition(async () => {
-      const result = await reviewSessions([{ id, version }], decision, remark);
+      const result = await attempt(reviewSessions([{ id, version }], decision, remark));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t(`errors.${result.error}`));
         return;

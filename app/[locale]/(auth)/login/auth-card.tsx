@@ -9,6 +9,7 @@ import { ArrowRight, KeyRound, User } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { SchoolScene } from "@/components/school-scene";
 import { Button } from "@/components/ui/button";
+import { useAttempt } from "@/components/use-attempt";
 import type { AuthFeatures } from "@/lib/auth/features";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,7 @@ function SignInPanel({
 }) {
   const t = useTranslations();
   const captcha = useRef<TurnstileHandle>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const {
@@ -62,7 +64,8 @@ function SignInPanel({
     startTransition(async () => {
       const check = await captcha.current?.take();
       if (typeof check !== "string") return setError(t("auth.captcha"));
-      const result = await login(values, check);
+      const result = await attempt(login(values, check));
+      if (result === null) return;
       if (result?.error) {
         setError(t(result.error === "captcha" ? "auth.captcha" : "auth.login.error"));
       }

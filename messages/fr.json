@@ -924,7 +924,11 @@
     "pageOf": "Page {page} sur {total}",
     "range": "{from}–{to} sur {total, number}",
     "pages": "Pages de la liste",
-    "perPage": "Lignes par page"
+    "perPage": "Lignes par page",
+    "noAnswer": {
+      "title": "Le site n'a pas répondu",
+      "text": "Vérifiez Internet. Avant de recommencer, regardez si votre action n'a pas déjà été enregistrée."
+    }
   },
   "help": {
     "open": "Comment faire ?",

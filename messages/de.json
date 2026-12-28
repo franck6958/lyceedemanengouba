@@ -924,7 +924,11 @@
     "pageOf": "Seite {page} von {total}",
     "range": "{from}–{to} von {total, number}",
     "pages": "Seiten der Liste",
-    "perPage": "Zeilen pro Seite"
+    "perPage": "Zeilen pro Seite",
+    "noAnswer": {
+      "title": "Die Website hat nicht geantwortet",
+      "text": "Prüfen Sie das Internet. Sehen Sie vor einem neuen Versuch nach, ob Ihre Aktion schon gespeichert wurde."
+    }
   },
   "help": {
     "open": "Wie geht das?",

@@ -32,6 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import type {
   Class as ClassRow,
   Subject as SubjectRow,
@@ -64,6 +65,7 @@ export function StaffAssignmentsManager({
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const { rows, pager } = usePaged(assignments);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -78,7 +80,8 @@ export function StaffAssignmentsManager({
 
   const onSubmit = (values: StaffAssignmentValues) => {
     startTransition(async () => {
-      const result = await addStaffAssignment(values);
+      const result = await attempt(addStaffAssignment(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(tCommon("requiredField"));
       } else {
@@ -91,7 +94,8 @@ export function StaffAssignmentsManager({
 
   const handleRemove = (subjectId: string, classId: string) => {
     startTransition(async () => {
-      const result = await removeStaffAssignment(staffId, subjectId, classId);
+      const result = await attempt(removeStaffAssignment(staffId, subjectId, classId));
+      if (result === null) return;
       if (result?.error) toast.error(result.error);
     });
   };

@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useAttempt } from "@/components/use-attempt";
 import { Link } from "@/i18n/navigation";
 import type { CalendarEvent } from "@/lib/events";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,7 @@ export function EventCard({
   const tSections = useTranslations("sections");
   const format = useFormatter();
   const confirm = useConfirm();
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   // Browsers and the server do not write date ranges alike.
@@ -62,7 +64,8 @@ export function EventCard({
     });
     if (!agreed) return;
     startTransition(async () => {
-      const result = await deleteEvent(e.id);
+      const result = await attempt(deleteEvent(e.id));
+      if (result === null) return;
       if ("error" in result) toast.error(t("error"));
       else toast.success(t("deleted"));
     });

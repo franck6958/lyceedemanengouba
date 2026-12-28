@@ -55,7 +55,13 @@ export function MomoSection({
         school_year_id: schoolYearId,
         amount: Number(amount),
         phone,
-      });
+      }).catch(() => null);
+      if (res === null) {
+        // Without an answer, the parent may have been asked to pay already.
+        toast.warning(t("uncertain"));
+        setOpen(false);
+        return;
+      }
       if (res?.error === "not_configured") {
         toast.error(t("notConfigured"));
         return;

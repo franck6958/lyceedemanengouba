@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import { fold } from "@/lib/fold";
 import type { DirectoryEntry } from "@/lib/messaging-types";
 import { createThread } from "./actions";
@@ -37,6 +38,7 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const toggle = (id: string) =>
@@ -51,11 +53,12 @@ export function NewThreadDialog({ directory }: { directory: DirectoryEntry[] }) 
 
   const submit = () => {
     startTransition(async () => {
-      const res = await createThread({
+      const res = await attempt(createThread({
         subject,
         body,
         recipient_ids: selected,
-      });
+      }));
+      if (res === null) return;
       if (res?.error) {
         toast.error(t("error"));
         return;

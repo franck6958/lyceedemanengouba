@@ -8,8 +8,10 @@ import {
   FINANCE_ROLES,
   requireActionProfile,
 } from "@/lib/auth/session";
+import { pushAnswer } from "@/lib/finance/answers";
 import * as cancellations from "@/lib/finance/cancellations";
 import * as expenses from "@/lib/finance/expenses";
+import { sendNotices } from "@/lib/finance/notices";
 import * as payments from "@/lib/finance/payments";
 import { sendReminders } from "@/lib/finance/reminders";
 import { notifyStudentGuardians, paymentTemplate } from "@/lib/notifications";
@@ -19,6 +21,8 @@ import {
   type CancellationValues,
   decisionSchema,
   type DecisionValues,
+  noticeSchema,
+  type NoticeValues,
   paymentRequestSchema,
   type PaymentRequest,
   reductionSchema,
@@ -79,6 +83,9 @@ export async function decideCancellation(values: DecisionValues) {
   const parsed = decisionSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
   const result = await cancellations.decideCancellation(profile, parsed.data);
+  if ("success" in result) {
+    after(() => pushAnswer("cancellation", parsed.data.request_id));
+  }
   refresh();
   return result;
 }
@@ -89,6 +96,9 @@ export async function decideExpense(values: DecisionValues) {
   const parsed = decisionSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
   const result = await expenses.decideExpense(profile, parsed.data);
+  if ("success" in result) {
+    after(() => pushAnswer("expense", parsed.data.request_id));
+  }
   refresh();
   return result;
 }
@@ -134,4 +144,14 @@ export async function remindParents(studentIds: string[]) {
   const result = await sendReminders(profile, studentIds);
   refresh();
   return result ?? { error: "no_year" as const };
+}
+
+/** The office's own words to the parents of some pupils, a few per call. */
+export async function sendNotice(values: NoticeValues) {
+  const profile = await requireActionProfile(...FINANCE_ROLES);
+  const parsed = noticeSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" as const };
+  const result = await sendNotices(profile, parsed.data);
+  refresh();
+  return result;
 }

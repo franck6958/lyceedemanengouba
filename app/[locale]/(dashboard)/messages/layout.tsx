@@ -1,7 +1,7 @@
 import { type ReactNode, Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { CloudOff } from "lucide-react";
-import { requireSession, type SessionProfile } from "@/lib/auth/session";
+import { requireAccount, type SessionProfile } from "@/lib/auth/session";
 import { getMessagingDirectory, getUserThreads } from "@/lib/messaging";
 import { MessagesFrame } from "./frame";
 import { PaneMessage } from "./pane-message";
@@ -13,7 +13,7 @@ export default async function MessagesLayout({
 }: {
   children: ReactNode;
 }) {
-  const profile = await requireSession();
+  const profile = await requireAccount();
   return (
     <MessagesFrame
       list={

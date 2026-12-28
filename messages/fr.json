@@ -389,7 +389,13 @@
       "teacher_absence_update": "Présence des enseignants",
       "teacher_excuse_received": "Justificatif à examiner",
       "teacher_excuse_answered": "Réponse de l'administration",
-      "seal_update": "Cachet du lycée"
+      "seal_update": "Cachet du lycée",
+      "family_notice": "Message de l'intendance",
+      "expense_accepted": "Dépense acceptée",
+      "expense_refused": "Dépense refusée",
+      "cancellation_accepted": "Annulation acceptée",
+      "cancellation_refused": "Annulation refusée",
+      "expense_threshold": "Seuil des dépenses"
     }
   },
   "push": {
@@ -1601,7 +1607,8 @@
       "parentSubtitle": "Les informations envoyées par le lycée, pour vous et tous vos enfants.",
       "latest": "Dernière annonce",
       "edited": "Modifiée le {date}",
-      "school": "Administration du lycée"
+      "school": "Administration du lycée",
+      "officeSubtitle": "Les informations envoyées par l'administration."
     },
     "children": {
       "absenceDays": "{count, plural, =0 {0 jour} one {# jour} other {# jours}}",
@@ -3323,6 +3330,7 @@
       "home": "Tableau de bord",
       "students": "Frais de scolarité",
       "unpaid": "Impayés",
+      "notices": "Messages aux familles",
       "expenses": "Dépenses",
       "requests": "Demandes"
     },
@@ -3493,6 +3501,39 @@
       "refuseHint": "Elle ne sera pas comptée. L'intendant verra votre réponse.",
       "accepted": "Dépense validée",
       "refused": "Dépense refusée"
+    },
+    "notices": {
+      "title": "Messages aux familles",
+      "hint": "Écrivez aux parents des élèves choisis : concours, paiement ou autre information.",
+      "write": "1. Le message",
+      "model": "Modèle de message",
+      "models": {
+        "contest": "Concours",
+        "payment": "Paiement",
+        "free": "Texte libre"
+      },
+      "contest": {
+        "subject": "Inscription au concours [nom du concours]",
+        "message": "Bonjour,\n\nLes inscriptions au concours [nom du concours] sont ouvertes jusqu'au [date limite].\n\nFrais à payer : [montant] FCFA.\nPièces à fournir : [liste des pièces].\n\nMerci de passer à l'intendance avant cette date."
+      },
+      "payment": {
+        "subject": "Rappel de paiement : [motif]",
+        "message": "Bonjour,\n\nNous vous rappelons le paiement de [montant] FCFA pour [motif], à régler avant le [date limite].\n\nMerci de passer à l'intendance. Si vous avez déjà payé, ne tenez pas compte de ce message."
+      },
+      "subject": "Objet",
+      "message": "Message",
+      "messageHint": "Le nom de l'élève sera ajouté au message de chaque famille.",
+      "gap": "À compléter avant l'envoi : {gap}",
+      "recipients": "2. Les élèves concernés",
+      "noContact": "Aucun moyen de joindre les parents",
+      "chosen": "{count, plural, =0 {Aucun élève choisi} one {# élève choisi} other {# élèves choisis}}",
+      "clear": "Tout retirer",
+      "confirmHint": "Ils recevront « {subject} » par les moyens de contact connus. Un message envoyé ne peut pas être repris.",
+      "result": "Familles jointes : {sent}. Non jointes : {unreached}. Déjà prévenues : {skipped}.",
+      "interrupted": "L'envoi s'est interrompu. Appuyez de nouveau sur « Envoyer » : personne ne sera prévenu deux fois.",
+      "history": "Messages envoyés",
+      "noHistory": "Aucun message envoyé.",
+      "reached": "Familles jointes : {reached} sur {total}"
     }
   },
   "paymentMethods": {

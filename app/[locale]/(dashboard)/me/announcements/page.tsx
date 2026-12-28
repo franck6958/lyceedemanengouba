@@ -8,7 +8,7 @@ import { getAnnouncements } from "@/lib/portal";
 /** A parent sees at once what concerns any of their children, so there is no
  *  child to choose. */
 export default async function MyAnnouncementsPage() {
-  const profile = await requireRole("eleve", "parent");
+  const profile = await requireRole("eleve", "parent", "intendant");
   const [t, announcements] = await Promise.all([
     getTranslations("portal.announcements"),
     getAnnouncements(profile, 50),
@@ -21,7 +21,13 @@ export default async function MyAnnouncementsPage() {
           {t("title")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {t(profile.role === "parent" ? "parentSubtitle" : "subtitle")}
+          {t(
+            profile.role === "parent"
+              ? "parentSubtitle"
+              : profile.role === "intendant"
+                ? "officeSubtitle"
+                : "subtitle"
+          )}
         </p>
       </section>
 

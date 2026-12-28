@@ -23,6 +23,9 @@ import {
   Volume2,
   VolumeX,
   Wallet,
+  Receipt,
+  Mail,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -58,7 +61,7 @@ const HIDDEN_POLL_MS = 60_000;
 const LATE_MS = 2 * 60_000;
 
 /** Pages made of what the bell announces. */
-const LIVE_PAGES = ["/dashboard", "/lesson-book", "/me/attendance", "/messages", "/me/notifications", "/teacher-attendance"];
+const LIVE_PAGES = ["/dashboard", "/intendance", "/lesson-book", "/me/attendance", "/messages", "/me/notifications", "/teacher-attendance"];
 
 const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   message: { icon: MessageCircle, tone: "chip-aqua" },
@@ -79,6 +82,12 @@ const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   honour_roll: { icon: Trophy, tone: "bg-gold/10 text-gold" },
   fee_payment_recorded: { icon: Wallet, tone: "chip-mint" },
   fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
+  family_notice: { icon: Mail, tone: "chip-periwinkle" },
+  expense_accepted: { icon: Receipt, tone: "chip-mint" },
+  expense_refused: { icon: Receipt, tone: "bg-warning/10 text-warning" },
+  cancellation_accepted: { icon: Undo2, tone: "chip-mint" },
+  cancellation_refused: { icon: Undo2, tone: "bg-warning/10 text-warning" },
+  expense_threshold: { icon: SlidersHorizontal, tone: "chip-lavender" },
   teacher_absence_alert: {
     icon: UserX,
     tone: "bg-destructive/10 text-destructive",
@@ -99,6 +108,7 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
   const t = useTranslations("notifications");
   const tRoles = useTranslations("roles");
   const tAlerts = useTranslations("studentAlerts");
+  const tExpenses = useTranslations("intendance.expenses");
   const format = useFormatter();
   const router = useRouter();
   const pathname = usePathname();
@@ -121,8 +131,12 @@ export function NotificationBell({ showAll }: { showAll: boolean }) {
               after: item.alert.after ?? 0,
               days: item.alert.days ?? 0,
             })
-          : item.text,
-    [t, tRoles, tAlerts]
+          : item.threshold === undefined
+            ? item.text
+            : item.threshold === null
+              ? tExpenses("noThreshold")
+              : tExpenses("threshold", { amount: item.title }),
+    [t, tRoles, tAlerts, tExpenses]
   );
 
   // Called from timers and events, which must see the current page.

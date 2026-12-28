@@ -1,12 +1,8 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { getPendingExcuses } from "@/lib/absence-excuses";
-import {
-  ADMIN_ROLES,
-  INTERNAL_ROLES,
-  COUNCIL_ROLES,
-  type SessionProfile,
-} from "@/lib/auth/session";
+import type { SessionProfile } from "@/lib/auth/session";
+import { ADMIN_ROLES, COUNCIL_ROLES, INTERNAL_ROLES } from "@/lib/roles";
 import {
   isUnread,
   messagePreview,
@@ -42,6 +38,7 @@ export async function getFeed(profile: SessionProfile): Promise<Feed> {
     profile.role === "censeur" ? correctionFeed(profile, seenAt) : NONE,
     COUNCIL_ROLES.includes(profile.role) ? excuseFeed(profile, seenAt) : NONE,
     INTERNAL_ROLES.includes(profile.role) ? staffFeed(profile, seenAt) : NONE,
+    profile.role === "intendant" ? bursarFeed(profile, seenAt) : NONE,
     profile.role === "parent" ? familyFeed(profile) : NONE,
     profile.role === "eleve" ? resultFeed(profile, seenAt) : NONE,
   ]);
@@ -147,7 +144,10 @@ async function announcementFeed(
       title: a.title,
       text: a.body.slice(0, EXCERPT),
       at: a.alertedAt.toISOString(),
-      href: isPortal ? "/me/announcements" : "/announcements",
+      href:
+        isPortal || profile.role === "intendant"
+          ? "/me/announcements"
+          : "/announcements",
       unread: a.alertedAt > seenAt,
     })),
   };
@@ -366,6 +366,97 @@ async function staffFeed(profile: SessionProfile, seenAt: Date): Promise<Feed> {
       href: n.href ?? "/dashboard",
       unread: n.createdAt > seenAt,
     })),
+  };
+}
+
+const fcfa = (amount: number) => `${amount.toLocaleString("fr-FR")}\u00a0FCFA`;
+
+/** What the administration answered this bursar, and the limit it set. */
+async function bursarFeed(
+  profile: SessionProfile,
+  seenAt: Date
+): Promise<Feed> {
+  const { id, establishmentId } = profile;
+  const latest = { orderBy: { decidedAt: "desc" }, take: MAX_ITEMS } as const;
+  const [expenses, cancellations, thresholds] = await Promise.all([
+    prisma.expense.findMany({
+      where: { establishmentId, recordedByUserId: id, decidedAt: { not: null } },
+      ...latest,
+      select: {
+        id: true,
+        number: true,
+        beneficiary: true,
+        amount: true,
+        status: true,
+        decidedAt: true,
+        decisionNote: true,
+      },
+    }),
+    prisma.cancellationRequest.findMany({
+      where: {
+        establishmentId,
+        requestedByUserId: id,
+        decidedAt: { not: null },
+      },
+      ...latest,
+      select: {
+        id: true,
+        status: true,
+        decidedAt: true,
+        decisionNote: true,
+        payment: { select: { receiptNumber: true, amount: true } },
+        expense: { select: { number: true, amount: true } },
+      },
+    }),
+    prisma.auditLog.findMany({
+      where: { establishmentId, entityType: "expense_threshold" },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: { id: true, createdAt: true, metadata: true },
+    }),
+  ]);
+  const items = [
+    ...expenses.map((e): FeedItem => ({
+      key: `expense:${e.id}`,
+      kind: e.status === "refused" ? "expense_refused" : "expense_accepted",
+      title: `${e.number} · ${e.beneficiary}`,
+      text: [fcfa(e.amount), e.decisionNote].filter(Boolean).join("\n"),
+      at: e.decidedAt!.toISOString(),
+      href: "/intendance/depenses",
+      unread: e.decidedAt! > seenAt,
+    })),
+    ...cancellations.map((c): FeedItem => ({
+      key: `cancellation:${c.id}`,
+      kind:
+        c.status === "accepted" ? "cancellation_accepted" : "cancellation_refused",
+      title: c.payment?.receiptNumber ?? c.expense?.number ?? "",
+      text: [
+        fcfa(c.payment?.amount ?? c.expense?.amount ?? 0),
+        c.decisionNote,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      at: c.decidedAt!.toISOString(),
+      href: "/intendance/demandes",
+      unread: c.decidedAt! > seenAt,
+    })),
+    ...thresholds.map((log): FeedItem => {
+      const { to } = log.metadata as { to?: number | null };
+      return {
+        key: `threshold:${log.id}`,
+        kind: "expense_threshold",
+        title: to == null ? "—" : fcfa(to),
+        text: "",
+        threshold: to ?? null,
+        at: log.createdAt.toISOString(),
+        href: "/intendance/depenses",
+        unread: log.createdAt > seenAt,
+      };
+    }),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  return {
+    unread: items.filter((i) => i.unread).length,
+    items: items.slice(0, MAX_ITEMS),
   };
 }
 

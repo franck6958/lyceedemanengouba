@@ -48,15 +48,13 @@ const AUDIENCES = [
 ] as const;
 type Audience = (typeof AUDIENCES)[number]["value"];
 
-type AnnouncementRole = Exclude<
-  UserRole,
-  "inspecteur" | "intendant" | "secretariat"
->;
+type AnnouncementRole = Exclude<UserRole, "inspecteur" | "secretariat">;
 const ROLES: AnnouncementRole[] = [
   "parent",
   "eleve",
   "enseignant",
   "censeur",
+  "intendant",
   "direction",
   "super_admin",
 ];

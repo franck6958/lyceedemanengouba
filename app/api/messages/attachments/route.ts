@@ -6,7 +6,7 @@ import {
   MAX_DAILY_BYTES,
   type AttachmentError,
 } from "@/lib/attachments";
-import { getSessionProfile, outsideSchool } from "@/lib/auth/session";
+import { getSessionProfile } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
 const DAY_MS = 86_400_000;
@@ -24,7 +24,6 @@ const pixels = (value: string | null) => {
 export async function POST(request: Request) {
   const profile = await getSessionProfile();
   if (!profile) return refuse("file_failed", 401);
-  if (outsideSchool(profile)) return refuse("file_failed", 403);
 
   const params = new URL(request.url).searchParams;
   const threadId = params.get("thread") ?? "";

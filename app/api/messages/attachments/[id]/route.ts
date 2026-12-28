@@ -1,4 +1,4 @@
-import { getSessionProfile, outsideSchool } from "@/lib/auth/session";
+import { getSessionProfile } from "@/lib/auth/session";
 import { fileHeaders } from "@/lib/file-headers";
 import { prisma } from "@/lib/prisma";
 
@@ -9,7 +9,6 @@ export async function GET(
 ) {
   const profile = await getSessionProfile();
   if (!profile) return new Response(null, { status: 401 });
-  if (outsideSchool(profile)) return new Response(null, { status: 403 });
   const { id } = await params;
   const file = await prisma.messageAttachment.findFirst({
     where: {

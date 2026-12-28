@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { getSessionProfile, INTERNAL_ROLES, outsideSchool } from "@/lib/auth/session";
+import { getSessionProfile, INTERNAL_ROLES } from "@/lib/auth/session";
 import { touchPresence } from "@/lib/messaging";
 import { getFeed } from "@/lib/notifications/feed";
 import { tick } from "@/lib/teacher-attendance/tick";
@@ -8,7 +8,6 @@ import { tick } from "@/lib/teacher-attendance/tick";
 export async function GET() {
   const profile = await getSessionProfile();
   if (!profile) return Response.json({ error: "unauthenticated" }, { status: 401 });
-  if (outsideSchool(profile)) return new Response(null, { status: 403 });
   const [feed] = await Promise.all([
     getFeed(profile),
     touchPresence(profile.id),

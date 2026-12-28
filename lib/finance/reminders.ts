@@ -3,6 +3,7 @@ import { schoolToday } from "@/lib/attendance";
 import { logAudit } from "@/lib/audit";
 import type { SessionProfile } from "@/lib/auth/session";
 import { computeArrears, computeOverdueAmounts } from "@/lib/fees";
+import type { NotificationEvent } from "@/lib/generated/prisma/client";
 import { feeReminderTemplate, notifyStudentGuardians } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 
@@ -33,7 +34,7 @@ export async function computeLateAmounts(
 }
 
 export type ReminderResult = {
-  /** Reached by e-mail or SMS. */
+  /** Reached by e-mail, by SMS or in their account. */
   sent: number;
   /** No parent has an address or a number that works. */
   unreached: number;
@@ -106,12 +107,26 @@ export async function remind(
         overdueAmount,
       })
   );
+  return countArrived(student.id, "fee_due_reminder", start);
+}
+
+/** Messages about a student that left since then. The one kept for the bell
+ *  only counts when the parent has an account to read it with. */
+export function countArrived(
+  studentId: string,
+  event: NotificationEvent,
+  since: Date
+) {
   return prisma.notification.count({
     where: {
-      studentId: student.id,
-      event: "fee_due_reminder",
+      studentId,
+      event,
       status: "sent",
-      createdAt: { gte: start },
+      createdAt: { gte: since },
+      OR: [
+        { channel: { not: "app" } },
+        { guardian: { userLink: { disabledAt: null } } },
+      ],
     },
   });
 }

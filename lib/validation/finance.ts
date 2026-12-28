@@ -78,3 +78,18 @@ export type ExpenseRequest = z.infer<typeof expenseRequestSchema>;
 
 /** Up to this amount, the bursar validates alone; null: never. */
 export const thresholdSchema = z.number().int().min(0).max(100_000_000).nullable();
+
+/** "[date limite]": a gap left in a ready-made text. */
+export const NOTICE_GAP = /\[[^\]\n]{1,40}\]/;
+export const NOTICES_AT_ONCE = 10;
+
+/** A message to the parents of some pupils. */
+export const noticeSchema = z.object({
+  /** One per sending, chosen by the browser: a second try writes to nobody
+   *  twice. */
+  batch: z.uuid(),
+  subject: z.string().trim().min(3).max(120).refine((s) => !NOTICE_GAP.test(s)),
+  message: z.string().trim().min(10).max(2000).refine((s) => !NOTICE_GAP.test(s)),
+  student_ids: z.array(z.string().min(1)).min(1).max(NOTICES_AT_ONCE),
+});
+export type NoticeValues = z.infer<typeof noticeSchema>;

@@ -53,11 +53,7 @@ export default async function DashboardLayout({
         }}
         items={items}
         searchRecords={INTERNAL_ROLES.includes(profile.role)}
-        headerAction={
-          profile.role === "intendant" ? undefined : (
-            <NotificationBell showAll={profile.role === "parent"} />
-          )
-        }
+        headerAction={<NotificationBell showAll={profile.role === "parent"} />}
       >
         {profile.role === "enseignant" && profile.staffId && (
           <LessonSync user={profile.id} />

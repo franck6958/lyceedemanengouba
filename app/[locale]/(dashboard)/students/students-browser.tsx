@@ -63,6 +63,8 @@ type ListedStudent = StudentRow & { photoUrl: string | null };
 export type ClassOption = { id: string; name: string; section: "FR" | "EN" };
 
 const ALL = "all";
+/** Full rows with one, two or three classes side by side. */
+const CLASSES_PER_PAGE = 6;
 /** In place of a class: the students who are not enrolled this year. */
 const NOT_ENROLLED = "none";
 
@@ -122,6 +124,12 @@ export function StudentsBrowser({
   const browsing = !classId && words.length === 0;
 
   const { rows: pageItems, toFirstPage, pager } = usePaged(matches);
+
+  // Kept here: coming back from a class returns to the same page of classes.
+  const sections = {
+    FR: usePaged(classes.filter((c) => c.section === "FR"), CLASSES_PER_PAGE),
+    EN: usePaged(classes.filter((c) => c.section === "EN"), CLASSES_PER_PAGE),
+  };
 
   const genders = (id: string) => {
     const own = byClass.get(id) ?? [];
@@ -200,7 +208,7 @@ export function StudentsBrowser({
           )}
           {classes.length === 0 && <Empty text={t("noClasses")} />}
           {(["FR", "EN"] as const).map((section, i) => {
-            const own = classes.filter((c) => c.section === section);
+            const { rows: own, pager: classPager } = sections[section];
             if (own.length === 0) return null;
             return (
               <section key={section} className="flex flex-col gap-3">
@@ -247,6 +255,9 @@ export function StudentsBrowser({
                     </li>
                   ))}
                 </ul>
+                {classPager.total > CLASSES_PER_PAGE && (
+                  <Pager {...classPager} label={tSections(section)} />
+                )}
               </section>
             );
           })}

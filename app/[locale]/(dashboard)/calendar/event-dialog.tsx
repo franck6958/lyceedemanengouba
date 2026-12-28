@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import type { CalendarEvent } from "@/lib/events";
 import {
   schoolEventSchema,
@@ -58,6 +59,7 @@ export function EventDialog({
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
   const tSections = useTranslations("sections");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const {
     register,
@@ -93,7 +95,8 @@ export function EventDialog({
 
   const submit = (values: SchoolEventValues) =>
     startTransition(async () => {
-      const result = await saveEvent(event?.id ?? null, values);
+      const result = await attempt(saveEvent(event?.id ?? null, values));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t("error"));
         return;

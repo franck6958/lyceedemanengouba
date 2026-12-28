@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import {
   SEARCH_MAX_LENGTH,
   SEARCH_MIN_LENGTH,
@@ -67,6 +68,7 @@ export function RelinkDialog({
     NewLinkedRecordValues["relationship"]
   >();
   const [children, setChildren] = useState<Child[]>([]);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const creating = linkId === NEW_RECORD;
@@ -80,13 +82,14 @@ export function RelinkDialog({
     if (!complete) return;
     startTransition(async () => {
       const result = creating
-        ? await createLinkedRecord(userId, {
+        ? await attempt(createLinkedRecord(userId, {
             last_name: lastName,
             first_name: firstName,
             relationship,
             student_ids: children.map((c) => c.id),
-          })
-        : await relinkUserAccount(userId, linkId);
+          }))
+        : await attempt(relinkUserAccount(userId, linkId));
+      if (result === null) return;
       if ("error" in result && result.error) {
         toast.error(errorMessage(result.error));
       } else {

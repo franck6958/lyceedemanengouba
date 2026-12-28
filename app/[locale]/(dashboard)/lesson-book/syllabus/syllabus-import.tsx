@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Field, Notice, Panel, Select } from "@/components/lesson-book/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAttempt } from "@/components/use-attempt";
 import {
   COLUMNS,
   decode,
@@ -25,6 +26,7 @@ export function ValidateButton({
   validated: boolean;
 }) {
   const t = useTranslations("lessonBook");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   return (
     <Button
@@ -32,7 +34,8 @@ export function ValidateButton({
       disabled={isPending}
       onClick={() =>
         startTransition(async () => {
-          const result = await validateSyllabus(id, !validated);
+          const result = await attempt(validateSyllabus(id, !validated));
+          if (result === null) return;
           if ("error" in result) toast.error(t(`errors.${result.error}`));
         })
       }
@@ -53,6 +56,7 @@ export function SyllabusImportForm({
   const [entry, setEntry] = useState<"life" | "work">("life");
   const [source, setSource] = useState("");
   const [file, setFile] = useState<ParsedFile | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const levels = subjects.find((s) => s.id === subjectId)?.levels ?? [];
   const ready =
@@ -89,13 +93,14 @@ export function SyllabusImportForm({
           e.preventDefault();
           if (!ready) return;
           startTransition(async () => {
-            const result = await saveSyllabus({
+            const result = await attempt(saveSyllabus({
               subjectId,
               level,
               entry,
               source,
               rows: file.rows,
-            });
+            }));
+            if (result === null) return;
             if ("error" in result) {
               toast.error(
                 t(`syllabus.${result.error}`, {

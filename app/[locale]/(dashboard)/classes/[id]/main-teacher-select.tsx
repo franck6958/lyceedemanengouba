@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import { setMainTeacher } from "../actions";
 
 const NONE = "none";
@@ -25,14 +26,16 @@ export function MainTeacherSelect({
   staff: { id: string; name: string }[];
 }) {
   const t = useTranslations("classes");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const save = (value: string) =>
     startTransition(async () => {
-      const result = await setMainTeacher(
+      const result = await attempt(setMainTeacher(
         classId,
         value === NONE ? null : value
-      );
+      ));
+      if (result === null) return;
       if (result?.error) toast.error(t("mainTeacherError"));
       else toast.success(t("mainTeacherSaved"));
     });

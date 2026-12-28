@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import {
   classSchema,
   subjectSchema,
@@ -35,6 +36,7 @@ type DialogProps = { sections: SectionOption[]; onClose: () => void };
 
 export function ClassDialog({ sections, onClose }: DialogProps) {
   const t = useTranslations("classes");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const {
     register,
@@ -45,7 +47,8 @@ export function ClassDialog({ sections, onClose }: DialogProps) {
 
   const onSubmit = (values: ClassValues) =>
     startTransition(async () => {
-      const result = await createClass(values);
+      const result = await attempt(createClass(values));
+      if (result === null) return;
       if (result.error) {
         toast.error(
           t(
@@ -106,6 +109,7 @@ export function ClassDialog({ sections, onClose }: DialogProps) {
 
 export function SubjectDialog({ sections, onClose }: DialogProps) {
   const t = useTranslations("classes");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const {
     register,
@@ -116,7 +120,8 @@ export function SubjectDialog({ sections, onClose }: DialogProps) {
 
   const onSubmit = (values: SubjectValues) =>
     startTransition(async () => {
-      const result = await createSubject(values);
+      const result = await attempt(createSubject(values));
+      if (result === null) return;
       if (result.error) {
         toast.error(
           t(result.error === "duplicate" ? "duplicateSubject" : "error")

@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import type { PendingRequest } from "@/lib/account-requests";
 import type { DecisionNotice } from "@/lib/auth/request-decision";
 import { NEW_STAFF as NEW_RECORD } from "@/lib/validation/users";
@@ -56,6 +57,7 @@ function RequestCard({
   const [linkId, setLinkId] = useState(
     request.options.find((o) => o.suggested)?.id ?? NEW_RECORD
   );
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const linkedChildren =
@@ -73,8 +75,9 @@ function RequestCard({
   const decide = (accepted: boolean) =>
     startTransition(async () => {
       const result = accepted
-        ? await acceptAccountRequest(request.id, linkId)
-        : await refuseAccountRequest(request.id);
+        ? await attempt(acceptAccountRequest(request.id, linkId))
+        : await attempt(refuseAccountRequest(request.id));
+      if (result === null) return;
       if (!result.notice) return showError(result.error);
       onDecided({
         id: request.id,

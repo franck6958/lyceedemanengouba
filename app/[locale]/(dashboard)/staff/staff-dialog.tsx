@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import { staffSchema, type StaffValues } from "@/lib/validation/staff";
 import { createStaff, updateStaff } from "./actions";
 
@@ -31,6 +32,7 @@ export function StaffDialog({
   const t = useTranslations("staff");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const {
     register,
@@ -45,8 +47,9 @@ export function StaffDialog({
   const onSubmit = (values: StaffValues) => {
     startTransition(async () => {
       const result = member
-        ? await updateStaff(member.id, values)
-        : await createStaff(values);
+        ? await attempt(updateStaff(member.id, values))
+        : await attempt(createStaff(values));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(tCommon("requiredField"));
         return;

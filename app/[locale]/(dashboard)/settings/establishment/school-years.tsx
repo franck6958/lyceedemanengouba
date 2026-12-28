@@ -25,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import type { SchoolYear } from "@/lib/generated/prisma/client";
 import { formatDate } from "@/lib/format";
 import {
@@ -38,6 +39,7 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
   const tCommon = useTranslations("common");
   const [editing, setEditing] = useState<SchoolYear | null>(null);
   const [open, setOpen] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -59,7 +61,8 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
 
   const onSubmit = (values: SchoolYearValues) => {
     startTransition(async () => {
-      const result = await saveSchoolYear(editing?.id ?? null, values);
+      const result = await attempt(saveSchoolYear(editing?.id ?? null, values));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t("error"));
       } else {
@@ -71,7 +74,8 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
 
   const handleSetCurrent = (id: string) => {
     startTransition(async () => {
-      const result = await setCurrentSchoolYear(id);
+      const result = await attempt(setCurrentSchoolYear(id));
+      if (result === null) return;
       if (result?.error) toast.error(result.error);
     });
   };

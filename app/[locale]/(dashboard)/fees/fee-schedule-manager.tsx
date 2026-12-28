@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import {
   feeScheduleSchema,
   type FeeScheduleValues,
@@ -192,6 +193,7 @@ function DeleteFee({ fee }: { fee: Schedule }) {
   const tCommon = useTranslations("common");
   const format = useFormatter();
   const confirm = useConfirm();
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const remove = async () => {
     const ok = await confirm({
@@ -202,7 +204,8 @@ function DeleteFee({ fee }: { fee: Schedule }) {
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await deleteFeeSchedule(fee.id);
+      const result = await attempt(deleteFeeSchedule(fee.id));
+      if (result === null) return;
       if ("error" in result) toast.error(t("error"));
     });
   };
@@ -233,6 +236,7 @@ function NewScheduleDialog({
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState(EVERY_CLASS);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const {
     register,
@@ -246,10 +250,11 @@ function NewScheduleDialog({
 
   const onSubmit = (values: FeeScheduleValues) => {
     startTransition(async () => {
-      const result = await createFeeSchedule({
+      const result = await attempt(createFeeSchedule({
         ...values,
         ...toTarget(target),
-      });
+      }));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t("error"));
         return;

@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { useAttempt } from "@/components/use-attempt";
 import { cn } from "@/lib/utils";
 import { continueWithGoogle } from "./actions";
 
@@ -21,13 +22,14 @@ function GoogleLogo() {
 export function GoogleButton({ className }: { className?: string }) {
   const t = useTranslations("auth.google");
   const [isPending, startTransition] = useTransition();
+  const attempt = useAttempt();
   return (
     <div className={cn("flex flex-col gap-5 max-md:gap-4", className)}>
       <Button
         type="button"
         variant="outline"
         disabled={isPending}
-        onClick={() => startTransition(() => continueWithGoogle())}
+        onClick={() => startTransition(async () => void (await attempt(continueWithGoogle())))}
         className="h-13 w-full gap-3 border-[1.5px] border-input bg-white text-base font-semibold text-[#1f1f1f] hover:bg-[#f6f6f8] hover:text-[#1f1f1f] max-md:h-14 dark:bg-[#131314] dark:text-[#e3e3e3] dark:hover:bg-[#1e1f20] dark:hover:text-[#e3e3e3]"
       >
         <GoogleLogo />

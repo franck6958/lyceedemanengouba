@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { TimetableGrid, type GridLesson } from "@/components/timetable-grid";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useAttempt } from "@/components/use-attempt";
 import { createLesson, deleteLesson } from "../../actions";
 
 type Option = { id: string; name: string };
@@ -52,6 +53,7 @@ export function ClassTimetableManager({
   const confirm = useConfirm();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const [day, setDay] = useState("1");
@@ -72,7 +74,7 @@ export function ClassTimetableManager({
 
   const submit = () => {
     startTransition(async () => {
-      const res = await createLesson({
+      const res = await attempt(createLesson({
         class_id: classId,
         subject_id: subjectId,
         staff_id: staffId === NO_TEACHER ? undefined : staffId,
@@ -80,7 +82,8 @@ export function ClassTimetableManager({
         start_time: start,
         end_time: end,
         room: room.trim() || undefined,
-      });
+      }));
+      if (res === null) return;
       if (res?.error === "conflict" && res.conflict) {
         toast.error(t(`conflict.${res.conflict}`));
         return;
@@ -106,7 +109,8 @@ export function ClassTimetableManager({
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await deleteLesson(id);
+      const res = await attempt(deleteLesson(id));
+      if (res === null) return;
       if (res?.error) {
         toast.error(t("error"));
         return;

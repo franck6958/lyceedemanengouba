@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import { requestCancellation } from "./actions";
 
 /** A mistake is not corrected here: the administration is asked to cancel it. */
@@ -29,15 +30,17 @@ export function AskCancellation({
   const format = useFormatter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const id = `reason-${entry.id}`;
 
   const send = () =>
     startTransition(async () => {
-      const result = await requestCancellation({
+      const result = await attempt(requestCancellation({
         [`${kind}_id`]: entry.id,
         reason,
-      });
+      }));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(
           t(result.error === "finance_already_asked" ? "alreadyAsked" : "error")

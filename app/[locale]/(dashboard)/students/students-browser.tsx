@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/table";
 import { StudentPhoto } from "@/components/child-links";
 import { LinkPending } from "@/components/link-pending";
+import { useAttempt } from "@/components/use-attempt";
 import { Link } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
 import { fold } from "@/lib/fold";
@@ -334,6 +335,7 @@ function StudentList({
   const withClass = students.some((s) => classOf(s));
   const confirm = useConfirm();
   const [editing, setEditing] = useState<StudentRow | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const remove = async (student: StudentRow) => {
@@ -347,7 +349,8 @@ function StudentList({
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await deleteStudent(student.id);
+      const result = await attempt(deleteStudent(student.id));
+      if (result === null) return;
       if (result?.error) {
         toast.error(
           t(result.error === "has_payments" ? "hasPayments" : "actionError")

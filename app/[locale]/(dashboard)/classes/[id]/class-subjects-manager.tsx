@@ -33,6 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import type { Subject } from "@/lib/generated/prisma/client";
 import {
   classSubjectSchema,
@@ -61,6 +62,7 @@ export function ClassSubjectsManager({
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const { rows, pager } = usePaged(assigned);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -76,7 +78,8 @@ export function ClassSubjectsManager({
 
   const onSubmit = (values: ClassSubjectValues) => {
     startTransition(async () => {
-      const result = await addClassSubject(values);
+      const result = await attempt(addClassSubject(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(tCommon("requiredField"));
       } else {
@@ -89,7 +92,8 @@ export function ClassSubjectsManager({
 
   const handleRemove = (subjectId: string) => {
     startTransition(async () => {
-      const result = await removeClassSubject(classId, subjectId);
+      const result = await attempt(removeClassSubject(classId, subjectId));
+      if (result === null) return;
       if (result?.error) toast.error(result.error);
     });
   };

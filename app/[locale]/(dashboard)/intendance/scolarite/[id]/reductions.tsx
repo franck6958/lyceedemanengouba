@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import type { ReductionItem } from "@/lib/finance/payments";
 import { cn } from "@/lib/utils";
 import type { ReductionValues } from "@/lib/validation/finance";
@@ -45,6 +46,7 @@ export function Reductions({
   const t = useTranslations("intendance.reductions");
   const format = useFormatter();
   const confirm = useConfirm();
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const money = (n: number) => `${format.number(n)}\u00a0FCFA`;
 
@@ -57,7 +59,8 @@ export function Reductions({
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await withdrawReduction(r.id);
+      const result = await attempt(withdrawReduction(r.id));
+      if (result === null) return;
       if ("error" in result) toast.error(t("error"));
     });
   };
@@ -131,6 +134,7 @@ function AddReduction({ studentId, yearId }: { studentId: string; yearId: string
   const [kind, setKind] = useState<ReductionValues["kind"]>("discount");
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const value = Number(amount);
   const ready = Number.isInteger(value) && value > 0 && reason.trim().length >= 5;
@@ -142,13 +146,14 @@ function AddReduction({ studentId, yearId }: { studentId: string; yearId: string
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await addReduction({
+      const result = await attempt(addReduction({
         student_id: studentId,
         school_year_id: yearId,
         kind,
         amount: value,
         reason,
-      });
+      }));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t(result.error === "too_much" ? "tooMuch" : "error"));
         return;

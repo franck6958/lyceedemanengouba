@@ -18,6 +18,7 @@ import {
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import { cn } from "@/lib/utils";
 import type { InstallmentRow } from "@/lib/fees";
 import {
@@ -49,17 +50,19 @@ export function InstallmentsSection({
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const add = () => {
     startTransition(async () => {
-      const res = await createInstallment({
+      const res = await attempt(createInstallment({
         student_id: studentId,
         school_year_id: schoolYearId,
         label,
         amount: Number(amount),
         due_date: dueDate,
-      });
+      }));
+      if (res === null) return;
       if (res?.error) {
         toast.error(t("error"));
         return;
@@ -84,7 +87,8 @@ export function InstallmentsSection({
     });
     if (!ok) return;
     startTransition(async () => {
-      const res = await deleteInstallment(id);
+      const res = await attempt(deleteInstallment(id));
+      if (res === null) return;
       if (res?.error) toast.error(t("error"));
       else {
         toast.success(t("deleted"));
@@ -95,7 +99,8 @@ export function InstallmentsSection({
 
   const remind = () => {
     startTransition(async () => {
-      const res = await remindParents([studentId]);
+      const res = await attempt(remindParents([studentId]));
+      if (res === null) return;
       if ("error" in res) toast.error(t("error"));
       else if (res.sent > 0) toast.success(t("reminded"));
       else toast.error(tUnpaid(res.skipped ? "alreadyReminded" : "notReached"));

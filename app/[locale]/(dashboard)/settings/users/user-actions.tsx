@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import {
   deleteUserAccount,
@@ -62,6 +63,7 @@ export function UserActions({
   const errorMessage = useErrorMessage();
   const name = accountName(user);
   const [dialog, setDialog] = useState<"role" | "password" | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const run = (
@@ -69,7 +71,8 @@ export function UserActions({
     done = tCommon("save")
   ) =>
     startTransition(async () => {
-      const result = await fn();
+      const result = await attempt(fn());
+      if (result === null) return;
       if (result?.error) {
         toast.error(errorMessage(result.error));
       } else {
@@ -199,11 +202,13 @@ function ResetPasswordDialog({
   const t = useTranslations("settings.users");
   const tCommon = useTranslations("common");
   const [password, setPassword] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const submit = () => {
     startTransition(async () => {
-      const result = await resetUserPassword(user.id, password);
+      const result = await attempt(resetUserPassword(user.id, password));
+      if (result === null) return;
       if (result?.error) {
         toast.error(errorMessage(result.error));
       } else {

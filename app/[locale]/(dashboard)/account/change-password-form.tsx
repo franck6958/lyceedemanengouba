@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import {
   changePasswordSchema,
   type ChangePasswordValues,
@@ -16,6 +17,7 @@ import { changePassword } from "./actions";
 
 export function ChangePasswordForm() {
   const t = useTranslations("account");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +39,8 @@ export function ChangePasswordForm() {
   const onSubmit = (values: ChangePasswordValues) => {
     setError(null);
     startTransition(async () => {
-      const result = await changePassword(values);
+      const result = await attempt(changePassword(values));
+      if (result === null) return;
       if (result?.error) {
         setError(messageFor(result.error));
       } else {

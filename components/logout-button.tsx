@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { LoaderCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAttempt } from "@/components/use-attempt";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { logout } from "@/lib/auth/actions";
 import { waitingRollCount } from "@/lib/briefcase/class-device";
@@ -15,6 +16,7 @@ export function LogoutButton() {
   const t = useTranslations("auth");
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
+  const attempt = useAttempt();
 
   const handleClick = async () => {
     const waiting = waitingCount();
@@ -39,7 +41,7 @@ export function LogoutButton() {
     clearDevice();
     clearScans();
     await clearBriefcase();
-    startTransition(() => logout());
+    startTransition(async () => void (await attempt(logout())));
   };
 
   return (

@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAttempt } from "@/components/use-attempt";
 import { Link } from "@/i18n/navigation";
 import { readCouponHash, type AccessKind } from "@/lib/access-code-format";
 import { PHONE_BUTTON } from "@/lib/phone-button";
@@ -56,6 +57,7 @@ export function CodePanel({ turnstileKey }: { turnstileKey: string | null }) {
   const tCommon = useTranslations("common");
   const [kind, setKind] = useState<AccessKind>("pupil");
   const [error, setError] = useState<string | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const captcha = useRef<TurnstileHandle>(null);
   const {
@@ -114,8 +116,9 @@ export function CodePanel({ turnstileKey }: { turnstileKey: string | null }) {
         if (typeof check !== "string") return setError("captcha");
         const result =
           kind === "pupil"
-            ? await openAsPupil(values, check)
-            : await openAsParent({ ...values, replace }, check);
+            ? await attempt(openAsPupil(values, check))
+            : await attempt(openAsParent({ ...values, replace }, check));
+        if (result === null) return;
         if (result?.error) setError(result.error);
       });
     });

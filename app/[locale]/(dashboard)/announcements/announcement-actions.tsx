@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import { deleteAnnouncement, updateAnnouncement } from "./actions";
 
 export function AnnouncementActions({
@@ -29,6 +30,7 @@ export function AnnouncementActions({
   const tCommon = useTranslations("common");
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const remove = async () => {
@@ -41,7 +43,8 @@ export function AnnouncementActions({
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await deleteAnnouncement(announcement.id);
+      const result = await attempt(deleteAnnouncement(announcement.id));
+      if (result === null) return;
       if (result.error) toast.error(t(`manageErrors.${result.error}`));
       else toast.success(t("deleted"));
     });
@@ -94,6 +97,7 @@ function EditDialog({
   const [title, setTitle] = useState(announcement.title);
   const [body, setBody] = useState(announcement.body);
   const [notify, setNotify] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const ready =
@@ -103,11 +107,12 @@ function EditDialog({
 
   const submit = () =>
     startTransition(async () => {
-      const result = await updateAnnouncement(announcement.id, {
+      const result = await attempt(updateAnnouncement(announcement.id, {
         title,
         body,
         notify,
-      });
+      }));
+      if (result === null) return;
       if (result.error) {
         toast.error(t(`manageErrors.${result.error}`));
         return;

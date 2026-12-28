@@ -924,7 +924,11 @@
     "pageOf": "第 {page} 页，共 {total} 页",
     "range": "第 {from}–{to} 条，共 {total, number} 条",
     "pages": "列表分页",
-    "perPage": "每页行数"
+    "perPage": "每页行数",
+    "noAnswer": {
+      "title": "网站没有响应",
+      "text": "请检查网络。重试之前，请先查看您的操作是否已经保存。"
+    }
   },
   "help": {
     "open": "如何操作？",

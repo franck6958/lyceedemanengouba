@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import { createClassInstallments } from "./actions";
 import { ClassTargetField, EVERY_CLASS, toTarget } from "./class-target";
 
@@ -39,6 +40,7 @@ export function ClassInstallmentDialog({
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const ready =
     label.trim() !== "" &&
@@ -56,13 +58,14 @@ export function ClassInstallmentDialog({
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await createClassInstallments({
+      const result = await attempt(createClassInstallments({
         school_year_id: schoolYearId,
         ...toTarget(target),
         label,
         amount: Number(amount),
         due_date: dueDate,
-      });
+      }));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t("error"));
         return;

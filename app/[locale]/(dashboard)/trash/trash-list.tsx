@@ -39,6 +39,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import type { listTrash } from "@/lib/trash";
 import { cn } from "@/lib/utils";
 import { eraseFromTrash, restoreFromTrash } from "./actions";
@@ -78,6 +79,7 @@ export function TrashList({
   const confirm = useConfirm();
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState<string>(ALL);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const words = plain(search).split(/\s+/).filter(Boolean);
@@ -98,7 +100,8 @@ export function TrashList({
     done: string
   ) =>
     startTransition(async () => {
-      const result = await action(item.id);
+      const result = await attempt(action(item.id));
+      if (result === null) return;
       if (result.error) toast.error(t(`errors.${result.error}`));
       else toast.success(done);
     });

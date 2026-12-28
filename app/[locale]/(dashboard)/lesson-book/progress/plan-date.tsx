@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { useAttempt } from "@/components/use-attempt";
 import { planLesson } from "../actions";
 
 /** The class's own date for a lesson; emptied, the syllabus's comes back. */
@@ -17,6 +18,7 @@ export function PlanDate({
   date: string;
 }) {
   const t = useTranslations("lessonBook");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   return (
     <Input
@@ -30,7 +32,8 @@ export function PlanDate({
         const next = e.target.value;
         if (next === date) return;
         startTransition(async () => {
-          const result = await planLesson(classId, lessonId, next);
+          const result = await attempt(planLesson(classId, lessonId, next));
+          if (result === null) return;
           if ("error" in result) toast.error(t(`errors.${result.error}`));
           else toast.success(t("dateSaved"));
         });

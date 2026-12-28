@@ -7,6 +7,7 @@ import { Field, Panel, Select } from "@/components/lesson-book/ui";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
+import { useAttempt } from "@/components/use-attempt";
 import type { SettingsValues } from "@/lib/validation/lesson-book";
 import {
   inviteInspector,
@@ -19,13 +20,15 @@ import {
 /** Runs an action and says how it went. */
 function useSave() {
   const t = useTranslations("lessonBook");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const save = (
     action: () => Promise<{ ok: true } | { error: string }>,
     then?: () => void
   ) =>
     startTransition(async () => {
-      const result = await action();
+      const result = await attempt(action());
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t(`errors.${result.error}`));
         return;

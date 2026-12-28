@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import { studentSchema, type StudentValues } from "@/lib/validation/students";
 import { createStudent, saveStudentPhoto, updateStudent } from "./actions";
 import { StudentPhotoField } from "./student-photo-field";
@@ -84,6 +85,7 @@ export function StudentDialog({
 }) {
   const t = useTranslations("students");
   const tCommon = useTranslations("common");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   /** Undefined until changed; null to remove the current one. */
   const [photo, setPhoto] = useState<Blob | null>();
@@ -116,8 +118,9 @@ export function StudentDialog({
   const onSubmit = (values: StudentValues) => {
     startTransition(async () => {
       const result = student
-        ? await updateStudent({ ...values, id: student.id })
-        : await createStudent(values);
+        ? await attempt(updateStudent({ ...values, id: student.id }))
+        : await attempt(createStudent(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(
           t(result.error === "duplicate" ? "duplicate" : "actionError")

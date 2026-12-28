@@ -23,6 +23,7 @@ import {
   type SanctionValues,
 } from "@/lib/validation/discipline";
 import { LateTerms } from "@/components/late-terms";
+import { useAttempt } from "@/components/use-attempt";
 import type { LateTotals } from "@/lib/lateness";
 import { createSanction } from "../../discipline/actions";
 import { Panel, PanelEmpty } from "./panel";
@@ -202,6 +203,7 @@ function AddSanction({ studentId }: { studentId: string }) {
   const tStudents = useTranslations("students");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const {
     register,
@@ -215,7 +217,8 @@ function AddSanction({ studentId }: { studentId: string }) {
 
   const onSubmit = (values: SanctionValues) =>
     startTransition(async () => {
-      const result = await createSanction(values);
+      const result = await attempt(createSanction(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(tStudents("actionError"));
         return;

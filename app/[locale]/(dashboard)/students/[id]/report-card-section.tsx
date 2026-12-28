@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import { REMARK_MAX_LENGTH, type RemarkLang } from "@/lib/council-messages";
 import type { RemarkResults } from "@/lib/council-remark";
 import {
@@ -98,6 +99,7 @@ export function ReportCardSection({
       ...all,
       [termId]: change(all[termId] ?? toForm(recordsByTerm[termId])),
     }));
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const {
     isGenerated,
@@ -123,7 +125,7 @@ export function ReportCardSection({
 
   const handleSave = () => {
     startTransition(async () => {
-      const result = await saveRemark({
+      const result = await attempt(saveRemark({
         student_id: studentId,
         term_id: termId,
         remark: form.remark,
@@ -146,7 +148,8 @@ export function ReportCardSection({
               ...(isLastTerm ? { decision: form.decision } : {}),
             }
           : undefined,
-      });
+      }));
+      if (result === null) return;
       if (result.error === "unjustified_exceeds_total") {
         toast.error(t("errors.unjustified"));
       } else if (result.error === "contradictory_decisions") {

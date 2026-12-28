@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { actionFailed } from "@/lib/action-error";
 import { logAudit } from "@/lib/audit";
 import { requireActionProfile } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -45,7 +46,7 @@ export async function createSanction(values: SanctionValues) {
     });
     sanctionId = sanction.id;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "create", "sanction", sanctionId);

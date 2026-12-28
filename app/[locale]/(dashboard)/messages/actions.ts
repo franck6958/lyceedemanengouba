@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import { requireActionProfile, type UserRole } from "@/lib/auth/session";
 import {
@@ -77,7 +78,7 @@ export async function createThread(values: CreateThreadValues) {
     });
     threadId = thread.id;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   pushMessage(profile.id, threadId, parsed.data.body);

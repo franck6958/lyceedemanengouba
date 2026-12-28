@@ -22,6 +22,7 @@ import { holidayName } from "@/lib/holidays";
 import { cn } from "@/lib/utils";
 import { LessonTabs } from "./lesson-tabs";
 import { AttendanceGrid } from "./attendance-grid";
+import { RollCallHelp } from "./roll-call-help";
 import { localName } from "@/lib/names";
 
 export default async function AttendancePage({
@@ -205,14 +206,17 @@ export default async function AttendancePage({
             })}
           </p>
         </div>
-        <Badge
-          className={cn(
-            "px-3 py-1",
-            done ? "bg-success/10 text-success" : "bg-warning/10 text-warning"
-          )}
-        >
-          {t(done ? "done" : "notDone")}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-3">
+          <Badge
+            className={cn(
+              "px-3 py-1",
+              done ? "bg-success/10 text-success" : "bg-warning/10 text-warning"
+            )}
+          >
+            {t(done ? "done" : "notDone")}
+          </Badge>
+          <RollCallHelp />
+        </div>
       </section>
       {holiday && (
         <Alert>

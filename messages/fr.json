@@ -873,6 +873,10 @@
     "pages": "Pages de la liste",
     "perPage": "Lignes par page"
   },
+  "help": {
+    "open": "Comment faire ?",
+    "close": "J'ai compris"
+  },
   "discipline": {
     "title": "Vie scolaire",
     "subtitle": "L'appel de chaque cours, jour par jour, et les sanctions.",
@@ -954,7 +958,67 @@
     "teacherAbsent": "{name} est absent(e) : je fais l'appel à sa place",
     "teacherWasAbsent": "Enseignant absent, appel fait",
     "missedBefore": "Absent au cours précédent",
-    "parentsNotifiedLesson": "Les parents sont prévenus au premier appel de la journée, puis seulement si la situation de leur enfant change : cours manqué, retard ou retour en classe."
+    "parentsNotifiedLesson": "Les parents sont prévenus au premier appel de la journée, puis seulement si la situation de leur enfant change : cours manqué, retard ou retour en classe.",
+    "help": {
+      "title": "Faire l'appel",
+      "intro": "L'appel se fait à chaque cours. Au départ, les élèves sont marqués présents, sauf ceux que le portail ou le cours précédent signale.",
+      "warning": "« Enregistrer » prévient les parents aussitôt. Relisez la liste avant de toucher le bouton.",
+      "steps": {
+        "lesson": {
+          "title": "Vérifiez le cours choisi",
+          "text": "Les cours de la journée sont en haut, et celui qui est ouvert est coloré. Sans emploi du temps ce jour-là, il y a un seul appel pour la journée."
+        },
+        "mark": {
+          "title": "Marquez les absents et les retards",
+          "text": "À côté du nom, touchez « Absent » ou « En retard »."
+        },
+        "reason": {
+          "title": "Ajoutez le motif si vous le connaissez",
+          "text": "Cochez « Absence justifiée » seulement si la raison est acceptée par le lycée."
+        },
+        "save": {
+          "title": "Touchez « Enregistrer »",
+          "text": "Le bouton est en bas de l'écran. « Tout est enregistré » confirme que c'est fait."
+        }
+      },
+      "signs": {
+        "title": "Les indications sous le nom",
+        "gate": {
+          "title": "Portail à 07:12",
+          "text": "La carte de l'élève a été scannée à l'entrée, à cette heure."
+        },
+        "missed": {
+          "title": "Pas vu au portail",
+          "text": "La carte n'a pas été scannée. L'élève peut quand même être là : regardez dans la classe."
+        },
+        "before": {
+          "title": "Absent au cours précédent",
+          "text": "L'élève est déjà marqué absent. Touchez « Présent » s'il est revenu."
+        },
+        "parent": {
+          "title": "Aucun parent lié, ou parent sans compte",
+          "text": "Aucun message n'arrive dans l'application pour ce parent. Prévenez la famille autrement."
+        }
+      },
+      "notes": {
+        "title": "Bon à savoir",
+        "parents": "Les parents sont prévenus au premier appel de la journée, puis seulement si la situation de leur enfant change.",
+        "fix": "Une erreur ? Corrigez la ligne et enregistrez de nouveau : les parents reçoivent la correction.",
+        "colleague": "Vous remplacez un collègue ? Cochez la case qui porte son nom, en haut de la liste, seulement si ce collègue est vraiment absent.",
+        "offline": "Sans Internet, cette page n'enregistre rien. Les enseignants peuvent faire l'appel avec « Entrer en classe », préparé avant le cours."
+      },
+      "refused": {
+        "title": "Si l'enregistrement est refusé",
+        "changed": {
+          "title": "La liste des élèves ou l'emploi du temps a changé",
+          "text": "Rechargez la page, puis marquez de nouveau les absents : ce qui n'était pas enregistré est perdu."
+        },
+        "subject": {
+          "title": "La matière n'est pas choisie",
+          "text": "Choisissez-la en haut de la liste, puis enregistrez."
+        }
+      }
+    }
   },
   "holidays": {
     "past": "Terminé",
@@ -3283,8 +3347,6 @@
       "lessonsWithoutRoom": "{count, plural, one {# cours sans salle : le code de n'importe quelle salle est accepté} other {# cours sans salle : le code de n'importe quelle salle est accepté}}",
       "allGood": "Tout est prêt.",
       "help": {
-        "open": "Comment faire ?",
-        "close": "J'ai compris",
         "rules": {
           "title": "Régler le suivi",
           "intro": "Ces réglages disent quand un enseignant peut pointer, et ce qui se passe s'il ne pointe pas.",

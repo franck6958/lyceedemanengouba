@@ -873,6 +873,10 @@
     "pages": "Páginas de la lista",
     "perPage": "Filas por página"
   },
+  "help": {
+    "open": "¿Cómo se hace?",
+    "close": "Entendido"
+  },
   "discipline": {
     "title": "Vida escolar",
     "subtitle": "La lista de cada clase, día a día, y las sanciones.",
@@ -954,7 +958,67 @@
     "teacherAbsent": "{name} está ausente: paso lista en su lugar",
     "teacherWasAbsent": "Docente ausente, lista pasada",
     "missedBefore": "Ausente en la clase anterior",
-    "parentsNotifiedLesson": "Se avisa a los padres en la primera lista del día y, después, solo cuando algo cambia para su hijo: una clase perdida, un retraso o un regreso a clase."
+    "parentsNotifiedLesson": "Se avisa a los padres en la primera lista del día y, después, solo cuando algo cambia para su hijo: una clase perdida, un retraso o un regreso a clase.",
+    "help": {
+      "title": "Pasar lista",
+      "intro": "Se pasa lista en cada clase. Al principio los alumnos figuran como presentes, salvo los señalados por la entrada o por la clase anterior.",
+      "warning": "«Guardar» avisa a los padres de inmediato. Revise la lista antes de pulsar el botón.",
+      "steps": {
+        "lesson": {
+          "title": "Compruebe la clase elegida",
+          "text": "Las clases del día están arriba y la que está abierta aparece coloreada. Sin horario ese día, se pasa lista una sola vez."
+        },
+        "mark": {
+          "title": "Marque las ausencias y los retrasos",
+          "text": "Junto al nombre, pulse «Ausente» o «Retraso»."
+        },
+        "reason": {
+          "title": "Añada el motivo si lo conoce",
+          "text": "Marque «Ausencia justificada» solo si el centro acepta el motivo."
+        },
+        "save": {
+          "title": "Pulse «Guardar»",
+          "text": "El botón está en la parte inferior de la pantalla. «Todo está guardado» confirma que ha terminado."
+        }
+      },
+      "signs": {
+        "title": "Las indicaciones bajo el nombre",
+        "gate": {
+          "title": "Entrada a las 07:12",
+          "text": "La tarjeta del alumno se escaneó en la entrada a esa hora."
+        },
+        "missed": {
+          "title": "No visto en la entrada",
+          "text": "La tarjeta no se escaneó. El alumno puede estar presente: mire en la clase."
+        },
+        "before": {
+          "title": "Ausente en la clase anterior",
+          "text": "El alumno ya figura como ausente. Pulse «Presente» si ha vuelto."
+        },
+        "parent": {
+          "title": "Ningún padre vinculado, o padre sin cuenta",
+          "text": "A este padre no le llega ningún mensaje en la aplicación. Avise a la familia de otra forma."
+        }
+      },
+      "notes": {
+        "title": "Conviene saber",
+        "parents": "Se avisa a los padres la primera vez que se pasa lista en el día y después solo si cambia la situación de su hijo.",
+        "fix": "¿Un error? Corrija la línea y guarde de nuevo: los padres reciben la corrección.",
+        "colleague": "¿Sustituye a un colega? Marque la casilla con su nombre, encima de la lista, solo si ese colega está realmente ausente.",
+        "offline": "Sin Internet, esta página no guarda nada. Los docentes pueden pasar lista con «Entrar en clase», preparado antes de la clase."
+      },
+      "refused": {
+        "title": "Si no se puede guardar",
+        "changed": {
+          "title": "La lista de alumnos o el horario ha cambiado",
+          "text": "Vuelva a cargar la página y marque de nuevo las ausencias: lo que no estaba guardado se pierde."
+        },
+        "subject": {
+          "title": "No se ha elegido la asignatura",
+          "text": "Elíjala encima de la lista y guarde."
+        }
+      }
+    }
   },
   "holidays": {
     "past": "Terminado",
@@ -3283,8 +3347,6 @@
       "lessonsWithoutRoom": "{count, plural, one {# clase sin aula: se acepta el código de cualquier aula} other {# clases sin aula: se acepta el código de cualquier aula}}",
       "allGood": "Todo está listo.",
       "help": {
-        "open": "¿Cómo se hace?",
-        "close": "Entendido",
         "rules": {
           "title": "Configurar el seguimiento",
           "intro": "Estos ajustes indican cuándo puede fichar un docente y qué ocurre si no ficha.",

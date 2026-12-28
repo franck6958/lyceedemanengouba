@@ -3181,7 +3181,8 @@
       "civilityCount": "{count, plural, =0 {Aucun choix pour le moment} one {# choix sur {total}} other {# choix sur {total}}}",
       "civilitySaved": "Civilités enregistrées.",
       "civilityPropose": "Proposer d'après les prénoms",
-      "civilityProposed": "Ce sont des propositions : vérifiez chaque nom avant d'enregistrer. Les prénoms inconnus ou donnés aux deux restent vides.",
+      "civilityProposed": "Ce sont des propositions : vérifiez chaque nom avant d'enregistrer, surtout ceux marqués « À vérifier », dont le prénom se donne aux hommes et aux femmes. Les prénoms inconnus restent vides.",
+      "civilityCheck": "À vérifier",
       "lessonsWithoutTeacher": "{count, plural, one {# cours sans enseignant dans l'emploi du temps : il n'est pas suivi} other {# cours sans enseignant dans l'emploi du temps : ils ne sont pas suivis}}",
       "lessonsWithoutRoom": "{count, plural, one {# cours sans salle : le code de n'importe quelle salle est accepté} other {# cours sans salle : le code de n'importe quelle salle est accepté}}",
       "allGood": "Tout est prêt."

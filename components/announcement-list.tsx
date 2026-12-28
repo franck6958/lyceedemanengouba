@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 import {
   type DateTimeFormatOptions,
@@ -11,10 +13,12 @@ import {
   School,
   UsersRound,
 } from "lucide-react";
+import { Pager, usePaged } from "@/components/pager";
 import type { SectionCode, UserRole } from "@/lib/generated/prisma/enums";
 import { cn } from "@/lib/utils";
 
 const TIME_ZONE = "Africa/Douala";
+const ANNOUNCEMENTS_PER_PAGE = 5;
 
 export type AnnouncementItem = {
   id: string;
@@ -31,7 +35,7 @@ export type AnnouncementItem = {
 type Audience = { label: string; icon: LucideIcon; tone: string };
 
 /** Announcements as cards, newest first and grouped by month: the day, who each
- *  one is for, the message and who wrote it. */
+ *  one is for, the message and who wrote it. A few at a time. */
 export function AnnouncementList({
   announcements,
   highlightLatest = false,
@@ -46,6 +50,7 @@ export function AnnouncementList({
   const tRoles = useTranslations("roles");
   const tSections = useTranslations("sections");
   const format = useFormatter();
+  const { rows, pager } = usePaged(announcements, ANNOUNCEMENTS_PER_PAGE);
 
   /** Several when an older announcement combined a class, a section or a role. */
   const audiencesOf = (a: AnnouncementItem): Audience[] => {
@@ -79,7 +84,7 @@ export function AnnouncementList({
   };
 
   const months = new Map<string, AnnouncementItem[]>();
-  for (const a of announcements) {
+  for (const a of rows) {
     const month = format.dateTime(a.createdAt, {
       month: "long",
       year: "numeric",
@@ -91,7 +96,7 @@ export function AnnouncementList({
   const part = (date: Date, options: DateTimeFormatOptions) =>
     format.dateTime(date, { ...options, timeZone: TIME_ZONE });
 
-  return [...months].map(([month, items]) => (
+  const pages = [...months].map(([month, items]) => (
     <section key={month} className="flex flex-col gap-3">
       <h2 className="text-sm font-bold tracking-tight first-letter:uppercase">
         {month}
@@ -188,4 +193,11 @@ export function AnnouncementList({
       })}
     </section>
   ));
+
+  return (
+    <>
+      {pages}
+      {pager.total > ANNOUNCEMENTS_PER_PAGE && <Pager {...pager} />}
+    </>
+  );
 }

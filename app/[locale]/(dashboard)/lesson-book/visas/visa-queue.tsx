@@ -6,6 +6,7 @@ import { BadgeCheck, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Differences } from "@/components/lesson-book/session-content";
 import { Panel } from "@/components/lesson-book/ui";
+import { Pager, usePaged } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -24,6 +25,8 @@ import { ReviewButtons } from "../session/[id]/session-actions";
 
 /** At most this many in one visa, as the server accepts. */
 const BATCH = 200;
+/** Each one is read in full. */
+const EXAMINED_PER_PAGE = 5;
 
 export function VisaQueue({
   rows,
@@ -40,6 +43,8 @@ export function VisaQueue({
   const [off, setOff] = useState<Set<string>>(new Set());
   const conform = rows.filter((r) => r.flags.length === 0).slice(0, BATCH);
   const examine = rows.filter((r) => r.flags.length > 0);
+  const examined = usePaged(examine, EXAMINED_PER_PAGE);
+  const inOrder = usePaged(conform);
   const chosen = conform.filter((r) => !off.has(r.noteId!));
 
   const day = (date: string) =>
@@ -141,7 +146,7 @@ export function VisaQueue({
       {examine.length > 0 && (
         <Panel title={`${t("examine")} (${examine.length})`}>
           <ul className="flex flex-col gap-4">
-            {examine.map((r) => (
+            {examined.rows.map((r) => (
               <li key={r.noteId} className="rounded-xl border p-4">
                 {head(r)}
                 <ul className="my-3 flex flex-col gap-1">
@@ -164,6 +169,11 @@ export function VisaQueue({
               </li>
             ))}
           </ul>
+          {examine.length > EXAMINED_PER_PAGE && (
+            <div className="mt-4">
+              <Pager {...examined.pager} label={t("examine")} />
+            </div>
+          )}
         </Panel>
       )}
 
@@ -213,7 +223,7 @@ export function VisaQueue({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {conform.map((r) => {
+              {inOrder.rows.map((r) => {
                 const reading = (
                   <details>
                     <summary className="block cursor-pointer list-none wrap-anywhere [&::-webkit-details-marker]:hidden">
@@ -260,6 +270,9 @@ export function VisaQueue({
               })}
             </TableBody>
           </Table>
+          {conform.length > inOrder.pager.pageSize && (
+            <Pager {...inOrder.pager} label={t("conform")} />
+          )}
         </section>
       )}
     </>

@@ -289,7 +289,18 @@ export async function getAnnouncementAudience(profile: SessionProfile) {
 export async function getAnnouncements(profile: SessionProfile, take: number) {
   return prisma.announcement.findMany({
     where: await getAnnouncementAudience(profile),
-    include: { author: true, section: true, class: true },
+    // Read in the browser: nothing else of the author may go with it.
+    select: {
+      id: true,
+      title: true,
+      body: true,
+      createdAt: true,
+      editedAt: true,
+      role: true,
+      author: { select: { firstName: true, lastName: true } },
+      section: { select: { code: true } },
+      class: { select: { name: true } },
+    },
     orderBy: { createdAt: "desc" },
     take,
   });

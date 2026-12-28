@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { FeeFigures } from "@/components/fee-figures";
 import { Figure } from "@/components/figure";
+import { PagedList } from "@/components/paged-list";
 import { PortalEmpty } from "@/components/portal-empty";
 import { FINANCE_ROLES, requireFinance } from "@/lib/auth/session";
 import { chipTone } from "@/lib/chip-tone";
@@ -82,8 +83,10 @@ export default async function FinancePage() {
         {summary.classes.length > 0 && (
           <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm">
             <h2 className="text-lg font-bold tracking-tight">{t("recovery")}</h2>
-            <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2">
-              {summary.classes.map((c) => (
+            <PagedList
+              label={t("recovery")}
+              className="grid gap-x-8 gap-y-4 md:grid-cols-2"
+              items={summary.classes.map((c) => (
                 <li key={c.id} className="min-w-0">
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="min-w-0 font-semibold wrap-break-word">{c.name}</span>
@@ -100,7 +103,7 @@ export default async function FinancePage() {
                   </p>
                 </li>
               ))}
-            </ul>
+            />
           </section>
         )}
         </>

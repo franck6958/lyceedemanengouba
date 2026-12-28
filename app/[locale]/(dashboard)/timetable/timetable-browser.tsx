@@ -5,12 +5,16 @@ import { useTranslations } from "next-intl";
 import { ChevronRight, School, Search, UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LinkPending } from "@/components/link-pending";
+import { Pager, usePaged } from "@/components/pager";
 import { Input } from "@/components/ui/input";
 import { chipTone } from "@/lib/chip-tone";
 import { fold } from "@/lib/fold";
 import { cn } from "@/lib/utils";
 
 type Entry = { id: string; name: string; lessons: number };
+/** Full rows with one, two or three cards side by side. */
+const PER_PAGE = { class: 6, teacher: 12 };
+
 export type ClassGroup = { label: string; classes: Entry[] };
 
 /** Every class and teacher, one tap away from their timetable. */
@@ -109,49 +113,73 @@ export function TimetableBrowser({
       )}
 
       {shown.map(({ label, entries }, g) => (
-        <section key={label} className="flex flex-col gap-3">
-          {label && (
-            <h2 className="text-sm font-bold tracking-tight">{label}</h2>
-          )}
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {entries.map((entry) => (
-              <li key={entry.id}>
-                <Link
-                  href={`/timetable/${view}/${entry.id}`}
-                  className="group flex h-full items-center gap-3 rounded-2xl border bg-card p-4 shadow-sm transition-colors hover:border-brand-ink/40 hover:bg-brand-soft"
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "grid size-10 shrink-0 place-items-center rounded-xl",
-                      chipTone(view === "class" ? g : 2)
-                    )}
-                  >
-                    {view === "class" ? (
-                      <School className="size-5" />
-                    ) : (
-                      <UserRound className="size-5" />
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold wrap-break-word">
-                      {entry.name}
-                    </span>
-                    <span className="block text-sm text-muted-foreground">
-                      {t("lessonCount", { count: entry.lessons })}
-                    </span>
-                  </span>
-                  <span className="text-muted-foreground group-hover:text-brand-ink">
-                    <LinkPending>
-                      <ChevronRight aria-hidden className="size-4" />
-                    </LinkPending>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <EntryCards
+          // Another search starts again at the first page.
+          key={`${view} ${label} ${words.join(" ")}`}
+          view={view}
+          label={label}
+          entries={entries}
+          tone={chipTone(view === "class" ? g : 2)}
+        />
       ))}
     </div>
+  );
+}
+
+/** The cards of one section, or of the teachers, one page at a time. */
+function EntryCards({
+  view,
+  label,
+  entries,
+  tone,
+}: {
+  view: "class" | "teacher";
+  label: string;
+  entries: Entry[];
+  tone: string;
+}) {
+  const t = useTranslations("timetable");
+  const { rows, pager } = usePaged(entries, PER_PAGE[view]);
+  const Icon = view === "class" ? School : UserRound;
+  return (
+    <section className="flex flex-col gap-3">
+      {label && <h2 className="text-sm font-bold tracking-tight">{label}</h2>}
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {rows.map((entry) => (
+          <li key={entry.id}>
+            <Link
+              href={`/timetable/${view}/${entry.id}`}
+              className="group flex h-full items-center gap-3 rounded-2xl border bg-card p-4 shadow-sm transition-colors hover:border-brand-ink/40 hover:bg-brand-soft"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-10 shrink-0 place-items-center rounded-xl",
+                  tone
+                )}
+              >
+                <Icon className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold wrap-break-word">
+                  {entry.name}
+                </span>
+                <span className="block text-sm text-muted-foreground">
+                  {t("lessonCount", { count: entry.lessons })}
+                </span>
+              </span>
+              <span className="text-muted-foreground group-hover:text-brand-ink">
+                <LinkPending>
+                  <ChevronRight aria-hidden className="size-4" />
+                </LinkPending>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {pager.total > pager.pageSize && (
+        <Pager {...pager} label={label || undefined} />
+      )}
+    </section>
   );
 }

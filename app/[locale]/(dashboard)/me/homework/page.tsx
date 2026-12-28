@@ -1,14 +1,16 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { CircleCheck } from "lucide-react";
-import { LessonCard } from "@/components/lesson-entry";
+import { PagedList } from "@/components/paged-list";
 import { PortalEmpty } from "@/components/portal-empty";
 import { PortalHeader } from "@/components/portal-header";
 import { schoolDay, schoolToday } from "@/lib/attendance";
 import { requireRole } from "@/lib/auth/session";
 import { getClassLessons, getHomeworkDue } from "@/lib/lesson-book/portal";
 import { resolvePortalContext } from "@/lib/portal";
+import { LessonHistory } from "./lesson-history";
 
 const MAX_LESSONS = 30;
+const HOMEWORK_PER_PAGE = 6;
 
 /** The lesson book of the class: work to do first, then the latest lessons. */
 export default async function HomeworkPage({
@@ -49,7 +51,7 @@ export default async function HomeworkPage({
             month: "long",
             timeZone: "UTC",
           });
-  const dates = [...new Set(lessons.map((l) => l.date))];
+  const days = Object.fromEntries(lessons.map((l) => [l.date, day(l.date)]));
 
   return (
     <div className="flex flex-col gap-6">
@@ -63,8 +65,13 @@ export default async function HomeworkPage({
             {t("nothingToDo")}
           </p>
         ) : (
-          <ul className="grid gap-3 lg:grid-cols-2">
-            {homework.map((h) => (
+          <PagedList
+            // Another child starts again at the first page.
+            key={active.id}
+            label={t("toDo")}
+            pageSize={HOMEWORK_PER_PAGE}
+            className="grid gap-3 lg:grid-cols-2"
+            items={homework.map((h) => (
               <li
                 key={h.id}
                 className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5"
@@ -78,31 +85,24 @@ export default async function HomeworkPage({
                 </p>
               </li>
             ))}
-          </ul>
+          />
         )}
       </section>
 
       <section className="flex flex-col gap-5">
         <h2 className="text-lg font-bold tracking-tight">{t("lessons")}</h2>
-        {dates.length === 0 && (
+        {lessons.length === 0 ? (
           <p className="rounded-2xl border bg-card px-5 py-4 text-sm text-muted-foreground shadow-sm">
             {t("noLessons")}
           </p>
+        ) : (
+          <LessonHistory
+            key={active.id}
+            lessons={lessons}
+            days={days}
+            label={t("lessons")}
+          />
         )}
-        {dates.map((date) => (
-          <div key={date} className="flex flex-col gap-2.5">
-            <h3 className="text-sm font-semibold text-muted-foreground first-letter:uppercase">
-              {day(date)}
-            </h3>
-            <ul className="flex flex-col gap-3">
-              {lessons
-                .filter((l) => l.date === date)
-                .map((l) => (
-                  <LessonCard key={l.id} entry={l} />
-                ))}
-            </ul>
-          </div>
-        ))}
       </section>
     </div>
   );

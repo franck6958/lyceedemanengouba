@@ -26,6 +26,9 @@ import type { SchoolCard as Card } from "@/lib/school-card";
 import { ClassOptions } from "../students/student-dialog";
 import type { ClassOption } from "../students/students-browser";
 
+/** Full rows with one, two or three cards side by side. */
+const CARDS_PER_PAGE = 6;
+
 /** The cards of one class, and what is missing on them before printing. */
 export function CardsBrowser({
   classes,
@@ -54,7 +57,7 @@ export function CardsBrowser({
     const text = fold(`${card.lastName} ${card.firstName} ${card.matricule}`);
     return words.every((word) => text.includes(word));
   });
-  const { rows, toFirstPage, pager } = usePaged(found);
+  const { rows, toFirstPage, pager } = usePaged(found, CARDS_PER_PAGE);
 
   const missingText = (card: Card) =>
     t("missing", {

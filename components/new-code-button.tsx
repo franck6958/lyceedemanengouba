@@ -36,7 +36,10 @@ export function NewCodeButton({
 
   const give = () =>
     startTransition(async () => {
-      const result = await giveNewCode(studentId, kind);
+      // Without network, the page stays and the user can try again.
+      const result = await giveNewCode(studentId, kind).catch(() => ({
+        error: "network" as const,
+      }));
       if ("error" in result) toast.error(t("error"));
       else setGiven(result);
     });

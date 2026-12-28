@@ -16,6 +16,7 @@ import {
   GraduationCap,
   HandCoins,
   IdCard,
+  KeyRound,
   Languages,
   LayoutDashboard,
   Mail,
@@ -750,17 +751,30 @@ export default async function HomePage({
                 {t("cta.title")}
               </h2>
               <p className="text-white/80">{t("cta.text")}</p>
-              <Button
-                asChild
-                size="lg"
-                variant="secondary"
-                className="mt-2 h-12 bg-white text-[#6d3fd1] hover:bg-white/90"
-              >
-                <Link href="/login">
-                  {tAuth("login.submit")}
-                  <ArrowRight />
-                </Link>
-              </Button>
+              <div className="mt-2 flex flex-wrap justify-center gap-3">
+                <Button
+                  asChild
+                  size="lg"
+                  variant="secondary"
+                  className="h-12 bg-white text-[#6d3fd1] hover:bg-white/90"
+                >
+                  <Link href="/login">
+                    {tAuth("login.submit")}
+                    <ArrowRight />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-12 border-white/70 bg-transparent text-white hover:bg-white/15 dark:hover:bg-white/15"
+                >
+                  <Link href="/login/code">
+                    <KeyRound />
+                    {tAuth("code.link")}
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
         </section>
@@ -772,6 +786,16 @@ export default async function HomePage({
             <p className="mt-2 text-sm">{t("cta.text")}</p>
             <Button asChild className={cn(PHONE_BUTTON, "mt-5 w-full")}>
               <Link href="/login">{tAuth("login.submit")}</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="mt-3 h-auto min-h-14 w-full whitespace-normal border-muted-foreground bg-transparent text-base"
+            >
+              <Link href="/login/code">
+                <KeyRound />
+                {tAuth("code.link")}
+              </Link>
             </Button>
           </Reveal>
         </section>

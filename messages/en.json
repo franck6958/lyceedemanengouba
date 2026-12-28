@@ -3251,52 +3251,6 @@
       "placeVague": "Location too vague ({metres} m). Try again outdoors with a phone.",
       "radius": "Accepted radius (m)",
       "removePlace": "Remove the location",
-      "placeHelp": {
-        "open": "How do I do this?",
-        "title": "Save the location of the school",
-        "intro": "Once the location is known, a check-in made far from the school is refused, even with a photo of the code.",
-        "warning": "Do this at the school, with a phone. The location is saved as soon as you tap the button: from home, the site would take your house for the school.",
-        "steps": {
-          "outside": {
-            "title": "Go outdoors, in the middle of the school",
-            "text": "Under open sky, away from walls and metal roofs."
-          },
-          "phone": {
-            "title": "Turn on location on the phone",
-            "text": "Choose the precise location, and check that you have Internet."
-          },
-          "radius": {
-            "title": "Check the accepted radius",
-            "text": "200 m is usually right. If a building is more than 200 m away from you, enter 300 before you go on."
-          },
-          "tap": {
-            "title": "Tap “Use my location”",
-            "text": "If the phone asks, tap “Allow”. The search takes 30 seconds at most."
-          },
-          "read": {
-            "title": "Read “Location saved”",
-            "text": "Two numbers appear: you are done."
-          }
-        },
-        "check": "Check the location",
-        "checks": {
-          "numbers": "In Nkongsamba, the two numbers are close to 4.9 and 9.9.",
-          "map": "Copy them into Google Maps: the pin must fall in the middle of the school.",
-          "again": "If it falls elsewhere, go back to the middle of the school and tap the button again."
-        },
-        "problem": "If an error message appears",
-        "problems": {
-          "vague": {
-            "title": "Location too vague",
-            "text": "The device is off by more than 60 m, which is common on a computer or indoors. Go outdoors with a phone, wait a minute, then try again."
-          },
-          "failed": {
-            "title": "Location not found",
-            "text": "Location is refused or turned off. Allow it for this site in the phone's settings, then try again outdoors."
-          }
-        },
-        "close": "Got it"
-      },
       "rooms": "Rooms and QR codes",
       "roomsHint": "Print one code per room and put it up inside, near the desk.",
       "roomName": "Room name",
@@ -3326,7 +3280,230 @@
       "civilityCheck": "To check",
       "lessonsWithoutTeacher": "{count, plural, one {# lesson without a teacher on the timetable: it is not followed} other {# lessons without a teacher on the timetable: they are not followed}}",
       "lessonsWithoutRoom": "{count, plural, one {# lesson without a room: the code of any room is accepted} other {# lessons without a room: the code of any room is accepted}}",
-      "allGood": "Everything is ready."
+      "allGood": "Everything is ready.",
+      "help": {
+        "open": "How do I do this?",
+        "close": "Got it",
+        "rules": {
+          "title": "Set up the follow-up",
+          "intro": "These settings say when a teacher can check in, and what happens if they do not.",
+          "warning": "Start with “Trial” for one or two weeks. In “Turned on”, the teacher gets a message for every confirmed absence, even if nobody answered the alert.",
+          "steps": {
+            "state": {
+              "title": "Choose the status",
+              "text": "“Trial” to start with, then “Turned on” once the alerts are right."
+            },
+            "delays": {
+              "title": "Check the delays",
+              "text": "The starting values are usually right. Each delay is explained below."
+            },
+            "save": {
+              "title": "Tap “Save”",
+              "text": "Nothing changes until you have saved."
+            }
+          },
+          "modes": {
+            "title": "The three statuses",
+            "off": {
+              "title": "Turned off",
+              "text": "Nobody checks in and no alert is sent."
+            },
+            "trial": {
+              "title": "Trial",
+              "text": "The teachers followed check in and the administration gets the alerts. Teachers get no message about absences."
+            },
+            "live": {
+              "title": "Turned on",
+              "text": "Like the trial. In addition, teachers are told about their absences and must explain them."
+            }
+          },
+          "times": {
+            "title": "The delays, for a lesson at 10:30",
+            "early": {
+              "title": "Check-in opens before the lesson: 10 min",
+              "text": "Check-in opens at 10:20."
+            },
+            "late": {
+              "title": "Late after: 5 min",
+              "text": "A check-in after 10:35 counts as late."
+            },
+            "alert": {
+              "title": "Alert without a check-in after: 15 min",
+              "text": "Without a check-in at 10:45, the administration is alerted."
+            },
+            "auto": {
+              "title": "Automatic message after the alert: 10 min",
+              "text": "If nobody answers the alert, the absence is confirmed at 10:55. The message is only sent in “Turned on”."
+            },
+            "reminder": {
+              "title": "Reminder after: 24 h",
+              "text": "In “Turned on”, a teacher who has not explained gets a reminder."
+            },
+            "justify": {
+              "title": "Unjustified after: 48 h",
+              "text": "In “Turned on”, an absence left without an answer becomes unjustified."
+            }
+          },
+          "refused": {
+            "title": "If saving is refused",
+            "late": "“Late after” must not be longer than “Alert without a check-in after”.",
+            "reminder": "“Reminder after” must be shorter than “Unjustified after”."
+          }
+        },
+        "followed": {
+          "title": "Choose the teachers to follow",
+          "intro": "Start with a few teachers, then move to everybody once the trial works well.",
+          "warning": "With “Every teacher”, all those who have lessons are followed as soon as you save.",
+          "steps": {
+            "some": {
+              "title": "Tap “Only those I choose”",
+              "text": "The list of teachers opens."
+            },
+            "names": {
+              "title": "Tick the names",
+              "text": "Scroll through the list. The number of teachers chosen is shown at the bottom."
+            },
+            "save": {
+              "title": "Tap “Save”",
+              "text": "The button does not work until a name is ticked."
+            }
+          },
+          "notes": {
+            "title": "Good to know",
+            "others": "The other teachers do not check in and are not on today's board.",
+            "past": "Lessons already started raise no alert: the follow-up starts when you save.",
+            "account": "A teacher who is followed needs an account, and their lessons must be in their name on the timetable.",
+            "all": "The status must be “Trial” or “Turned on”, otherwise nobody is followed."
+          }
+        },
+        "ready": {
+          "title": "Complete what is missing",
+          "intro": "This list shows what still gets in the way. You can start a trial without finishing everything.",
+          "steps": {
+            "open": {
+              "title": "Open a line",
+              "text": "Tap a line that has an arrow: the names appear."
+            },
+            "fix": {
+              "title": "Correct it",
+              "text": "Tap a name to open the teacher's record."
+            },
+            "reload": {
+              "title": "Reload this page",
+              "text": "What has been settled is gone from the list."
+            }
+          },
+          "lines": {
+            "title": "What does each line mean?",
+            "account": {
+              "title": "Teacher without an account",
+              "text": "They cannot check in. They create their account from the sign-in page, then the school accepts the request."
+            },
+            "phone": {
+              "title": "Teacher without a phone number",
+              "text": "Add the number to their record. It is used for text messages."
+            },
+            "civility": {
+              "title": "Teacher without a title",
+              "text": "Choose M. (Mr) or Mme (Mrs), then save. “Suggest from first names” helps you, but check every name."
+            },
+            "teacher": {
+              "title": "Lesson without a teacher",
+              "text": "This lesson is not followed. Add the teacher on the timetable."
+            },
+            "room": {
+              "title": "Lesson without a room",
+              "text": "The code of any room is accepted. Add the room on the timetable."
+            },
+            "place": {
+              "title": "No location saved",
+              "text": "Follow the help of the “Location of the school” panel."
+            },
+            "sending": {
+              "title": "Text messages or phone alerts not set up",
+              "text": "This does not stop anything: messages arrive in the application. Ask the person who runs the site."
+            },
+            "check": {
+              "title": "Automatic check never run",
+              "text": "It runs by itself between 6:00 and 21:00, when somebody has the application open. Wait a minute, then reload the page."
+            }
+          }
+        },
+        "rooms": {
+          "title": "Prepare the room codes",
+          "intro": "Each room has its own code. The teacher scans it at the start of the lesson to show they are there.",
+          "warning": "“Replace the code” makes the sheet on the wall useless. Do it only if the code has been copied, then put up the new sheet.",
+          "steps": {
+            "add": {
+              "title": "Add the rooms",
+              "text": "If a button offers the rooms from the timetable, tap it. Otherwise, type the name and tap “Add”."
+            },
+            "print": {
+              "title": "Print",
+              "text": "The printer next to a room gives a single sheet. “Print all codes” gives every room."
+            },
+            "paper": {
+              "title": "Check the sheet",
+              "text": "Print on A4, at 100%. The room name must be right and the code complete."
+            },
+            "wall": {
+              "title": "Put it up in the room",
+              "text": "Inside, near the teacher's desk."
+            }
+          },
+          "notes": {
+            "title": "Good to know",
+            "name": "Use the same name as on the timetable: “Salle 24”, not “S24”.",
+            "other": "A check-in made with the code of another room is accepted, but marked to be checked.",
+            "remove": "Deleting a room also makes its code useless.",
+            "photo": "Save the location of the school too: without it, a photo of the code can be used from a distance."
+          }
+        },
+        "place": {
+          "title": "Save the location of the school",
+          "intro": "Once the location is known, a check-in made far from the school is refused, even with a photo of the code.",
+          "warning": "Do this at the school, with a phone. The location is saved as soon as you tap the button: from home, the site would take your house for the school.",
+          "steps": {
+            "outside": {
+              "title": "Go outdoors, in the middle of the school",
+              "text": "Under open sky, away from walls and metal roofs."
+            },
+            "phone": {
+              "title": "Turn on location on the phone",
+              "text": "Choose the precise location, and check that you have Internet."
+            },
+            "radius": {
+              "title": "Check the accepted radius",
+              "text": "200 m is usually right. If a building is more than 200 m away from you, enter 300 before you go on."
+            },
+            "tap": {
+              "title": "Tap “Use my location”",
+              "text": "If the phone asks, tap “Allow”. The search takes 30 seconds at most."
+            },
+            "read": {
+              "title": "Read “Location saved”",
+              "text": "Two numbers appear: you are done."
+            }
+          },
+          "checks": {
+            "title": "Check the location",
+            "numbers": "In Nkongsamba, the two numbers are close to 4.9 and 9.9.",
+            "map": "Copy them into Google Maps: the pin must fall in the middle of the school.",
+            "again": "If it falls elsewhere, go back to the middle of the school and tap the button again."
+          },
+          "problems": {
+            "title": "If an error message appears",
+            "vague": {
+              "title": "Location too vague",
+              "text": "The device is off by more than 60 m, which is common on a computer or indoors. Go outdoors with a phone, wait a minute, then try again."
+            },
+            "failed": {
+              "title": "Location not found",
+              "text": "Location is refused or turned off. Allow it for this site in the phone's settings, then try again outdoors."
+            }
+          }
+        }
+      }
     },
     "checkIn": {
       "title": "Check in",

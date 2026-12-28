@@ -3251,52 +3251,6 @@
       "placeVague": "Standort zu ungenau ({metres} m). Versuchen Sie es im Freien mit einem Telefon erneut.",
       "radius": "Zulässiger Umkreis (m)",
       "removePlace": "Standort entfernen",
-      "placeHelp": {
-        "open": "Wie geht das?",
-        "title": "Standort der Schule speichern",
-        "intro": "Sobald der Standort bekannt ist, wird eine Anmeldung fern der Schule abgelehnt, auch mit einem Foto des Codes.",
-        "warning": "Machen Sie das in der Schule, mit einem Telefon. Der Standort wird gespeichert, sobald Sie auf die Schaltfläche tippen: Von zu Hause aus würde die Website Ihr Haus für die Schule halten.",
-        "steps": {
-          "outside": {
-            "title": "Gehen Sie nach draußen, in die Mitte der Schule",
-            "text": "Unter freiem Himmel, weg von Wänden und Blechdächern."
-          },
-          "phone": {
-            "title": "Schalten Sie den Standort am Telefon ein",
-            "text": "Wählen Sie den genauen Standort und prüfen Sie, ob Sie Internet haben."
-          },
-          "radius": {
-            "title": "Prüfen Sie den zulässigen Umkreis",
-            "text": "200 m passen meistens. Ist ein Gebäude mehr als 200 m von Ihnen entfernt, geben Sie zuerst 300 ein."
-          },
-          "tap": {
-            "title": "Tippen Sie auf „Meinen Standort verwenden“",
-            "text": "Wenn das Telefon fragt, tippen Sie auf „Zulassen“. Die Suche dauert höchstens 30 Sekunden."
-          },
-          "read": {
-            "title": "Lesen Sie „Standort gespeichert“",
-            "text": "Zwei Zahlen erscheinen: Sie sind fertig."
-          }
-        },
-        "check": "Standort prüfen",
-        "checks": {
-          "numbers": "In Nkongsamba liegen die beiden Zahlen nahe bei 4,9 und 9,9.",
-          "map": "Kopieren Sie sie in Google Maps: Die Markierung muss mitten in der Schule liegen.",
-          "again": "Liegt sie woanders, gehen Sie zurück in die Mitte der Schule und tippen Sie erneut auf die Schaltfläche."
-        },
-        "problem": "Wenn eine Fehlermeldung erscheint",
-        "problems": {
-          "vague": {
-            "title": "Standort zu ungenau",
-            "text": "Das Gerät liegt um mehr als 60 m daneben: Das ist an einem Computer oder in Gebäuden häufig. Gehen Sie mit einem Telefon nach draußen, warten Sie eine Minute und versuchen Sie es erneut."
-          },
-          "failed": {
-            "title": "Standort nicht gefunden",
-            "text": "Der Standort ist abgelehnt oder ausgeschaltet. Erlauben Sie ihn für diese Website in den Einstellungen des Telefons und versuchen Sie es im Freien erneut."
-          }
-        },
-        "close": "Verstanden"
-      },
       "rooms": "Räume und QR-Codes",
       "roomsHint": "Drucken Sie einen Code pro Raum und hängen Sie ihn drinnen nahe dem Pult auf.",
       "roomName": "Name des Raums",
@@ -3326,7 +3280,230 @@
       "civilityCheck": "Zu prüfen",
       "lessonsWithoutTeacher": "{count, plural, one {# Stunde ohne Lehrkraft im Stundenplan: Sie wird nicht erfasst} other {# Stunden ohne Lehrkraft im Stundenplan: Sie werden nicht erfasst}}",
       "lessonsWithoutRoom": "{count, plural, one {# Stunde ohne Raum: Der Code jedes Raums wird akzeptiert} other {# Stunden ohne Raum: Der Code jedes Raums wird akzeptiert}}",
-      "allGood": "Alles ist bereit."
+      "allGood": "Alles ist bereit.",
+      "help": {
+        "open": "Wie geht das?",
+        "close": "Verstanden",
+        "rules": {
+          "title": "Erfassung einrichten",
+          "intro": "Diese Einstellungen legen fest, wann eine Lehrkraft einchecken kann und was geschieht, wenn sie es nicht tut.",
+          "warning": "Beginnen Sie ein bis zwei Wochen mit „Probe“. Bei „Eingeschaltet“ erhält die Lehrkraft für jede bestätigte Abwesenheit eine Nachricht, auch wenn niemand auf den Hinweis geantwortet hat.",
+          "steps": {
+            "state": {
+              "title": "Wählen Sie den Status",
+              "text": "Zuerst „Probe“, dann „Eingeschaltet“, sobald die Hinweise stimmen."
+            },
+            "delays": {
+              "title": "Prüfen Sie die Fristen",
+              "text": "Die Anfangswerte passen meistens. Jede Frist wird unten erklärt."
+            },
+            "save": {
+              "title": "Tippen Sie auf „Speichern“",
+              "text": "Es ändert sich nichts, bevor Sie gespeichert haben."
+            }
+          },
+          "modes": {
+            "title": "Die drei Status",
+            "off": {
+              "title": "Ausgeschaltet",
+              "text": "Niemand checkt ein und es gibt keine Hinweise."
+            },
+            "trial": {
+              "title": "Probe",
+              "text": "Die erfassten Lehrkräfte checken ein und die Verwaltung erhält die Hinweise. Lehrkräfte erhalten keine Nachricht über Abwesenheiten."
+            },
+            "live": {
+              "title": "Eingeschaltet",
+              "text": "Wie die Probe. Zusätzlich wird die Lehrkraft über ihre Abwesenheiten informiert und muss sie begründen."
+            }
+          },
+          "times": {
+            "title": "Die Fristen bei einer Stunde um 10:30 Uhr",
+            "early": {
+              "title": "Check-in öffnet vor der Stunde: 10 min",
+              "text": "Der Check-in öffnet um 10:20 Uhr."
+            },
+            "late": {
+              "title": "Verspätet nach: 5 min",
+              "text": "Ein Check-in nach 10:35 Uhr gilt als verspätet."
+            },
+            "alert": {
+              "title": "Hinweis ohne Check-in nach: 15 min",
+              "text": "Ohne Check-in um 10:45 Uhr erhält die Verwaltung einen Hinweis."
+            },
+            "auto": {
+              "title": "Automatische Nachricht nach dem Hinweis: 10 min",
+              "text": "Antwortet niemand auf den Hinweis, wird die Abwesenheit um 10:55 Uhr bestätigt. Die Nachricht wird nur bei „Eingeschaltet“ gesendet."
+            },
+            "reminder": {
+              "title": "Erinnerung nach: 24 Stunden",
+              "text": "Bei „Eingeschaltet“ erhält eine Lehrkraft ohne Begründung eine Erinnerung."
+            },
+            "justify": {
+              "title": "Unentschuldigt nach: 48 Stunden",
+              "text": "Bei „Eingeschaltet“ gilt eine Abwesenheit ohne Antwort dann als unentschuldigt."
+            }
+          },
+          "refused": {
+            "title": "Wenn das Speichern abgelehnt wird",
+            "late": "„Verspätet nach“ darf nicht länger sein als „Hinweis ohne Check-in nach“.",
+            "reminder": "„Erinnerung nach“ muss kürzer sein als „Unentschuldigt nach“."
+          }
+        },
+        "followed": {
+          "title": "Erfasste Lehrkräfte auswählen",
+          "intro": "Beginnen Sie mit einigen Lehrkräften und gehen Sie zu allen über, wenn die Probe gut läuft.",
+          "warning": "Mit „Alle Lehrkräfte“ werden alle, die Unterricht haben, erfasst, sobald Sie speichern.",
+          "steps": {
+            "some": {
+              "title": "Tippen Sie auf „Nur die von mir gewählten“",
+              "text": "Die Liste der Lehrkräfte öffnet sich."
+            },
+            "names": {
+              "title": "Haken Sie die Namen an",
+              "text": "Scrollen Sie durch die Liste. Die Zahl der gewählten Lehrkräfte steht unten."
+            },
+            "save": {
+              "title": "Tippen Sie auf „Speichern“",
+              "text": "Die Schaltfläche funktioniert erst, wenn ein Name angehakt ist."
+            }
+          },
+          "notes": {
+            "title": "Gut zu wissen",
+            "others": "Die anderen Lehrkräfte checken nicht ein und stehen nicht in der Tagesübersicht.",
+            "past": "Bereits begonnene Stunden lösen keinen Hinweis aus: Die Erfassung beginnt, wenn Sie speichern.",
+            "account": "Eine erfasste Lehrkraft braucht ein Konto, und ihre Stunden müssen im Stundenplan auf ihren Namen lauten.",
+            "all": "Der Status muss „Probe“ oder „Eingeschaltet“ sein, sonst wird niemand erfasst."
+          }
+        },
+        "ready": {
+          "title": "Fehlendes ergänzen",
+          "intro": "Diese Liste zeigt, was die Erfassung noch behindert. Sie können eine Probe beginnen, ohne alles zu erledigen.",
+          "steps": {
+            "open": {
+              "title": "Öffnen Sie eine Zeile",
+              "text": "Tippen Sie auf eine Zeile mit Pfeil: Die Namen erscheinen."
+            },
+            "fix": {
+              "title": "Korrigieren Sie",
+              "text": "Tippen Sie auf einen Namen, um die Akte der Lehrkraft zu öffnen."
+            },
+            "reload": {
+              "title": "Laden Sie diese Seite neu",
+              "text": "Erledigtes ist aus der Liste verschwunden."
+            }
+          },
+          "lines": {
+            "title": "Was bedeutet jede Zeile?",
+            "account": {
+              "title": "Lehrkraft ohne Konto",
+              "text": "Sie kann nicht einchecken. Sie erstellt ihr Konto auf der Anmeldeseite, danach nimmt die Schule die Anfrage an."
+            },
+            "phone": {
+              "title": "Lehrkraft ohne Telefonnummer",
+              "text": "Tragen Sie die Nummer in ihrer Akte ein. Sie wird für SMS gebraucht."
+            },
+            "civility": {
+              "title": "Lehrkraft ohne Anrede",
+              "text": "Wählen Sie M. (Herr) oder Mme (Frau) und speichern Sie. „Nach Vornamen vorschlagen“ hilft Ihnen, aber prüfen Sie jeden Namen."
+            },
+            "teacher": {
+              "title": "Stunde ohne Lehrkraft",
+              "text": "Diese Stunde wird nicht erfasst. Tragen Sie die Lehrkraft im Stundenplan ein."
+            },
+            "room": {
+              "title": "Stunde ohne Raum",
+              "text": "Der Code jedes Raums wird angenommen. Tragen Sie den Raum im Stundenplan ein."
+            },
+            "place": {
+              "title": "Kein Standort gespeichert",
+              "text": "Folgen Sie der Hilfe im Bereich „Standort der Schule“."
+            },
+            "sending": {
+              "title": "SMS oder Hinweise auf dem Telefon nicht eingerichtet",
+              "text": "Das hält nichts auf: Nachrichten kommen in der Anwendung an. Fragen Sie die Person, die die Website betreut."
+            },
+            "check": {
+              "title": "Automatische Prüfung noch nie gelaufen",
+              "text": "Sie läuft von selbst zwischen 6 und 21 Uhr, wenn jemand die Anwendung geöffnet hat. Warten Sie eine Minute und laden Sie die Seite neu."
+            }
+          }
+        },
+        "rooms": {
+          "title": "Raumcodes vorbereiten",
+          "intro": "Jeder Raum hat seinen Code. Die Lehrkraft scannt ihn zu Beginn der Stunde, um zu zeigen, dass sie da ist.",
+          "warning": "„Code ersetzen“ macht das ausgehängte Blatt unbrauchbar. Tun Sie das nur, wenn der Code kopiert wurde, und hängen Sie danach das neue Blatt auf.",
+          "steps": {
+            "add": {
+              "title": "Fügen Sie die Räume hinzu",
+              "text": "Bietet eine Schaltfläche die Räume aus dem Stundenplan an, tippen Sie darauf. Sonst geben Sie den Namen ein und tippen auf „Hinzufügen“."
+            },
+            "print": {
+              "title": "Drucken Sie",
+              "text": "Der Drucker neben einem Raum liefert ein einzelnes Blatt. „Alle Codes drucken“ liefert alle Räume."
+            },
+            "paper": {
+              "title": "Prüfen Sie das Blatt",
+              "text": "Drucken Sie auf A4 mit 100 %. Der Raumname muss stimmen und der Code vollständig sein."
+            },
+            "wall": {
+              "title": "Hängen Sie es im Raum auf",
+              "text": "Drinnen, in der Nähe des Pults."
+            }
+          },
+          "notes": {
+            "title": "Gut zu wissen",
+            "name": "Verwenden Sie denselben Namen wie im Stundenplan: „Salle 24“, nicht „S24“.",
+            "other": "Ein Check-in mit dem Code eines anderen Raums wird angenommen, aber zur Prüfung markiert.",
+            "remove": "Beim Löschen eines Raums wird auch sein Code unbrauchbar.",
+            "photo": "Speichern Sie auch den Standort der Schule: Ohne ihn kann ein Foto des Codes aus der Ferne genutzt werden."
+          }
+        },
+        "place": {
+          "title": "Standort der Schule speichern",
+          "intro": "Sobald der Standort bekannt ist, wird eine Anmeldung fern der Schule abgelehnt, auch mit einem Foto des Codes.",
+          "warning": "Machen Sie das in der Schule, mit einem Telefon. Der Standort wird gespeichert, sobald Sie auf die Schaltfläche tippen: Von zu Hause aus würde die Website Ihr Haus für die Schule halten.",
+          "steps": {
+            "outside": {
+              "title": "Gehen Sie nach draußen, in die Mitte der Schule",
+              "text": "Unter freiem Himmel, weg von Wänden und Blechdächern."
+            },
+            "phone": {
+              "title": "Schalten Sie den Standort am Telefon ein",
+              "text": "Wählen Sie den genauen Standort und prüfen Sie, ob Sie Internet haben."
+            },
+            "radius": {
+              "title": "Prüfen Sie den zulässigen Umkreis",
+              "text": "200 m passen meistens. Ist ein Gebäude mehr als 200 m von Ihnen entfernt, geben Sie zuerst 300 ein."
+            },
+            "tap": {
+              "title": "Tippen Sie auf „Meinen Standort verwenden“",
+              "text": "Wenn das Telefon fragt, tippen Sie auf „Zulassen“. Die Suche dauert höchstens 30 Sekunden."
+            },
+            "read": {
+              "title": "Lesen Sie „Standort gespeichert“",
+              "text": "Zwei Zahlen erscheinen: Sie sind fertig."
+            }
+          },
+          "checks": {
+            "title": "Standort prüfen",
+            "numbers": "In Nkongsamba liegen die beiden Zahlen nahe bei 4,9 und 9,9.",
+            "map": "Kopieren Sie sie in Google Maps: Die Markierung muss mitten in der Schule liegen.",
+            "again": "Liegt sie woanders, gehen Sie zurück in die Mitte der Schule und tippen Sie erneut auf die Schaltfläche."
+          },
+          "problems": {
+            "title": "Wenn eine Fehlermeldung erscheint",
+            "vague": {
+              "title": "Standort zu ungenau",
+              "text": "Das Gerät liegt um mehr als 60 m daneben: Das ist an einem Computer oder in Gebäuden häufig. Gehen Sie mit einem Telefon nach draußen, warten Sie eine Minute und versuchen Sie es erneut."
+            },
+            "failed": {
+              "title": "Standort nicht gefunden",
+              "text": "Der Standort ist abgelehnt oder ausgeschaltet. Erlauben Sie ihn für diese Website in den Einstellungen des Telefons und versuchen Sie es im Freien erneut."
+            }
+          }
+        }
+      }
     },
     "checkIn": {
       "title": "Einchecken",

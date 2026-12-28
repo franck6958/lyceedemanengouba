@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { LoaderCircle, LocateFixed, Plus, Printer, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Field, Panel, Select } from "@/components/lesson-book/ui";
-import { PlaceHelp } from "@/components/teacher-attendance/place-help";
+import { SettingsHelp } from "@/components/teacher-attendance/settings-help";
 import { useRun } from "@/components/teacher-attendance/use-run";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -36,7 +36,7 @@ export function RulesPanel({ values }: { values: SettingsValues }) {
   const t = useTranslations("teacherAttendance.settings");
   const [isPending, run] = useRun();
   return (
-    <Panel title={t("rules")}>
+    <Panel title={t("rules")} action={<SettingsHelp topic="rules" />}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -107,7 +107,7 @@ export function FollowedPanel({
       return next;
     });
   return (
-    <Panel title={t("followed")}>
+    <Panel title={t("followed")} action={<SettingsHelp topic="followed" />}>
       <p className="mb-4">{t("followedHint")}</p>
       <fieldset className="flex flex-col">
         <legend className="sr-only">{t("followed")}</legend>
@@ -199,7 +199,7 @@ export function PlacePanel({
   };
 
   return (
-    <Panel title={t("place")} action={<PlaceHelp />}>
+    <Panel title={t("place")} action={<SettingsHelp topic="place" />}>
       <p className="mb-4">{t("placeHint")}</p>
       <p className="mb-4 font-semibold">
         {place
@@ -265,14 +265,17 @@ export function RoomsPanel({
     <Panel
       title={t("rooms")}
       action={
-        rooms.length > 0 && (
-          <Button asChild variant="outline">
-            <a href={print()} target="_blank" rel="noreferrer">
-              <Printer />
-              {t("printAll")}
-            </a>
-          </Button>
-        )
+        <div className="flex flex-wrap gap-3">
+          <SettingsHelp topic="rooms" />
+          {rooms.length > 0 && (
+            <Button asChild variant="outline">
+              <a href={print()} target="_blank" rel="noreferrer">
+                <Printer />
+                {t("printAll")}
+              </a>
+            </Button>
+          )}
+        </div>
       }
     >
       <p className="mb-4">{t("roomsHint")}</p>

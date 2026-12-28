@@ -3251,52 +3251,6 @@
       "placeVague": "Position trop imprécise ({metres} m). Réessayez dehors avec un téléphone.",
       "radius": "Rayon accepté (m)",
       "removePlace": "Effacer la position",
-      "placeHelp": {
-        "open": "Comment faire ?",
-        "title": "Enregistrer la position du lycée",
-        "intro": "Une fois la position connue, un pointage fait loin du lycée est refusé, même avec une photo du code.",
-        "warning": "À faire au lycée, avec un téléphone. La position s'enregistre dès que vous touchez le bouton : depuis chez vous, le site prendrait votre maison pour le lycée.",
-        "steps": {
-          "outside": {
-            "title": "Allez dehors, au milieu du lycée",
-            "text": "À ciel ouvert, loin des murs et des toits en tôle."
-          },
-          "phone": {
-            "title": "Activez la localisation du téléphone",
-            "text": "Choisissez la position exacte, et vérifiez que vous avez Internet."
-          },
-          "radius": {
-            "title": "Vérifiez le rayon accepté",
-            "text": "200 m convient en général. Si un bâtiment est à plus de 200 m de vous, écrivez 300 avant de continuer."
-          },
-          "tap": {
-            "title": "Touchez « Utiliser ma position »",
-            "text": "Si le téléphone le demande, touchez « Autoriser ». La recherche dure 30 secondes au plus."
-          },
-          "read": {
-            "title": "Lisez « Position enregistrée »",
-            "text": "Deux nombres s'affichent : c'est terminé."
-          }
-        },
-        "check": "Vérifier la position",
-        "checks": {
-          "numbers": "À Nkongsamba, les deux nombres sont proches de 4,9 et 9,9.",
-          "map": "Copiez-les dans Google Maps : le repère doit tomber au milieu du lycée.",
-          "again": "S'il tombe ailleurs, retournez au milieu du lycée et touchez de nouveau le bouton."
-        },
-        "problem": "Si un message d'erreur s'affiche",
-        "problems": {
-          "vague": {
-            "title": "Position trop imprécise",
-            "text": "L'appareil se situe à plus de 60 m près : c'est fréquent sur un ordinateur ou à l'intérieur. Sortez avec un téléphone, attendez une minute, puis réessayez."
-          },
-          "failed": {
-            "title": "Position introuvable",
-            "text": "La localisation est refusée ou éteinte. Autorisez-la pour ce site dans les réglages du téléphone, puis réessayez dehors."
-          }
-        },
-        "close": "J'ai compris"
-      },
       "rooms": "Salles et codes QR",
       "roomsHint": "Imprimez un code par salle et affichez-le à l'intérieur, près du bureau.",
       "roomName": "Nom de la salle",
@@ -3326,7 +3280,230 @@
       "civilityCheck": "À vérifier",
       "lessonsWithoutTeacher": "{count, plural, one {# cours sans enseignant dans l'emploi du temps : il n'est pas suivi} other {# cours sans enseignant dans l'emploi du temps : ils ne sont pas suivis}}",
       "lessonsWithoutRoom": "{count, plural, one {# cours sans salle : le code de n'importe quelle salle est accepté} other {# cours sans salle : le code de n'importe quelle salle est accepté}}",
-      "allGood": "Tout est prêt."
+      "allGood": "Tout est prêt.",
+      "help": {
+        "open": "Comment faire ?",
+        "close": "J'ai compris",
+        "rules": {
+          "title": "Régler le suivi",
+          "intro": "Ces réglages disent quand un enseignant peut pointer, et ce qui se passe s'il ne pointe pas.",
+          "warning": "Commencez par « Essai » pendant une à deux semaines. En mode « Activé », l'enseignant reçoit un message pour chaque absence confirmée, même si personne n'a répondu à l'alerte.",
+          "steps": {
+            "state": {
+              "title": "Choisissez l'état du suivi",
+              "text": "« Essai » pour commencer, puis « Activé » quand les alertes sont justes."
+            },
+            "delays": {
+              "title": "Vérifiez les délais",
+              "text": "Les valeurs de départ conviennent en général. Chaque délai est expliqué plus bas."
+            },
+            "save": {
+              "title": "Touchez « Enregistrer »",
+              "text": "Rien ne change tant que vous n'avez pas enregistré."
+            }
+          },
+          "modes": {
+            "title": "Les trois états",
+            "off": {
+              "title": "Désactivé",
+              "text": "Personne ne pointe et aucune alerte ne part."
+            },
+            "trial": {
+              "title": "Essai",
+              "text": "Les enseignants suivis pointent et l'administration reçoit les alertes. Les enseignants ne reçoivent aucun message d'absence."
+            },
+            "live": {
+              "title": "Activé",
+              "text": "Comme l'essai. En plus, l'enseignant est prévenu de ses absences et doit les justifier."
+            }
+          },
+          "times": {
+            "title": "Les délais, pour un cours à 10 h 30",
+            "early": {
+              "title": "Pointage ouvert avant le cours : 10 min",
+              "text": "Le pointage s'ouvre à 10 h 20."
+            },
+            "late": {
+              "title": "En retard après : 5 min",
+              "text": "Un pointage après 10 h 35 compte comme un retard."
+            },
+            "alert": {
+              "title": "Alerte sans pointage après : 15 min",
+              "text": "Sans pointage à 10 h 45, l'administration est alertée."
+            },
+            "auto": {
+              "title": "Message automatique après l'alerte : 10 min",
+              "text": "Si personne ne répond à l'alerte, l'absence est confirmée à 10 h 55. Le message part seulement en mode « Activé »."
+            },
+            "reminder": {
+              "title": "Rappel après : 24 h",
+              "text": "En mode « Activé », l'enseignant qui n'a pas justifié reçoit un rappel."
+            },
+            "justify": {
+              "title": "Non justifiée après : 48 h",
+              "text": "En mode « Activé », une absence restée sans réponse devient non justifiée."
+            }
+          },
+          "refused": {
+            "title": "Si l'enregistrement est refusé",
+            "late": "« En retard après » ne doit pas dépasser « Alerte sans pointage après ».",
+            "reminder": "« Rappel après » doit être plus petit que « Non justifiée après »."
+          }
+        },
+        "followed": {
+          "title": "Choisir les enseignants suivis",
+          "intro": "Commencez avec quelques enseignants, puis passez à tous quand l'essai est concluant.",
+          "warning": "Avec « Tous les enseignants », tous ceux qui ont cours sont suivis dès que vous enregistrez.",
+          "steps": {
+            "some": {
+              "title": "Touchez « Seulement ceux que je choisis »",
+              "text": "La liste des enseignants s'ouvre."
+            },
+            "names": {
+              "title": "Cochez les noms",
+              "text": "Faites défiler la liste. Le nombre d'enseignants choisis s'affiche en bas."
+            },
+            "save": {
+              "title": "Touchez « Enregistrer »",
+              "text": "Le bouton ne marche pas tant qu'aucun nom n'est coché."
+            }
+          },
+          "notes": {
+            "title": "Bon à savoir",
+            "others": "Les autres enseignants ne pointent pas et n'apparaissent pas dans le tableau du jour.",
+            "past": "Les cours déjà commencés ne donnent pas d'alerte : le suivi part du moment où vous enregistrez.",
+            "account": "Un enseignant suivi doit avoir un compte, et ses cours doivent être à son nom dans l'emploi du temps.",
+            "all": "L'état du suivi doit être « Essai » ou « Activé », sinon personne n'est suivi."
+          }
+        },
+        "ready": {
+          "title": "Compléter ce qui manque",
+          "intro": "Cette liste montre ce qui gêne encore le suivi. Vous pouvez commencer un essai sans tout finir.",
+          "steps": {
+            "open": {
+              "title": "Ouvrez une ligne",
+              "text": "Touchez une ligne qui a une flèche : les noms concernés s'affichent."
+            },
+            "fix": {
+              "title": "Corrigez",
+              "text": "Touchez un nom pour ouvrir la fiche de l'enseignant."
+            },
+            "reload": {
+              "title": "Rechargez cette page",
+              "text": "Les points réglés ont disparu de la liste."
+            }
+          },
+          "lines": {
+            "title": "Que veut dire chaque ligne ?",
+            "account": {
+              "title": "Enseignant sans compte",
+              "text": "Il ne peut pas pointer. Il crée son compte depuis la page de connexion, puis le lycée accepte sa demande."
+            },
+            "phone": {
+              "title": "Enseignant sans numéro de téléphone",
+              "text": "Ajoutez le numéro dans sa fiche. Il sert aux SMS."
+            },
+            "civility": {
+              "title": "Enseignant sans civilité",
+              "text": "Choisissez M. ou Mme, puis enregistrez. « Proposer d'après les prénoms » vous aide, mais vérifiez chaque nom."
+            },
+            "teacher": {
+              "title": "Cours sans enseignant",
+              "text": "Ce cours n'est pas suivi. Ajoutez l'enseignant dans l'emploi du temps."
+            },
+            "room": {
+              "title": "Cours sans salle",
+              "text": "Le code de n'importe quelle salle est accepté. Ajoutez la salle dans l'emploi du temps."
+            },
+            "place": {
+              "title": "Aucune position enregistrée",
+              "text": "Suivez l'aide du panneau « Position du lycée »."
+            },
+            "sending": {
+              "title": "SMS ou alertes sur téléphone non configurés",
+              "text": "Ce n'est pas bloquant : les messages arrivent dans l'application. Voyez avec la personne qui gère le site."
+            },
+            "check": {
+              "title": "Vérification automatique jamais lancée",
+              "text": "Elle se lance seule entre 6 h et 21 h, quand quelqu'un a l'application ouverte. Attendez une minute, puis rechargez la page."
+            }
+          }
+        },
+        "rooms": {
+          "title": "Préparer les codes des salles",
+          "intro": "Chaque salle a son code. L'enseignant le scanne au début du cours pour montrer qu'il est là.",
+          "warning": "« Remplacer le code » rend la feuille affichée inutilisable. Faites-le seulement si le code a été copié, puis affichez la nouvelle feuille.",
+          "steps": {
+            "add": {
+              "title": "Ajoutez les salles",
+              "text": "Si un bouton propose les salles de l'emploi du temps, touchez-le. Sinon, écrivez le nom et touchez « Ajouter »."
+            },
+            "print": {
+              "title": "Imprimez",
+              "text": "L'imprimante à côté d'une salle sort une seule feuille. « Imprimer tous les codes » sort toutes les salles."
+            },
+            "paper": {
+              "title": "Vérifiez la feuille",
+              "text": "Imprimez en A4, à 100 %. Le nom de la salle doit être juste et le code entier."
+            },
+            "wall": {
+              "title": "Affichez-la dans la salle",
+              "text": "À l'intérieur, près du bureau."
+            }
+          },
+          "notes": {
+            "title": "Bon à savoir",
+            "name": "Écrivez le même nom que dans l'emploi du temps : « Salle 24 », et non « S24 ».",
+            "other": "Un pointage fait avec le code d'une autre salle est accepté, mais signalé à vérifier.",
+            "remove": "Supprimer une salle rend aussi son code inutilisable.",
+            "photo": "Enregistrez aussi la position du lycée : sans elle, une photo du code peut servir à distance."
+          }
+        },
+        "place": {
+          "title": "Enregistrer la position du lycée",
+          "intro": "Une fois la position connue, un pointage fait loin du lycée est refusé, même avec une photo du code.",
+          "warning": "À faire au lycée, avec un téléphone. La position s'enregistre dès que vous touchez le bouton : depuis chez vous, le site prendrait votre maison pour le lycée.",
+          "steps": {
+            "outside": {
+              "title": "Allez dehors, au milieu du lycée",
+              "text": "À ciel ouvert, loin des murs et des toits en tôle."
+            },
+            "phone": {
+              "title": "Activez la localisation du téléphone",
+              "text": "Choisissez la position exacte, et vérifiez que vous avez Internet."
+            },
+            "radius": {
+              "title": "Vérifiez le rayon accepté",
+              "text": "200 m convient en général. Si un bâtiment est à plus de 200 m de vous, écrivez 300 avant de continuer."
+            },
+            "tap": {
+              "title": "Touchez « Utiliser ma position »",
+              "text": "Si le téléphone le demande, touchez « Autoriser ». La recherche dure 30 secondes au plus."
+            },
+            "read": {
+              "title": "Lisez « Position enregistrée »",
+              "text": "Deux nombres s'affichent : c'est terminé."
+            }
+          },
+          "checks": {
+            "title": "Vérifier la position",
+            "numbers": "À Nkongsamba, les deux nombres sont proches de 4,9 et 9,9.",
+            "map": "Copiez-les dans Google Maps : le repère doit tomber au milieu du lycée.",
+            "again": "S'il tombe ailleurs, retournez au milieu du lycée et touchez de nouveau le bouton."
+          },
+          "problems": {
+            "title": "Si un message d'erreur s'affiche",
+            "vague": {
+              "title": "Position trop imprécise",
+              "text": "L'appareil se situe à plus de 60 m près : c'est fréquent sur un ordinateur ou à l'intérieur. Sortez avec un téléphone, attendez une minute, puis réessayez."
+            },
+            "failed": {
+              "title": "Position introuvable",
+              "text": "La localisation est refusée ou éteinte. Autorisez-la pour ce site dans les réglages du téléphone, puis réessayez dehors."
+            }
+          }
+        }
+      }
     },
     "checkIn": {
       "title": "Pointer ma présence",

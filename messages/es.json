@@ -3251,52 +3251,6 @@
       "placeVague": "Ubicación demasiado imprecisa ({metres} m). Inténtelo de nuevo al aire libre con un teléfono.",
       "radius": "Radio aceptado (m)",
       "removePlace": "Quitar la ubicación",
-      "placeHelp": {
-        "open": "¿Cómo se hace?",
-        "title": "Guardar la ubicación del centro",
-        "intro": "Una vez conocida la ubicación, se rechaza un fichaje hecho lejos del centro, incluso con una foto del código.",
-        "warning": "Hágalo en el centro, con un teléfono. La ubicación se guarda en cuanto pulsa el botón: desde su casa, el sitio tomaría su casa por el centro.",
-        "steps": {
-          "outside": {
-            "title": "Salga al exterior, en medio del centro",
-            "text": "A cielo abierto, lejos de paredes y tejados de chapa."
-          },
-          "phone": {
-            "title": "Active la ubicación del teléfono",
-            "text": "Elija la ubicación exacta y compruebe que tiene Internet."
-          },
-          "radius": {
-            "title": "Compruebe el radio aceptado",
-            "text": "200 m suele ser suficiente. Si un edificio está a más de 200 m de usted, escriba 300 antes de continuar."
-          },
-          "tap": {
-            "title": "Pulse «Usar mi ubicación»",
-            "text": "Si el teléfono lo pide, pulse «Permitir». La búsqueda dura 30 segundos como máximo."
-          },
-          "read": {
-            "title": "Lea «Ubicación guardada»",
-            "text": "Aparecen dos números: ya está."
-          }
-        },
-        "check": "Comprobar la ubicación",
-        "checks": {
-          "numbers": "En Nkongsamba, los dos números están cerca de 4,9 y 9,9.",
-          "map": "Cópielos en Google Maps: el marcador debe caer en medio del centro.",
-          "again": "Si cae en otro lugar, vuelva al medio del centro y pulse de nuevo el botón."
-        },
-        "problem": "Si aparece un mensaje de error",
-        "problems": {
-          "vague": {
-            "title": "Ubicación demasiado imprecisa",
-            "text": "El dispositivo se equivoca en más de 60 m: es frecuente en un ordenador o en interiores. Salga con un teléfono, espere un minuto e inténtelo de nuevo."
-          },
-          "failed": {
-            "title": "Ubicación no encontrada",
-            "text": "La ubicación está rechazada o apagada. Autorícela para este sitio en los ajustes del teléfono e inténtelo de nuevo al aire libre."
-          }
-        },
-        "close": "Entendido"
-      },
       "rooms": "Aulas y códigos QR",
       "roomsHint": "Imprima un código por aula y colóquelo dentro, cerca de la mesa del docente.",
       "roomName": "Nombre del aula",
@@ -3326,7 +3280,230 @@
       "civilityCheck": "Por comprobar",
       "lessonsWithoutTeacher": "{count, plural, one {# clase sin docente en el horario: no se sigue} other {# clases sin docente en el horario: no se siguen}}",
       "lessonsWithoutRoom": "{count, plural, one {# clase sin aula: se acepta el código de cualquier aula} other {# clases sin aula: se acepta el código de cualquier aula}}",
-      "allGood": "Todo está listo."
+      "allGood": "Todo está listo.",
+      "help": {
+        "open": "¿Cómo se hace?",
+        "close": "Entendido",
+        "rules": {
+          "title": "Configurar el seguimiento",
+          "intro": "Estos ajustes indican cuándo puede fichar un docente y qué ocurre si no ficha.",
+          "warning": "Empiece con «Prueba» durante una o dos semanas. En «Activado», el docente recibe un mensaje por cada ausencia confirmada, aunque nadie haya respondido al aviso.",
+          "steps": {
+            "state": {
+              "title": "Elija el estado",
+              "text": "«Prueba» para empezar y «Activado» cuando los avisos sean correctos."
+            },
+            "delays": {
+              "title": "Compruebe los plazos",
+              "text": "Los valores iniciales suelen ser adecuados. Cada plazo se explica más abajo."
+            },
+            "save": {
+              "title": "Pulse «Guardar»",
+              "text": "Nada cambia hasta que haya guardado."
+            }
+          },
+          "modes": {
+            "title": "Los tres estados",
+            "off": {
+              "title": "Desactivado",
+              "text": "Nadie ficha y no se envía ningún aviso."
+            },
+            "trial": {
+              "title": "Prueba",
+              "text": "Los docentes seguidos fichan y la administración recibe los avisos. Los docentes no reciben ningún mensaje de ausencia."
+            },
+            "live": {
+              "title": "Activado",
+              "text": "Como la prueba. Además, el docente es informado de sus ausencias y debe justificarlas."
+            }
+          },
+          "times": {
+            "title": "Los plazos, para una clase a las 10:30",
+            "early": {
+              "title": "El fichaje se abre antes de la clase: 10 min",
+              "text": "El fichaje se abre a las 10:20."
+            },
+            "late": {
+              "title": "Retraso a partir de: 5 min",
+              "text": "Un fichaje después de las 10:35 cuenta como retraso."
+            },
+            "alert": {
+              "title": "Aviso sin fichaje a partir de: 15 min",
+              "text": "Sin fichaje a las 10:45, se avisa a la administración."
+            },
+            "auto": {
+              "title": "Mensaje automático tras el aviso: 10 min",
+              "text": "Si nadie responde al aviso, la ausencia se confirma a las 10:55. El mensaje solo se envía en «Activado»."
+            },
+            "reminder": {
+              "title": "Recordatorio tras: 24 h",
+              "text": "En «Activado», el docente que no ha justificado recibe un recordatorio."
+            },
+            "justify": {
+              "title": "Sin justificar tras: 48 h",
+              "text": "En «Activado», una ausencia sin respuesta pasa a estar sin justificar."
+            }
+          },
+          "refused": {
+            "title": "Si no se puede guardar",
+            "late": "«Retraso a partir de» no debe superar «Aviso sin fichaje a partir de».",
+            "reminder": "«Recordatorio tras» debe ser menor que «Sin justificar tras»."
+          }
+        },
+        "followed": {
+          "title": "Elegir a los docentes seguidos",
+          "intro": "Empiece con algunos docentes y pase a todos cuando la prueba funcione bien.",
+          "warning": "Con «Todos los docentes», se sigue a todos los que tienen clase en cuanto usted guarda.",
+          "steps": {
+            "some": {
+              "title": "Pulse «Solo los que elija»",
+              "text": "Se abre la lista de docentes."
+            },
+            "names": {
+              "title": "Marque los nombres",
+              "text": "Recorra la lista. El número de docentes elegidos aparece abajo."
+            },
+            "save": {
+              "title": "Pulse «Guardar»",
+              "text": "El botón no funciona hasta que haya un nombre marcado."
+            }
+          },
+          "notes": {
+            "title": "Conviene saber",
+            "others": "Los demás docentes no fichan y no aparecen en el cuadro del día.",
+            "past": "Las clases ya empezadas no generan avisos: el seguimiento empieza cuando usted guarda.",
+            "account": "Un docente seguido debe tener una cuenta, y sus clases deben estar a su nombre en el horario.",
+            "all": "El estado debe ser «Prueba» o «Activado»; si no, no se sigue a nadie."
+          }
+        },
+        "ready": {
+          "title": "Completar lo que falta",
+          "intro": "Esta lista muestra lo que aún dificulta el seguimiento. Puede empezar una prueba sin terminarlo todo.",
+          "steps": {
+            "open": {
+              "title": "Abra una línea",
+              "text": "Pulse una línea que tenga una flecha: aparecen los nombres."
+            },
+            "fix": {
+              "title": "Corrija",
+              "text": "Pulse un nombre para abrir la ficha del docente."
+            },
+            "reload": {
+              "title": "Vuelva a cargar esta página",
+              "text": "Lo resuelto ha desaparecido de la lista."
+            }
+          },
+          "lines": {
+            "title": "¿Qué significa cada línea?",
+            "account": {
+              "title": "Docente sin cuenta",
+              "text": "No puede fichar. Crea su cuenta desde la página de acceso y el centro acepta la solicitud."
+            },
+            "phone": {
+              "title": "Docente sin número de teléfono",
+              "text": "Añada el número en su ficha. Sirve para los SMS."
+            },
+            "civility": {
+              "title": "Docente sin tratamiento",
+              "text": "Elija M. (Sr.) o Mme (Sra.) y guarde. «Proponer según los nombres» le ayuda, pero compruebe cada nombre."
+            },
+            "teacher": {
+              "title": "Clase sin docente",
+              "text": "Esta clase no se sigue. Añada el docente en el horario."
+            },
+            "room": {
+              "title": "Clase sin aula",
+              "text": "Se acepta el código de cualquier aula. Añada el aula en el horario."
+            },
+            "place": {
+              "title": "Ninguna ubicación guardada",
+              "text": "Siga la ayuda del panel «Ubicación del centro»."
+            },
+            "sending": {
+              "title": "SMS o avisos en el teléfono sin configurar",
+              "text": "No impide nada: los mensajes llegan a la aplicación. Consulte a la persona que gestiona el sitio."
+            },
+            "check": {
+              "title": "Comprobación automática nunca ejecutada",
+              "text": "Se ejecuta sola entre las 6:00 y las 21:00, cuando alguien tiene la aplicación abierta. Espere un minuto y vuelva a cargar la página."
+            }
+          }
+        },
+        "rooms": {
+          "title": "Preparar los códigos de las aulas",
+          "intro": "Cada aula tiene su código. El docente lo escanea al empezar la clase para mostrar que está allí.",
+          "warning": "«Sustituir el código» inutiliza la hoja colgada. Hágalo solo si el código ha sido copiado y cuelgue después la hoja nueva.",
+          "steps": {
+            "add": {
+              "title": "Añada las aulas",
+              "text": "Si un botón propone las aulas del horario, púlselo. Si no, escriba el nombre y pulse «Añadir»."
+            },
+            "print": {
+              "title": "Imprima",
+              "text": "La impresora junto a un aula da una sola hoja. «Imprimir todos los códigos» da todas las aulas."
+            },
+            "paper": {
+              "title": "Compruebe la hoja",
+              "text": "Imprima en A4, al 100 %. El nombre del aula debe ser correcto y el código completo."
+            },
+            "wall": {
+              "title": "Cuélguela en el aula",
+              "text": "Dentro, cerca de la mesa del docente."
+            }
+          },
+          "notes": {
+            "title": "Conviene saber",
+            "name": "Use el mismo nombre que en el horario: «Salle 24», no «S24».",
+            "other": "Un fichaje hecho con el código de otra aula se acepta, pero se marca para comprobar.",
+            "remove": "Eliminar un aula también inutiliza su código.",
+            "photo": "Guarde también la ubicación del centro: sin ella, una foto del código se puede usar a distancia."
+          }
+        },
+        "place": {
+          "title": "Guardar la ubicación del centro",
+          "intro": "Una vez conocida la ubicación, se rechaza un fichaje hecho lejos del centro, incluso con una foto del código.",
+          "warning": "Hágalo en el centro, con un teléfono. La ubicación se guarda en cuanto pulsa el botón: desde su casa, el sitio tomaría su casa por el centro.",
+          "steps": {
+            "outside": {
+              "title": "Salga al exterior, en medio del centro",
+              "text": "A cielo abierto, lejos de paredes y tejados de chapa."
+            },
+            "phone": {
+              "title": "Active la ubicación del teléfono",
+              "text": "Elija la ubicación exacta y compruebe que tiene Internet."
+            },
+            "radius": {
+              "title": "Compruebe el radio aceptado",
+              "text": "200 m suele ser suficiente. Si un edificio está a más de 200 m de usted, escriba 300 antes de continuar."
+            },
+            "tap": {
+              "title": "Pulse «Usar mi ubicación»",
+              "text": "Si el teléfono lo pide, pulse «Permitir». La búsqueda dura 30 segundos como máximo."
+            },
+            "read": {
+              "title": "Lea «Ubicación guardada»",
+              "text": "Aparecen dos números: ya está."
+            }
+          },
+          "checks": {
+            "title": "Comprobar la ubicación",
+            "numbers": "En Nkongsamba, los dos números están cerca de 4,9 y 9,9.",
+            "map": "Cópielos en Google Maps: el marcador debe caer en medio del centro.",
+            "again": "Si cae en otro lugar, vuelva al medio del centro y pulse de nuevo el botón."
+          },
+          "problems": {
+            "title": "Si aparece un mensaje de error",
+            "vague": {
+              "title": "Ubicación demasiado imprecisa",
+              "text": "El dispositivo se equivoca en más de 60 m: es frecuente en un ordenador o en interiores. Salga con un teléfono, espere un minuto e inténtelo de nuevo."
+            },
+            "failed": {
+              "title": "Ubicación no encontrada",
+              "text": "La ubicación está rechazada o apagada. Autorícela para este sitio en los ajustes del teléfono e inténtelo de nuevo al aire libre."
+            }
+          }
+        }
+      }
     },
     "checkIn": {
       "title": "Fichar",

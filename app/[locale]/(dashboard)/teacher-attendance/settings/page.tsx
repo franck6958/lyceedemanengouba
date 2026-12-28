@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Panel } from "@/components/lesson-book/ui";
+import { SettingsHelp } from "@/components/teacher-attendance/settings-help";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { pushEnabled } from "@/lib/notifications/push";
@@ -85,7 +86,7 @@ export default async function SettingsPage() {
         teachers={teachers}
         followed={settings.followedIds.filter((id) => staff.some((s) => s.id === id))}
       />
-      <Panel title={t("ready")}>
+      <Panel title={t("ready")} action={<SettingsHelp topic="ready" />}>
         {lines.length + people.length + ready.noCivility.length === 0 ? (
           <p className="flex items-center gap-2 font-semibold">
             <CircleCheck aria-hidden className="size-5 text-[var(--state-visaed)]" />

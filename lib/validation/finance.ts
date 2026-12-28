@@ -78,3 +78,37 @@ export type ExpenseRequest = z.infer<typeof expenseRequestSchema>;
 
 /** Up to this amount, the bursar validates alone; null: never. */
 export const thresholdSchema = z.number().int().min(0).max(100_000_000).nullable();
+
+/** From the cash box to the bank, or back. */
+export const transferSchema = z.object({
+  kind: z.enum(["deposit", "withdrawal"]),
+  amount,
+  reason,
+  /** Number of the slip or of the cheque. */
+  reference: z.string().trim().min(1).max(100),
+  request_key: z.uuid(),
+});
+export type TransferValues = z.infer<typeof transferSchema>;
+
+const balance = z.number().int().min(-1_000_000_000).max(1_000_000_000);
+
+/** What there really is; the balances seen on the screen, so that nothing
+ *  recorded in between is undone. */
+export const balancesSchema = z.object({
+  cash: balance.min(0),
+  bank: balance,
+  seen_cash: balance,
+  seen_bank: balance,
+  reason,
+  request_key: z.uuid(),
+});
+export type BalancesValues = z.infer<typeof balancesSchema>;
+
+export const closingSchema = z.object({
+  day: z.iso.date(),
+  counted: balance.min(0),
+  /** What the books said when the cash was counted. */
+  expected: balance,
+  note: z.string().trim().max(500).optional(),
+});
+export type ClosingValues = z.infer<typeof closingSchema>;

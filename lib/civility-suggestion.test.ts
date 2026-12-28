@@ -17,6 +17,8 @@ test("the first known name decides, whatever the accents and capitals", () => {
     Hadidja: "Mme",
     Princewill: "M.",
     Loveline: "Mme",
+    Maryvonne: "Mme",
+    Gratien: "M.",
     "Dieudonné": "M.",
     "Dieudonnée": "Mme",
   };
@@ -29,6 +31,7 @@ test("given to both: the more common one, marked as unsure", () => {
     Yannick: "M.",
     Dominique: "M.",
     Blessing: "Mme",
+    Kennedy: "M.",
     "Claude Bernard": "M.",
     "Dominique Hortense": "Mme",
   };

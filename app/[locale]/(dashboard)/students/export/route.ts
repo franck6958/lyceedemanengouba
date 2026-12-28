@@ -50,6 +50,7 @@ export async function GET() {
     headers: {
       "Content-Type": XLSX_CONTENT_TYPE,
       "Content-Disposition": 'attachment; filename="eleves.xlsx"',
+      "Cache-Control": "private, no-store",
     },
   });
 }

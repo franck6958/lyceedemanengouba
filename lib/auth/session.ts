@@ -5,7 +5,7 @@ import { decode } from "next-auth/jwt";
 import { getLocale } from "next-intl/server";
 import { forbidden } from "next/navigation";
 import type { SectionCode, UserRole } from "@/lib/generated/prisma/client";
-import { auth } from "@/auth";
+import { auth, refreshToken } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 
 export type { UserRole };
@@ -42,11 +42,14 @@ async function renewedSession(): Promise<SessionProfile | null> {
     .getAll()
     .find((c) => /^(__Secure-)?authjs\.session-token$/.test(c.name));
   if (!cookie?.value || sent.includes(cookie.value)) return null;
-  const token = await decode({
+  const renewed = await decode({
     token: cookie.value,
     secret: process.env.AUTH_SECRET!,
     salt: cookie.name,
   }).catch(() => null);
+  // The comparison above can be misled by a cookie written another way: only
+  // the account says whether the session is still good.
+  const token = renewed && (await refreshToken(renewed));
   if (!token?.sub) return null;
   return {
     id: token.sub,

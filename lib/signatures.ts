@@ -82,6 +82,14 @@ export async function getStaffMarks(staffIds: string[]) {
   return new Map(users.map((u) => [u.staffId!, marks.get(u.id) ?? {}]));
 }
 
+/** The choice that puts the principal's other stamps on each document. */
+const STAMP_USE = {
+  report_card: "onReportCards",
+  class_report_cards: "onReportCards",
+  certificate: "onCertificates",
+  school_cards: "onSchoolCards",
+} as const;
+
 /**
  * The principal's signature and the school's seal for one document, or nothing
  * when this person may not use them: the place then stays empty. Every use is
@@ -90,7 +98,7 @@ export async function getStaffMarks(staffIds: string[]) {
 export async function takeSchoolStamps(
   profile: SessionProfile,
   klass: { mainTeacherId: string | null },
-  document: "report_card" | "class_report_cards" | "certificate" | "school_cards",
+  document: keyof typeof STAMP_USE,
   entityId: string,
   about: Record<string, string>
 ): Promise<SchoolMarks> {
@@ -99,16 +107,11 @@ export async function takeSchoolStamps(
   const { establishmentId } = profile;
   const [{ seal, signature }, others] = await Promise.all([
     getStamps(establishmentId),
-    // A school card only has room for the seal.
-    document === "school_cards"
-      ? []
-      : getOtherStamps(
-          establishmentId,
-          document === "certificate" ? "onCertificates" : "onReportCards"
-        ),
+    getOtherStamps(establishmentId, STAMP_USE[document]),
   ]);
   const stamps: SchoolMarks = {
     seal,
+    // A school card has no room for it.
     ...(document !== "school_cards" && { signature }),
     others,
   };

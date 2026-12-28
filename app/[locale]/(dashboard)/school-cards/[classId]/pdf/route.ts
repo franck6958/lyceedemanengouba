@@ -53,12 +53,17 @@ export async function GET(
     ).map((photo) => [photo.studentId, Buffer.from(photo.data)])
   );
 
-  const { seal } = await takeSchoolStamps(profile, klass, "school_cards", classId, {
-    class: klass.name,
-  });
+  const { seal, others } = await takeSchoolStamps(
+    profile,
+    klass,
+    "school_cards",
+    classId,
+    { class: klass.name }
+  );
   const pdf = await renderToBuffer(
     createElement(SchoolCardsDocument, {
       seal,
+      others,
       title: `Cartes scolaires - ${klass.name}`,
       cards: cards.map((card) => ({
         ...card,

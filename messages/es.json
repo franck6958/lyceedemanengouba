@@ -1634,19 +1634,20 @@
     },
     "stamps": {
       "title": "Firma y sello",
-      "text": "Se imprimen en los cuadros de honor, los boletines y los certificados de escolaridad; los carnés escolares solo llevan el sello. Firme y selle una hoja blanca y fotografíelos de cerca, por separado: el blanco del papel se elimina automáticamente. También puede firmar directamente aquí.",
+      "text": "Se imprimen en los cuadros de honor, los boletines y los certificados de escolaridad; los carnés escolares no llevan la firma. Firme y selle una hoja blanca y fotografíelos de cerca, por separado: el blanco del papel se elimina automáticamente. También puede firmar directamente aquí.",
       "signature": "Firma del director",
       "seal": "Sello del centro",
       "others": {
         "title": "Otros sellos del director",
-        "text": "Por ejemplo, el sello con su nombre. Se imprimen junto a la firma, junto con el sello del centro, en los documentos marcados.",
+        "text": "Por ejemplo, el sello con su nombre. Se imprimen junto a la firma, junto con el sello del centro, en los documentos marcados. El carné escolar es pequeño: un solo sello es lo más legible.",
         "add": "Añadir un sello",
         "name": "Nombre del sello",
         "defaultName": "Sello con el nombre",
         "printedOn": "Se imprime en",
         "onReportCards": "Boletines",
         "onCertificates": "Certificados de escolaridad",
-        "onHonourRolls": "Cuadros de honor"
+        "onHonourRolls": "Cuadros de honor",
+        "onSchoolCards": "Carnés escolares"
       }
     }
   },

@@ -25,6 +25,7 @@ export type PrincipalStampItem = {
   onReportCards: boolean;
   onCertificates: boolean;
   onHonourRolls: boolean;
+  onSchoolCards: boolean;
 };
 
 /** The principal's other stamps, and the place for the next one. */
@@ -72,11 +73,14 @@ function StampUse({ stamp }: { stamp: PrincipalStampItem }) {
     onReportCards: stamp.onReportCards,
     onCertificates: stamp.onCertificates,
     onHonourRolls: stamp.onHonourRolls,
+    onSchoolCards: stamp.onSchoolCards,
   });
   return (
     <fieldset className="flex flex-col">
       <legend className="text-sm text-muted-foreground">{t("printedOn")}</legend>
-      {(["onReportCards", "onCertificates", "onHonourRolls"] as const).map((key) => (
+      {(
+        ["onReportCards", "onCertificates", "onHonourRolls", "onSchoolCards"] as const
+      ).map((key) => (
         <label
           key={key}
           className="flex min-h-10 cursor-pointer items-center gap-3 text-sm font-medium"

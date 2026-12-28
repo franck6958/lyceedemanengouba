@@ -89,8 +89,9 @@ export const BLANK = "—";
 
 export type CardRow = { label: string; value: string; width: number }[];
 
-/** The texts of a card, in the language of its section. */
-export function cardTexts(card: SchoolCard) {
+/** The texts of a card, in the language of its section. With the principal's
+ *  other stamps, the birth leaves them their place. */
+export function cardTexts(card: SchoolCard, stamped = false) {
   const t = LABELS[card.lang];
   const born = [card.dob, card.pob && `${t.at} ${card.pob}`]
     .filter(Boolean)
@@ -108,7 +109,7 @@ export function cardTexts(card: SchoolCard) {
       {
         label: t.born[card.gender ?? "none"],
         value: born || BLANK,
-        width: CARD.info - CARD.gap - 130,
+        width: (stamped ? beside : CARD.info) - CARD.gap - 130,
       },
     ],
     [{ label: t.father, value: card.father ?? BLANK, width: beside }],
@@ -150,6 +151,8 @@ export const CARD = {
   gap: 20,
   /** Under the date of birth, against the right edge of the information. */
   qr: { size: 164, top: 334 },
+  /** The principal's other stamps, between the date of birth and the QR code. */
+  stamps: { left: 648, top: 254, width: 176, height: 76 },
 } as const;
 
 export const CARD_COLORS = {

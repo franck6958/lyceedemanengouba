@@ -43,7 +43,7 @@ function pageSlots(page: number, total: number): (number | null)[] {
 }
 
 /** Large enough for a finger on a phone. */
-const ARROW = "size-10 text-brand-ink lg:size-8";
+const ARROW = "size-10 text-brand-ink hover:bg-card hover:text-brand-ink lg:size-8";
 
 /** Under a long list: which rows are shown, and the way to the others. */
 export function Pager({
@@ -107,7 +107,7 @@ export function Pager({
       {totalPages > 1 && (
         <nav
           aria-label={label ?? tCommon("pages")}
-          className="ms-auto flex items-center gap-0.5 rounded-full border bg-card p-1"
+          className="ms-auto flex items-center gap-0.5 rounded-full border border-primary/50 bg-grad-soft p-1 shadow-sm"
         >
           <Button
             type="button"
@@ -142,9 +142,9 @@ export function Pager({
                     aria-current={slot === page ? "page" : undefined}
                     onClick={() => onChange(slot)}
                     className={cn(
-                      "h-8 min-w-8 px-2 font-medium tabular-nums",
+                      "h-8 min-w-8 px-2 font-medium tabular-nums hover:bg-card",
                       slot === page &&
-                        "bg-brand-soft font-bold text-brand-ink hover:bg-brand-soft hover:text-brand-ink"
+                        "bg-grad-nav font-bold text-white shadow-sm hover:text-white dark:text-[#140f22] dark:hover:text-[#140f22]"
                     )}
                   >
                     {slot}

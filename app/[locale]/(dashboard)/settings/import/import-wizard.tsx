@@ -37,6 +37,7 @@ import {
 } from "@/lib/validation/import";
 import type { ImportResult } from "@/lib/import-records";
 import { importStudents, importStaff } from "./actions";
+import { ImportResultPanel } from "./import-result";
 
 type ParsedRow = {
   line: number;
@@ -91,8 +92,6 @@ export function ImportWizard() {
     if (code === "subject_not_found") return t("errSubjectNotFound", { name: value });
     if (code === "subject_not_in_class") return t("errSubjectNotInClass", { name: value });
     if (code === "already_taught") return t("warnAlreadyTaught", { count: Number(value) });
-    if (code === "duplicate_matricule") return t("errDuplicate", { value });
-    if (code === "duplicate_person") return t("errDuplicatePerson", { name: value });
     const known: Record<string, string> = {
       lastName_required: t("errRequiredName"),
       firstName_required: t("errRequiredName"),
@@ -176,7 +175,6 @@ export function ImportWizard() {
       });
       if (res.created > 0) toast.success(t("done", { count: res.created }));
       else if (res.assigned > 0) toast.success(`${t("assigned")} : ${res.assigned}`);
-      else toast.error(t("nothingImported"));
     });
   };
 
@@ -221,8 +219,8 @@ export function ImportWizard() {
         {entity === "staff" && <> {t("hintStaff")}</>}
       </p>
 
-      {/* Preview */}
-      {rows.length > 0 && (
+      {/* Preview, until the result takes its place */}
+      {rows.length > 0 && !result && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <span>
@@ -292,38 +290,19 @@ export function ImportWizard() {
 
       {/* Result */}
       {result && (
-        <div className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-4 text-sm">
-          <p className="font-medium">{t("resultTitle")}</p>
-          <p className="text-emerald-600 dark:text-emerald-400">
-            {t("created")}: {result.created}
-          </p>
-          {entity === "staff" && (
-            <p className="text-emerald-600 dark:text-emerald-400">
-              {t("assigned")}: {result.assigned}
-            </p>
-          )}
-          <p className="text-muted-foreground">
-            {t("skipped")}: {result.skipped}
-          </p>
-          {result.warnings.length > 0 && (
-            <div className="max-h-60 overflow-y-auto text-amber-600 dark:text-amber-400">
-              {result.warnings.map((w, i) => (
-                <p key={i} className="text-xs">
-                  {t("line")} {w.row}: {translateError(w.message)}
-                </p>
-              ))}
-            </div>
-          )}
-          {result.errors.length > 0 && (
-            <div className="max-h-60 overflow-y-auto text-destructive">
-              {result.errors.map((e, i) => (
-                <p key={i} className="text-xs">
-                  {t("line")} {e.row}: {translateError(e.message)}
-                </p>
-              ))}
-            </div>
-          )}
-        </div>
+        <ImportResultPanel
+          result={result}
+          invalid={rows
+            .filter((r) => !r.valid)
+            .map((r) => ({ row: r.line, message: r.error ?? "invalid" }))}
+          entity={entity}
+          dataOf={(line) => rows[line - 1]?.data}
+          explain={translateError}
+          onRestart={() => {
+            reset();
+            fileRef.current?.click();
+          }}
+        />
       )}
     </div>
   );

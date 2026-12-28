@@ -127,10 +127,10 @@ test("a cookie from before the role changed opens nothing more", async () => {
   assert.doesNotMatch(body, AMOUNT);
 });
 
-/** Not about the school: signing in, own language, callbacks with their own
- *  key; and the bursar's own, tested below. */
+/** Not about the school: signing in, own language, reports on the pages' rules,
+ *  callbacks with their own key; and the bursar's own, tested below. */
 const OTHER_APIS =
-  /^\/api\/(auth|cron|language|payments|intendance|messages|notifications)\b/;
+  /^\/api\/(auth|cron|csp-report|language|payments|intendance|messages|notifications)\b/;
 
 test("the bursar gets a 403 on every API route of the school", async () => {
   await each(apis.filter((p) => !OTHER_APIS.test(p)), async (path) => {

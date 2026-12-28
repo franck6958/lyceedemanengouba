@@ -6,7 +6,7 @@
  *   AUTH_SECRET)
  */
 import assert from "node:assert/strict";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { after, before, mock, test } from "node:test";
 import bcrypt from "bcryptjs";
@@ -127,13 +127,13 @@ test("changing one's password keeps this session and ends the others", async () 
   assert.equal((await get("/api/search?q=martin", `${COOKIE}=${token}`)).status, 401);
 });
 
-async function signIn(email: string, password: string) {
+async function signIn(email: string, password: string, headers: Record<string, string> = {}) {
   const start = await fetch(`${BASE}/api/auth/csrf`);
   const { csrfToken } = (await start.json()) as { csrfToken: string };
   const answer = await fetch(`${BASE}/api/auth/callback/credentials`, {
     method: "POST",
     redirect: "manual",
-    headers: { cookie: start.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") },
+    headers: { ...headers, cookie: start.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") },
     body: new URLSearchParams({ csrfToken, email, password }),
   });
   return answer.headers.getSetCookie().some((c) => c.startsWith(`${COOKIE}=ey`));
@@ -273,6 +273,10 @@ test("a file of a conversation or a photo is asked for again each time", async (
       name: "a.txt", mime: "text/plain", size: 1, data: new Uint8Array([65]),
     },
   });
+  assert.match(
+    (await get(`/api/messages/attachments/${file.id}`, cookie)).headers.get("content-security-policy")!,
+    /sandbox/
+  );
   for (const path of [`/api/messages/attachments/${file.id}`, "/api/profile-photo?v=1"]) {
     const first = await get(path, cookie);
     assert.equal(first.status, 200, path);
@@ -305,4 +309,67 @@ test("a session nobody uses ends, sooner for the administration", async () => {
   assert.equal(await opens("enseignant", 24 * 6), true);
   assert.equal(await opens("enseignant", 24 * 8), false);
   assert.equal(await opens("parent", 24 * 20), true);
+});
+
+/** How the site writes down a connection (lib/auth/keyed-hash.ts). */
+const sourceOf = (address: string) =>
+  createHmac("sha256", process.env.AUTH_SECRET!).update(address).digest("base64url");
+const signInFrom = (source: string, email: string, password: string) =>
+  signIn(email, password, { "x-forwarded-for": source });
+const journal = (entityId: string) =>
+  prisma.auditLog
+    .findMany({ where: { entityId, entityType: "user_account" }, orderBy: { createdAt: "asc" } })
+    .then((rows) => rows.map((row) => row.action));
+
+test("sign-ins, failures and locks are written in the journal, without address or password", async () => {
+  const user = await account("direction");
+  const source = `203.0.113.${Math.floor(Math.random() * 250)}`;
+  assert.equal(await signInFrom(source, user.email!, "Mauvais000"), false);
+  assert.equal(await signInFrom(source, user.email!, PASSWORD), true);
+  assert.deepEqual(await journal(user.id), ["sign_in_failed", "signed_in"]);
+  for (let i = 0; i < 5; i++) await signInFrom(source, user.email!, `Mauvais${i}00`);
+  const actions = await journal(user.id);
+  assert.equal(actions.filter((a) => a === "account_locked").length, 1);
+  const rows = await prisma.auditLog.findMany({ where: { entityId: user.id } });
+  const written = JSON.stringify(rows.map((row) => row.metadata));
+  assert.ok(!written.includes(source) && !written.includes("Mauvais"), "nothing private");
+});
+
+test("one connection cannot try passwords on every account", async () => {
+  const source = `198.51.100.${randomUUID()}`;
+  // One wrong password on each of many accounts: none of them is locked.
+  await prisma.auditLog.createMany({
+    data: Array.from({ length: 99 }, () => ({
+      establishmentId, action: "sign_in_failed", entityType: "user_account",
+      metadata: { source: sourceOf(source) },
+    })),
+  });
+  const user = await account("parent");
+  assert.equal(await signInFrom(source, user.email!, PASSWORD), true, "still under the limit");
+  assert.equal(await signInFrom(source, `nobody-${randomUUID()}@example.test`, "Mauvais000"), false);
+  assert.equal(await signInFrom(source, user.email!, PASSWORD), false, "over the limit");
+  assert.equal(await signInFrom(`other-${source}`, user.email!, PASSWORD), true, "others are not blocked");
+});
+
+test("each answer says what the page may load and use", async () => {
+  const { headers } = await get("/fr/login", "");
+  const enforced = headers.get("content-security-policy") ?? "";
+  assert.match(enforced, /frame-ancestors 'none'/);
+  assert.match(enforced, /base-uri 'self'/);
+  const watched = headers.get("content-security-policy-report-only") ?? "";
+  assert.match(watched, /default-src 'self'/);
+  assert.match(watched, /object-src 'none'/);
+  assert.match(watched, /report-uri \/api\/csp-report/);
+  assert.match(headers.get("permissions-policy") ?? "", /camera=\(self\).*usb=\(\)/);
+  assert.match(headers.get("strict-transport-security") ?? "", /max-age=\d{8}/);
+});
+
+test("a report on the page's rules is accepted, a big one is not", async () => {
+  const send = (body: string) =>
+    get("/api/csp-report", "", {
+      method: "POST", body, headers: { "Content-Type": "application/csp-report" },
+    }).then((answer) => answer.status);
+  assert.equal(await send('{"csp-report":{"violated-directive":"img-src"}}'), 204);
+  assert.equal(await send("pas du json"), 204);
+  assert.equal(await send("x".repeat(20_000)), 413);
 });

@@ -73,6 +73,8 @@ export function AnnouncementBrowser({
         </p>
       ) : (
         <AnnouncementList
+          // Another search starts again at the first page.
+          key={words.join(" ")}
           announcements={matches}
           highlightLatest={words.length === 0}
           actions={(a) =>

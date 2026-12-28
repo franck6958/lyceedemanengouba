@@ -20,7 +20,8 @@ Partie 2 : « Mes épreuves ». Partie 3 : « J'entre en classe ».
 
 ## Ce que fait la partie 2
 
-- **Déposer une épreuve** (`/briefcase/exams/new`) : classe, évaluation, titre, jour, puis
+- **Déposer une épreuve** (`/briefcase/exams/new`) : fichiers du sujet, du corrigé et du
+  barème (gardés dans le navigateur jusqu'à l'enregistrement), classe, évaluation, titre, jour, puis
   trois parties : sujet, corrigé, barème. Chaque page est envoyée dès qu'elle est prête.
 - **Envoyer aux parents** (`/briefcase/exams/[id]/send`) : l'enseignant choisit ce qui
   part (sujet, corrigé et barème, note et évolution) et ajoute un conseil.

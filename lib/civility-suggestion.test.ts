@@ -12,6 +12,13 @@ test("the first known name decides, whatever the accents and capitals", () => {
     "Renée": "Mme",
     "Ngono Hortense": "Mme",
     Kingsley: "M.",
+    Aboubakar: "M.",
+    "Aïssatou": "Mme",
+    Hadidja: "Mme",
+    Princewill: "M.",
+    Loveline: "Mme",
+    "Dieudonné": "M.",
+    "Dieudonnée": "Mme",
   };
   for (const [name, expected] of Object.entries(cases))
     assert.equal(suggestCivility(name), expected, name);

@@ -13,7 +13,11 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../lib/generated/prisma/client";
 
-/** The sample accounts all have an address in a reserved domain. */
+/**
+ * The sample accounts all have an address in a reserved domain. Families who
+ * opened their account with a code have no address: they stay behind too, with
+ * the students they belong to.
+ */
 const REAL = `"email" NOT LIKE '%.test'`;
 const REAL_USERS = `(SELECT "id" FROM "User" WHERE ${REAL})`;
 const ofRealUser = `"userId" IN ${REAL_USERS}`;
@@ -34,9 +38,13 @@ const TABLES: { name: string; where?: string; change?: Row }[] = [
   { name: "LessonBookSettings" },
   { name: "TeacherAttendanceSettings", change: { mode: "off", followedIds: [] } },
   { name: "SchoolStamp" },
+  { name: "PrincipalStamp" },
   { name: "Staff", where: `"id" IN (SELECT "staffId" FROM "User" WHERE ${REAL})` },
   { name: "Guardian", where: `"id" IN (SELECT "guardianId" FROM "User" WHERE ${REAL})` },
   { name: "User", where: REAL, change: { studentId: null } },
+  // Readable only if the site keeps the same AUTH_SECRET.
+  { name: "SecondFactor", where: ofRealUser },
+  { name: "RecoveryCode", where: ofRealUser },
   { name: "UserPhoto", where: ofRealUser },
   { name: "UserSignature", where: ofRealUser },
   { name: "SealGrant", where: ofRealUser },

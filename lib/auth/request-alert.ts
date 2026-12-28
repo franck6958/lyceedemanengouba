@@ -55,18 +55,20 @@ export async function alertNewRequest(request: {
         const subject = t("subject", { name });
         const summary = t("summary", { name, role: tRoles(role) });
         const [sent] = await Promise.all([
-          sendAccountMail({
-            to: user.email,
-            subject,
-            title: t("title"),
-            action: { label: t("action"), url },
-            body: t("body", {
-              summary,
-              email: request.email,
-              phone: request.phone,
-              url,
-            }),
-          }),
+          user.email === null
+            ? { ok: true as const }
+            : sendAccountMail({
+                to: user.email,
+                subject,
+                title: t("title"),
+                action: { label: t("action"), url },
+                body: t("body", {
+                  summary,
+                  email: request.email,
+                  phone: request.phone,
+                  url,
+                }),
+              }),
           pushToUsers({ id: user.id }, { title: t("title"), body: summary, url: path }),
         ]);
         if (!sent.ok) console.error("Request alert not e-mailed:", sent.error);

@@ -60,7 +60,9 @@ const guard = auth((req) => {
   // "expired" comes from a page that found the account gone or its password
   // changed: the cookie still looks valid here, so don't send it back there.
   const expired = req.nextUrl.searchParams.has("expired");
-  if (req.auth && !expired && (isHome || path.startsWith("/login"))) {
+  // A coupon scanned on a family's shared phone: its page opens another account.
+  const hasCode = path === "/login/code";
+  if (req.auth && !expired && !hasCode && (isHome || path.startsWith("/login"))) {
     const dashboardUrl = req.nextUrl.clone();
     dashboardUrl.pathname = `/${locale}/dashboard`;
     return NextResponse.redirect(dashboardUrl);

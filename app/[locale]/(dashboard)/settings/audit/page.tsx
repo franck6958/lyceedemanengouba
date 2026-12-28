@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -96,14 +97,14 @@ export default async function AuditPage({
         page={page}
         total={total}
       >
-        <Table>
+        <Table className="md:table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="max-md:hidden">{t("date")}</TableHead>
+              <TableHead className="w-40 max-lg:w-32 max-md:hidden">{t("date")}</TableHead>
               <TableHead className="max-md:rounded-[0.875rem]">
                 {t("actor")}
               </TableHead>
-              <TableHead className="max-md:hidden">{t("action")}</TableHead>
+              <TableHead className="w-36 max-lg:w-32 max-md:hidden">{t("action")}</TableHead>
               <TableHead className="max-md:hidden">{t("entity")}</TableHead>
               <TableHead className="max-md:hidden">{t("details")}</TableHead>
             </TableRow>
@@ -121,11 +122,19 @@ export default async function AuditPage({
             )}
             {logs.map((l) => (
               <TableRow key={l.id}>
-                <TableCell className="text-xs text-muted-foreground max-md:hidden">
+                <TableCell className="text-xs whitespace-normal text-muted-foreground max-md:hidden">
                   {dtf.format(l.createdAt)}
                 </TableCell>
                 <TableCell className="text-sm wrap-anywhere whitespace-normal">
-                  {l.actorLabel ?? t("system")}
+                  <span className="flex items-center gap-3 font-semibold">
+                    <RowTile
+                      tone={l.actorLabel ? "blue" : "slate"}
+                      className="size-9 rounded-xl text-xs max-lg:hidden"
+                    >
+                      {initialsOf(l.actorLabel ?? t("system"))}
+                    </RowTile>
+                    <span className="min-w-0">{l.actorLabel ?? t("system")}</span>
+                  </span>
                   {/* On a phone, the other columns fold under the author. */}
                   <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground md:hidden">
                     <Badge variant="secondary">{l.action}</Badge>
@@ -133,9 +142,9 @@ export default async function AuditPage({
                   </span>
                 </TableCell>
                 <TableCell className="max-md:hidden">
-                  <Badge variant="secondary">{l.action}</Badge>
+                  <Badge className="shrink wrap-anywhere whitespace-normal">{l.action}</Badge>
                 </TableCell>
-                <TableCell className="text-sm max-md:hidden">
+                <TableCell className="text-sm wrap-anywhere whitespace-normal max-md:hidden">
                   {l.entityType}
                   {l.entityId ? ` · ${l.entityId.slice(0, 8)}` : ""}
                 </TableCell>

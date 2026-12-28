@@ -4,13 +4,16 @@ import {
   outsideSchool,
   type SessionProfile,
 } from "@/lib/auth/session";
+import { keptFile } from "@/lib/etag";
+import { contactFilter } from "@/lib/messaging";
 import { prisma } from "@/lib/prisma";
 
 /** People who may write to each other, or already share a conversation. */
 async function canSeePhoto(profile: SessionProfile, userId: string) {
   if (userId === profile.id) return true;
   if (outsideSchool(profile)) return false;
-  const isStaff = INTERNAL_ROLES.includes(profile.role);
+  const isTeacher = profile.role === "enseignant";
+  const isStaff = INTERNAL_ROLES.includes(profile.role) && !isTeacher;
   const user = await prisma.user.findFirst({
     where: {
       id: userId,
@@ -19,7 +22,9 @@ async function canSeePhoto(profile: SessionProfile, userId: string) {
         ? {}
         : {
             OR: [
-              { role: { in: INTERNAL_ROLES } },
+              isTeacher
+                ? contactFilter(profile)
+                : { role: { in: INTERNAL_ROLES } },
               {
                 threadParticipations: {
                   some: {
@@ -45,14 +50,15 @@ export async function GET(request: Request) {
   }
   const photo = await prisma.userPhoto.findUnique({
     where: { userId },
-    select: { data: true },
+    select: { data: true, updatedAt: true },
   });
   if (!photo) return new Response(null, { status: 404 });
+  const { headers, unchanged } = keptFile(
+    request,
+    `${userId}-${photo.updatedAt.getTime()}`
+  );
+  if (unchanged) return unchanged;
   return new Response(photo.data, {
-    headers: {
-      "Content-Type": "image/jpeg",
-      // The address carries the photo's version; private keeps it off the CDN.
-      "Cache-Control": "private, max-age=31536000, immutable",
-    },
+    headers: { "Content-Type": "image/jpeg", ...headers },
   });
 }

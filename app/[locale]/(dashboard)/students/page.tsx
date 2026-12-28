@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireRole, INTERNAL_ROLES, ADMIN_ROLES } from "@/lib/auth/session";
 import { canViewClassCards } from "@/lib/school-cards";
+import { visibleClasses, visibleStudents } from "@/lib/student-access";
 import { studentPhotoUrl } from "@/lib/student-photo";
 import { NewStudentButton } from "./student-dialog";
 import { StudentsBrowser } from "./students-browser";
@@ -11,16 +12,17 @@ export default async function StudentsPage() {
   const profile = await requireRole(...INTERNAL_ROLES);
   const { establishmentId } = profile;
 
-  const [t, tExports, currentYear, studentsRaw, classesRaw] = await Promise.all(
+  const [t, tExports, tDiscipline, currentYear, studentsRaw, classesRaw] = await Promise.all(
     [
       getTranslations("students"),
       getTranslations("exports"),
+      getTranslations("discipline"),
       prisma.schoolYear.findFirst({
         where: { establishmentId, isCurrent: true },
         select: { id: true },
       }),
       prisma.student.findMany({
-        where: { establishmentId },
+        where: visibleStudents(profile),
         select: {
           id: true,
           matricule: true,
@@ -41,7 +43,7 @@ export default async function StudentsPage() {
         orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
       }),
       prisma.class.findMany({
-        where: { schoolYear: { establishmentId, isCurrent: true } },
+        where: { ...visibleClasses(profile), schoolYear: { isCurrent: true } },
         select: {
           id: true,
           name: true,
@@ -114,6 +116,7 @@ export default async function StudentsPage() {
         students={students}
         classes={classes}
         canManage={canManage}
+        noClass={profile.role === "enseignant" ? tDiscipline("noClassTeacher") : undefined}
       />
     </div>
   );

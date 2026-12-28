@@ -80,6 +80,8 @@ enum NotificationEvent {
   teacher_excuse_answered
   /// The school's seal was entrusted to someone, or taken back.
   seal_update
+  /// A teacher sent the paper of an evaluation, its correction or the grade.
+  exam_sent
 }
 
 // ---------------------------------------------------------------------------
@@ -127,6 +129,7 @@ model Establishment {
   accountRequests  AccountRequest[]
   lessonNotes      LessonNote[]
   stamps           SchoolStamp[]
+  principalStamps  PrincipalStamp[]
   pastLessons      PastLesson[]
   syllabuses       Syllabus[]
   lessonBook       LessonBookSettings?
@@ -136,6 +139,9 @@ model Establishment {
   teacherExcuses   TeacherExcuse[]
   teacherPresence  TeacherAttendanceSettings?
   trash            TrashItem[]
+  courses          Course[]
+  exams            Exam[]
+  storedFiles      StoredFile[]
   payments         Payment[]
   feeAdjustments   FeeAdjustment[]
   expenses         Expense[]
@@ -166,6 +172,7 @@ model SchoolYear {
   expenses        Expense[]
   cashMovements   CashMovement[]
   syllabuses      Syllabus[]
+  courses         Course[]
 
   @@unique([establishmentId, label])
 }
@@ -263,6 +270,9 @@ model Class {
   progression      ProgressionItem[]
   lessonChanges    LessonChange[]
   teacherSessions  TeacherSession[]
+  courses          CourseClass[]
+  coursePicks      CoursePick[]
+  exams            Exam[]
 
   @@unique([schoolYearId, sectionId, name])
 }
@@ -290,6 +300,9 @@ model Subject {
   leads            SubjectLead[]
   lessonChanges    LessonChange[]
   teacherSessions  TeacherSession[]
+  courses          Course[]
+  coursePicks      CoursePick[]
+  exams            Exam[]
 
   @@unique([sectionId, nameFr])
 }
@@ -344,8 +357,33 @@ model Student {
   alerts           StudentAlert[]
   excuses          AbsenceExcuse[]
   honours          HonourCertificate[]
+  exams            ExamFamily[]
+  accessCodes      AccessCode[]
 
   @@unique([establishmentId, matricule])
+}
+
+enum AccessCodeKind {
+  pupil
+  parent
+}
+
+/// A code printed on a coupon, that opens the pupil's or a parent's account
+/// without anyone's approval. The code itself is never stored: it is computed
+/// from the server's secret and `version` (lib/access-codes.ts), so that a lost
+/// sheet can be printed again unchanged.
+model AccessCode {
+  studentId   String
+  student     Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  kind        AccessCodeKind
+  /// One more each time a new code is given: the previous one stops working.
+  version     Int            @default(1)
+  issuedAt    DateTime       @default(now())
+  usedAt      DateTime?
+  attempts    Int            @default(0)
+  lockedUntil DateTime?
+
+  @@id([studentId, kind])
 }
 
 model Guardian {
@@ -427,6 +465,9 @@ model Staff {
   checkIns               TeacherCheckIn[]
   devices                TeacherDevice[]
   excuses                TeacherExcuse[]
+  courses                Course[]
+  coursePicks            CoursePick[]
+  exams                  Exam[]
 }
 
 model StaffAssignment {
@@ -444,7 +485,11 @@ model User {
   id                  String        @id @default(cuid())
   establishmentId     String
   establishment       Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
-  email               String        @unique
+  /// Null for families who opened their account with a code and have none:
+  /// they sign in with the pupil's matricule or the parent's phone.
+  email               String?       @unique
+  /// Last nine digits. Only for parents who opened their account with a code.
+  phone               String?       @unique
   passwordHash        String
   /// Google's stable identifier, once the person has signed in with Google.
   googleId            String?       @unique
@@ -489,6 +534,31 @@ model User {
   correctionsDecided   LessonCorrection[]  @relation("CorrectionDecider")
   notifications        Notification[]
   trashed              TrashItem[]
+  secondFactor         SecondFactor?
+  recoveryCodes        RecoveryCode[]
+}
+
+/// Second step of the sign-in: an authenticator application.
+model SecondFactor {
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Encrypted with a key drawn from AUTH_SECRET.
+  secret    String
+  /// Null until a first code has been given.
+  enabledAt DateTime?
+  /// Half minute of the last code used: none works twice.
+  lastStep  Int       @default(0)
+  createdAt DateTime  @default(now())
+}
+
+/// Replaces the phone once. Only the hash is kept.
+model RecoveryCode {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String
+
+  @@unique([userId, codeHash])
 }
 
 /// One "forgotten password" request: a 6-digit code sent by e-mail, then a
@@ -572,6 +642,10 @@ enum TrashKind {
   school_event
   holiday
   fee_installment
+  /// A course of a teacher's briefcase.
+  course
+  /// An exam of a teacher's briefcase.
+  exam
 }
 
 /// Something deleted that can still be restored (lib/trash.ts). It has really
@@ -685,6 +759,7 @@ model Sequence {
 
   grades      Grade[]
   lessonNotes LessonNote[]
+  exams       Exam[]
 
   @@unique([termId, order])
 }
@@ -1355,6 +1430,7 @@ model SyllabusLesson {
 
   notes       LessonNote[]
   progression ProgressionItem[]
+  courses     Course[]
 
   @@index([moduleId, number])
 }
@@ -1658,6 +1734,24 @@ model SchoolStamp {
   @@id([establishmentId, kind])
 }
 
+/// The principal's other stamps, such as the one with their name. They go with
+/// the school's seal, on the documents chosen for each.
+model PrincipalStamp {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  name            String
+  data            Bytes
+  onReportCards   Boolean       @default(true)
+  onCertificates  Boolean       @default(true)
+  onHonourRolls   Boolean       @default(true)
+  onSchoolCards   Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([establishmentId])
+}
+
 /// A member of staff's own signature and stamp, as transparent PNGs. Only they
 /// can save or see them; others only get them printed on what they signed.
 model UserSignature {
@@ -1918,4 +2012,190 @@ model TeacherAttendanceSettings {
   longitude          Float?
   radius             Int                   @default(200)
   lastRunAt          DateTime?
+}
+
+/// How a course came into the briefcase.
+enum CourseKind {
+  /// Notebook pages taken with the phone.
+  photo
+  pdf
+  images
+  /// Word or PowerPoint, kept as it is.
+  office
+}
+
+/// A course a teacher prepared, in their briefcase (docs/mon-cartable.md).
+/// Theirs alone until they share it with the pupils of its classes.
+model Course {
+  id               String          @id @default(cuid())
+  establishmentId  String
+  establishment    Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  staffId          String
+  staff            Staff           @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  /// The year it was added in.
+  schoolYearId     String?
+  schoolYear       SchoolYear?     @relation(fields: [schoolYearId], references: [id], onDelete: SetNull)
+  subjectId        String?
+  subject          Subject?        @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  syllabusLessonId String?
+  syllabusLesson   SyllabusLesson? @relation(fields: [syllabusLessonId], references: [id], onDelete: SetNull)
+  title            String
+  kind             CourseKind
+  /// False while its pages are being sent; erased after a day.
+  ready            Boolean         @default(false)
+  shared           Boolean         @default(false)
+  /// Still offered in the following school years.
+  reuse            Boolean         @default(true)
+  /// For the teacher only.
+  note             String?
+  /// Where reading stopped, outside of any class.
+  lastPage         Int             @default(1)
+  /// Of a Word or PowerPoint course.
+  fileId           String?         @unique
+  file             StoredFile?     @relation(fields: [fileId], references: [id], onDelete: NoAction)
+  fileName         String?
+  /// Pages or file, in bytes.
+  size             Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  pages   CoursePage[]
+  classes CourseClass[]
+  picks   CoursePick[]
+
+  @@index([staffId, createdAt])
+}
+
+model CoursePage {
+  id       String     @id @default(cuid())
+  courseId String
+  course   Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  /// From 1.
+  position Int
+  width    Int
+  height   Int
+  size     Int
+  fileId   String     @unique
+  file     StoredFile @relation(fields: [fileId], references: [id], onDelete: NoAction)
+
+  @@unique([courseId, position])
+}
+
+model CourseClass {
+  courseId String
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  classId  String
+  class    Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  /// Where reading stopped with this class.
+  lastPage Int      @default(1)
+  /// Said at the end of a lesson. Null: finished once the last page is reached.
+  finished Boolean?
+
+  @@id([courseId, classId])
+  @@index([classId])
+}
+
+/// The course chosen for one lesson of the timetable.
+model CoursePick {
+  staffId   String
+  staff     Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  startTime String
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, classId, date, startTime])
+  @@index([courseId])
+}
+
+/// Content of a file, apart from what it belongs to: a course can go to the
+/// trash and come back without its pages being copied (lib/briefcase/storage.ts).
+model StoredFile {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  mime            String
+  size            Int
+  data            Bytes
+  createdAt       DateTime      @default(now())
+
+  page     CoursePage?
+  course   Course?
+  examPage ExamPage?
+
+  @@index([createdAt])
+}
+
+enum ExamPart {
+  paper
+  correction
+  /// How the marks are shared out.
+  marking
+}
+
+/// An evaluation a teacher keeps in their briefcase, hidden from everyone until
+/// they send it to the parents of the class (docs/mon-cartable.md).
+model Exam {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  staffId         String
+  staff           Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  classId         String
+  class           Class         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId       String
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  /// The evaluation its grades are entered under; null when it has none.
+  sequenceId      String?
+  sequence        Sequence?     @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
+  title           String
+  heldOn          DateTime      @db.Date
+  /// Advice to the class, read by the parents.
+  advice          String?
+  sendPaper       Boolean       @default(true)
+  /// With the marking scheme.
+  sendCorrection  Boolean       @default(true)
+  sendGrades      Boolean       @default(true)
+  /// Null as long as the parents know nothing of it.
+  sentAt          DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  pages    ExamPage[]
+  families ExamFamily[]
+
+  @@index([staffId, heldOn])
+}
+
+model ExamPage {
+  /// Chosen by the device: a page sent twice arrives once.
+  id       String     @id
+  examId   String
+  exam     Exam       @relation(fields: [examId], references: [id], onDelete: Cascade)
+  part     ExamPart
+  position Int
+  width    Int
+  height   Int
+  size     Int
+  /// Changes with the content, so it is also the page's address.
+  fileId   String     @unique
+  file     StoredFile @relation(fields: [fileId], references: [id], onDelete: NoAction)
+
+  @@index([examId, part, position])
+}
+
+/// A pupil whose parents were sent an exam, and when one of them opened it.
+model ExamFamily {
+  examId    String
+  exam      Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+
+  @@id([examId, studentId])
+  @@index([studentId])
 }

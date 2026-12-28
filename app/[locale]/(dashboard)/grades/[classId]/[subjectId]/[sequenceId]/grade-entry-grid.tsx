@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { LoaderCircle, Save, TriangleAlert } from "lucide-react";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { RingGauge } from "@/components/ring-gauge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -149,7 +150,8 @@ export function GradeEntryGrid({
         subject_id: subjectId,
         sequence_id: sequenceId,
         grades: sent,
-      });
+        // Without network, the grades typed stay on the page.
+      }).catch(() => ({ error: "network" as const }));
       if (result.error) {
         toast.error(t("error"));
         return;
@@ -267,20 +269,26 @@ export function GradeEntryGrid({
                   {i + 1}
                 </TableCell>
                 <TableCell className="py-2 whitespace-normal">
-                  <label htmlFor={`score-${r.id}`} className="block">
-                    <span className="block font-semibold wrap-break-word">
-                      {r.name}
-                    </span>
-                    <span
-                      id={`note-${r.id}`}
-                      className={cn(
-                        "block text-xs",
-                        r.score === undefined
-                          ? "font-medium text-destructive"
-                          : "text-muted-foreground"
-                      )}
-                    >
-                      {r.score === undefined ? t("invalid") : r.matricule}
+                  <label
+                    htmlFor={`score-${r.id}`}
+                    className="flex items-center gap-3"
+                  >
+                    <RowTile className="max-sm:hidden">{initialsOf(r.name)}</RowTile>
+                    <span className="min-w-0">
+                      <span className="block font-semibold wrap-break-word">
+                        {r.name}
+                      </span>
+                      <span
+                        id={`note-${r.id}`}
+                        className={cn(
+                          "block text-xs",
+                          r.score === undefined
+                            ? "font-medium text-destructive"
+                            : "text-muted-foreground"
+                        )}
+                      >
+                        {r.score === undefined ? t("invalid") : r.matricule}
+                      </span>
                     </span>
                   </label>
                 </TableCell>

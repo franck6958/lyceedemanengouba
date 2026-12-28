@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import {
   requireActionProfile,
@@ -150,7 +151,7 @@ export async function createAnnouncement(values: AnnouncementValues) {
     });
     announcementId = announcement.id;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "create", "announcement", announcementId);

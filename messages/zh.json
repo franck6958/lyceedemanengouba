@@ -23,19 +23,70 @@
       "staff": "教职工"
     }
   },
+  "secondStep": {
+    "title": "两步验证",
+    "text": "除密码外，还需输入手机提供的 6 位验证码。仅凭被盗的密码无法再登录。",
+    "askText": "请打开身份验证应用，输入 LYMANKONG 对应的验证码。",
+    "codeLabel": "6 位验证码",
+    "codeHint": "每 30 秒更换一次。",
+    "recoveryLabel": "备用码",
+    "recoveryHint": "启用时记下的备用码之一，只能使用一次。",
+    "useRecovery": "手机不在身边",
+    "usePhone": "使用手机",
+    "anyCode": "手机验证码或备用码",
+    "confirm": "确认",
+    "back": "返回登录",
+    "isOn": "已启用",
+    "isOff": "未启用",
+    "left": "剩余备用码：{count} 个。如需新的备用码，请先停用再重新启用。",
+    "turnOn": "启用",
+    "turnOff": "停用",
+    "password": "当前密码",
+    "cancel": "取消",
+    "continue": "继续",
+    "step1": "在手机上安装 Google Authenticator 或类似应用。",
+    "step2": "在应用中点按 +，然后扫描此二维码。",
+    "step3": "在下方输入显示的 6 位验证码。",
+    "qrLabel": "用应用扫描的二维码",
+    "openApp": "在应用中打开",
+    "keyLabel": "无法扫描？请在应用中输入此密钥：",
+    "recoveryTitle": "两步验证已启用。请保存这些备用码。",
+    "recoveryText": "手机丢失时可用它们代替。每个备用码只能使用一次。请写在纸上并妥善保管：以后不再显示。",
+    "copy": "复制",
+    "copied": "已复制",
+    "notCopied": "无法复制，请手动记录。",
+    "saved": "我已记下",
+    "removed": "两步验证已停用",
+    "reminderTitle": "保护您的账户",
+    "reminderText": "您的账户可访问全校数据。请启用两步验证。",
+    "errors": {
+      "wrong_password": "密码错误。",
+      "wrong_code": "验证码错误或已使用。请等待下一个后重试。",
+      "locked": "尝试次数过多，请 15 分钟后再试。",
+      "expired": "无法登录。请返回登录页面重新开始。",
+      "generic": "操作失败，请重试。"
+    }
+  },
   "auth": {
+    "lockAlert": {
+      "title": "账户已锁定",
+      "body": "{account} 的错误密码次数过多，账户已锁定 15 分钟。"
+    },
     "login": {
       "title": "登录",
       "subtitle": "进入您的 LYMANKONG 空间",
       "email": "电子邮箱",
       "password": "密码",
       "submit": "登录",
+      "tooMany": "此网络的尝试次数过多，请 15 分钟后再试。",
       "error": "登录信息不正确，请重试。",
       "passwordError": "请输入密码（至少 6 个字符）。",
       "pendingNote": "刚刚申请了账户？学校接受申请后即可登录。",
       "forgot": "忘记密码？",
       "call": "拨打 {phone}",
-      "noAccount": "还没有账户？创建账户"
+      "noAccount": "还没有账户？创建账户",
+      "identifier": "电子邮箱、学号或电话",
+      "identifierHint": "学生：您的学号。家长：您的电话号码。"
     },
     "logout": "退出登录",
     "logoutConfirm": {
@@ -44,7 +95,8 @@
       "confirm": "退出登录",
       "cancel": "保持登录",
       "waiting": "{count, plural, other {有 # 条教学日志记录尚未发送。如果现在退出，这些记录将会丢失。}}",
-      "scans": "{count, plural, other {有 # 次签到尚未发送。如果现在退出，这些签到将会丢失。}}"
+      "scans": "{count, plural, other {有 # 次签到尚未发送。如果现在退出，这些签到将会丢失。}}",
+      "rolls": "{count, plural, other {有 # 次点名尚未发送。如果现在退出，这些点名将会丢失。}}"
     },
     "brand": {
       "eyebrow": "学校管理平台",
@@ -80,10 +132,10 @@
       "addChild": "添加孩子",
       "removeChild": "移除第 {number} 个孩子",
       "password": "密码",
-      "passwordHint": "至少 8 个字符，须包含字母和数字。",
+      "passwordHint": "至少 8 个字符，须包含字母和数字。请避免过于常见的词语。",
       "submit": "提交申请",
       "approvalNote": "学校同意后，您的账户才会开通。",
-      "pupilNote": "您是学生？请向学校办公室索取登录信息。",
+      "pupilNote": "是学生吗？请使用班主任发给您的访问码。",
       "sentTitle": "申请已提交！",
       "sentText": "学校将核实您的信息。申请被接受后，请使用此邮箱和刚刚设置的密码登录。",
       "backToSignIn": "返回登录",
@@ -91,7 +143,7 @@
         "required": "此项为必填项。",
         "email": "该电子邮箱无效。",
         "phone": "该电话号码无效。",
-        "weak": "至少 8 个字符，须包含字母和数字。",
+        "weak": "至少 8 个字符，须包含字母和数字。请避免过于常见的词语。",
         "invalid": "请检查表单。",
         "too_many": "提交的申请过多，请一小时后再试。",
         "unavailable": "申请未能提交，请重试。",
@@ -187,6 +239,34 @@
         "doneBody": "您好！\n\n您的 LYMANKONG 账户密码刚刚已更改。\n\n如果这不是您本人的操作，请立即联系学校。\n\nLycée du Manengouba",
         "codeTitle": "设置新密码"
       }
+    },
+    "code": {
+      "title": "我有访问码",
+      "link": "我有学校发的访问码",
+      "subtitle": "使用学校发的访问码，账户立即开通。新的访问码也可用来重设忘记的密码。",
+      "pupil": "学生",
+      "parent": "家长",
+      "matricule": "您的学号",
+      "childMatricule": "孩子的学号",
+      "code": "访问码",
+      "codeFormat": "访问码由 8 个字母和数字组成，例如 K7MP-4XQR。",
+      "phoneHint": "您将使用此号码登录。",
+      "password": "设置密码",
+      "email": "电子邮箱（选填）",
+      "emailHint": "忘记密码时可自行找回。",
+      "submit": "开通我的账户",
+      "replace": "是的，更改此账户的密码",
+      "pupilSignIn": "之后请使用学号和密码登录。",
+      "parentSignIn": "之后请使用电话号码和密码登录。",
+      "errors": {
+        "code": "学号或访问码不正确。多次输错后，请等待 15 分钟再试。",
+        "used": "此访问码已被使用。请登录，或向班主任索取新的访问码。",
+        "closed": "此账户已被学校关闭。请联系行政部门。",
+        "phone_known": "该孩子已有使用此号码的家长账户。如果是您的账户，您可以更改其密码。",
+        "phone_taken": "此号码已有账户。请先登录，然后在“我的孩子”中用此访问码添加该孩子。",
+        "email_taken": "此电子邮箱已有账户。请用它登录，或将此栏留空。",
+        "invalid": "请检查表单内容，然后重试。"
+      }
     }
   },
   "account": {
@@ -221,7 +301,7 @@
     "currentPassword": "当前密码",
     "newPassword": "新密码",
     "confirmPassword": "确认密码",
-    "passwordHint": "至少 8 个字符，须包含字母和数字。",
+    "passwordHint": "至少 8 个字符，须包含字母和数字。请避免过于常见的词语。",
     "required": "此项为必填项。",
     "submit": "更新密码",
     "saving": "正在更新…",
@@ -260,9 +340,10 @@
     "myTimetable": "我的课程表",
     "myAttendance": "我的考勤",
     "myNotifications": "通知",
-    "myFees": "我的费用",
     "myAnnouncements": "公告",
     "menu": "菜单",
+    "closeMenu": "收起菜单",
+    "openMenu": "展开菜单",
     "children": "我的孩子",
     "childrenResults": "孩子的成绩",
     "childrenTimetable": "孩子的课程表",
@@ -298,7 +379,6 @@
       "myTimetable": "您的每周课程表",
       "myAttendance": "您的缺勤与处分",
       "myNotifications": "孩子的考勤",
-      "myFees": "您的费用与付款",
       "myAnnouncements": "学校的公告",
       "children": "每个孩子的档案与情况",
       "childrenResults": "孩子的成绩、平均分和成绩单",
@@ -310,7 +390,10 @@
       "schoolCards": "学生证",
       "calendar": "考试、班级评议会与假期",
       "teacherAttendance": "签到、缺勤与说明",
-      "trash": "恢复已删除的内容"
+      "trash": "恢复已删除的内容",
+      "briefcase": "您的课程，随时可用于每个班级",
+      "sharedCourses": "老师分享的课程",
+      "childrenExams": "老师发送的试卷"
     },
     "short": {
       "dashboard": "首页",
@@ -320,21 +403,25 @@
       "myResults": "成绩",
       "myTimetable": "课程",
       "myAttendance": "缺勤",
-      "myFees": "费用",
       "children": "孩子",
       "childrenResults": "成绩",
       "childrenTimetable": "课程",
       "childrenAttendance": "缺勤",
       "schoolCards": "证件",
       "calendar": "日历",
-      "teacherAttendance": "考勤"
+      "teacherAttendance": "考勤",
+      "briefcase": "教案包"
     },
     "schoolCards": "学生证",
     "calendar": "日历",
     "lessonBook": "教学日志",
     "teacherAttendance": "教师考勤",
     "trash": "回收站",
-    "updated": "新更新"
+    "updated": "新更新",
+    "briefcase": "我的教案包",
+    "sharedCourses": "课程复习",
+    "childrenExams": "孩子的试卷",
+    "accessCodes": "访问码"
   },
   "momo": {
     "title": "Mobile Money 付款",
@@ -390,6 +477,7 @@
       "teacher_excuse_received": "待审核的说明",
       "teacher_excuse_answered": "行政部门的答复",
       "seal_update": "学校公章",
+      "exam_sent": "试卷",
       "family_notice": "总务处消息",
       "expense_accepted": "支出已批准",
       "expense_refused": "支出被拒绝",
@@ -484,7 +572,60 @@
       "error": "发送失败，请重试。"
     },
     "council": "班级评议会",
-    "honourRoll": "光荣榜"
+    "honourRoll": "光荣榜",
+    "help": {
+      "title": "准备并发送成绩单",
+      "intro": "成绩单会根据已保存的成绩自动填写。您只需补充、检查，然后通知家长。",
+      "warning": "发送后无法撤回：有账户的家长会收到包含平均分和名次的消息。请先检查 PDF。",
+      "steps": {
+        "grades": {
+          "title": "确认所有成绩都已录入",
+          "text": "缺少的成绩不计入平均分，因此即使缺了一门科目，成绩单看起来也可能是完整的。"
+        },
+        "council": {
+          "title": "点击“班级评议会”召开评议会",
+          "text": "为每名学生勾选决定，检查评语，然后点击“保存并继续”。"
+        },
+        "remark": {
+          "title": "如有需要，补充评语",
+          "text": "在“学生”中打开该学生，再打开“成绩单”标签。评议会的决定由校领导或教务主任录入。"
+        },
+        "pdf": {
+          "title": "点击“PDF”并仔细检查",
+          "text": "其中包含全班，每页一名学生。请等待约二十秒。您也可以打印。"
+        },
+        "send": {
+          "title": "点击“发送给家长”",
+          "text": "确认后，发送日期会显示在学期下方。"
+        }
+      },
+      "notes": {
+        "title": "须知",
+        "before": "成绩一经保存，学生和家长就可以在应用中打开成绩单，即使尚未发送。“发送给家长”用于通知他们。",
+        "fix": "成绩有误？更正成绩后重新打开 PDF：平均分和名次会重新计算。",
+        "again": "如果成绩单已经发送，家长重新打开成绩单时会看到更正。如需通知他们，请点击“再次发送”。",
+        "one": "只需一名学生的成绩单：“学生”，学生姓名，“成绩单”标签，然后“成绩单 PDF”。"
+      },
+      "trouble": {
+        "title": "遇到问题时",
+        "term": {
+          "title": "某个学期没有显示",
+          "text": "该班保存该学期的第一个成绩后，它就会显示。"
+        },
+        "parent": {
+          "title": "有些学生的家长没有账户",
+          "text": "这些家长不会收到通知。请打印成绩单并交给学生。"
+        },
+        "seal": {
+          "title": "缺少校长的印章或签名",
+          "text": "只有在“学校与学年”中保存了印章和签名，并且由校领导或受托使用印章的人打开 PDF 时，才会印出。"
+        },
+        "error": {
+          "title": "发送失败",
+          "text": "请检查网络，重新加载页面，并查看学期下方的日期。如果日期没有变化，请重试。"
+        }
+      }
+    }
   },
   "import": {
     "title": "数据导入",
@@ -504,22 +645,42 @@
     "importCount": "导入 {count} 行",
     "importing": "正在导入…",
     "done": "已导入 {count} 条记录。",
-    "nothingImported": "没有导入任何记录。",
-    "resultTitle": "导入结果",
+    "resultDone": "导入成功",
+    "resultDoneText": "整个文件已处理。已登记的人员未被修改。",
+    "resultKnown": "全部已登记",
+    "resultKnownText": "这些人员都已在网站上。没有添加、修改或删除任何内容。",
+    "resultPartial": "导入完成，部分行需要更正",
+    "resultFailed": "没有导入任何内容",
+    "resultFixText": "请在文件中更正这些行，然后重新上传整个文件：不会重复添加任何人。",
+    "known": "已登记",
+    "knownText": "如果其中某一行是另一个人，请核对学号（学生）或电话（教职工）。",
+    "toFix": "需更正",
+    "toFixText": "这些行未导入。",
+    "toCheck": "需核对",
+    "toCheckText": "这些行已导入，但有备注。",
+    "anotherFile": "其他文件",
+    "seeStudents": "查看学生",
+    "seeStaff": "查看教职工",
     "created": "已创建",
-    "skipped": "已跳过",
     "line": "行",
     "errRequiredName": "姓和名为必填项。",
     "errDate": "日期无效（YYYY-MM-DD）。",
     "errEmail": "邮箱无效。",
-    "errDuplicate": "学号已存在：{value}。",
     "errTooMany": "行数过多（最多 2000 行）。",
-    "errClassNotFound": "找不到班级：{name}（未导入该学生）。请更正名称或创建班级。",
-    "errClassAmbiguous": "有多个班级名为 {name}（未导入该学生）。",
-    "errDuplicatePerson": "已登记：{name}（未导入）。如果是另一个人，请填写学号（学生）或电话（教职工）。",
+    "errClassNotFound": "找不到班级：{name}（未导入该行）。请更正名称或创建班级。",
+    "errClassAmbiguous": "有多个班级名为 {name}（未导入该行）。",
     "errGender": "无法识别性别（M 或 F）。",
     "warnNoClass": "未填写班级：已创建学生，但未注册班级。",
+    "hintStaff": "教师：每行一个科目，班级用逗号分隔。如有第二个科目，请另起一行重复填写该教师。",
+    "assigned": "已分配班级",
+    "errSubjectNotFound": "找不到科目：{name}（未导入该行）。请填写科目全称，每行一个科目。",
+    "errSubjectNotInClass": "该班级不开设此科目：{name}（未导入该行）。",
+    "errClassesMissing": "有科目但没有班级：请填写班级。",
+    "errSubjectMissing": "有班级但没有科目：请填写科目。",
+    "warnAlreadyTaught": "{count} 个班级的该科目已有其他教师：两位均保留。",
     "fields": {
+      "subjectName": "科目",
+      "classNames": "班级",
       "matricule": "学号",
       "lastName": "姓",
       "firstName": "名",
@@ -814,7 +975,15 @@
     "pageOf": "第 {page} 页，共 {total} 页",
     "range": "第 {from}–{to} 条，共 {total, number} 条",
     "pages": "列表分页",
-    "perPage": "每页行数"
+    "perPage": "每页行数",
+    "noAnswer": {
+      "title": "网站没有响应",
+      "text": "请检查网络。重试之前，请先查看您的操作是否已经保存。"
+    }
+  },
+  "help": {
+    "open": "如何操作？",
+    "close": "知道了"
   },
   "discipline": {
     "title": "校园生活",
@@ -857,7 +1026,8 @@
       "notAssigned": "您未被分配到该班。",
       "studentsChanged": "学生名单已更改，请重新加载页面。",
       "unknown": "点名未能保存，请重试。",
-      "lessonChanged": "课程表或当天的点名已更改，请重新加载页面。"
+      "lessonChanged": "课程表或当天的点名已更改，请重新加载页面。",
+      "newer": "已有更新的点名记录，予以保留。"
     },
     "sanctionPages": "处分分页",
     "gate": "在校门扫描",
@@ -896,7 +1066,67 @@
     "teacherAbsent": "{name} 缺勤：由我代为点名",
     "teacherWasAbsent": "教师缺勤，已点名",
     "missedBefore": "上一节课缺勤",
-    "parentsNotifiedLesson": "家长会在当天第一次点名时收到通知，之后仅在孩子情况有变化时才通知：缺课、迟到或返回课堂。"
+    "parentsNotifiedLesson": "家长会在当天第一次点名时收到通知，之后仅在孩子情况有变化时才通知：缺课、迟到或返回课堂。",
+    "help": {
+      "title": "点名",
+      "intro": "每节课都要点名。开始时学生均标为出勤，校门或上一节课有提示的学生除外。",
+      "warning": "点按“保存”后会立即通知家长。点按前请再看一遍名单。",
+      "steps": {
+        "lesson": {
+          "title": "确认所选课程",
+          "text": "当天的课程显示在上方，已打开的课程有颜色标记。如果当天没有课程表，则全天只点名一次。"
+        },
+        "mark": {
+          "title": "标记缺勤和迟到",
+          "text": "在姓名旁点按“缺勤”或“迟到”。"
+        },
+        "reason": {
+          "title": "如果知道原因，请填写",
+          "text": "只有学校认可该原因时，才勾选“已准假的缺勤”。"
+        },
+        "save": {
+          "title": "点按“保存”",
+          "text": "按钮在屏幕下方。显示“已全部保存”即表示完成。"
+        }
+      },
+      "signs": {
+        "title": "姓名下方的提示",
+        "gate": {
+          "title": "07:12 进校门",
+          "text": "学生的卡在该时间于校门处扫描。"
+        },
+        "missed": {
+          "title": "校门处未见到",
+          "text": "学生的卡没有扫描，但学生可能已到校：请在教室里确认。"
+        },
+        "before": {
+          "title": "上一节课缺勤",
+          "text": "该学生已标为缺勤。如果已回来，请点按“出勤”。"
+        },
+        "parent": {
+          "title": "没有关联的家长，或家长没有账户",
+          "text": "这位家长在应用中收不到消息。请用其他方式通知家庭。"
+        }
+      },
+      "notes": {
+        "title": "须知",
+        "parents": "当天第一次点名时会通知家长，之后只有孩子的情况发生变化时才会通知。",
+        "fix": "标错了？更正该行并再次保存：家长会收到更正通知。",
+        "colleague": "代替同事点名？只有该同事确实缺勤时，才勾选名单上方带有其姓名的方框。",
+        "offline": "没有互联网时，本页不会保存任何内容。教师可以使用课前准备好的“进入课堂”来点名。"
+      },
+      "refused": {
+        "title": "如果无法保存",
+        "changed": {
+          "title": "学生名单或课程表已更改",
+          "text": "请重新加载页面，然后重新标记缺勤学生：未保存的内容会丢失。"
+        },
+        "subject": {
+          "title": "尚未选择科目",
+          "text": "请在名单上方选择科目，然后保存。"
+        }
+      }
+    }
   },
   "holidays": {
     "past": "已结束",
@@ -1081,7 +1311,8 @@
       "studentsNote": "查看班级",
       "reportCards": "成绩单",
       "reportCardsValue": "我的班级",
-      "reportCardsNote": "下载或发送"
+      "reportCardsNote": "下载或发送",
+      "enterClass": "进入课堂"
     },
     "home": {
       "myWeek": "我的一周",
@@ -1337,7 +1568,55 @@
     "leaveText": "{count, plural, other {有 # 个成绩尚未保存}}。离开此页面后将会丢失。",
     "leaveConfirm": "离开",
     "leaveCancel": "留在此页面",
-    "noStudent": "该班没有注册学生。"
+    "noStudent": "该班没有注册学生。",
+    "help": {
+      "title": "录入成绩",
+      "intro": "为每位学生输入或口述满分 20 分的成绩，然后保存。",
+      "warning": "一经保存，学生和家长就能在应用中看到结果。保存前请再看一遍。",
+      "steps": {
+        "check": {
+          "title": "确认科目、班级和阶段",
+          "text": "它们写在页面顶部。"
+        },
+        "type": {
+          "title": "输入成绩",
+          "text": "0 至 20，可用逗号或小数点，例如 14.5。使用键盘时，按回车键可跳到下一位学生。"
+        },
+        "review": {
+          "title": "再看一遍名单",
+          "text": "低于 10 分的成绩显示为红色。橙色圆点表示尚未保存的成绩。"
+        },
+        "save": {
+          "title": "点按“保存”",
+          "text": "按钮在屏幕下方。显示“已全部保存”即表示完成。"
+        }
+      },
+      "voice": {
+        "title": "口述成绩",
+        "start": "点按“口述”，然后按名单顺序用法语读出成绩，例如“14 et demi”。",
+        "name": "如果要指定学生，请先说姓名再说成绩，例如“Abena 12”。",
+        "move": "说“suivant”跳过一位学生，说“retour”返回上一位，说“stop”结束。",
+        "unsaved": "口述只填写方框，不会保存。请核对后再保存。",
+        "browser": "需要互联网、麦克风，以及 Chrome、Edge 或 Safari 浏览器。"
+      },
+      "notes": {
+        "title": "须知",
+        "empty": "学生没有参加考试？请将方框留空：留空不计入平均分，而 0 分会计入。",
+        "fix": "要更正成绩，请输入新成绩并保存。要删除成绩，请清空方框并保存。",
+        "later": "可以先保存部分学生的成绩，以后再继续。"
+      },
+      "refused": {
+        "title": "如果成绩无法保存",
+        "invalid": {
+          "title": "有成绩填写不正确",
+          "text": "按钮会保持锁定。请更正标有“0 至 20，最多 2 位小数”的行。"
+        },
+        "error": {
+          "title": "出现错误提示",
+          "text": "请检查互联网，然后再次点按“保存”。"
+        }
+      }
+    }
   },
   "settings": {
     "establishment": {
@@ -1386,6 +1665,7 @@
       "linkedGuardian": "关联的监护人",
       "noGuardians": "暂无可选的监护人。请先为学生添加监护人。",
       "you": "您",
+      "active": "正常",
       "locked": "已锁定",
       "actionDisable": "停用账户",
       "actionEnable": "重新启用账户",
@@ -1402,6 +1682,11 @@
       "roleChanged": "新身份：{role}。",
       "actionRelink": "关联 / 重新关联",
       "actionResetPassword": "重置密码",
+      "secondStep": "两步验证",
+      "actionSecondStep": "移除两步验证",
+      "secondStepTitle": "移除 {name} 的两步验证？",
+      "secondStepText": "仅在对方手机和备用码都丢失时使用。请先确认确实是本人。其已打开的会话将被关闭。",
+      "secondStepRemoved": "两步验证已移除",
       "actionUnlock": "解锁",
       "relinkTitle": "关联账户",
       "linkTarget": "要关联的档案",
@@ -1412,14 +1697,14 @@
       "childrenHint": "请至少搜索并添加一个孩子。",
       "resetPasswordTitle": "新密码",
       "newPassword": "新密码",
-      "passwordHint": "至少 8 个字符，须包含字母和数字。",
+      "passwordHint": "至少 8 个字符，须包含字母和数字。请避免过于常见的词语。",
       "passwordReset": "密码已重置。",
       "errors": {
         "email_taken": "该邮箱已被使用。",
         "staff_linked": "该教职工已有账户。",
         "student_linked": "该学生已有账户。",
         "guardian_linked": "该监护人已有账户。",
-        "weak_password": "密码强度不足：至少 8 个字符，须包含字母和数字。",
+        "weak_password": "密码强度不足：至少 8 个字符，须包含字母和数字。请避免过于常见的词语。",
         "retired_role": "教务秘书处角色已取消。请先为该账户分配其他角色。",
         "self_role": "您不能更改自己的身份。",
         "self_disable": "您不能停用自己的账户。",
@@ -1480,7 +1765,8 @@
       "columns": {
         "user": "用户",
         "role": "身份",
-        "link": "关联档案"
+        "link": "关联档案",
+        "status": "状态"
       },
       "record": {
         "staff": "教职工档案",
@@ -1513,7 +1799,19 @@
       "title": "签名与印章",
       "text": "它们会印在荣誉榜、成绩单、在读证明和学生证上。请在白纸上签名并盖章，然后分别近距离拍照：纸张的白色会自动去除。您也可以直接在此签名。",
       "signature": "校长签名",
-      "seal": "学校印章"
+      "seal": "学校印章",
+      "others": {
+        "title": "校长的其他印章",
+        "text": "例如校长姓名章。它们与学校印章一起，印在所勾选文件的校长签名旁。学生证面积很小：只印一枚印章最清晰。",
+        "add": "添加印章",
+        "name": "印章名称",
+        "defaultName": "姓名章",
+        "printedOn": "印在",
+        "onReportCards": "成绩单",
+        "onCertificates": "在读证明",
+        "onHonourRolls": "荣誉榜",
+        "onSchoolCards": "学生证"
+      }
     }
   },
   "portal": {
@@ -1744,13 +2042,25 @@
         "title": "课程表",
         "text": "每个班级和每位教师的一周课程，逐日呈现。"
       },
+      "lessonBook": {
+        "title": "教学日志",
+        "text": "逐课记录授课内容和作业，并跟踪教学进度。"
+      },
+      "courses": {
+        "title": "课程与试卷",
+        "text": "教师与学生分享课程，并将试卷发送给家长。"
+      },
+      "calendar": {
+        "title": "校历",
+        "text": "考试、班级评议会与假期，集中在一份日历中。"
+      },
       "attendance": {
         "title": "校园生活",
         "text": "按班级点名，并记录缺勤和处分。"
       },
       "fees": {
         "title": "费用与付款",
-        "text": "每名学生的适用费用、分期和付款记录。"
+        "text": "每名学生的费用、分期和付款，并附带编号收据。"
       },
       "announcements": {
         "title": "公告",
@@ -1772,7 +2082,9 @@
         "p3": "缺勤与处分",
         "p4": "学校公告",
         "p5": "带二维码的学生证",
-        "p6": "消息"
+        "p6": "消息",
+        "p7": "教学日志与作业",
+        "p8": "可复习的共享课程"
       },
       "parent": {
         "title": "家长",
@@ -1782,7 +2094,9 @@
         "p3": "费用与付款",
         "p4": "与学校互发消息",
         "p5": "缺勤和成绩单提醒",
-        "p6": "孩子的学生证"
+        "p6": "孩子的学生证",
+        "p7": "教学日志与作业",
+        "p8": "可复习的课程与试卷"
       },
       "teacher": {
         "title": "教师",
@@ -1792,7 +2106,21 @@
         "p3": "课程表",
         "p4": "公告与消息",
         "p5": "教学日志",
-        "p6": "班主任：成绩单与学生证"
+        "p6": "班主任：成绩单与学生证",
+        "p7": "我的教案包：课程与试卷",
+        "p8": "考勤签到"
+      },
+      "censor": {
+        "title": "教务主任",
+        "text": "管理校园生活",
+        "p1": "审签教学日志",
+        "p2": "点名与缺勤",
+        "p3": "处分",
+        "p4": "班级评议会",
+        "p5": "校门口查验学生证",
+        "p6": "教师考勤",
+        "p7": "课程表",
+        "p8": "公告与消息"
       },
       "admin": {
         "title": "行政人员",
@@ -1802,7 +2130,9 @@
         "p3": "校园生活与统计",
         "p4": "账户与权限",
         "p5": "教师考勤",
-        "p6": "回收站：30 天内可恢复"
+        "p6": "回收站：30 天内可恢复",
+        "p7": "家庭访问码",
+        "p8": "班级评议会"
       },
       "bursar": {
         "title": "总务",
@@ -1812,7 +2142,9 @@
         "p3": "欠费跟踪",
         "p4": "向家长发送提醒",
         "p5": "支出与凭证",
-        "p6": "账目概览"
+        "p6": "账目概览",
+        "p7": "流水账与总账",
+        "p8": "与行政人员互发消息"
       },
       "inspector": {
         "title": "教学督导",
@@ -1820,14 +2152,16 @@
         "p1": "所有教师的教学日志",
         "p2": "每节课的内容",
         "p3": "仅供查看，不可修改",
-        "p4": "账户由学校创建"
+        "p4": "账户由学校创建",
+        "p5": "教学大纲进度",
+        "p6": "逾期未填的课时"
       }
     },
     "faq": {
       "title": "解答您的疑问",
       "account": {
         "q": "如何获得账户？",
-        "a": "在登录页面选择“创建账户”，然后选择家长、教师或行政人员。学校接受申请后即可开通访问权限。学生可向学校办公室领取登录信息。"
+        "a": "学生和家长：在登录页面选择“我有学校发的访问码”，输入纸条上的访问码，账户即刻开通。教师和行政人员：选择“创建账户”，学校接受申请后即可开通访问权限。没有访问码的家长也可以这样申请。"
       },
       "children": {
         "q": "我有多个孩子在本校就读，需要多个账户吗？",
@@ -1852,7 +2186,7 @@
     },
     "cta": {
       "title": "准备好进入您的空间了吗？",
-      "text": "使用学校行政部门提供的信息登录。"
+      "text": "请登录，或使用学校发的访问码开通账户。"
     },
     "footer": {
       "bilingual": "Français · English · Español · 中文 · Deutsch · العربية"
@@ -2482,7 +2816,7 @@
       "unchanged": "您没有做任何更改。",
       "already_asked": "已有一份更正正在等待教务主任处理。",
       "overlap": "同一部别的两个阶段有重叠。",
-      "password": "密码强度不足：至少 8 个字符，须包含字母和数字。",
+      "password": "密码强度不足：至少 8 个字符，须包含字母和数字。请避免过于常见的词语。",
       "emailTaken": "该邮箱已有账户。"
     },
     "error": "操作未能完成，请重试。",
@@ -3170,10 +3504,232 @@
       "civilityCount": "{count, plural, =0 {尚未选择} other {已选择 #/{total}}}",
       "civilitySaved": "称谓已保存。",
       "civilityPropose": "根据名字建议",
-      "civilityProposed": "这些只是建议：保存前请逐一核对。无法识别或男女通用的名字会留空。",
+      "civilityProposed": "这些只是建议：保存前请逐一核对，尤其是标有“待核对”的名字，因为男女都可使用。无法识别的名字会留空。",
+      "civilityCheck": "待核对",
       "lessonsWithoutTeacher": "{count, plural, other {课程表中有 # 节课没有教师：不予跟踪}}",
       "lessonsWithoutRoom": "{count, plural, other {# 节课没有教室：接受任何教室的二维码}}",
-      "allGood": "一切就绪。"
+      "allGood": "一切就绪。",
+      "help": {
+        "rules": {
+          "title": "设置考勤跟踪",
+          "intro": "这些设置决定教师何时可以签到，以及未签到时会发生什么。",
+          "warning": "请先使用“试用”一到两周。在“已开启”状态下，每次缺勤确认后教师都会收到消息，即使没有人处理提醒。",
+          "steps": {
+            "state": {
+              "title": "选择状态",
+              "text": "先选“试用”，等提醒准确后再选“已开启”。"
+            },
+            "delays": {
+              "title": "检查时限",
+              "text": "初始值一般都合适。下面会说明每个时限。"
+            },
+            "save": {
+              "title": "点按“保存”",
+              "text": "保存之前不会有任何变化。"
+            }
+          },
+          "modes": {
+            "title": "三种状态",
+            "off": {
+              "title": "已关闭",
+              "text": "无人签到，也不发送提醒。"
+            },
+            "trial": {
+              "title": "试用",
+              "text": "被跟踪的教师签到，管理部门收到提醒。教师不会收到缺勤消息。"
+            },
+            "live": {
+              "title": "已开启",
+              "text": "与试用相同，此外教师会收到缺勤通知，并须说明原因。"
+            }
+          },
+          "times": {
+            "title": "以 10:30 的课为例说明时限",
+            "early": {
+              "title": "课前多久开放签到：10 分钟",
+              "text": "10:20 开放签到。"
+            },
+            "late": {
+              "title": "多久后算迟到：5 分钟",
+              "text": "10:35 之后签到算迟到。"
+            },
+            "alert": {
+              "title": "未签到多久后提醒：15 分钟",
+              "text": "到 10:45 仍未签到，管理部门会收到提醒。"
+            },
+            "auto": {
+              "title": "提醒后多久自动发送消息：10 分钟",
+              "text": "如果无人处理提醒，10:55 会确认缺勤。只有在“已开启”状态下才发送消息。"
+            },
+            "reminder": {
+              "title": "多久后再次提醒：24 小时",
+              "text": "在“已开启”状态下，尚未说明原因的教师会收到提醒。"
+            },
+            "justify": {
+              "title": "多久后视为未准假：48 小时",
+              "text": "在“已开启”状态下，一直没有答复的缺勤会视为未准假。"
+            }
+          },
+          "refused": {
+            "title": "如果无法保存",
+            "late": "“多久后算迟到”不得超过“未签到多久后提醒”。",
+            "reminder": "“多久后再次提醒”必须小于“多久后视为未准假”。"
+          }
+        },
+        "followed": {
+          "title": "选择要跟踪的教师",
+          "intro": "先从几位教师开始，试用顺利后再扩大到所有教师。",
+          "warning": "选择“所有教师”后，一经保存，所有有课的教师都会被跟踪。",
+          "steps": {
+            "some": {
+              "title": "点按“仅我选择的教师”",
+              "text": "教师名单会打开。"
+            },
+            "names": {
+              "title": "勾选姓名",
+              "text": "上下滑动名单。已选人数显示在下方。"
+            },
+            "save": {
+              "title": "点按“保存”",
+              "text": "至少勾选一个姓名后，按钮才能使用。"
+            }
+          },
+          "notes": {
+            "title": "须知",
+            "others": "其他教师不签到，也不会出现在当天的看板上。",
+            "past": "已经开始的课不会产生提醒：跟踪从您保存时开始。",
+            "account": "被跟踪的教师必须有账户，课程表中的课也必须在其名下。",
+            "all": "状态必须是“试用”或“已开启”，否则不会跟踪任何人。"
+          }
+        },
+        "ready": {
+          "title": "补全缺少的内容",
+          "intro": "此列表显示仍影响跟踪的问题。不必全部完成也可以开始试用。",
+          "steps": {
+            "open": {
+              "title": "打开一行",
+              "text": "点按带箭头的一行，会显示相关姓名。"
+            },
+            "fix": {
+              "title": "更正",
+              "text": "点按姓名可打开该教师的档案。"
+            },
+            "reload": {
+              "title": "重新加载本页",
+              "text": "已解决的问题会从列表中消失。"
+            }
+          },
+          "lines": {
+            "title": "每一行是什么意思？",
+            "account": {
+              "title": "教师没有账户",
+              "text": "无法签到。教师在登录页面创建账户，然后由学校接受申请。"
+            },
+            "phone": {
+              "title": "教师没有电话号码",
+              "text": "请在档案中添加号码，用于发送短信。"
+            },
+            "civility": {
+              "title": "教师没有称谓",
+              "text": "选择 M.（先生）或 Mme（女士），然后保存。“根据名字建议”可以帮助您，但请核对每个姓名。"
+            },
+            "teacher": {
+              "title": "课没有教师",
+              "text": "这节课不会被跟踪。请在课程表中添加教师。"
+            },
+            "room": {
+              "title": "课没有教室",
+              "text": "任何教室的二维码都会被接受。请在课程表中添加教室。"
+            },
+            "place": {
+              "title": "未保存位置",
+              "text": "请按照“学校位置”面板的帮助操作。"
+            },
+            "sending": {
+              "title": "短信或手机提醒未设置",
+              "text": "这不影响使用：消息会显示在应用中。请联系网站管理人员。"
+            },
+            "check": {
+              "title": "自动检查从未运行",
+              "text": "每天 6:00 至 21:00 之间，只要有人打开应用，它就会自动运行。请等一分钟，然后重新加载页面。"
+            }
+          }
+        },
+        "rooms": {
+          "title": "准备教室二维码",
+          "intro": "每间教室都有自己的二维码。教师上课时扫描，表明自己已到场。",
+          "warning": "“更换二维码”会使墙上的那张失效。只有在二维码被复制时才这样做，然后贴上新的一张。",
+          "steps": {
+            "add": {
+              "title": "添加教室",
+              "text": "如果有按钮提示添加课程表中的教室，请点按它。否则，请输入名称并点按“添加”。"
+            },
+            "print": {
+              "title": "打印",
+              "text": "教室旁边的打印机图标只打印一张。“打印所有二维码”会打印所有教室。"
+            },
+            "paper": {
+              "title": "检查打印页",
+              "text": "用 A4 纸按 100% 打印。教室名称必须正确，二维码必须完整。"
+            },
+            "wall": {
+              "title": "贴在教室里",
+              "text": "贴在室内，靠近讲台。"
+            }
+          },
+          "notes": {
+            "title": "须知",
+            "name": "名称须与课程表一致：写“Salle 24”，不要写“S24”。",
+            "other": "用其他教室的二维码签到会被接受，但会标记为待核查。",
+            "remove": "删除教室后，其二维码也会失效。",
+            "photo": "也请保存学校位置：否则，二维码的照片可在远处使用。"
+          }
+        },
+        "place": {
+          "title": "保存学校位置",
+          "intro": "保存位置后，在远离学校的地方签到会被拒绝，即使使用二维码的照片也不行。",
+          "warning": "请在学校用手机操作。点按按钮后位置会立即保存：如果在家里点按，网站会把您的家当作学校。",
+          "steps": {
+            "outside": {
+              "title": "到室外，站在学校中央",
+              "text": "选择空旷处，远离墙壁和铁皮屋顶。"
+            },
+            "phone": {
+              "title": "打开手机定位",
+              "text": "选择精确位置，并确认已连接互联网。"
+            },
+            "radius": {
+              "title": "检查允许半径",
+              "text": "一般 200 米即可。如果有建筑离您超过 200 米，请先填写 300。"
+            },
+            "tap": {
+              "title": "点按“使用我的位置”",
+              "text": "如果手机询问，请点按“允许”。查找最多需要 30 秒。"
+            },
+            "read": {
+              "title": "查看“位置已保存”",
+              "text": "显示两个数字即表示完成。"
+            }
+          },
+          "checks": {
+            "title": "检查位置",
+            "numbers": "在恩康桑巴，这两个数字接近 4.9 和 9.9。",
+            "map": "把它们复制到 Google 地图：标记应落在学校中央。",
+            "again": "如果落在别处，请回到学校中央，再次点按按钮。"
+          },
+          "problems": {
+            "title": "如果出现错误提示",
+            "vague": {
+              "title": "位置不够精确",
+              "text": "设备误差超过 60 米，在电脑上或室内很常见。请带手机到室外，等一分钟后重试。"
+            },
+            "failed": {
+              "title": "找不到位置",
+              "text": "定位被拒绝或已关闭。请在手机设置中允许本网站访问位置，然后在室外重试。"
+            }
+          }
+        }
+      }
     },
     "checkIn": {
       "title": "签到",
@@ -3220,7 +3776,8 @@
         "at": "{time}",
         "lateBy": "迟到 {minutes} 分钟"
       },
-      "signIn": "重新登录"
+      "signIn": "重新登录",
+      "enter": "进入课堂"
     },
     "dashboard": {
       "title": "签到",
@@ -3289,7 +3846,9 @@
       "lesson": "这节课将丢失，任何人都无法找回。",
       "school_event": "该日期将丢失，任何人都无法找回。",
       "holiday": "该假期将丢失，任何人都无法找回。",
-      "fee_installment": "该分期将丢失，任何人都无法找回。"
+      "fee_installment": "该分期将丢失，任何人都无法找回。",
+      "course": "该课程及其页面将丢失，任何人都无法恢复。",
+      "exam": "该试卷及其页面将丢失，任何人都无法恢复。"
     },
     "kinds": {
       "all": "全部",
@@ -3300,7 +3859,9 @@
       "lesson": "课程表",
       "school_event": "日历",
       "holiday": "假期",
-      "fee_installment": "付款分期"
+      "fee_installment": "付款分期",
+      "course": "我的教案包",
+      "exam": "我的试卷"
     },
     "one": {
       "student": "学生",
@@ -3310,7 +3871,9 @@
       "lesson": "课程",
       "school_event": "日历日期",
       "holiday": "假期",
-      "fee_installment": "付款分期"
+      "fee_installment": "付款分期",
+      "course": "教案包课程",
+      "exam": "试卷"
     },
     "empty": "回收站是空的",
     "emptyText": "您删除的内容会出现在这里。",
@@ -3342,10 +3905,10 @@
       "home": "概览",
       "students": "学费",
       "unpaid": "欠费",
-      "notices": "致家长的消息",
       "expenses": "支出",
-      "accounting": "会计",
-      "requests": "申请"
+      "requests": "申请",
+      "notices": "致家长的消息",
+      "accounting": "会计"
     },
     "record": {
       "arrears": "往年",
@@ -3568,6 +4131,345 @@
     "activities": "活动",
     "other": "其他"
   },
+  "signatures": {
+    "mySignature": "我的签名",
+    "myStamp": "我的个人印章",
+    "myText": "签名会印在成绩单和教学日志中您的姓名旁边。只有您本人可以保存或更改。",
+    "haveSeal": "校领导已授权您使用学校公章。公章会印在您从应用中生成的文件上。",
+    "haveSealTeacher": "校领导已授权您使用学校公章。公章会与校长签名一起印在您担任班主任的班级的成绩单上，并印在该班的学生证上。",
+    "schoolLink": "校长签名和学校公章",
+    "signHere": "在此签名",
+    "import": "导入照片",
+    "remove": "删除",
+    "empty": "暂无图片",
+    "saved": "已保存。",
+    "removed": "已删除。",
+    "invalid": "图片无法使用。请用白纸拍一张更清晰的照片。",
+    "error": "保存失败，请重试。",
+    "padTitle": "请在框内签名",
+    "padText": "手机上用手指，电脑上用鼠标。",
+    "padHere": "在此签名",
+    "clear": "清除",
+    "save": "保存",
+    "entrust": "授权使用公章",
+    "entrustText": "勾选的人员生成文件时会印上公章；成绩单还会带有您的签名和其他印章。他们不会收到这些图片，您可以随时取消勾选。",
+    "sealFirst": "请先导入学校公章。",
+    "holders": "{count, plural, other {除校领导外，有 # 人可以使用公章。}}",
+    "noHolders": "只有校领导可以使用公章。",
+    "searchPeople": "搜索姓名、职务或班级",
+    "mainTeacher": "班主任",
+    "teacherRule": "教师只能为自己担任班主任的班级使用公章。",
+    "grantsSaved": "更改已保存。",
+    "grantedTitle": "您已获授权使用学校公章",
+    "grantedBody": "公章现在会印在您从应用中生成的文件上。每次使用都会被记录。",
+    "withdrawnTitle": "您不再有权使用学校公章",
+    "withdrawnBody": "您的文件现在不带公章。"
+  },
+  "briefcase": {
+    "title": "我的教案包",
+    "subtitle": "您的课程，随时可用于每个班级。",
+    "back": "返回",
+    "close": "关闭",
+    "cancel": "取消",
+    "save": "保存",
+    "retry": "重试",
+    "noStaffTitle": "账户待完善",
+    "noStaff": "您的账户尚未关联到您的教职工档案。请联系校方处理。",
+    "today": "今天，{day}",
+    "tomorrow": "明天，{day}",
+    "allCourses": "我的全部课程",
+    "courses": "{count, plural, =0 {没有课程} other {# 个课程}}",
+    "filter": "按班级筛选",
+    "allClasses": "所有班级",
+    "pastYears": "往年",
+    "emptyTitle": "这里还没有课程",
+    "empty": "添加课程：笔记本照片、PDF、图片、Word 或 PowerPoint。",
+    "add": "添加课程",
+    "otherWays": "拍照或其他方式",
+    "dropTitle": "将课程文件拖到这里",
+    "dropText": "PDF、图片、Word 或 PowerPoint，可一次多个文件。",
+    "chooseFiles": "选择文件",
+    "ready": "下一个上课日已准备好。",
+    "readyToday": "今天已准备好。",
+    "readyText": "{count, plural, other {# 个课程已保存在本设备，无需网络即可阅读。}}",
+    "preparing": "正在准备接下来的课程：{done}/{total}…",
+    "notReady": "{count, plural, other {# 个课程尚未保存在本设备，没有网络将无法打开。}}",
+    "noCourse": "未选择课程",
+    "toChoose": "待选择",
+    "resume": "从第 {page} 页继续，共 {total} 页",
+    "pageOf": "第 {page} 页，共 {total} 页",
+    "change": "更改 {lesson} 的课程",
+    "changeShort": "更换课程",
+    "chooseTitle": "这节课用哪个课程？",
+    "nothingToChoose": "您的教案包还是空的。",
+    "shareMoreTitle": "也分享给 {class}？",
+    "shareMore": "该课程已分享。选择后，{class} 的学生及其家长也能阅读。",
+    "shareMoreConfirm": "选择并分享",
+    "shared": "已分享",
+    "private": "私有",
+    "onDevice": "离线可用",
+    "more": "{title} 的操作",
+    "edit": "修改课程",
+    "keep": "保存在本设备",
+    "drop": "从本设备移除",
+    "kept": "课程已保存：无需网络即可打开。",
+    "dropped": "课程已从本设备移除，仍在您的教案包中。",
+    "deleteTitle": "删除“{title}”？",
+    "deleteText": "它将进入回收站，30 天内可以恢复。",
+    "deleteShared": "学生将无法再阅读。它将进入回收站，30 天内可以恢复。",
+    "deleted": "课程已移至回收站。",
+    "officeFile": "Word 或 PowerPoint",
+    "pages": "{count, plural, =0 {没有页面} other {# 页}}",
+    "addText": "选择对您最方便的方式。",
+    "ways": {
+      "photo": "拍摄我的笔记本",
+      "photoText": "一页一页拍摄。应用会校正照片并合成一份文档。",
+      "pdf": "PDF 文件",
+      "pdfText": "来自设备或 U 盘",
+      "images": "相册中的图片",
+      "imagesText": "可一次选择多张",
+      "office": "Word 或 PowerPoint",
+      "officeText": "文件保留原有版式"
+    },
+    "yours": "您的课程属于您",
+    "yoursText": "在您分享之前，应用中没有人能看到。",
+    "ownOnly": "请添加您自己的课程。扫描的教科书属于其出版社。",
+    "used": "教案包已用空间：{share}",
+    "unfinishedTitle": "有一个课程尚未完成。",
+    "unfinished": "{count, plural, other {本设备上有 # 页等着您。}}",
+    "goOn": "继续",
+    "forget": "清除",
+    "refused": "无法添加“{name}”。请选择 PDF、图片、Word 或 PowerPoint。",
+    "officeTooBig": "“{name}”超过 4 MB。请另存为 PDF 后再添加。",
+    "checkPages": "检查页面",
+    "making": "第 {done} 页，共 {total} 页…",
+    "straightened": "已校正并压缩",
+    "lightened": "可以阅读",
+    "pagesHint": "点按页面可裁剪、旋转、移动或删除。",
+    "editPage": "修改第 {page} 页",
+    "addPage": "添加",
+    "continue": "继续",
+    "giveUpTitle": "放弃这个课程？",
+    "giveUp": "已准备的页面将被清除。您的原始文件和照片不变。",
+    "giveUpConfirm": "放弃",
+    "cornersHint": "将四个点放在纸张的四个角上。",
+    "corners": {
+      "topLeft": "左上角",
+      "topRight": "右上角",
+      "bottomRight": "右下角",
+      "bottomLeft": "左下角"
+    },
+    "turn": "旋转",
+    "wholePhoto": "整张照片",
+    "whitePaper": "纸张变白",
+    "moveBefore": "前移",
+    "moveAfter": "后移",
+    "deletePage": "删除此页",
+    "apply": "应用",
+    "file": "整理课程",
+    "untitled": "未命名课程",
+    "size": "{size, number, ::.0} MB",
+    "officeAdvice": "该文件将在您设备的 Word 或 PowerPoint 应用中打开。若要在此逐页阅读，请另存为 PDF 后添加。",
+    "queue": "{count, plural, other {之后还有 # 个课程待整理。}}",
+    "courseTitle": "标题",
+    "titlePlaceholder": "例如：一元一次方程",
+    "titleMissing": "请为课程填写标题。",
+    "subject": "科目",
+    "noSubject": "无科目",
+    "classes": "我的班级",
+    "lesson": "教学大纲课文",
+    "noLesson": "无",
+    "keepText": "课堂上无需网络即可阅读",
+    "share": "与学生分享",
+    "shareText": "这些班级的学生及其家长可以阅读",
+    "shareNeedsClass": "请先选择班级",
+    "reuse": "明年继续使用",
+    "reuseText": "以后的学年仍会提供该课程",
+    "note": "我的备注",
+    "notePlaceholder": "例如：请两名学生到黑板前",
+    "notePrivate": "仅您可见，全屏时不会显示。",
+    "myNote": "我的备注，仅自己可见",
+    "putAway": "放入我的教案包",
+    "sending": "正在发送文件…",
+    "sendingPages": "正在发送：{done}/{total} 页",
+    "added": "“{title}”已放入您的教案包。",
+    "saved": "课程已保存。",
+    "smaller": "缩小",
+    "bigger": "放大",
+    "project": "全屏显示",
+    "leaveProjection": "退出全屏",
+    "previous": "上一页",
+    "nextPage": "下一页",
+    "pageFailed": "此页无法显示。",
+    "officeOpen": "该文件将在您设备的 Word 或 PowerPoint 应用中打开。",
+    "openFile": "打开文件",
+    "offline": "没有网络。以下是保存在本设备的课程。",
+    "backOnline": "网络已恢复。",
+    "openOnline": "打开完整的教案包",
+    "notKept": "该课程未保存在本设备。网络恢复后即可打开。",
+    "noneKeptTitle": "本设备没有课程",
+    "noneKept": "联网打开您的教案包：下一个上课日的课程会保存在这里。",
+    "onThisDevice": "在本设备上",
+    "sharedTitle": "课程复习",
+    "noSharedTitle": "没有分享的课程",
+    "noShared": "老师与班级分享的课程会出现在这里。",
+    "otherSubject": "其他",
+    "camera": {
+      "title": "拍摄页面",
+      "close": "关闭相机",
+      "count": "{count, plural, =0 {没有页面} other {# 页}}",
+      "light": "手电筒",
+      "aim": "让整页都在画面中，背景要比纸张暗。",
+      "full": "已达到最大页数。",
+      "take": "拍摄此页",
+      "done": "完成",
+      "denied": "应用无权使用相机。请在浏览器设置中允许，或使用手机自带相机。",
+      "missing": "未找到相机。",
+      "failed": "相机没有响应。",
+      "usePhone": "选择或拍摄照片"
+    },
+    "errors": {
+      "file_type": "不支持该文件格式。",
+      "file_size": "该页面或文件太大。",
+      "file_quota": "您的教案包已满。请删除不再需要的课程。",
+      "too_many_pages": "一个课程最多 80 页。请分成几部分。",
+      "unreadable": "无法读取该文件。它可能已损坏，或本设备不支持其格式。",
+      "locked_pdf": "该 PDF 受密码保护。请另存为无密码的文件后重试。",
+      "offline": "没有网络。您的页面保存在这里，网络恢复后请重试。",
+      "failed": "操作未成功，请重试。",
+      "invalid": "该科目、班级或课文已不属于您。请检查您的选择。",
+      "gone": "该课程已不存在。",
+      "keep": "无法将课程保存在本设备，空间可能已满。",
+      "storage_full": "学校课程的存储空间已满。请通知校方。"
+    },
+    "lessonNotKept": "该课时未保存在本设备。网络恢复后即可打开。"
+  },
+  "exams": {
+    "tabs": "教案包的各部分",
+    "courses": "我的课程",
+    "exams": "我的试卷",
+    "subtitle": "在您发送之前，试卷始终保密。",
+    "add": "添加试卷",
+    "emptyTitle": "暂无试卷",
+    "empty": "添加试题、答案和评分标准。考试结束后，连同孩子的成绩一起发送给家长。",
+    "toSend": "待发送",
+    "coming": "即将进行",
+    "sent": "已发送",
+    "hidden": "保密",
+    "heldOn": "考试日期：{day}",
+    "plannedOn": "计划日期：{day}",
+    "grades": "{count, plural, =0 {尚未录入成绩} other {已录入 # 个成绩}}",
+    "parts": {
+      "paper": "试题",
+      "correction": "答案",
+      "marking": "评分标准"
+    },
+    "missing": {
+      "paper": "无试题",
+      "correction": "无答案",
+      "marking": "无评分标准"
+    },
+    "partHints": {
+      "paper": "学生需要完成的内容",
+      "correction": "参考答案",
+      "marking": "每题的分值"
+    },
+    "send": "发送给家长",
+    "sendFrom": "自 {day} 起可发送给家长。",
+    "changeSending": "修改发送内容",
+    "readBy": "{total} 个家庭中已有 {read} 个查看",
+    "seeReaders": "查看名单",
+    "readOn": "{day} 已查看",
+    "notRead": "尚未查看",
+    "noAccount": "家长无账户",
+    "edit": "修改试卷",
+    "delete": "删除试卷",
+    "deleteSent": "家长将无法再查看。试卷会移入回收站，30 天内可以恢复。",
+    "deleted": "试卷已移入回收站。",
+    "save": "保存",
+    "saved": "更改已保存。",
+    "filesTitle": "1. 您的文件",
+    "filesHint": "先添加试题即可。答案和评分标准可以以后再补。",
+    "aboutTitle": "2. 考试信息",
+    "photoNumber": "照片 {number}",
+    "removeFile": "移除 {name}",
+    "withoutFile": "暂不添加文件，继续",
+    "leaveFiles": "{count, plural, other {已选择的 # 个文件尚未保存，离开后需要重新选择。}}",
+    "sentLocked": "家长已收到这份试卷：只能修改标题。",
+    "class": "班级和科目",
+    "chooseClass": "选择班级",
+    "evaluation": "考核",
+    "chooseEvaluation": "选择考核",
+    "noEvaluation": "其他测验（应用中无成绩）",
+    "evaluationHint": "该考核已录入的成绩将随试卷一起发送。",
+    "noEvaluationHint": "该试卷在应用中没有成绩。",
+    "title": "标题",
+    "titlePlaceholder": "例如：第二次测验",
+    "day": "考试日期",
+    "hiddenText": "只有您能看到。在该日期之前无法发送，未经您操作不会发送任何内容。",
+    "required": {
+      "target": "请选择班级。",
+      "sequence": "请选择考核。",
+      "title": "请填写试卷标题。",
+      "heldOn": "请填写日期。"
+    },
+    "photo": "拍照",
+    "file": "PDF 或图片",
+    "editPage": "{part}，修改第 {page} 页",
+    "sendingPage": "正在上传页面",
+    "noOffice": "“{name}”：请先将该文件另存为 PDF，再添加 PDF，这样所有家长都能阅读。",
+    "leaveTitle": "离开此页面？",
+    "leaveText": "{count, plural, other {还有 # 页尚未上传，离开后将会丢失。}}",
+    "leaveConfirm": "离开",
+    "liveChanges": "您在此处的更改，家长会立即看到。",
+    "pupils": "{count, plural, other {# 名学生}}",
+    "average": "平均分 {value}",
+    "receive": "家长将收到的内容",
+    "thePaper": "试题",
+    "theCorrection": "答案和评分标准",
+    "theGrade": "成绩与进步情况",
+    "theGradeText": "仅限自己的孩子",
+    "gradesMissing": "{count, plural, other {还有 # 名学生没有成绩。}}",
+    "enterGrades": "录入成绩",
+    "advice": "给全班的建议",
+    "advicePlaceholder": "例如：请在家重做第 2 题。",
+    "onlyTheirs": "家长看不到其他学生的成绩。",
+    "sendTo": "{count, plural, other {发送给 # 个家庭}}",
+    "willSee": "您可以看到谁已查看。",
+    "changeQuiet": "家长不会收到新的通知。",
+    "withoutAccount": "{count, plural, other {# 名学生的家长没有账户，将不会收到通知。}}",
+    "confirmTitle": "{count, plural, other {发送给 # 个家庭？}}",
+    "confirmText": "{class} 的家长将立即收到通知。",
+    "confirmMissing": "{count, plural, other {# 名学生没有成绩：其家长将看到“无成绩”。其他家长会看到自己孩子的成绩。}}",
+    "confirm": "发送",
+    "sentTo": "{count, plural, other {试卷已发送给 # 个家庭。}}",
+    "familyTitle": "试卷",
+    "noneTitle": "尚未收到试卷",
+    "none": "考试结束后，老师可以在这里向您发送试题、答案和孩子的成绩。",
+    "new": "新",
+    "open": "查看试卷",
+    "ofChild": "试卷 · {name}",
+    "noGrade": "无成绩",
+    "classAverage": "班级平均分：{value}",
+    "evolution": "进步情况",
+    "steady": "持平",
+    "gain": "{sign}{value} {count, plural, other {分}}",
+    "firstGrade": "这是本学年该科目的第一个成绩，下次考试后将显示曲线。",
+    "seePaper": "查看试题",
+    "seeCorrection": "查看答案",
+    "withMarking": "{count, plural, other {# 页，含评分标准}}",
+    "teacherAdvice": "老师的建议",
+    "write": "给老师写信",
+    "errors": {
+      "gone": "该试卷已不存在。",
+      "invalid": "该班级、科目或考核已不属于您。请检查您的选择。",
+      "offline": "没有网络。请停留在此页面，网络恢复后重试。",
+      "too_many_pages": "一份试卷最多 40 页（含答案和评分标准）。",
+      "too_early": "考试日期尚未到来。",
+      "nothing_to_send": "请至少选择一项发送内容。",
+      "no_parent": "该班级目前没有家长拥有账户。"
+    }
+  },
   "accounting": {
     "pages": {
       "label": "会计页面",
@@ -3660,38 +4562,204 @@
       "year": "{year} 学年"
     }
   },
-  "signatures": {
-    "mySignature": "我的签名",
-    "myStamp": "我的个人印章",
-    "myText": "签名会印在成绩单和教学日志中您的姓名旁边。只有您本人可以保存或更改。",
-    "haveSeal": "校领导已授权您使用学校公章。公章会印在您从应用中生成的文件上。",
-    "haveSealTeacher": "校领导已授权您使用学校公章。公章会印在您担任班主任的班级的成绩单和学生证上。",
-    "schoolLink": "校长签名和学校公章",
-    "signHere": "在此签名",
-    "import": "导入照片",
-    "remove": "删除",
-    "empty": "暂无图片",
-    "saved": "已保存。",
-    "removed": "已删除。",
-    "invalid": "图片无法使用。请用白纸拍一张更清晰的照片。",
-    "error": "保存失败，请重试。",
-    "padTitle": "请在框内签名",
-    "padText": "手机上用手指，电脑上用鼠标。",
-    "padHere": "在此签名",
-    "clear": "清除",
-    "save": "保存",
-    "entrust": "授权使用公章",
-    "entrustText": "勾选的人员生成文件时会印上公章；在读证明还会带有您的签名。他们不会收到公章图片，您可以随时取消勾选。",
-    "sealFirst": "请先导入学校公章。",
-    "holders": "{count, plural, other {除校领导外，有 # 人可以使用公章。}}",
-    "noHolders": "只有校领导可以使用公章。",
-    "searchPeople": "搜索姓名、职务或班级",
-    "mainTeacher": "班主任",
-    "teacherRule": "教师只能为自己担任班主任的班级使用公章。",
-    "grantsSaved": "更改已保存。",
-    "grantedTitle": "您已获授权使用学校公章",
-    "grantedBody": "公章现在会印在您从应用中生成的文件上。每次使用都会被记录。",
-    "withdrawnTitle": "您不再有权使用学校公章",
-    "withdrawnBody": "您的文件现在不带公章。"
+  "classroom": {
+    "title": "进入课堂",
+    "now": "正在进行",
+    "enter": "进入课堂",
+    "begin": "开始上课",
+    "goOn": "继续上课",
+    "roll": "点名",
+    "rollDone": "已点名",
+    "rollAgain": "查看点名",
+    "rollFirst": "先点名",
+    "course": "课程",
+    "book": "教学日志",
+    "allReady": "一切就绪",
+    "forLesson": "本节课",
+    "courseAt": "{title}，第 {page} 页",
+    "noCourse": "未选择课程",
+    "noCourseText": "请在教案包中为本节课选择课程。没有课程也可以点名和填写教学日志。",
+    "courseMissing": "该课程不在本设备上",
+    "courseMissingText": "网络恢复后即可打开。没有课程也可以点名和填写教学日志。",
+    "notYourClass": "该班级未分配给您。请联系校方。",
+    "pupils": "{count, plural, =0 {没有学生} other {# 名学生}}",
+    "rollCount": "已完成：{absent, plural, =0 {无人缺勤} other {# 人缺勤}}{late, plural, =0 {} other {，# 人迟到}}",
+    "waitsNetwork": "等待网络",
+    "anyNetwork": "教室没有网络？一切照常使用。",
+    "when": "{day}，{start} 至 {end}",
+    "notCheckedIn": "您尚未签到。",
+    "refused": "签到被拒绝",
+    "endsIn": "{minutes, plural, other {还有 # 分钟结束}}",
+    "startsIn": "{minutes, plural, other {还有 # 分钟开始}}",
+    "over": "时间已到",
+    "deviceFull": "本设备空间已满：点名未能保存。",
+    "saveRoll": "保存",
+    "rollHint": "除您标记的学生外，所有人均为出勤。",
+    "rollTells": "保存后，家长会收到孩子出勤、迟到或缺勤的通知。",
+    "rollRefused": "{class} 的点名未保存。{reason}",
+    "endTitle": "课程结束",
+    "session": "课时",
+    "sessionText": "{class} · {subject} · {start} 至 {end}",
+    "noLessonChosen": "未选择大纲课目",
+    "noProgramme": "该班级没有大纲",
+    "countNoRoll": "{enrolled, plural, other {# 名学生}}。尚未点名。",
+    "countRoll": "{enrolled, plural, other {# 名学生}}，{absent, plural, =0 {无人缺勤} other {# 人缺勤}}（根据点名）",
+    "count": "{enrolled, plural, other {# 名学生}}，{absent, plural, =0 {无人缺勤} other {# 人缺勤}}",
+    "filled": "教学日志已填好。",
+    "filledText": "请核对，必要时更正，然后签名。",
+    "correct": "更正",
+    "homeworkPlaceholder": "例如：第 6 页练习 1 至 4",
+    "courseOver": "课程已讲完",
+    "courseOverText": "下次需要选择其他课程",
+    "nextTime": "下次：第 {page} 页",
+    "remembered": "应用会记住",
+    "nextBefore": "往前一页",
+    "nextAfter": "往后一页",
+    "sign": "签署本节课",
+    "backHome": "返回我的教案包",
+    "seeBook": "查看教学日志",
+    "noLessonTitle": "此时间没有课",
+    "noLesson": "该课时已不在您的课程表中。请打开教案包查看接下来的课。",
+    "bookIs": {
+      "ready": "已预先填好，结束时签名",
+      "kept": "已签名，等待网络",
+      "check": "请在教学日志中核对",
+      "signed": "已签名"
+    },
+    "is": {
+      "ok": "就绪",
+      "offline": "等待网络"
+    },
+    "done": {
+      "whole": "{title}。",
+      "page": "{title}。课程第 {page} 页。",
+      "pages": "{title}。课程第 {from} 至 {to} 页。"
+    },
+    "endCard": {
+      "signed": "本节课已签名",
+      "signedText": "已记入教学日志。",
+      "kept": "已在本设备上签名",
+      "keptText": "网络恢复后会自动发送。",
+      "check": "需要核对",
+      "checkText": "该课时期间在别处有改动。教学日志会询问您保留哪个版本。"
+    },
+    "finish": "结束",
+    "rollErrors": {
+      "invalid": "点名有误。请在学校生活中重新点名。",
+      "notAssigned": "您未被分配到该班级。",
+      "studentsChanged": "学生名单已更改。请在学校生活中重新点名。",
+      "lessonChanged": "课程表已更改。请在学校生活中重新点名。",
+      "newer": "已有更新的点名记录，予以保留。",
+      "tooOld": "该点名已超过三天。请在学校生活中重新点名。",
+      "subject": "点名有误。请在学校生活中重新点名。"
+    },
+    "theRoll": "点名",
+    "toFill": "课时和人数已填好。请填写完成的内容，然后签名。"
+  },
+  "accessCodes": {
+    "title": "访问码",
+    "subtitle": "每位学生和家长都可以用领取单上的访问码自行开通账户。",
+    "notMainTeacher": "此页面仅供班主任管理自己的班级。",
+    "noClass": "今年没有班级。",
+    "pupil": {
+      "title": "学生领取单",
+      "text": "在课堂上亲手发给每位学生。",
+      "open": "账户已开通",
+      "given": "访问码待使用",
+      "none": "无访问码"
+    },
+    "parent": {
+      "title": "家长领取单",
+      "text": "请在家长会上或随成绩单直接交给家长，不要交给学生。",
+      "open": "账户已开通",
+      "given": "访问码待使用",
+      "none": "无访问码"
+    },
+    "opened": "已开通 {count} 个账户，共 {total} 个",
+    "printClass": "打印本班（{count}）",
+    "printLevel": "打印整个年级 {level}",
+    "emptyClass": "此班级没有注册学生。",
+    "newCode": "新访问码",
+    "newPupilCode": "新的学生访问码",
+    "newParentCode": "新的家长访问码",
+    "askPupil": "要给 {name} 新的访问码吗？旧的将失效。在新访问码使用之前，当前密码仍然有效。",
+    "askParent": "要给 {name} 的家长新的访问码吗？旧的将失效。已开通的家长账户不受影响。",
+    "givenText": "请立即记下此访问码。在登录页面点击“我有学校发的访问码”即可使用。",
+    "matricule": "学号",
+    "code": "访问码",
+    "close": "关闭",
+    "give": "发放新访问码",
+    "error": "无法发放访问码，请重试。",
+    "childTitle": "您孩子的账户",
+    "childText": "首次登录或忘记密码：给孩子一个新的访问码。",
+    "addChild": {
+      "title": "添加孩子",
+      "text": "使用领取单上的学号和家长访问码。",
+      "matricule": "孩子的学号",
+      "code": "家长访问码",
+      "submit": "添加",
+      "done": "已添加孩子。",
+      "errors": {
+        "code": "学号或访问码不正确。多次输错后，请等待 15 分钟再试。",
+        "used": "此访问码已被使用。请向班主任索取新的访问码。",
+        "already_linked": "该孩子已在您的空间中。",
+        "no_record": "您的账户未关联家长档案。请联系行政部门。"
+      }
+    },
+    "help": {
+      "title": "发放访问码",
+      "intro": "学生或家长可凭访问码自行开通账户。访问码印在可剪下的领取单上。",
+      "warning": "谁拿到领取单，谁就能开通账户。请把学生的领取单交给学生本人，把家长的领取单直接交给家长。",
+      "steps": {
+        "choose": {
+          "title": "选择班级",
+          "text": "班主任只能看到自己的班级。"
+        },
+        "print": {
+          "title": "点击“打印本班”",
+          "text": "学生和家长各有一个按钮。系统会下载一个 PDF，每张纸十份领取单。已有账户的人不包括在内。"
+        },
+        "hand": {
+          "title": "打印、剪开并分发",
+          "text": "学生的领取单在课堂上发放；家长的在家长会上或随成绩单发放。"
+        },
+        "follow": {
+          "title": "查看开通情况",
+          "text": "“访问码待使用”表示账户尚未开通，“账户已开通”表示已完成。重新加载页面可查看最新变化。"
+        }
+      },
+      "use": {
+        "title": "持单人如何操作",
+        "scan": "扫描二维码，或在登录页面点击“我有学校发的访问码”。",
+        "password": "核对学号和访问码，然后设置密码。家长还需填写姓名和电话号码。",
+        "signin": "之后，学生用学号登录，家长用电话号码登录。"
+      },
+      "notes": {
+        "title": "须知",
+        "again": "再次打印得到的访问码相同：已发放的领取单仍然有效，除非您发放了“新访问码”。",
+        "level": "如果一个年级有多个班，另一个按钮可打印整个年级。每个班从新的一页开始。",
+        "second": "每个访问码只能使用一次。如需给学生的另一位家长，请等第一位家长开通账户后，在“家长”一栏点击“新访问码”。",
+        "siblings": "家长有多个孩子在校？只需开通一个账户，然后在“我的孩子”中通过“添加孩子”使用其他领取单。"
+      },
+      "trouble": {
+        "title": "遇到问题时",
+        "lost": {
+          "title": "领取单丢失或忘记密码",
+          "text": "点击该学生旁的“新访问码”，并记下显示的访问码。旧访问码随即失效。家长也可以在“我的孩子”中为自己的孩子操作。"
+        },
+        "wrong": {
+          "title": "学号或访问码被拒绝",
+          "text": "请核对学号，并确认所选的“学生”或“家长”与领取单一致。错误五次后，需等待 15 分钟。"
+        },
+        "used": {
+          "title": "访问码已被使用",
+          "text": "账户已开通，可以直接登录。如果不是本人开通的，请告知行政部门。"
+        },
+        "closed": {
+          "title": "账户已被学校关闭",
+          "text": "新访问码无法重新开通该账户。请联系行政部门。"
+        }
+      }
+    }
   }
 }

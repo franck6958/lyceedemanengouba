@@ -6,11 +6,13 @@ import { CalendarCheck, CalendarPlus, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useAttempt } from "@/components/use-attempt";
 import { setCurrentSchoolYear } from "../../settings/establishment/actions";
 import { copyClasses, createNextYear } from "./actions";
 
 export function CreateYear({ label }: { label: string }) {
   const t = useTranslations("nextYear");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   return (
     <Button
@@ -18,7 +20,8 @@ export function CreateYear({ label }: { label: string }) {
       disabled={isPending}
       onClick={() =>
         startTransition(async () => {
-          const result = await createNextYear();
+          const result = await attempt(createNextYear());
+          if (result === null) return;
           if ("error" in result) toast.error(t("error"));
           else toast.success(t("yearCreated", { year: label }));
         })
@@ -38,6 +41,7 @@ export function CopyClasses({
   count: number;
 }) {
   const t = useTranslations("nextYear");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   return (
     <Button
@@ -45,7 +49,8 @@ export function CopyClasses({
       disabled={isPending}
       onClick={() =>
         startTransition(async () => {
-          const result = await copyClasses(fromYearId);
+          const result = await attempt(copyClasses(fromYearId));
+          if (result === null) return;
           if ("error" in result) toast.error(t("error"));
           else toast.success(t("classesCopied", { count: result.count }));
         })
@@ -68,6 +73,7 @@ export function StartYear({
 }) {
   const t = useTranslations("nextYear");
   const confirm = useConfirm();
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const start = async () => {
     const agreed = await confirm({
@@ -78,8 +84,9 @@ export function StartYear({
     });
     if (!agreed) return;
     startTransition(async () => {
-      const result = await setCurrentSchoolYear(yearId);
-      if (result?.error) toast.error(t("error"));
+      const result = await attempt(setCurrentSchoolYear(yearId));
+      if (result === null) return;
+      if ("error" in result) toast.error(t("error"));
       else toast.success(t("started", { year: label }));
     });
   };

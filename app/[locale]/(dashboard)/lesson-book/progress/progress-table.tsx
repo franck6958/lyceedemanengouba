@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { RowBar } from "@/components/row-tile";
+import { Badge } from "@/components/ui/badge";
 import { Pager, usePaged } from "@/components/pager";
 import {
   Table,
@@ -62,7 +64,9 @@ export function ProgressTable({
                 key={`${l.classId}:${l.subjectId}`}
                 className="relative"
               >
-                <TableCell className="font-bold">{l.className}</TableCell>
+                <TableCell>
+                  <Badge className="py-1">{l.className}</Badge>
+                </TableCell>
                 <TableCell className="whitespace-normal">
                   <Link
                     href={link(l)}
@@ -76,8 +80,13 @@ export function ProgressTable({
                 </TableCell>
                 {(["hours", "program", "practicals", "attendance"] as const).map(
                   (k) => (
-                    <TableCell key={k} className="text-end tabular-nums">
+                    <TableCell key={k} className="text-end font-semibold tabular-nums">
                       {percent(l.rates[k].rate)}
+                      {l.rates[k].rate !== null && (
+                        <span className="mt-1 ms-auto block w-16">
+                          <RowBar percent={(l.rates[k].rate ?? 0) * 100} />
+                        </span>
+                      )}
                     </TableCell>
                   )
                 )}

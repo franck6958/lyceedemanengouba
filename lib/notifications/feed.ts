@@ -463,6 +463,7 @@ async function bursarFeed(
 const FAMILY_PAGES: Partial<Record<NotificationEvent, string>> = {
   results_published: "/me/results",
   honour_roll: "/me/honour-roll",
+  exam_sent: "/me/exams",
   absence_recorded: "/me/attendance",
   presence_recorded: "/me/attendance",
   fee_payment_recorded: "/me/fees",
@@ -487,9 +488,10 @@ async function familyFeed(profile: SessionProfile): Promise<Feed> {
         text: mainText(n).replace(/\n+/g, "\n").slice(0, 2 * EXCERPT),
         at: n.createdAt.toISOString(),
         href:
-          page && n.studentId
+          n.href ??
+          (page && n.studentId
             ? `${page}?child=${n.studentId}`
-            : "/me/notifications",
+            : "/me/notifications"),
         unread: !n.readAt,
       };
     }),

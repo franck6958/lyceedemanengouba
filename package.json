@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test messages/messages.test.ts lib/notifications/templates.test.ts lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/day-attendance.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts lib/teacher-attendance/rules.test.ts lib/nav.test.ts lib/seal-rules.test.ts lib/civility-suggestion.test.ts lib/import-fields.test.ts lib/server-modules.test.ts",
+    "test": "tsx --test messages/messages.test.ts lib/notifications/templates.test.ts lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/day-attendance.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts lib/teacher-attendance/rules.test.ts lib/nav.test.ts lib/seal-rules.test.ts lib/briefcase/rules.test.ts lib/briefcase/scan.test.ts lib/briefcase/class-rules.test.ts lib/civility-suggestion.test.ts lib/import-fields.test.ts lib/server-modules.test.ts lib/cron-auth.test.ts lib/auth/totp.test.ts lib/validation/auth.test.ts",
     "postinstall": "prisma generate",
     "seed:admin": "tsx --env-file=.env.local scripts/bootstrap-admin.ts",
     "seed:classes": "tsx --env-file=.env.local scripts/seed-classes.ts",
@@ -17,8 +17,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
-    "test:db": "tsx --conditions=react-server --test --test-concurrency=1 lib/lesson-book/service.test.ts lib/teacher-attendance/service.test.ts lib/trash.test.ts lib/finance/protection.test.ts lib/finance/payments.test.ts lib/finance/expenses.test.ts lib/finance/cash.test.ts lib/finance/communication.test.ts lib/import-records.test.ts",
-    "test:access": "tsx --conditions=react-server --test scripts/finance-access.test.ts"
+    "test:db": "tsx --conditions=react-server --test --test-concurrency=1 lib/briefcase/service.test.ts lib/briefcase/exams.test.ts lib/briefcase/classes.test.ts lib/lesson-book/service.test.ts lib/teacher-attendance/service.test.ts lib/trash.test.ts lib/finance/protection.test.ts lib/finance/payments.test.ts lib/finance/expenses.test.ts lib/finance/cash.test.ts lib/finance/communication.test.ts lib/import-records.test.ts lib/access-codes.test.ts lib/signatures.test.ts",
+    "test:access": "tsx --conditions=react-server --test scripts/finance-access.test.ts",
+    "test:security": "tsx --conditions=react-server --test scripts/security.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -40,6 +41,7 @@
     "next-themes": "^0.4.6",
     "nodemailer": "^10.6.11",
     "papaparse": "^5.5.4",
+    "pdfjs-dist": "4.10.38",
     "pg": "^8.22.0",
     "prisma": "^7.10.1",
     "radix-ui": "^1.6.2",
@@ -76,6 +78,8 @@
       "uuid": "^11.1.1",
       "minimatch": "^11.0.22"
     },
-    "nodemailer": "$nodemailer"
+    "nodemailer": "$nodemailer",
+    "effect": "^3.22.1",
+    "mysql2": "^3.24.7"
   }
 }

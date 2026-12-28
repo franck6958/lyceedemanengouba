@@ -11,7 +11,11 @@ export type UserRow = {
   /** Chosen by a staff member without a record. */
   displayName: string | null;
   locked: boolean;
+  /** Signs in with a code from their phone as well. */
+  secondStep: boolean;
   disabled: boolean;
+  /** May sign in; an inspector only between two days. */
+  active: boolean;
 };
 
 export type StaffOption = { id: string; firstName: string; lastName: string };

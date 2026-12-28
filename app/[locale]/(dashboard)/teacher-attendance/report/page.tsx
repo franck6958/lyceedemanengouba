@@ -1,11 +1,11 @@
 import { FileSpreadsheet, FileText, FileX2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { EmptyState } from "@/components/empty-state";
+import { PagedTable } from "@/components/paged-list";
 import { MonthPicker } from "@/components/teacher-attendance/month-picker";
 import { Button } from "@/components/ui/button";
 import {
-  Table,
-  TableBody,
   TableCell,
   TableHead,
   TableHeader,
@@ -72,54 +72,59 @@ export default async function ReportPage({
         <EmptyState icon={FileX2} title={t("empty")} text={t("emptyText")} />
       ) : (
         <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="whitespace-normal">{t("teacher")}</TableHead>
-                {REPORT_COLUMNS.map((c) => (
-                  <TableHead
-                    key={c}
-                    className={cn(
-                      "px-2 text-end align-bottom whitespace-normal",
-                      !ON_PHONE.includes(c) && "max-lg:hidden",
-                      WIDE_ONLY.includes(c) && "max-2xl:hidden"
-                    )}
-                  >
-                    {t(c)}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {report.teachers.map((r) => (
-                <TableRow key={r.staffId}>
-                  <TableCell className="p-0 whitespace-normal">
-                    <Link
-                      href={`/teacher-attendance/staff/${r.staffId}?month=${month}`}
-                      className="flex min-h-11 items-center min-w-28 px-3 py-2 font-semibold wrap-break-word text-brand-ink underline-offset-4 hover:underline"
-                    >
-                      {r.teacher}
-                    </Link>
-                  </TableCell>
+          <PagedTable
+            // Another month starts again at the first page.
+            key={month}
+            header={
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="whitespace-normal">{t("teacher")}</TableHead>
                   {REPORT_COLUMNS.map((c) => (
-                    <TableCell
+                    <TableHead
                       key={c}
                       className={cn(
-                        "px-2 text-end text-base tabular-nums",
+                        "px-2 text-end align-bottom whitespace-normal",
                         !ON_PHONE.includes(c) && "max-lg:hidden",
-                        WIDE_ONLY.includes(c) && "max-2xl:hidden",
-                        c === "unjustified" &&
-                          r.unjustified > 0 &&
-                          "font-bold text-[var(--state-late)]"
+                        WIDE_ONLY.includes(c) && "max-2xl:hidden"
                       )}
                     >
-                      {reportText(r, c, locale)}
-                    </TableCell>
+                      {t(c)}
+                    </TableHead>
                   ))}
                 </TableRow>
+              </TableHeader>
+            }
+            rows={report.teachers.map((r) => (
+            <TableRow key={r.staffId}>
+              <TableCell className="p-0 whitespace-normal">
+                <Link
+                  href={`/teacher-attendance/staff/${r.staffId}?month=${month}`}
+                  className="flex min-h-11 items-center gap-3 min-w-28 px-3 py-2 font-semibold wrap-break-word text-brand-ink underline-offset-4 hover:underline"
+                >
+                  <RowTile tone="teal" className="max-lg:hidden">
+                    {initialsOf(r.teacher)}
+                  </RowTile>
+                  {r.teacher}
+                </Link>
+              </TableCell>
+              {REPORT_COLUMNS.map((c) => (
+                <TableCell
+                  key={c}
+                  className={cn(
+                    "px-2 text-end text-base tabular-nums",
+                    !ON_PHONE.includes(c) && "max-lg:hidden",
+                    WIDE_ONLY.includes(c) && "max-2xl:hidden",
+                    c === "unjustified" &&
+                      r.unjustified > 0 &&
+                      "font-bold text-[var(--state-late)]"
+                  )}
+                >
+                  {reportText(r, c, locale)}
+                </TableCell>
               ))}
-            </TableBody>
-          </Table>
+            </TableRow>
+            ))}
+          />
           <p className="text-sm text-muted-foreground max-lg:hidden">
             {t("unknownHint")}
           </p>

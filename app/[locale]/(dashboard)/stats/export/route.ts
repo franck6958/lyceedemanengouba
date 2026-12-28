@@ -57,6 +57,7 @@ export async function GET() {
     headers: {
       "Content-Type": XLSX_CONTENT_TYPE,
       "Content-Disposition": 'attachment; filename="statistiques.xlsx"',
+      "Cache-Control": "private, no-store",
     },
   });
 }

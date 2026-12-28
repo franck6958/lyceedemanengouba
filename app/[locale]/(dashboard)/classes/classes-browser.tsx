@@ -10,6 +10,7 @@ import {
   Plus,
   School,
 } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
 import { LinkPending } from "@/components/link-pending";
 import { Pager, SearchField, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
@@ -74,12 +75,15 @@ export function ClassesBrowser({
   subjects,
   canManage,
   hasYear,
+  noClass,
 }: {
   sections: SectionOption[];
   classes: ClassItem[];
   subjects: SubjectItem[];
   canManage: boolean;
   hasYear: boolean;
+  /** Said to a teacher who has no class yet. */
+  noClass?: string;
 }) {
   const t = useTranslations("classes");
   const tCommon = useTranslations("common");
@@ -197,7 +201,9 @@ export function ClassesBrowser({
             ? tCommon("noResults")
             : view === "subjects"
               ? t("noSubjects")
-              : t(hasYear ? "noClasses" : "noYear")}
+              : hasYear
+                ? (noClass ?? t("noClasses"))
+                : t("noYear")}
         </p>
       )}
 
@@ -238,15 +244,9 @@ function NameCell({
 }) {
   return (
     <span className="flex items-center gap-3">
-      <span
-        aria-hidden
-        className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-xl",
-          SECTION_TONES[section]
-        )}
-      >
-        <Icon className="size-4" />
-      </span>
+      <RowTile tone={section === "FR" ? "violet" : "teal"}>
+        <Icon />
+      </RowTile>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold wrap-break-word">{name}</span>
         {detail && (
@@ -308,7 +308,7 @@ function ClassesTable({ classes }: { classes: ClassItem[] }) {
                   }
                 />
                 {/* On a phone, the other columns fold under the name. */}
-                <span className="mt-2 flex flex-col gap-2 ps-12 md:hidden">
+                <span className="mt-2 flex flex-col gap-2 ps-14 md:hidden">
                   <span className="text-xs text-muted-foreground">
                     {c.mainTeacher ?? t("withoutMainTeacher")}
                   </span>
@@ -347,11 +347,12 @@ function ClassesTable({ classes }: { classes: ClassItem[] }) {
 function SubjectCount({ count }: { count: number }) {
   const t = useTranslations("classes");
   return (
-    <span
-      className={cn("text-xs", count === 0 && "font-semibold text-warning")}
+    <Badge
+      variant="secondary"
+      className={cn("tabular-nums", count === 0 && "bg-warning/10 text-warning")}
     >
       {t("subjectCount", { count })}
-    </span>
+    </Badge>
   );
 }
 
@@ -379,7 +380,7 @@ function Enrolment({ item: c }: { item: ClassItem }) {
           <span
             className={cn(
               "block h-full rounded-full",
-              over ? "bg-warning" : "bg-primary"
+              over ? "bg-warning" : "bg-grad-brand"
             )}
             style={{
               width: `${Math.min(100, (c.students / c.capacity) * 100)}%`,
@@ -414,7 +415,7 @@ function SubjectsTable({ subjects }: { subjects: SubjectItem[] }) {
                   fold(s.otherName) === fold(s.name) ? null : s.otherName
                 }
               />
-              <span className="mt-1.5 block ps-12 md:hidden">
+              <span className="mt-1.5 block ps-14 md:hidden">
                 <SectionBadge section={s.section} />
               </span>
             </TableCell>

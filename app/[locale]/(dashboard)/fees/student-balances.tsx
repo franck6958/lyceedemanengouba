@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ChevronRight, Search } from "lucide-react";
+import { initialsOf, RowBar, RowTile } from "@/components/row-tile";
 import { Pager, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -180,15 +181,7 @@ export function StudentBalances({
               const className = r.class?.name ?? t("notEnrolled");
               const paid = (
                 <>
-                  <span
-                    aria-hidden
-                    className="block h-1.5 overflow-hidden rounded-full bg-muted"
-                  >
-                    <span
-                      className="block h-full rounded-full bg-success"
-                      style={{ width: `${percent}%` }}
-                    />
-                  </span>
+                  <RowBar percent={percent} />
                   <span className="mt-1.5 block text-xs text-muted-foreground tabular-nums">
                     {t("paidOf", {
                       paid: money(r.totalPaid),
@@ -208,6 +201,12 @@ export function StudentBalances({
                       }
                       className="flex items-center gap-3 outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
                     >
+                      <RowTile
+                        tone={r.overdue > 0 ? "red" : settled ? "green" : "violet"}
+                        className="max-md:hidden"
+                      >
+                        {initialsOf(r.name)}
+                      </RowTile>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold wrap-break-word">
                           {r.name}

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import { trashHoliday } from "@/lib/trash";
 import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
@@ -93,7 +94,7 @@ export async function setCurrentSchoolYear(schoolYearId: string) {
       }),
     ]);
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "set_current", "school_year", schoolYearId);

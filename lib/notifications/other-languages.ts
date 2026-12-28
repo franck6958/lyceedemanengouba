@@ -78,6 +78,10 @@ export type Phrases = {
     average: string;
     rank: string;
   };
+  exam: {
+    title: string;
+    text: (p: { studentName: string; title: string; subject: string }) => string;
+  };
   honour: Record<
     HonourChange,
     { title: string; text: (p: InTerm & { average: string }) => string }
@@ -169,6 +173,11 @@ export const PHRASES: Record<OtherLocale, Phrases> = {
         `El boletín de ${p.studentName} — ${p.termName} ya está disponible.`,
       average: "Media",
       rank: "Puesto",
+    },
+    exam: {
+      title: "Evaluación disponible",
+      text: (p) =>
+        `${p.subject}: la evaluación «${p.title}» de ${p.studentName} está disponible en su espacio.`,
     },
     honour: {
       issued: {
@@ -271,6 +280,11 @@ export const PHRASES: Record<OtherLocale, Phrases> = {
       average: "Durchschnitt",
       rank: "Rang",
     },
+    exam: {
+      title: "Klassenarbeit verfügbar",
+      text: (p) =>
+        `${p.subject}: Die Arbeit „${p.title}“ von ${p.studentName} ist in Ihrem Konto verfügbar.`,
+    },
     honour: {
       issued: {
         title: "Ehrentafel",
@@ -367,6 +381,11 @@ export const PHRASES: Record<OtherLocale, Phrases> = {
       text: (p) => `${p.studentName} — ${p.termName} 的成绩单现已可以查看。`,
       average: "平均分",
       rank: "名次",
+    },
+    exam: {
+      title: "试卷已发布",
+      text: (p) =>
+        `${p.subject}：${p.studentName} 参加的测验“${p.title}”现可在您的账户中查看。`,
     },
     honour: {
       issued: {
@@ -466,6 +485,11 @@ export const PHRASES: Record<OtherLocale, Phrases> = {
       text: (p) => `كشف نقاط ${p.studentName} — ${p.termName} متاح الآن.`,
       average: "المعدل",
       rank: "الرتبة",
+    },
+    exam: {
+      title: "الاختبار متاح",
+      text: (p) =>
+        `${p.subject}: اختبار "${p.title}" الذي اجتازه ${p.studentName} متاح الآن في حسابك.`,
     },
     honour: {
       issued: {

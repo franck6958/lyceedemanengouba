@@ -4,15 +4,19 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
   BookOpen,
+  Briefcase,
   Building2,
   CalendarDays,
+  CalendarRange,
   Check,
   ChevronDown,
+  ClipboardCheck,
   ClipboardList,
   Eye,
   GraduationCap,
   HandCoins,
   IdCard,
+  KeyRound,
   Languages,
   LayoutDashboard,
   Mail,
@@ -20,6 +24,7 @@ import {
   Megaphone,
   MessagesSquare,
   Moon,
+  NotebookText,
   Phone,
   ShieldCheck,
   Smartphone,
@@ -53,6 +58,9 @@ const FEATURES = [
   { key: "cards", icon: IdCard },
   { key: "grades", icon: ClipboardList },
   { key: "timetable", icon: CalendarDays },
+  { key: "lessonBook", icon: NotebookText },
+  { key: "courses", icon: Briefcase },
+  { key: "calendar", icon: CalendarRange },
   { key: "attendance", icon: ShieldCheck },
   { key: "fees", icon: Wallet },
   { key: "announcements", icon: Megaphone },
@@ -63,13 +71,14 @@ const SPACES = [
   { key: "student", icon: GraduationCap },
   { key: "parent", icon: Users },
   { key: "teacher", icon: BookOpen },
+  { key: "censor", icon: ClipboardCheck },
   { key: "admin", icon: Building2 },
   { key: "bursar", icon: HandCoins },
   { key: "inspector", icon: Eye },
 ] as const;
 
 /** A card may have fewer. */
-const POINTS = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
+const POINTS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"] as const;
 const QUESTIONS = ["account", "children", "phone", "language"] as const;
 /** Those an account can still be given. */
 const ROLE_COUNT = Object.values(UserRole).filter(
@@ -553,8 +562,10 @@ export default async function HomePage({
                 delay={(i % 3) * 0.1}
                 className={cn(
                   "flex gap-4 rounded-2xl border bg-card p-5 shadow-sm max-md:p-4",
-                  // The first one fills a row, so the other six stay in even rows.
+                  // The first one fills a row, so the other nine stay in rows of three.
                   i === 0 && "md:col-span-full md:items-center md:bg-brand-soft md:p-6 md:[&>span]:bg-card",
+                  // In two columns, the last one is alone.
+                  "md:last:col-span-2 lg:last:col-span-1",
                   PHONE_ROW
                 )}
               >
@@ -588,14 +599,20 @@ export default async function HomePage({
               title={t("spaces.title")}
               text={t("spaces.text")}
             />
-            {/* Phones: cards to swipe through, the next one peeking in. */}
-            <div className="mt-14 grid gap-5 max-md:-mx-5 max-md:mt-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] sm:max-md:-mx-8 sm:max-md:scroll-px-8 sm:max-md:px-8 md:grid-cols-2 xl:grid-cols-3">
+            {/* Phones: cards to swipe through, the next one peeking in. Seven
+                cards fill every row: 4 + 3 when wide, the last one alone
+                across both columns on a tablet. */}
+            <div className="mt-14 grid gap-5 max-md:-mx-5 max-md:mt-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] sm:max-md:-mx-8 sm:max-md:scroll-px-8 sm:max-md:px-8 md:grid-cols-2 xl:grid-cols-12">
               {SPACES.map(({ key, icon: Icon }, i) => (
                 <Reveal
                   as="article"
                   key={key}
                   delay={i * 0.12}
-                  className="overflow-hidden rounded-2xl border bg-card shadow-sm max-md:w-[78%] max-md:max-w-72 max-md:shrink-0 max-md:snap-start max-md:rounded-3xl max-md:border-0 max-md:shadow-none"
+                  className={cn(
+                    "overflow-hidden rounded-2xl border bg-card shadow-sm max-md:w-[78%] max-md:max-w-72 max-md:shrink-0 max-md:snap-start max-md:rounded-3xl max-md:border-0 max-md:shadow-none",
+                    i < 4 ? "xl:col-span-3" : "xl:col-span-4",
+                    i === SPACES.length - 1 && "md:max-xl:col-span-2"
+                  )}
                 >
                   <header
                     className={cn(
@@ -618,7 +635,12 @@ export default async function HomePage({
                       </p>
                     </div>
                   </header>
-                  <ul className="flex flex-col gap-3 p-5 max-md:p-4">
+                  <ul
+                    className={cn(
+                      "grid gap-3 p-5 max-md:p-4",
+                      i === SPACES.length - 1 && "md:max-xl:grid-cols-2"
+                    )}
+                  >
                     {POINTS.filter((point) =>
                       t.has(`spaces.${key}.${point}`)
                     ).map((point, n) => (
@@ -651,7 +673,7 @@ export default async function HomePage({
           id="guide"
           className="mx-auto max-w-7xl scroll-mt-16 px-5 pt-20 max-md:scroll-mt-0 max-md:pt-12 sm:px-8 lg:pt-28"
         >
-          <Reveal className="grid items-center gap-8 rounded-[2rem] bg-brand-soft p-10 max-md:gap-5 max-md:rounded-3xl max-md:p-4 md:grid-cols-2 lg:gap-14 lg:p-14">
+          <Reveal className="grid items-center gap-8 rounded-[2rem] bg-brand-soft p-10 max-md:grid-cols-[minmax(0,1fr)] max-md:gap-5 max-md:rounded-3xl max-md:p-4 md:grid-cols-2 lg:gap-14 lg:p-14">
             <Image
               src={guidePicture(locale, 1)}
               alt=""
@@ -670,7 +692,7 @@ export default async function HomePage({
               <Button
                 asChild
                 size="lg"
-                className={cn(PHONE_BUTTON, "mt-6 max-md:mt-5 max-md:w-full md:h-12")}
+                className={cn(PHONE_BUTTON, "mt-6 max-md:mt-5 max-md:w-full max-md:whitespace-normal md:h-12")}
               >
                 <Link href="/guide">
                   <BookOpen />
@@ -729,17 +751,30 @@ export default async function HomePage({
                 {t("cta.title")}
               </h2>
               <p className="text-white/80">{t("cta.text")}</p>
-              <Button
-                asChild
-                size="lg"
-                variant="secondary"
-                className="mt-2 h-12 bg-white text-[#6d3fd1] hover:bg-white/90"
-              >
-                <Link href="/login">
-                  {tAuth("login.submit")}
-                  <ArrowRight />
-                </Link>
-              </Button>
+              <div className="mt-2 flex flex-wrap justify-center gap-3">
+                <Button
+                  asChild
+                  size="lg"
+                  variant="secondary"
+                  className="h-12 bg-white text-[#6d3fd1] hover:bg-white/90"
+                >
+                  <Link href="/login">
+                    {tAuth("login.submit")}
+                    <ArrowRight />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-12 border-white/70 bg-transparent text-white hover:bg-white/15 dark:hover:bg-white/15"
+                >
+                  <Link href="/login/code">
+                    <KeyRound />
+                    {tAuth("code.link")}
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
         </section>
@@ -751,6 +786,16 @@ export default async function HomePage({
             <p className="mt-2 text-sm">{t("cta.text")}</p>
             <Button asChild className={cn(PHONE_BUTTON, "mt-5 w-full")}>
               <Link href="/login">{tAuth("login.submit")}</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="mt-3 h-auto min-h-14 w-full whitespace-normal border-muted-foreground bg-transparent text-base"
+            >
+              <Link href="/login/code">
+                <KeyRound />
+                {tAuth("code.link")}
+              </Link>
             </Button>
           </Reveal>
         </section>

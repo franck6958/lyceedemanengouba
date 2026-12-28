@@ -11,11 +11,17 @@ import { logAudit } from "@/lib/audit";
 import type { SessionProfile } from "@/lib/auth/session";
 import { isPng, STAMP_MAX_BYTES } from "@/lib/png";
 import { prisma } from "@/lib/prisma";
-import { getStamps } from "@/lib/school-stamps";
+import { getOtherStamps, getStamps } from "@/lib/school-stamps";
 import { mayUseSeal } from "@/lib/seal-rules";
 
 /** A signature and a stamp, when they were given. */
 export type Marks = { signature?: Buffer; seal?: Buffer };
+
+/** What the school puts on a document. */
+export type SchoolMarks = Marks & {
+  /** The principal's other stamps chosen for this document. */
+  others: Buffer[];
+};
 
 export const pngUrl = (png?: Buffer) =>
   png ? `data:image/png;base64,${png.toString("base64")}` : null;
@@ -76,6 +82,14 @@ export async function getStaffMarks(staffIds: string[]) {
   return new Map(users.map((u) => [u.staffId!, marks.get(u.id) ?? {}]));
 }
 
+/** The choice that puts the principal's other stamps on each document. */
+const STAMP_USE = {
+  report_card: "onReportCards",
+  class_report_cards: "onReportCards",
+  certificate: "onCertificates",
+  school_cards: "onSchoolCards",
+} as const;
+
 /**
  * The principal's signature and the school's seal for one document, or nothing
  * when this person may not use them: the place then stays empty. Every use is
@@ -84,14 +98,23 @@ export async function getStaffMarks(staffIds: string[]) {
 export async function takeSchoolStamps(
   profile: SessionProfile,
   klass: { mainTeacherId: string | null },
-  document: "report_card" | "class_report_cards" | "certificate" | "school_cards",
+  document: keyof typeof STAMP_USE,
   entityId: string,
   about: Record<string, string>
-): Promise<Marks> {
+): Promise<SchoolMarks> {
   const granted = await prisma.sealGrant.count({ where: { userId: profile.id } });
-  if (!mayUseSeal(profile, granted > 0, klass)) return {};
-  const stamps = await getStamps(profile.establishmentId);
-  if (stamps.seal) {
+  if (!mayUseSeal(profile, granted > 0, klass)) return { others: [] };
+  const { establishmentId } = profile;
+  const [{ seal, signature }, others] = await Promise.all([
+    getStamps(establishmentId),
+    getOtherStamps(establishmentId, STAMP_USE[document]),
+  ]);
+  const stamps: SchoolMarks = {
+    seal,
+    signature,
+    others,
+  };
+  if (stamps.seal || stamps.signature || stamps.others.length > 0) {
     await logAudit(profile, "use_seal", document, entityId, about);
   }
   return stamps;

@@ -5,7 +5,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { BookOpen, Plus, Trash2 } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
+import { Badge } from "@/components/ui/badge";
 import { Pager, usePaged } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import type { Subject } from "@/lib/generated/prisma/client";
 import {
   classSubjectSchema,
@@ -61,6 +64,7 @@ export function ClassSubjectsManager({
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const { rows, pager } = usePaged(assigned);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -76,7 +80,8 @@ export function ClassSubjectsManager({
 
   const onSubmit = (values: ClassSubjectValues) => {
     startTransition(async () => {
-      const result = await addClassSubject(values);
+      const result = await attempt(addClassSubject(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(tCommon("requiredField"));
       } else {
@@ -89,8 +94,9 @@ export function ClassSubjectsManager({
 
   const handleRemove = (subjectId: string) => {
     startTransition(async () => {
-      const result = await removeClassSubject(classId, subjectId);
-      if (result?.error) toast.error(result.error);
+      const result = await attempt(removeClassSubject(classId, subjectId));
+      if (result === null) return;
+      if (result && "error" in result) toast.error(t("error"));
     });
   };
 
@@ -182,18 +188,26 @@ export function ClassSubjectsManager({
           {rows.map((row) => (
             <TableRow key={row.subjectId}>
               <TableCell className="font-medium whitespace-normal">
-                {row.nameFr}
-                <span className="block text-xs font-normal text-muted-foreground sm:hidden">
-                  {t("coefficient")} : {row.coefficient}
+                <span className="flex items-center gap-3">
+                  <RowTile>
+                    <BookOpen />
+                  </RowTile>
+                  <span className="min-w-0 font-semibold">
+                    {row.nameFr}
+                    <span className="block text-xs font-normal text-muted-foreground sm:hidden">
+                      {t("coefficient")} : {row.coefficient}
+                    </span>
+                  </span>
                 </span>
               </TableCell>
-              <TableCell className="max-sm:hidden">{row.coefficient}</TableCell>
+              <TableCell className="max-sm:hidden">
+                <Badge className="tabular-nums">{row.coefficient}</Badge>
+              </TableCell>
               {canManage && (
                 <TableCell className="text-end">
                   <Button
                     size="icon"
-                    variant="ghost"
-                    className="text-destructive hover:text-destructive"
+                    variant="rowDanger"
                     aria-label={`${tCommon("delete")} : ${row.nameFr}`}
                     disabled={isPending}
                     onClick={() => handleRemove(row.subjectId)}

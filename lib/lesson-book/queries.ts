@@ -729,6 +729,16 @@ export async function getOfflineSessions(profile: SessionProfile, locale: string
       { staffId: profile.staffId ?? "" }
     )
   ).filter((r) => r.own && r.state !== "visaed");
+  return formsOf(profile, locale, rows);
+}
+
+type FormSlot = Pick<
+  SessionRow,
+  "key" | "noteId" | "classId" | "subjectId" | "date" | "startTime" | "endTime"
+>;
+
+/** The form of each lesson given, already started or not. */
+async function formsOf(profile: SessionProfile, locale: string, rows: FormSlot[]) {
   const contexts = new Map<string, ReturnType<typeof formContext>>();
   return Promise.all(
     rows.map(async (r): Promise<FormData> => {
@@ -755,6 +765,38 @@ export async function getOfflineSessions(profile: SessionProfile, locale: string
               endTime: r.endTime,
             }),
         options,
+      };
+    })
+  );
+}
+
+/** The forms of lessons that a teacher gives, in the same order. */
+export async function getLessonForms(
+  profile: SessionProfile,
+  locale: string,
+  lessons: Omit<FormSlot, "key" | "noteId">[]
+): Promise<FormData[]> {
+  if (lessons.length === 0) return [];
+  const notes = await prisma.lessonNote.findMany({
+    where: {
+      staffId: profile.staffId ?? "",
+      establishmentId: profile.establishmentId,
+      date: { in: [...new Set(lessons.map((l) => l.date))].map((d) => new Date(d)) },
+    },
+  });
+  return formsOf(
+    profile,
+    locale,
+    lessons.map((l) => {
+      const found = notes
+        .map((n) => ({ ...n, date: iso(n.date) }))
+        .filter((n) => covers(n, { ...l, staffId: profile.staffId }));
+      // Signed first: a stray draft must not hide it.
+      const note = found.find((n) => n.status !== "draft") ?? found[0];
+      return {
+        ...l,
+        key: note?.id ?? `${l.classId}:${l.subjectId}:${l.date}:${l.startTime}`,
+        noteId: note?.id ?? null,
       };
     })
   );

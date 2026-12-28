@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import { cn } from "@/lib/utils";
 import { REMINDER_INTERVALS } from "@/lib/validation/fees";
 import { setFeeReminders } from "./actions";
@@ -32,11 +33,13 @@ export function AutoReminders({
 }) {
   const t = useTranslations("feeReminders");
   const format = useFormatter();
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const save = (nextEvery: number | null, nextBefore: boolean) =>
     startTransition(async () => {
-      const result = await setFeeReminders(nextEvery, nextBefore);
+      const result = await attempt(setFeeReminders(nextEvery, nextBefore));
+      if (result === null) return;
       if ("error" in result) toast.error(t("error"));
       else toast.success(t(nextEvery ? "turnedOn" : "turnedOff"));
     });

@@ -111,3 +111,90 @@ test("staff are not added twice either, and nobody is changed", async () => {
   assert.deepEqual([again.created, again.skipped], [0, 3]);
   assert.deepEqual(await prisma.staff.findMany({ orderBy: { id: "asc" } }), staff);
 });
+
+/** "Mballa Alice: Mathématiques 3ème" for each class someone teaches. */
+const taught = async (lastName: string) =>
+  (await prisma.staffAssignment.findMany({
+    where: { staff: { establishmentId: school, lastName } },
+    select: { class: { select: { name: true } }, subject: { select: { nameFr: true, section: { select: { code: true } } } } },
+  })).map((a) => `${a.subject.section.code} ${a.subject.nameFr} ${a.class.name}`).sort();
+
+test("teachers receive their classes, and nothing is taken away", async () => {
+  const sections = await prisma.section.findMany({ where: { establishmentId: school } });
+  const year = await prisma.schoolYear.findFirstOrThrow({ where: { establishmentId: school } });
+  for (const { id: sectionId, code } of sections) {
+    const [maths, physics] = await Promise.all(
+      [["Mathématiques", "Mathematics"], ["Physique", "Physics"]].map(([nameFr, nameEn]) =>
+        prisma.subject.create({ data: { establishmentId: school, sectionId, nameFr, nameEn } })
+      )
+    );
+    for (const name of code === "FR" ? ["3ème", "4ème"] : ["Form 1"]) {
+      await prisma.class.create({
+        data: {
+          establishmentId: school, schoolYearId: year.id, sectionId, name, level: name, capacity: 60,
+          classSubjects: { create: [maths, ...(name === "3ème" ? [physics] : [])].map((s) => ({ subjectId: s.id })) },
+        },
+      });
+    }
+  }
+  const send = (...rows: Record<string, string>[]) => importStaffRows(school, rows);
+  const eva = { lastName: "Eva", firstName: "Rose", phone: "699222001" };
+
+  // One subject in both sections: the class says which.
+  const first = await send(
+    { ...eva, subjectName: "maths", classNames: "3e, Form 1, 3ème" },
+    { ...eva, subjectName: "Physics", classNames: "Troisième" }
+  );
+  assert.deepEqual([first.created, first.assigned, why(first)], [1, 3, []]);
+  const all = ["EN Mathématiques Form 1", "FR Mathématiques 3ème", "FR Physique 3ème"];
+  assert.deepEqual(await taught("Eva"), all);
+
+  // Sent again: nothing. With one class more: only that one, and the person is not touched.
+  const person = await prisma.staff.findFirstOrThrow({ where: { lastName: "Eva" } });
+  const again = await send({ ...eva, subjectName: "maths", classNames: "3e, Form 1" });
+  assert.deepEqual([again.created, again.assigned, why(again)], [0, 0, ["duplicate_person:Eva Rose"]]);
+  const more = await send({ ...eva, position: "Autre", email: "e@example.com", subjectName: "maths", classNames: "4e, 3e" });
+  assert.deepEqual([more.created, more.assigned, more.skipped], [0, 1, 0]);
+  assert.deepEqual(await taught("Eva"), [...all, "FR Mathématiques 4ème"].sort());
+  assert.deepEqual(await prisma.staff.findFirstOrThrow({ where: { lastName: "Eva" } }), person);
+
+  // A second teacher in the same class: said, and the first keeps it.
+  const other = await send({ lastName: "Owona", firstName: "Luc", subjectName: "Maths", classNames: "3ème, 4ème" });
+  assert.deepEqual([other.created, other.assigned, other.warnings.map((w) => w.message)], [1, 2, ["already_taught:2"]]);
+  assert.equal((await taught("Eva")).length, 4);
+});
+
+test("a row with one doubtful lesson adds neither the person nor the others", async () => {
+  const before = [await prisma.staff.count(), await prisma.staffAssignment.count()];
+  const bad = (subjectName: string, classNames: string) => ({ lastName: "Refus", firstName: "Jo", subjectName, classNames });
+  const r = await importStaffRows(school, [
+    bad("Maths", "3ème, 9ème"), bad("Maths", "3ème, Club"), bad("Latin", "3ème"),
+    bad("Physique", "3ème, 4ème"), bad("Maths", ""), bad("", "3ème"),
+  ]);
+  assert.deepEqual(why(r), [
+    "class_not_found:9ème", "class_ambiguous:Club", "subject_not_found:Latin",
+    "subject_not_in_class:Physique — 4ème", "classes_missing", "subject_missing",
+  ]);
+  assert.deepEqual([r.created, r.assigned], [0, 0]);
+  assert.deepEqual([await prisma.staff.count(), await prisma.staffAssignment.count()], before);
+});
+
+test("classes never go to someone who could be another person", async () => {
+  const lesson = { subjectName: "Maths", classNames: "3ème" };
+  const twin = { lastName: "Jumeau", firstName: "Paul" };
+  await importStaffRows(school, [
+    { ...twin, phone: "699333001", email: "j1@example.com" },
+    { ...twin, phone: "699333002" },
+    { lastName: "Seul", firstName: "Ici", email: "seul@example.com" },
+  ]);
+  const r = await importStaffRows(school, [
+    { ...twin, ...lesson }, // which one?
+    { lastName: "Autre", firstName: "Nom", email: "j1@example.com", ...lesson },
+    { lastName: "Seul", firstName: "Ici", email: "different@example.com", ...lesson },
+  ]);
+  assert.deepEqual([r.created, r.assigned, r.skipped], [0, 0, 3]);
+  const told = await importStaffRows(school, [{ ...twin, phone: "699333002", ...lesson }]);
+  assert.deepEqual([told.created, told.assigned], [0, 1]);
+  const owner = await prisma.staffAssignment.findMany({ where: { staff: { lastName: "Jumeau" } }, select: { staff: { select: { phone: true } } } });
+  assert.deepEqual(owner, [{ staff: { phone: "699333002" } }]);
+});

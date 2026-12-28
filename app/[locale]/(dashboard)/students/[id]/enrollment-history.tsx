@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import type { EnrollmentStatusValues } from "@/lib/validation/students";
 import { updateEnrollmentStatus } from "../actions";
 import { Panel, PanelEmpty } from "./panel";
@@ -33,14 +34,16 @@ export function EnrollmentHistory({
 }) {
   const t = useTranslations("students");
   const tRecord = useTranslations("studentRecord");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const change = (id: string, status: string) =>
     startTransition(async () => {
-      const result = await updateEnrollmentStatus({
+      const result = await attempt(updateEnrollmentStatus({
         enrollment_id: id,
         status: status as EnrollmentItem["status"],
-      });
+      }));
+      if (result === null) return;
       if (result?.error) toast.error(t("actionError"));
       else toast.success(tRecord("statusSaved"));
     });

@@ -1,7 +1,35 @@
 import "server-only";
 import type { SessionProfile } from "@/lib/auth/session";
+import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { canViewClassCards } from "@/lib/school-cards";
+
+/**
+ * Classes whose pupils the staff may look at: a teacher, those where they have
+ * a lesson and the one they are the main teacher of; the others, every class.
+ * Nothing is stored: it follows the lessons the administration gives out.
+ */
+export function visibleClasses(profile: SessionProfile): Prisma.ClassWhereInput {
+  const { establishmentId } = profile;
+  if (profile.role !== "enseignant") return { establishmentId };
+  const staffId = profile.staffId ?? "";
+  return {
+    establishmentId,
+    OR: [{ mainTeacherId: staffId }, { staffAssignments: { some: { staffId } } }],
+  };
+}
+
+/** The pupils of those classes this year. */
+export function visibleStudents(profile: SessionProfile): Prisma.StudentWhereInput {
+  const { establishmentId } = profile;
+  if (profile.role !== "enseignant") return { establishmentId };
+  return {
+    establishmentId,
+    enrollments: {
+      some: { schoolYear: { isCurrent: true }, class: visibleClasses(profile) },
+    },
+  };
+}
 
 /**
  * Who may correct a student's details and those of their parents: the

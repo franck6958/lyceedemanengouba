@@ -13,6 +13,7 @@ import {
   Trash2,
   UserRoundX,
 } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
 import { Pager, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/table";
 import { StudentPhoto } from "@/components/child-links";
 import { LinkPending } from "@/components/link-pending";
+import { useAttempt } from "@/components/use-attempt";
 import { Link } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
 import { fold } from "@/lib/fold";
@@ -63,6 +65,8 @@ type ListedStudent = StudentRow & { photoUrl: string | null };
 export type ClassOption = { id: string; name: string; section: "FR" | "EN" };
 
 const ALL = "all";
+/** Full rows with one, two or three classes side by side. */
+const CLASSES_PER_PAGE = 6;
 /** In place of a class: the students who are not enrolled this year. */
 const NOT_ENROLLED = "none";
 
@@ -71,10 +75,13 @@ export function StudentsBrowser({
   students,
   classes,
   canManage,
+  noClass,
 }: {
   students: ListedStudent[];
   classes: ClassOption[];
   canManage: boolean;
+  /** Said to a teacher who has no class yet. */
+  noClass?: string;
 }) {
   const t = useTranslations("students");
   const tCommon = useTranslations("common");
@@ -122,6 +129,12 @@ export function StudentsBrowser({
   const browsing = !classId && words.length === 0;
 
   const { rows: pageItems, toFirstPage, pager } = usePaged(matches);
+
+  // Kept here: coming back from a class returns to the same page of classes.
+  const sections = {
+    FR: usePaged(classes.filter((c) => c.section === "FR"), CLASSES_PER_PAGE),
+    EN: usePaged(classes.filter((c) => c.section === "EN"), CLASSES_PER_PAGE),
+  };
 
   const genders = (id: string) => {
     const own = byClass.get(id) ?? [];
@@ -198,9 +211,9 @@ export function StudentsBrowser({
               />
             </button>
           )}
-          {classes.length === 0 && <Empty text={t("noClasses")} />}
+          {classes.length === 0 && <Empty text={noClass ?? t("noClasses")} />}
           {(["FR", "EN"] as const).map((section, i) => {
-            const own = classes.filter((c) => c.section === section);
+            const { rows: own, pager: classPager } = sections[section];
             if (own.length === 0) return null;
             return (
               <section key={section} className="flex flex-col gap-3">
@@ -247,6 +260,9 @@ export function StudentsBrowser({
                     </li>
                   ))}
                 </ul>
+                {classPager.total > CLASSES_PER_PAGE && (
+                  <Pager {...classPager} label={tSections(section)} />
+                )}
               </section>
             );
           })}
@@ -323,6 +339,7 @@ function StudentList({
   const withClass = students.some((s) => classOf(s));
   const confirm = useConfirm();
   const [editing, setEditing] = useState<StudentRow | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const remove = async (student: StudentRow) => {
@@ -336,7 +353,8 @@ function StudentList({
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await deleteStudent(student.id);
+      const result = await attempt(deleteStudent(student.id));
+      if (result === null) return;
       if (result?.error) {
         toast.error(
           t(result.error === "has_payments" ? "hasPayments" : "actionError")
@@ -385,18 +403,12 @@ function StudentList({
                     {s.photoUrl ? (
                       <StudentPhoto
                         src={s.photoUrl}
-                        className="size-10 rounded-full"
+                        className="size-11 rounded-2xl"
                       />
                     ) : (
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold",
-                          s.gender === "M" ? "chip-aqua" : "chip-lavender"
-                        )}
-                      >
+                      <RowTile tone={s.gender === "M" ? "teal" : "violet"}>
                         {`${s.lastName.charAt(0)}${s.firstName.charAt(0)}`.toUpperCase()}
-                      </span>
+                      </RowTile>
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold wrap-break-word">
@@ -443,9 +455,9 @@ function StudentList({
                 {canManage && (
                   <TableCell className="text-end max-md:px-1">
                     {/* Above the link that covers the row. */}
-                    <span className="relative z-10 inline-flex">
+                    <span className="relative z-10 inline-flex gap-1.5">
                       <Button
-                        variant="ghost"
+                        variant="row"
                         size="icon"
                         aria-label={`${tCommon("edit")} : ${name}`}
                         onClick={() => setEditing(s)}
@@ -453,12 +465,11 @@ function StudentList({
                         <Pencil className="size-4" />
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="rowDanger"
                         size="icon"
                         aria-label={`${tCommon("delete")} : ${name}`}
                         disabled={isPending}
                         onClick={() => remove(s)}
-                        className="text-destructive hover:text-destructive"
                       >
                         <Trash2 className="size-4" />
                       </Button>

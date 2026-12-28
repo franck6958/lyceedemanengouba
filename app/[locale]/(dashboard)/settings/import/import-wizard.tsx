@@ -23,12 +23,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import {
   type ImportEntity,
   TEMPLATE_HEADERS,
   TEMPLATE_EXAMPLE,
   mapHeaders,
   buildRow,
+  delimiterOf,
 } from "@/lib/import-fields";
 import {
   importStudentRowSchema,
@@ -36,6 +38,7 @@ import {
 } from "@/lib/validation/import";
 import type { ImportResult } from "@/lib/import-records";
 import { importStudents, importStaff } from "./actions";
+import { ImportResultPanel } from "./import-result";
 
 type ParsedRow = {
   line: number;
@@ -63,6 +66,7 @@ export function ImportWizard() {
   const [rows, setRows] = useState<ParsedRow[]>([]);
   const preview = usePaged(rows);
   const [result, setResult] = useState<ImportResult | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const schema =
@@ -87,14 +91,17 @@ export function ImportWizard() {
     const [code, value] = message.split(/:(.*)/);
     if (code === "class_not_found") return t("errClassNotFound", { name: value });
     if (code === "class_ambiguous") return t("errClassAmbiguous", { name: value });
-    if (code === "duplicate_matricule") return t("errDuplicate", { value });
-    if (code === "duplicate_person") return t("errDuplicatePerson", { name: value });
+    if (code === "subject_not_found") return t("errSubjectNotFound", { name: value });
+    if (code === "subject_not_in_class") return t("errSubjectNotInClass", { name: value });
+    if (code === "already_taught") return t("warnAlreadyTaught", { count: Number(value) });
     const known: Record<string, string> = {
       lastName_required: t("errRequiredName"),
       firstName_required: t("errRequiredName"),
       dob_format: t("errDate"),
       gender_format: t("errGender"),
       no_class: t("warnNoClass"),
+      classes_missing: t("errClassesMissing"),
+      subject_missing: t("errSubjectMissing"),
       email_format: t("errEmail"),
       too_many_rows: t("errTooMany"),
     };
@@ -104,7 +111,10 @@ export function ImportWizard() {
   const onFile = async (file: File) => {
     setResult(null);
     const text = await readText(file);
-    const parsed = Papa.parse<string[]>(text, { skipEmptyLines: "greedy" });
+    const parsed = Papa.parse<string[]>(text, {
+      skipEmptyLines: "greedy",
+      delimiter: delimiterOf(text),
+    });
     const data = parsed.data.filter((r) => r.some((c) => c && c.trim() !== ""));
     if (data.length < 2) {
       toast.error(t("emptyFile"));
@@ -155,8 +165,9 @@ export function ImportWizard() {
     startTransition(async () => {
       const res =
         entity === "students"
-          ? await importStudents(payload)
-          : await importStaff(payload);
+          ? await attempt(importStudents(payload))
+          : await attempt(importStaff(payload));
+      if (res === null) return;
       // Only the valid rows were sent: back to the line numbers of the table.
       const placed = <T extends { row: number }>(notes: T[]) =>
         notes.map((n) => ({ ...n, row: validRows[n.row - 1]?.line ?? n.row }));
@@ -166,7 +177,7 @@ export function ImportWizard() {
         warnings: placed(res.warnings),
       });
       if (res.created > 0) toast.success(t("done", { count: res.created }));
-      else toast.error(t("nothingImported"));
+      else if (res.assigned > 0) toast.success(`${t("assigned")} : ${res.assigned}`);
     });
   };
 
@@ -206,10 +217,13 @@ export function ImportWizard() {
         />
       </div>
 
-      <p className="text-xs text-muted-foreground">{t("hint")}</p>
+      <p className="text-xs text-muted-foreground">
+        {t("hint")}
+        {entity === "staff" && <> {t("hintStaff")}</>}
+      </p>
 
-      {/* Preview */}
-      {rows.length > 0 && (
+      {/* Preview, until the result takes its place */}
+      {rows.length > 0 && !result && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <span>
@@ -249,7 +263,7 @@ export function ImportWizard() {
                   ))}
                   <TableCell>
                     {r.valid ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                      <span className="inline-grid size-6 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
                         <Check className="size-3.5" />
                       </span>
                     ) : (
@@ -279,33 +293,19 @@ export function ImportWizard() {
 
       {/* Result */}
       {result && (
-        <div className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-4 text-sm">
-          <p className="font-medium">{t("resultTitle")}</p>
-          <p className="text-emerald-600 dark:text-emerald-400">
-            {t("created")}: {result.created}
-          </p>
-          <p className="text-muted-foreground">
-            {t("skipped")}: {result.skipped}
-          </p>
-          {result.warnings.length > 0 && (
-            <div className="max-h-60 overflow-y-auto text-amber-600 dark:text-amber-400">
-              {result.warnings.map((w, i) => (
-                <p key={i} className="text-xs">
-                  {t("line")} {w.row}: {translateError(w.message)}
-                </p>
-              ))}
-            </div>
-          )}
-          {result.errors.length > 0 && (
-            <div className="max-h-60 overflow-y-auto text-destructive">
-              {result.errors.map((e, i) => (
-                <p key={i} className="text-xs">
-                  {t("line")} {e.row}: {translateError(e.message)}
-                </p>
-              ))}
-            </div>
-          )}
-        </div>
+        <ImportResultPanel
+          result={result}
+          invalid={rows
+            .filter((r) => !r.valid)
+            .map((r) => ({ row: r.line, message: r.error ?? "invalid" }))}
+          entity={entity}
+          dataOf={(line) => rows[line - 1]?.data}
+          explain={translateError}
+          onRestart={() => {
+            reset();
+            fileRef.current?.click();
+          }}
+        />
       )}
     </div>
   );

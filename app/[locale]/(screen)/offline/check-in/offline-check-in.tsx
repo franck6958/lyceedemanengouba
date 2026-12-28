@@ -12,7 +12,7 @@ export function OfflineCheckIn() {
   const mounted = useMounted();
   const user = useLastUser();
   if (!mounted) return null;
-  if (user) return <CheckInScreen user={user} offline />;
+  if (user) return <CheckInScreen user={user} offline classMode />;
   return (
     <main className="mx-auto w-full max-w-xl p-4">
       <EmptyState icon={CloudOff} title={t("title")} text={t("noUser")} />

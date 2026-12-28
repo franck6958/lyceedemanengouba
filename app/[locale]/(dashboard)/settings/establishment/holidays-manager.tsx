@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import type { HolidayPeriod } from "@/lib/holidays";
 import { holidaySchema, type HolidayValues } from "@/lib/validation/settings";
 import { deleteHoliday, saveHoliday } from "./actions";
@@ -42,6 +43,7 @@ export function HolidaysManager({
   const confirm = useConfirm();
   const [editing, setEditing] = useState<Holiday | null>(null);
   const [open, setOpen] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -64,7 +66,8 @@ export function HolidaysManager({
 
   const onSubmit = (values: HolidayValues) => {
     startTransition(async () => {
-      const result = await saveHoliday(editing?.id ?? null, values);
+      const result = await attempt(saveHoliday(editing?.id ?? null, values));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t("error"));
       } else {
@@ -84,7 +87,8 @@ export function HolidaysManager({
     });
     if (!ok) return;
     startTransition(async () => {
-      const result = await deleteHoliday(holiday.id);
+      const result = await attempt(deleteHoliday(holiday.id));
+      if (result === null) return;
       if ("error" in result) toast.error(t("error"));
       else toast.success(t("deleted"));
     });

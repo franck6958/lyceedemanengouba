@@ -76,16 +76,16 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["eleve"],
   },
   {
-    href: "/me/fees",
-    labelKey: "myFees",
-    icon: "fees",
+    href: "/me/homework",
+    labelKey: "lessonBook",
+    icon: "lessonBook",
     group: "portal",
     roles: ["eleve"],
   },
   {
-    href: "/me/homework",
-    labelKey: "lessonBook",
-    icon: "lessonBook",
+    href: "/me/courses",
+    labelKey: "sharedCourses",
+    icon: "briefcase",
     group: "portal",
     roles: ["eleve"],
   },
@@ -161,6 +161,20 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["parent"],
   },
   {
+    href: "/me/courses",
+    labelKey: "sharedCourses",
+    icon: "briefcase",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
+    href: "/me/exams",
+    labelKey: "childrenExams",
+    icon: "exams",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
     href: "/school-cards",
     labelKey: "schoolCards",
     icon: "schoolCards",
@@ -200,7 +214,16 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: "students",
     icon: "students",
     group: "academic",
-    roles: ["super_admin", "direction", "censeur", "enseignant"],
+    roles: ["super_admin", "direction", "censeur"],
+  },
+  // The phone bar shows the first five entries: the briefcase takes the place
+  // of the pupils there, who come after the timetable.
+  {
+    href: "/briefcase",
+    labelKey: "briefcase",
+    icon: "briefcase",
+    group: "academic",
+    roles: ["enseignant"],
   },
   {
     href: "/classes",
@@ -227,6 +250,13 @@ export const NAV_ITEMS: NavItem[] = [
       "censeur",
       "enseignant",
     ],
+  },
+  {
+    href: "/students",
+    labelKey: "students",
+    icon: "students",
+    group: "academic",
+    roles: ["enseignant"],
   },
   {
     href: "/discipline",
@@ -283,6 +313,13 @@ export const NAV_ITEMS: NavItem[] = [
       "censeur",
       "enseignant",
     ],
+  },
+  {
+    href: "/access-codes",
+    labelKey: "accessCodes",
+    icon: "accessCodes",
+    group: "academic",
+    roles: ["super_admin", "direction", "censeur", "enseignant"],
   },
   {
     href: "/staff",

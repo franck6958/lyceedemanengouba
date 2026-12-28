@@ -5,16 +5,18 @@ import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, KeyRound, User } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { SchoolScene } from "@/components/school-scene";
 import { Button } from "@/components/ui/button";
+import { useAttempt } from "@/components/use-attempt";
 import type { AuthFeatures } from "@/lib/auth/features";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { PHONE_BUTTON } from "@/lib/phone-button";
 import { login } from "./actions";
+import { SecondStepField } from "./second-step";
 import { AuthShell } from "./auth-shell";
 import { ErrorBox, Field, PasswordField } from "./fields";
 import { GoogleButton } from "./google-button";
@@ -49,6 +51,7 @@ function SignInPanel({
 }) {
   const t = useTranslations();
   const captcha = useRef<TurnstileHandle>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const {
@@ -57,14 +60,40 @@ function SignInPanel({
     formState: { errors },
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
 
+  // The password is right: what is left is the code of the second step.
+  const [askCode, setAskCode] = useState(false);
+  const [code, setCode] = useState("");
+  // The anti-robot check already passed, for the second step.
+  const [pass, setPass] = useState<string | null>(null);
+
   const onSubmit = (values: LoginValues) => {
     setError(null);
     startTransition(async () => {
-      const check = await captcha.current?.take();
+      const check = pass ?? (await captcha.current?.take());
       if (typeof check !== "string") return setError(t("auth.captcha"));
-      const result = await login(values, check);
+      const result = await attempt(login({ ...values, code: askCode ? code : undefined }, check));
+      if (result === null) return;
+      if (result?.error === "code_needed") {
+        setPass(result.pass);
+        return setAskCode(true);
+      }
+      if (result?.error === "wrong_code") {
+        setCode("");
+        return setError(t("secondStep.errors.wrong_code"));
+      }
       if (result?.error) {
-        setError(t(result.error === "captcha" ? "auth.captcha" : "auth.login.error"));
+        setAskCode(false);
+        setPass(null);
+        setCode("");
+        setError(
+          t(
+            result.error === "captcha"
+              ? "auth.captcha"
+              : result.error === "too_many"
+                ? "auth.login.tooMany"
+                : "auth.login.error"
+          )
+        );
       }
     });
   };
@@ -92,14 +121,24 @@ function SignInPanel({
           <Suspense>
             <ReturnNotice />
           </Suspense>
+          {askCode && (
+            <>
+              <p className="text-sm">{t("secondStep.askText")}</p>
+              <SecondStepField value={code} onChange={(e) => setCode(e.target.value)} />
+            </>
+          )}
+          {/* Kept, out of sight: the code is sent with them. */}
+          <div className={askCode ? "hidden" : "contents"}>
           {features.google && <GoogleButton />}
           <Field
             id="signin-email"
-            icon={Mail}
-            label={t("auth.login.email")}
-            type="email"
-            autoComplete="email"
-            error={errors.email && t("auth.signup.errors.email")}
+            icon={User}
+            label={t("auth.login.identifier")}
+            hint={t("auth.login.identifierHint")}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            error={errors.email && t("auth.signup.errors.required")}
             {...register("email")}
           />
           <PasswordField
@@ -127,19 +166,34 @@ function SignInPanel({
               </a>
             </p>
           )}
-          <Turnstile ref={captcha} siteKey={features.turnstileKey} action="login" />
+          </div>
+          {!pass && (
+            <Turnstile ref={captcha} siteKey={features.turnstileKey} action="login" />
+          )}
           {error && <ErrorBox>{error}</ErrorBox>}
           <Button
             type="submit"
             size="lg"
-            disabled={isPending}
+            disabled={isPending || (askCode && !code.trim())}
             className={cn("mt-1 h-13 w-full text-base", PHONE_BUTTON)}
           >
-            {isPending ? t("common.loading") : t("auth.login.submit")}
+            {isPending
+              ? t("common.loading")
+              : t(askCode ? "secondStep.confirm" : "auth.login.submit")}
             {!isPending && <ArrowRight className="max-md:hidden" />}
           </Button>
         </form>
 
+        <Button
+          asChild
+          variant="outline"
+          className="-mt-2 h-14 text-base max-md:mx-auto max-md:w-full max-md:max-w-[27rem] md:h-12 md:text-sm"
+        >
+          <Link href="/login/code">
+            <KeyRound aria-hidden />
+            {t("auth.code.link")}
+          </Link>
+        </Button>
         <Button
           asChild
           variant="outline"

@@ -18,8 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+type PublicCard = Pick<
+  SchoolCard,
+  "lastName" | "firstName" | "className" | "series" | "year" | "testPhoto"
+>;
+
 type Check =
-  | { status: "valid"; card: SchoolCard; photo: string | null }
+  | { status: "valid"; card: PublicCard; photo: string | null }
   | { status: "expired"; year: string }
   | { status: "left" | "unknown" };
 
@@ -59,7 +64,9 @@ async function checkCard(token: string): Promise<Check> {
   };
 }
 
-/** What anyone sees after scanning the QR code of a school card. */
+/** What anyone sees after scanning the QR code of a school card: enough to know
+ *  the card is real, and nothing more. A lost card must not tell the birth date
+ *  or the parents of a pupil. */
 export default async function CardCheckPage({
   params,
 }: {
@@ -97,15 +104,6 @@ export default async function CardCheckPage({
           labels={{
             testPhoto: t("testPhoto"),
             rows: [
-              [tStudents("matricule"), check.card.matricule],
-              [
-                tStudents("gender"),
-                check.card.gender && tStudents(`gender${check.card.gender}`),
-              ],
-              [tStudents("dob"), check.card.dob],
-              [tStudents("pob"), check.card.pob],
-              [tStudents("fatherName"), check.card.father],
-              [tStudents("motherName"), check.card.mother],
               [tStudents("class"), check.card.className],
               ...(check.card.series
                 ? [[t("series"), check.card.series] as const]
@@ -123,7 +121,7 @@ function Identity({
   photo,
   labels,
 }: {
-  card: SchoolCard;
+  card: PublicCard;
   photo: string | null;
   labels: {
     testPhoto: string;

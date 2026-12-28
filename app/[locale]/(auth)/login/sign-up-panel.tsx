@@ -30,6 +30,7 @@ import {
   googleRequestSchema,
   type AccountRequestValues,
 } from "@/lib/validation/account-request";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { PHONE_BUTTON } from "@/lib/phone-button";
 import { PhoneTopBar } from "./phone-top-bar";
@@ -440,6 +441,14 @@ export function SignUpPanel({
         <p className="text-center text-xs text-muted-foreground">
           {profile ? t("approvalNote") : t("pupilNote")}
         </p>
+        {(!profile || profile === "parent") && (
+          <Link
+            href="/login/code"
+            className="-mt-2 self-center rounded-lg py-1.5 text-sm font-semibold text-brand-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            {tAuth("code.link")}
+          </Link>
+        )}
       </form>
     </div>
   );

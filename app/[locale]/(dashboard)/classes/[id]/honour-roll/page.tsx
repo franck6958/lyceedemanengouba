@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, FileText, Trophy } from "lucide-react";
-import { ChildAvatar } from "@/components/child-links";
+import { StudentPhoto } from "@/components/child-links";
 import { EmptyState } from "@/components/empty-state";
+import { PagedTable } from "@/components/paged-list";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Table,
-  TableBody,
   TableCell,
   TableHead,
   TableHeader,
@@ -127,67 +127,75 @@ export default async function HonourRollPage({
               {t("missingConsent", { count: students.length - shown })}
             </p>
           )}
-          <Table className="md:table-fixed">
-            <TableHeader>
-              <TableRow>
-                <TableHead className="max-md:rounded-e-[0.875rem]">
-                  {tColumns("student")}
-                </TableHead>
-                <TableHead className="w-48 max-md:hidden">
-                  {tColumns("distinction")}
-                </TableHead>
-                <TableHead className="w-32 text-end max-md:hidden">
-                  {tColumns("average")}
-                </TableHead>
-                <TableHead className="w-60 max-md:hidden">
-                  {tColumns("consent")}
-                </TableHead>
+          <PagedTable
+            // Another term starts again at the first page.
+            key={term.id}
+            label={t("posterTitle")}
+            className="md:table-fixed"
+            header={
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="max-md:rounded-e-[0.875rem]">
+                    {tColumns("student")}
+                  </TableHead>
+                  <TableHead className="w-48 max-md:hidden">
+                    {tColumns("distinction")}
+                  </TableHead>
+                  <TableHead className="w-32 text-end max-md:hidden">
+                    {tColumns("average")}
+                  </TableHead>
+                  <TableHead className="w-60 max-md:hidden">
+                    {tColumns("consent")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+            }
+            rows={students.map((s) => {
+            const average =
+              s.average === null
+                ? "—"
+                : `${format.number(s.average, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / 20`;
+            return (
+              // On a phone, the parents' answer goes under the name.
+              <TableRow
+                key={s.id}
+                className="max-md:flex max-md:flex-col"
+              >
+                <TableCell className="whitespace-normal max-md:pb-0">
+                  <div className="flex items-center gap-3">
+                    {s.photoUrl ? (
+                      <StudentPhoto src={s.photoUrl} className="size-11 rounded-2xl" />
+                    ) : (
+                      <RowTile>{initialsOf(`${s.lastName} ${s.firstName}`)}</RowTile>
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-semibold wrap-break-word">
+                        {s.lastName} {s.firstName}
+                      </p>
+                      <p className="flex flex-wrap items-center gap-2 text-muted-foreground md:hidden">
+                        <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
+                        {average}
+                      </p>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="max-md:hidden">
+                  <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
+                </TableCell>
+                <TableCell className="text-end tabular-nums max-md:hidden">
+                  {average}
+                </TableCell>
+                <TableCell className="whitespace-normal">
+                  <PaperConsent
+                    studentId={s.id}
+                    name={`${s.lastName} ${s.firstName}`}
+                    consent={s.posterConsent}
+                  />
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {students.map((s, i) => {
-                const average =
-                  s.average === null
-                    ? "—"
-                    : `${format.number(s.average, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / 20`;
-                return (
-                  // On a phone, the parents' answer goes under the name.
-                  <TableRow
-                    key={s.id}
-                    className="max-md:flex max-md:flex-col"
-                  >
-                    <TableCell className="whitespace-normal max-md:pb-0">
-                      <div className="flex items-center gap-3">
-                        <ChildAvatar child={s} tone={i} />
-                        <div className="min-w-0">
-                          <p className="font-semibold wrap-break-word">
-                            {s.lastName} {s.firstName}
-                          </p>
-                          <p className="flex flex-wrap items-center gap-2 text-muted-foreground md:hidden">
-                            <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
-                            {average}
-                          </p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="max-md:hidden">
-                      <Badge>{t(`distinctions.${s.distinction}`)}</Badge>
-                    </TableCell>
-                    <TableCell className="text-end tabular-nums max-md:hidden">
-                      {average}
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      <PaperConsent
-                        studentId={s.id}
-                        name={`${s.lastName} ${s.firstName}`}
-                        consent={s.posterConsent}
-                      />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+            );
+            })}
+          />
         </>
       )}
     </div>

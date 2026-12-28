@@ -20,7 +20,7 @@ export const TEMPLATE_HEADERS: Record<ImportEntity, string[]> = {
     "telephone tuteur",
     "lien",
   ],
-  staff: ["nom", "prenom", "fonction", "telephone", "email"],
+  staff: ["nom", "prenom", "fonction", "telephone", "email", "matiere", "classes"],
 };
 
 export const TEMPLATE_EXAMPLE: Record<ImportEntity, string[]> = {
@@ -39,7 +39,15 @@ export const TEMPLATE_EXAMPLE: Record<ImportEntity, string[]> = {
     "699000000",
     "Père",
   ],
-  staff: ["MBALLA", "Alice", "Enseignant", "699111222", "a.mballa@example.com"],
+  staff: [
+    "MBALLA",
+    "Alice",
+    "Enseignant",
+    "699111222",
+    "a.mballa@example.com",
+    "Mathématiques",
+    "3ème, 4ème",
+  ],
 };
 
 function norm(header: string): string {
@@ -83,6 +91,41 @@ const CLASS_WORDS: [RegExp, string][] = [
 export const classKey = (name: string) =>
   CLASS_WORDS.reduce((s, [word, short]) => s.replace(word, short), norm(name))
     .replace(/[^a-z0-9]/g, "");
+
+/** "3ème, 4ème" or "3ème / 4ème": the classes of one cell. */
+export const splitClasses = (cell?: string | null) =>
+  (cell ?? "")
+    .split(/[,;/+|\n]/)
+    .map((name) => name.trim())
+    .filter(Boolean);
+
+// The codes of the subjects are left out on purpose: CHI is chemistry, while
+// "Chi" in the name of a class is Chinese.
+const SUBJECT_WORDS: Record<string, string> = {
+  math: "mathematiques",
+  maths: "mathematiques",
+  philo: "philosophie",
+  info: "informatique",
+  eps: "educationphysiqueetsportive",
+  ecm: "educationalacitoyennete",
+  english: "englishlanguage",
+  literature: "literatureinenglish",
+  citizenship: "citizenshipeducation",
+};
+
+/** A subject's name whatever the case and the accents; "maths" too. */
+export const subjectKey = (name: string) => {
+  const key = norm(name).replace(/[^\p{L}\p{N}]/gu, "");
+  return SUBJECT_WORDS[key] ?? key;
+};
+
+/** What separates the columns, read from the headers alone: further down, a
+ *  cell may hold several classes with commas between them. */
+export const delimiterOf = (text: string) => {
+  const headers = text.trimStart().split(/\r?\n/, 1)[0];
+  const count = (sign: string) => headers.split(sign).length;
+  return [";", "\t", ","].reduce((best, sign) => (count(sign) > count(best) ? sign : best));
+};
 
 const ALIASES: Record<ImportEntity, Record<string, string>> = {
   students: {
@@ -157,6 +200,14 @@ const ALIASES: Record<ImportEntity, Record<string, string>> = {
     "e-mail": "email",
     mail: "email",
     courriel: "email",
+    matiere: "subjectName",
+    matieres: "subjectName",
+    discipline: "subjectName",
+    subject: "subjectName",
+    subjects: "subjectName",
+    classe: "classNames",
+    classes: "classNames",
+    class: "classNames",
   },
 };
 

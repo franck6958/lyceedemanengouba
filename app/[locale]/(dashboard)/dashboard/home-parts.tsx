@@ -104,15 +104,24 @@ type FiguresProps = {
   own?: boolean;
 };
 
-/** Average, absences, fees and lessons; each opens its detail. */
+/** Average, absences, fees and lessons; each opens its detail. Pupils do not
+ *  see the fees: those are for their parents. */
 export function StudentFigures({
   className,
   ...props
 }: FiguresProps & { className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-3 lg:grid-cols-4", className)}>
+    <div
+      className={cn(
+        "grid grid-cols-2 gap-3",
+        props.own
+          ? "lg:grid-cols-3 max-lg:[&>:last-child]:col-span-2"
+          : "lg:grid-cols-4",
+        className
+      )}
+    >
       <Suspense
-        fallback={Array.from({ length: 4 }, (_, n) => (
+        fallback={Array.from({ length: props.own ? 3 : 4 }, (_, n) => (
           <Skeleton key={n} className="h-28 rounded-xl" />
         ))}
       >
@@ -206,7 +215,8 @@ export async function getFigures(student: StudentInClass, own = false) {
     },
   ];
 
-  return figures.map(({ icon, ...figure }) => ({
+  const shown = own ? figures.filter((f) => f.key !== "fees") : figures;
+  return shown.map(({ icon, ...figure }) => ({
     ...figure,
     icon: navIcon(icon),
     label: t(figure.key),

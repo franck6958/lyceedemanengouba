@@ -5,6 +5,7 @@ import {
   getSessionProfile,
 } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { visibleClasses, visibleStudents } from "@/lib/student-access";
 import {
   SEARCH_MAX_LENGTH,
   SEARCH_MIN_LENGTH,
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
   const [students, classes, staff] = await Promise.all([
     prisma.student.findMany({
       where: {
-        establishmentId,
+        ...visibleStudents(profile),
         AND: words.map((word) => ({
           OR: [{ lastName: word }, { firstName: word }, { matricule: word }],
         })),
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
     }),
     prisma.class.findMany({
       where: {
-        establishmentId,
+        ...visibleClasses(profile),
         schoolYear: { isCurrent: true },
         AND: words.map((word) => ({ OR: [{ name: word }, { level: word }] })),
       },

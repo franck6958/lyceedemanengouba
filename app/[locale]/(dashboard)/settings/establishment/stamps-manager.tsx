@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { StampField } from "@/components/stamp-field";
+import { PrincipalStamps, type PrincipalStampItem } from "./principal-stamps";
 import { SealGrants, type SealPerson } from "./seal-grants";
 import { saveStamp } from "./stamp-actions";
 
@@ -9,10 +10,12 @@ import { saveStamp } from "./stamp-actions";
  *  documents, and who may use the seal. */
 export function StampsManager({
   images,
+  others,
   people,
 }: {
   /** Data addresses; null when not given yet. */
   images: Record<"signature" | "seal", string | null>;
+  others: PrincipalStampItem[];
   people: SealPerson[];
 }) {
   const t = useTranslations("settings.stamps");
@@ -30,6 +33,7 @@ export function StampsManager({
           />
         ))}
       </div>
+      <PrincipalStamps stamps={others} />
       <SealGrants people={people} hasSeal={images.seal !== null} />
     </div>
   );

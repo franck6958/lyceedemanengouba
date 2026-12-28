@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import {
   establishmentSchema,
   type EstablishmentValues,
@@ -22,6 +23,7 @@ export function EstablishmentForm({
 }) {
   const t = useTranslations("settings.establishment");
   const tCommon = useTranslations("common");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -35,7 +37,8 @@ export function EstablishmentForm({
 
   const onSubmit = (values: EstablishmentValues) => {
     startTransition(async () => {
-      const result = await updateEstablishment(values);
+      const result = await attempt(updateEstablishment(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(tCommon("requiredField"));
       } else {

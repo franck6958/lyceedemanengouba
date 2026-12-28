@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CircleCheck, ClipboardCheck, QrCode } from "lucide-react";
+import { CircleCheck, ClipboardCheck, DoorOpen, QrCode } from "lucide-react";
 import { HolidayNotice } from "@/components/holidays";
 import { StudentAlerts } from "@/components/student-alerts";
 import { EventNotice } from "@/components/school-events";
@@ -11,8 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
-import { schoolToday } from "@/lib/attendance";
+import { schoolTime, schoolToday } from "@/lib/attendance";
 import type { SessionProfile } from "@/lib/auth/session";
+import { classHref } from "@/lib/briefcase/class-rules";
 import { getUpcomingHolidays, holidayOn } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
 import { getOwnName } from "@/lib/user-name";
@@ -69,6 +70,7 @@ export async function TeacherDashboard({
   }
 
   const today = schoolToday();
+  const now = schoolTime(new Date());
   const holidays = await getUpcomingHolidays(profile.establishmentId);
   const weekday = holidayOn(holidays, today)
     ? null
@@ -105,7 +107,22 @@ export async function TeacherDashboard({
           }))}
           holidays={holidays}
           href={`/timetable/teacher/${profile.staffId}`}
-          action={(lesson) => <RollCallLink lesson={lesson} classes={classes} />}
+          action={(lesson) =>
+            lesson.startTime <= now && now < lesson.endTime ? (
+              <Button asChild size="sm">
+                <Link
+                  href={classHref({ classId: lesson.classId, date: today, startTime: lesson.startTime })}
+                >
+                  <LinkPending>
+                    <DoorOpen className="size-4" />
+                  </LinkPending>
+                  {t("enterClass")}
+                </Link>
+              </Button>
+            ) : (
+              <RollCallLink lesson={lesson} classes={classes} />
+            )
+          }
         />
         {/* On phones, the classes come before the announcements. */}
         <div className="order-last lg:order-none">

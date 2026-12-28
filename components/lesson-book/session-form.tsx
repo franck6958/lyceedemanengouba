@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useAttempt } from "@/components/use-attempt";
 import { useRouter } from "@/i18n/navigation";
 import {
   drop,
@@ -83,6 +84,7 @@ function Form({
   const router = useRouter();
   const confirm = useConfirm();
   const online = useOnline();
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const form = useRef<HTMLFormElement>(null);
 
@@ -216,7 +218,8 @@ function Form({
     if (!check(action === "sign")) return;
     startTransition(async () => {
       if (correction) {
-        const result = await askCorrection(data.noteId!, reason, values);
+        const result = await attempt(askCorrection(data.noteId!, reason, values));
+        if (result === null) return;
         if ("error" in result) {
           toast.error(t(`errors.${result.error}`));
           return;
@@ -261,7 +264,8 @@ function Form({
     });
     if (!yes) return;
     startTransition(async () => {
-      const result = await deleteDraft(data.noteId!);
+      const result = await attempt(deleteDraft(data.noteId!));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t(`errors.${result.error}`));
         return;
@@ -661,6 +665,7 @@ export function LockedChange({
 }) {
   const t = useTranslations("lessonBook");
   const [reason, setReason] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const done = () => {
     keepTyping(user, sessionKey, null);
@@ -684,7 +689,8 @@ export function LockedChange({
             disabled={isPending || reason.trim().length < 3}
             onClick={() =>
               startTransition(async () => {
-                const result = await askCorrection(id, reason, values);
+                const result = await attempt(askCorrection(id, reason, values));
+                if (result === null) return;
                 if ("error" in result) {
                   toast.error(t(`errors.${result.error}`));
                   return;

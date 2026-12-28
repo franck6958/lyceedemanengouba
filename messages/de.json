@@ -23,19 +23,70 @@
       "staff": "Personal"
     }
   },
+  "secondStep": {
+    "title": "Zwei-Schritt-Anmeldung",
+    "text": "Zusätzlich zum Passwort ein 6-stelliger Code von Ihrem Telefon. Ein gestohlenes Passwort reicht dann nicht mehr aus.",
+    "askText": "Öffnen Sie Ihre Authentifizierungs-App und geben Sie den Code für LYMANKONG ein.",
+    "codeLabel": "6-stelliger Code",
+    "codeHint": "Er wechselt alle 30 Sekunden.",
+    "recoveryLabel": "Ersatzcode",
+    "recoveryHint": "Einer der Codes, die Sie bei der Aktivierung notiert haben. Er gilt nur einmal.",
+    "useRecovery": "Ich habe mein Telefon nicht dabei",
+    "usePhone": "Mein Telefon verwenden",
+    "anyCode": "Code vom Telefon oder Ersatzcode",
+    "confirm": "Bestätigen",
+    "back": "Zurück zur Anmeldung",
+    "isOn": "Aktiviert",
+    "isOff": "Deaktiviert",
+    "left": "{count, plural, =0 {Kein Ersatzcode mehr übrig} one {Noch # Ersatzcode} other {Noch # Ersatzcodes}}. Für neue Codes deaktivieren und wieder aktivieren.",
+    "turnOn": "Aktivieren",
+    "turnOff": "Deaktivieren",
+    "password": "Aktuelles Passwort",
+    "cancel": "Abbrechen",
+    "continue": "Weiter",
+    "step1": "Installieren Sie Google Authenticator oder eine ähnliche App auf Ihrem Telefon.",
+    "step2": "Tippen Sie in der App auf + und scannen Sie diesen Code.",
+    "step3": "Geben Sie unten den angezeigten 6-stelligen Code ein.",
+    "qrLabel": "QR-Code zum Scannen mit der App",
+    "openApp": "In der App öffnen",
+    "keyLabel": "Scannen nicht möglich? Geben Sie diesen Schlüssel in der App ein:",
+    "recoveryTitle": "Die Zwei-Schritt-Anmeldung ist aktiviert. Bewahren Sie diese Ersatzcodes auf.",
+    "recoveryText": "Sie ersetzen Ihr Telefon, falls es verloren geht. Jeder Code gilt einmal. Notieren Sie sie auf Papier an einem sicheren Ort: Sie werden nicht mehr angezeigt.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "notCopied": "Kopieren nicht möglich. Notieren Sie den Text.",
+    "saved": "Ich habe sie notiert",
+    "removed": "Zwei-Schritt-Anmeldung deaktiviert",
+    "reminderTitle": "Schützen Sie Ihr Konto",
+    "reminderText": "Ihr Konto öffnet die ganze Schule. Aktivieren Sie die Zwei-Schritt-Anmeldung.",
+    "errors": {
+      "wrong_password": "Falsches Passwort.",
+      "wrong_code": "Falscher oder bereits verwendeter Code. Warten Sie auf den nächsten und versuchen Sie es erneut.",
+      "locked": "Zu viele Versuche. Versuchen Sie es in 15 Minuten erneut.",
+      "expired": "Anmeldung nicht möglich. Gehen Sie zurück zur Anmeldeseite und beginnen Sie neu.",
+      "generic": "Aktion nicht möglich. Bitte versuchen Sie es erneut."
+    }
+  },
   "auth": {
+    "lockAlert": {
+      "title": "Konto gesperrt",
+      "body": "Zu viele falsche Passwörter für {account}. Das Konto ist 15 Minuten gesperrt."
+    },
     "login": {
       "title": "Anmelden",
       "subtitle": "Öffnen Sie Ihren LYMANKONG-Bereich",
       "email": "E-Mail-Adresse",
       "password": "Passwort",
       "submit": "Anmelden",
+      "tooMany": "Zu viele Versuche über diese Verbindung. Versuchen Sie es in 15 Minuten erneut.",
       "error": "Falsche Zugangsdaten. Bitte versuchen Sie es erneut.",
       "passwordError": "Geben Sie Ihr Passwort ein (mindestens 6 Zeichen).",
       "pendingNote": "Gerade ein Konto beantragt? Sie können sich anmelden, sobald die Schule Ihren Antrag annimmt.",
       "forgot": "Passwort vergessen?",
       "call": "{phone} anrufen",
-      "noAccount": "Noch kein Konto? Konto erstellen"
+      "noAccount": "Noch kein Konto? Konto erstellen",
+      "identifier": "E-Mail, Schülernummer oder Telefon",
+      "identifierHint": "Schüler: Ihre Schülernummer. Eltern: Ihre Telefonnummer."
     },
     "logout": "Abmelden",
     "logoutConfirm": {
@@ -44,7 +95,8 @@
       "confirm": "Abmelden",
       "cancel": "Angemeldet bleiben",
       "waiting": "{count, plural, one {# Klassenbucheintrag wurde noch nicht gesendet. Er geht verloren, wenn Sie sich jetzt abmelden.} other {# Klassenbucheinträge wurden noch nicht gesendet. Sie gehen verloren, wenn Sie sich jetzt abmelden.}}",
-      "scans": "{count, plural, one {# Check-in wurde noch nicht gesendet. Er geht verloren, wenn Sie sich jetzt abmelden.} other {# Check-ins wurden noch nicht gesendet. Sie gehen verloren, wenn Sie sich jetzt abmelden.}}"
+      "scans": "{count, plural, one {# Check-in wurde noch nicht gesendet. Er geht verloren, wenn Sie sich jetzt abmelden.} other {# Check-ins wurden noch nicht gesendet. Sie gehen verloren, wenn Sie sich jetzt abmelden.}}",
+      "rolls": "{count, plural, one {# Anwesenheitsliste wurde noch nicht gesendet. Sie geht verloren, wenn Sie sich jetzt abmelden.} other {# Anwesenheitslisten wurden noch nicht gesendet. Sie gehen verloren, wenn Sie sich jetzt abmelden.}}"
     },
     "brand": {
       "eyebrow": "Plattform für die Schulverwaltung",
@@ -80,10 +132,10 @@
       "addChild": "Kind hinzufügen",
       "removeChild": "Kind {number} entfernen",
       "password": "Passwort",
-      "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern.",
+      "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern. Bitte keine sehr häufigen Wörter.",
       "submit": "Meinen Antrag senden",
       "approvalNote": "Ihr Konto wird erst geöffnet, wenn die Schule zugestimmt hat.",
-      "pupilNote": "Schüler? Fragen Sie die Schulleitung nach Ihren Zugangsdaten.",
+      "pupilNote": "Schüler? Verwenden Sie den Code von Ihrer Klassenleitung.",
       "sentTitle": "Antrag gesendet!",
       "sentText": "Die Schule prüft Ihre Angaben. Sobald sie zugestimmt hat, melden Sie sich mit dieser Adresse und dem eben gewählten Passwort an.",
       "backToSignIn": "Zurück zur Anmeldung",
@@ -91,7 +143,7 @@
         "required": "Dieses Feld ist erforderlich.",
         "email": "Diese E-Mail-Adresse ist ungültig.",
         "phone": "Diese Telefonnummer ist ungültig.",
-        "weak": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern.",
+        "weak": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern. Bitte keine sehr häufigen Wörter.",
         "invalid": "Bitte prüfen Sie das Formular.",
         "too_many": "Zu viele Anträge gesendet. Bitte versuchen Sie es in einer Stunde erneut.",
         "unavailable": "Der Antrag konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
@@ -187,6 +239,34 @@
         "doneBody": "Guten Tag,\n\ndas Passwort Ihres LYMANKONG-Kontos wurde soeben geändert.\n\nWenn Sie das nicht waren, wenden Sie sich bitte sofort an die Schule.\n\nLycée du Manengouba",
         "codeTitle": "Neues Passwort wählen"
       }
+    },
+    "code": {
+      "title": "Ich habe einen Code",
+      "link": "Ich habe einen Code der Schule",
+      "subtitle": "Mit dem Code der Schule wird Ihr Konto sofort eröffnet. Ein neuer Code ersetzt auch ein vergessenes Passwort.",
+      "pupil": "Schüler",
+      "parent": "Elternteil",
+      "matricule": "Ihre Schülernummer",
+      "childMatricule": "Schülernummer des Kindes",
+      "code": "Code",
+      "codeFormat": "Der Code hat 8 Buchstaben und Ziffern, zum Beispiel K7MP-4XQR.",
+      "phoneHint": "Mit dieser Nummer melden Sie sich an.",
+      "password": "Wählen Sie ein Passwort",
+      "email": "E-Mail (freiwillig)",
+      "emailHint": "Damit können Sie ein vergessenes Passwort selbst zurücksetzen.",
+      "submit": "Mein Konto eröffnen",
+      "replace": "Ja, das Passwort dieses Kontos ändern",
+      "pupilSignIn": "Melden Sie sich danach mit Ihrer Schülernummer und Ihrem Passwort an.",
+      "parentSignIn": "Melden Sie sich danach mit Ihrer Telefonnummer und Ihrem Passwort an.",
+      "errors": {
+        "code": "Schülernummer oder Code falsch. Warten Sie nach mehreren Fehlern 15 Minuten, bevor Sie es erneut versuchen.",
+        "used": "Dieser Code wurde bereits verwendet. Melden Sie sich an oder bitten Sie die Klassenleitung um einen neuen Code.",
+        "closed": "Dieses Konto wurde von der Schule geschlossen. Bitte wenden Sie sich an die Verwaltung.",
+        "phone_known": "Für dieses Kind gibt es mit dieser Nummer bereits ein Elternkonto. Wenn es Ihres ist, können Sie sein Passwort ändern.",
+        "phone_taken": "Diese Nummer hat bereits ein Konto. Melden Sie sich an und fügen Sie dieses Kind unter „Meine Kinder“ mit diesem Code hinzu.",
+        "email_taken": "Diese E-Mail-Adresse hat bereits ein Konto. Melden Sie sich damit an oder lassen Sie dieses Feld leer.",
+        "invalid": "Prüfen Sie das Formular und versuchen Sie es erneut."
+      }
     }
   },
   "account": {
@@ -221,7 +301,7 @@
     "currentPassword": "Aktuelles Passwort",
     "newPassword": "Neues Passwort",
     "confirmPassword": "Passwort bestätigen",
-    "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern.",
+    "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern. Bitte keine sehr häufigen Wörter.",
     "required": "Dieses Feld ist erforderlich.",
     "submit": "Passwort aktualisieren",
     "saving": "Wird aktualisiert...",
@@ -260,9 +340,10 @@
     "myTimetable": "Mein Stundenplan",
     "myAttendance": "Meine Anwesenheit",
     "myNotifications": "Benachrichtigungen",
-    "myFees": "Meine Gebühren",
     "myAnnouncements": "Mitteilungen",
     "menu": "Menü",
+    "closeMenu": "Menü schließen",
+    "openMenu": "Menü öffnen",
     "children": "Meine Kinder",
     "childrenResults": "Noten meiner Kinder",
     "childrenTimetable": "Ihre Stundenpläne",
@@ -298,7 +379,6 @@
       "myTimetable": "Ihr Wochenstundenplan",
       "myAttendance": "Ihre Abwesenheiten und Sanktionen",
       "myNotifications": "Die Anwesenheit Ihrer Kinder",
-      "myFees": "Ihre Gebühren und Zahlungen",
       "myAnnouncements": "Die Mitteilungen der Schule",
       "children": "Akte und Situation jedes Kindes",
       "childrenResults": "Noten, Durchschnitte und Zeugnisse Ihrer Kinder",
@@ -310,7 +390,10 @@
       "schoolCards": "Schülerausweise",
       "calendar": "Prüfungen, Klassenkonferenzen und Ferien",
       "teacherAttendance": "Check-ins, Abwesenheiten und Begründungen",
-      "trash": "Gelöschtes wiederherstellen"
+      "trash": "Gelöschtes wiederherstellen",
+      "briefcase": "Ihr Unterricht, bereit für jede Klasse",
+      "sharedCourses": "Von den Lehrkräften geteilter Unterricht",
+      "childrenExams": "Von Lehrkräften gesendete Prüfungen"
     },
     "short": {
       "dashboard": "Start",
@@ -320,21 +403,25 @@
       "myResults": "Noten",
       "myTimetable": "Unterricht",
       "myAttendance": "Abwesenheiten",
-      "myFees": "Gebühren",
       "children": "Kinder",
       "childrenResults": "Noten",
       "childrenTimetable": "Unterricht",
       "childrenAttendance": "Abwesenheiten",
       "schoolCards": "Ausweis",
       "calendar": "Kalender",
-      "teacherAttendance": "Anwesenheit"
+      "teacherAttendance": "Anwesenheit",
+      "briefcase": "Tasche"
     },
     "schoolCards": "Schülerausweis",
     "calendar": "Kalender",
     "lessonBook": "Klassenbuch",
     "teacherAttendance": "Anwesenheit der Lehrkräfte",
     "trash": "Papierkorb",
-    "updated": "Aktualisiert"
+    "updated": "Aktualisiert",
+    "briefcase": "Meine Schultasche",
+    "sharedCourses": "Unterricht zum Nachlesen",
+    "childrenExams": "Ihre Prüfungen",
+    "accessCodes": "Zugangscodes"
   },
   "momo": {
     "title": "Zahlung per Mobile Money",
@@ -390,6 +477,7 @@
       "teacher_excuse_received": "Begründung zu prüfen",
       "teacher_excuse_answered": "Antwort der Verwaltung",
       "seal_update": "Schulsiegel",
+      "exam_sent": "Prüfung",
       "family_notice": "Nachricht der Verwaltungskasse",
       "expense_accepted": "Ausgabe genehmigt",
       "expense_refused": "Ausgabe abgelehnt",
@@ -484,7 +572,60 @@
       "error": "Senden fehlgeschlagen. Bitte versuchen Sie es erneut."
     },
     "council": "Klassenkonferenz",
-    "honourRoll": "Ehrentafel"
+    "honourRoll": "Ehrentafel",
+    "help": {
+      "title": "Zeugnisse vorbereiten und senden",
+      "intro": "Die Zeugnisse füllen sich mit den gespeicherten Noten von selbst. Sie ergänzen und prüfen sie und benachrichtigen die Eltern.",
+      "warning": "Das Senden lässt sich nicht rückgängig machen: Eltern mit Konto erhalten eine Nachricht mit Durchschnitt und Rang. Prüfen Sie zuerst das PDF.",
+      "steps": {
+        "grades": {
+          "title": "Prüfen Sie, ob alle Noten eingegeben sind",
+          "text": "Eine fehlende Note zählt nicht im Durchschnitt: Ein Zeugnis kann vollständig aussehen, obwohl ein Fach fehlt."
+        },
+        "council": {
+          "title": "Halten Sie die Konferenz mit „Klassenkonferenz“ ab",
+          "text": "Kreuzen Sie für jeden Schüler die Entscheidungen an, prüfen Sie die Bemerkung und tippen Sie auf „Speichern und weiter“."
+        },
+        "remark": {
+          "title": "Ergänzen Sie bei Bedarf die Bemerkung",
+          "text": "Öffnen Sie unter „Schüler“ den Schüler und dann den Reiter „Zeugnis“. Die Entscheidungen der Konferenz trägt die Schulleitung oder ihre Stellvertretung ein."
+        },
+        "pdf": {
+          "title": "Tippen Sie auf „PDF“ und lesen Sie es durch",
+          "text": "Es enthält die ganze Klasse, ein Schüler pro Seite. Das dauert etwa zwanzig Sekunden. Sie können es auch drucken."
+        },
+        "send": {
+          "title": "Tippen Sie auf „An die Eltern senden“",
+          "text": "Bestätigen Sie. Danach steht das Sendedatum unter dem Zeitraum."
+        }
+      },
+      "notes": {
+        "title": "Gut zu wissen",
+        "before": "Schüler und Eltern können das Zeugnis in der App öffnen, sobald Noten gespeichert sind, auch vor dem Senden. „An die Eltern senden“ dient dazu, sie zu benachrichtigen.",
+        "fix": "Ein Fehler in einer Note? Korrigieren Sie die Note und öffnen Sie das PDF erneut: Durchschnitte und Ränge werden neu berechnet.",
+        "again": "Wurden die Zeugnisse schon gesendet, sehen die Eltern die Korrektur, wenn sie das Zeugnis erneut öffnen. Um sie zu benachrichtigen, tippen Sie auf „Erneut senden“.",
+        "one": "Für einen einzelnen Schüler: „Schüler“, der Name, der Reiter „Zeugnis“, dann „Zeugnis als PDF“."
+      },
+      "trouble": {
+        "title": "Bei Problemen",
+        "term": {
+          "title": "Ein Zeitraum fehlt",
+          "text": "Er erscheint, sobald eine erste Note dieses Zeitraums für die Klasse gespeichert ist."
+        },
+        "parent": {
+          "title": "Schüler haben keinen Elternteil mit Konto",
+          "text": "Ihre Eltern werden nicht benachrichtigt. Drucken Sie das Zeugnis und geben Sie es dem Schüler mit."
+        },
+        "seal": {
+          "title": "Stempel oder Unterschrift der Schulleitung fehlt",
+          "text": "Sie werden nur gedruckt, wenn sie unter „Schule und Schuljahre“ gespeichert sind und die Schulleitung oder eine Person, der der Stempel anvertraut ist, das PDF öffnet."
+        },
+        "error": {
+          "title": "Das Senden ist fehlgeschlagen",
+          "text": "Prüfen Sie das Internet, laden Sie die Seite neu und sehen Sie auf das Datum unter dem Zeitraum. Hat es sich nicht geändert, versuchen Sie es erneut."
+        }
+      }
+    }
   },
   "import": {
     "title": "Datenimport",
@@ -504,22 +645,42 @@
     "importCount": "{count} Zeile(n) importieren",
     "importing": "Wird importiert...",
     "done": "{count} Datensatz/Datensätze importiert.",
-    "nothingImported": "Kein Datensatz importiert.",
-    "resultTitle": "Ergebnis des Imports",
+    "resultDone": "Import erfolgreich",
+    "resultDoneText": "Die ganze Datei wurde verarbeitet. Bereits erfasste Personen wurden nicht geändert.",
+    "resultKnown": "Alles ist bereits erfasst",
+    "resultKnownText": "Alle diese Personen sind bereits auf der Website. Nichts wurde hinzugefügt, geändert oder gelöscht.",
+    "resultPartial": "Import beendet, einige Zeilen sind zu korrigieren",
+    "resultFailed": "Nichts wurde importiert",
+    "resultFixText": "Korrigieren Sie diese Zeilen in der Datei und senden Sie sie vollständig erneut: Niemand wird doppelt angelegt.",
+    "known": "Bereits erfasst",
+    "knownText": "Falls eine dieser Zeilen eine andere Person ist, prüfen Sie die Schülernummer (Schüler) oder die Telefonnummer (Personal).",
+    "toFix": "Zu korrigieren",
+    "toFixText": "Diese Zeilen wurden nicht importiert.",
+    "toCheck": "Zu prüfen",
+    "toCheckText": "Diese Zeilen wurden importiert, mit einem Hinweis.",
+    "anotherFile": "Andere Datei",
+    "seeStudents": "Schüler ansehen",
+    "seeStaff": "Personal ansehen",
     "created": "Angelegt",
-    "skipped": "Übersprungen",
     "line": "Zeile",
     "errRequiredName": "Nachname und Vorname sind erforderlich.",
     "errDate": "Ungültiges Datum (JJJJ-MM-TT).",
     "errEmail": "Ungültige E-Mail.",
-    "errDuplicate": "Schülernummer existiert bereits: {value}.",
     "errTooMany": "Zu viele Zeilen (höchstens 2000).",
-    "errClassNotFound": "Klasse nicht gefunden: {name} (Schüler nicht importiert). Korrigieren Sie den Namen oder legen Sie die Klasse an.",
-    "errClassAmbiguous": "Mehrere Klassen heißen {name} (Schüler nicht importiert).",
-    "errDuplicatePerson": "Bereits erfasst: {name} (nicht importiert). Falls es eine andere Person ist, ergänzen Sie eine Matrikelnummer (Schüler) oder Telefonnummer (Personal).",
+    "errClassNotFound": "Klasse nicht gefunden: {name} (Zeile nicht importiert). Korrigieren Sie den Namen oder legen Sie die Klasse an.",
+    "errClassAmbiguous": "Mehrere Klassen heißen {name} (Zeile nicht importiert).",
     "errGender": "Geschlecht nicht erkannt (M oder F).",
     "warnNoClass": "Keine Klasse angegeben: Schüler ohne Einschreibung angelegt.",
+    "hintStaff": "Für Lehrkräfte: ein Fach pro Zeile, die Klassen durch Kommas getrennt. Für ein zweites Fach wiederholen Sie die Person in einer weiteren Zeile.",
+    "assigned": "Zugewiesene Klassen",
+    "errSubjectNotFound": "Fach nicht gefunden: {name} (Zeile nicht importiert). Schreiben Sie den vollständigen Namen, ein Fach pro Zeile.",
+    "errSubjectNotInClass": "Fach wird in dieser Klasse nicht unterrichtet: {name} (Zeile nicht importiert).",
+    "errClassesMissing": "Fach ohne Klasse: Geben Sie die Klassen an.",
+    "errSubjectMissing": "Klassen ohne Fach: Geben Sie das Fach an.",
+    "warnAlreadyTaught": "{count} Klasse(n) hatten für dieses Fach bereits eine andere Lehrkraft: Beide bleiben erhalten.",
     "fields": {
+      "subjectName": "Fach",
+      "classNames": "Klassen",
       "matricule": "Schülernummer",
       "lastName": "Nachname",
       "firstName": "Vorname",
@@ -814,7 +975,15 @@
     "pageOf": "Seite {page} von {total}",
     "range": "{from}–{to} von {total, number}",
     "pages": "Seiten der Liste",
-    "perPage": "Zeilen pro Seite"
+    "perPage": "Zeilen pro Seite",
+    "noAnswer": {
+      "title": "Die Website hat nicht geantwortet",
+      "text": "Prüfen Sie das Internet. Sehen Sie vor einem neuen Versuch nach, ob Ihre Aktion schon gespeichert wurde."
+    }
+  },
+  "help": {
+    "open": "Wie geht das?",
+    "close": "Verstanden"
   },
   "discipline": {
     "title": "Schulleben",
@@ -857,7 +1026,8 @@
       "notAssigned": "Sie sind dieser Klasse nicht zugewiesen.",
       "studentsChanged": "Die Schülerliste hat sich geändert. Laden Sie die Seite neu.",
       "unknown": "Die Kontrolle konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-      "lessonChanged": "Der Stundenplan oder die Kontrolle dieses Tages hat sich geändert. Laden Sie die Seite neu."
+      "lessonChanged": "Der Stundenplan oder die Kontrolle dieses Tages hat sich geändert. Laden Sie die Seite neu.",
+      "newer": "Es gibt bereits eine neuere Anwesenheitsliste: Sie bleibt erhalten."
     },
     "sanctionPages": "Seiten der Sanktionen",
     "gate": "Am Tor scannen",
@@ -896,7 +1066,67 @@
     "teacherAbsent": "{name} ist abwesend: Ich führe die Kontrolle stattdessen durch",
     "teacherWasAbsent": "Lehrkraft abwesend, Kontrolle durchgeführt",
     "missedBefore": "In der vorigen Stunde abwesend",
-    "parentsNotifiedLesson": "Eltern werden bei der ersten Kontrolle des Tages informiert, danach nur, wenn sich für ihr Kind etwas ändert: eine versäumte Stunde, eine Verspätung oder die Rückkehr in den Unterricht."
+    "parentsNotifiedLesson": "Eltern werden bei der ersten Kontrolle des Tages informiert, danach nur, wenn sich für ihr Kind etwas ändert: eine versäumte Stunde, eine Verspätung oder die Rückkehr in den Unterricht.",
+    "help": {
+      "title": "Anwesenheit kontrollieren",
+      "intro": "Die Kontrolle erfolgt in jeder Stunde. Anfangs gelten alle als anwesend, außer denen, auf die das Tor oder die vorige Stunde hinweist.",
+      "warning": "„Speichern“ benachrichtigt die Eltern sofort. Lesen Sie die Liste noch einmal, bevor Sie auf die Schaltfläche tippen.",
+      "steps": {
+        "lesson": {
+          "title": "Prüfen Sie die gewählte Stunde",
+          "text": "Oben steht der Unterricht des Tages, die geöffnete Stunde ist farbig. Ohne Stundenplan an diesem Tag gibt es nur eine Kontrolle für den ganzen Tag."
+        },
+        "mark": {
+          "title": "Markieren Sie Abwesende und Verspätete",
+          "text": "Tippen Sie neben dem Namen auf „Abwesend“ oder „Verspätet“."
+        },
+        "reason": {
+          "title": "Ergänzen Sie den Grund, wenn Sie ihn kennen",
+          "text": "Haken Sie „Entschuldigte Abwesenheit“ nur an, wenn die Schule den Grund akzeptiert."
+        },
+        "save": {
+          "title": "Tippen Sie auf „Speichern“",
+          "text": "Die Schaltfläche steht unten auf dem Bildschirm. „Alles ist gespeichert“ bestätigt, dass Sie fertig sind."
+        }
+      },
+      "signs": {
+        "title": "Die Hinweise unter dem Namen",
+        "gate": {
+          "title": "Tor um 07:12",
+          "text": "Der Ausweis wurde zu dieser Uhrzeit am Eingang gescannt."
+        },
+        "missed": {
+          "title": "Nicht am Tor gesehen",
+          "text": "Der Ausweis wurde nicht gescannt. Der Schüler kann trotzdem da sein: Schauen Sie in der Klasse nach."
+        },
+        "before": {
+          "title": "In der vorigen Stunde abwesend",
+          "text": "Der Schüler ist schon als abwesend markiert. Tippen Sie auf „Anwesend“, wenn er wieder da ist."
+        },
+        "parent": {
+          "title": "Kein verknüpfter Elternteil oder Elternteil ohne Konto",
+          "text": "Dieser Elternteil erhält keine Nachricht in der Anwendung. Informieren Sie die Familie auf anderem Weg."
+        }
+      },
+      "notes": {
+        "title": "Gut zu wissen",
+        "parents": "Die Eltern werden bei der ersten Kontrolle des Tages benachrichtigt, danach nur, wenn sich für ihr Kind etwas ändert.",
+        "fix": "Ein Fehler? Korrigieren Sie die Zeile und speichern Sie erneut: Die Eltern erhalten die Korrektur.",
+        "colleague": "Vertreten Sie jemanden? Haken Sie das Feld mit dem Namen über der Liste nur an, wenn die Lehrkraft wirklich abwesend ist.",
+        "offline": "Ohne Internet speichert diese Seite nichts. Lehrkräfte können die Kontrolle mit „Zum Unterricht“ durchführen, das vor der Stunde vorbereitet wird."
+      },
+      "refused": {
+        "title": "Wenn das Speichern abgelehnt wird",
+        "changed": {
+          "title": "Die Schülerliste oder der Stundenplan hat sich geändert",
+          "text": "Laden Sie die Seite neu und markieren Sie die Abwesenden erneut: Nicht Gespeichertes geht verloren."
+        },
+        "subject": {
+          "title": "Das Fach ist nicht gewählt",
+          "text": "Wählen Sie es über der Liste und speichern Sie."
+        }
+      }
+    }
   },
   "holidays": {
     "past": "Vorbei",
@@ -1081,7 +1311,8 @@
       "studentsNote": "Klasse ansehen",
       "reportCards": "Zeugnisse",
       "reportCardsValue": "Meine Klasse",
-      "reportCardsNote": "Herunterladen oder senden"
+      "reportCardsNote": "Herunterladen oder senden",
+      "enterClass": "Zum Unterricht"
     },
     "home": {
       "myWeek": "Meine Woche",
@@ -1337,7 +1568,55 @@
     "leaveText": "{count, plural, one {# Note ist nicht gespeichert. Sie geht verloren} other {# Noten sind nicht gespeichert. Sie gehen verloren}}, wenn Sie diese Seite verlassen.",
     "leaveConfirm": "Verlassen",
     "leaveCancel": "Auf der Seite bleiben",
-    "noStudent": "Kein Schüler in dieser Klasse eingeschrieben."
+    "noStudent": "Kein Schüler in dieser Klasse eingeschrieben.",
+    "help": {
+      "title": "Noten eingeben",
+      "intro": "Schreiben oder diktieren Sie für jeden Schüler eine Note von 0 bis 20 und speichern Sie.",
+      "warning": "Sobald Sie speichern, können der Schüler und seine Eltern das Ergebnis in der Anwendung sehen. Lesen Sie die Liste vorher noch einmal.",
+      "steps": {
+        "check": {
+          "title": "Prüfen Sie Fach, Klasse und Sequenz",
+          "text": "Sie stehen oben auf der Seite."
+        },
+        "type": {
+          "title": "Schreiben Sie die Noten",
+          "text": "Von 0 bis 20, mit Komma oder Punkt, zum Beispiel 14,5. Auf einer Tastatur springt die Eingabetaste zum nächsten Schüler."
+        },
+        "review": {
+          "title": "Lesen Sie die Liste noch einmal",
+          "text": "Noten unter 10 sind rot. Ein orangefarbener Punkt zeigt eine noch nicht gespeicherte Note."
+        },
+        "save": {
+          "title": "Tippen Sie auf „Speichern“",
+          "text": "Die Schaltfläche steht unten auf dem Bildschirm. „Alles ist gespeichert“ bestätigt, dass Sie fertig sind."
+        }
+      },
+      "voice": {
+        "title": "Noten diktieren",
+        "start": "Tippen Sie auf „Diktieren“ und lesen Sie die Noten auf Französisch in der Reihenfolge der Liste vor, zum Beispiel „14 et demi“.",
+        "name": "Für einen bestimmten Schüler sagen Sie den Namen und dann die Note, zum Beispiel „Abena 12“.",
+        "move": "Sagen Sie „suivant“, um einen Schüler zu überspringen, „retour“, um zurückzugehen, und „stop“, um aufzuhören.",
+        "unsaved": "Das Diktat füllt die Felder aus, speichert aber nichts. Lesen Sie nach und speichern Sie dann.",
+        "browser": "Sie brauchen Internet, ein Mikrofon und Chrome, Edge oder Safari."
+      },
+      "notes": {
+        "title": "Gut zu wissen",
+        "empty": "Hat ein Schüler nicht mitgeschrieben? Lassen Sie das Feld leer: Es zählt nicht für den Durchschnitt, eine 0 dagegen schon.",
+        "fix": "Um eine Note zu korrigieren, schreiben Sie die neue und speichern. Um sie zu löschen, leeren Sie das Feld und speichern.",
+        "later": "Sie können einen Teil der Klasse speichern und später weitermachen."
+      },
+      "refused": {
+        "title": "Wenn die Noten nicht gespeichert werden",
+        "invalid": {
+          "title": "Eine Note ist falsch geschrieben",
+          "text": "Die Schaltfläche bleibt gesperrt. Korrigieren Sie die Zeilen mit „Von 0 bis 20, bis zu 2 Dezimalstellen“."
+        },
+        "error": {
+          "title": "Eine Fehlermeldung erscheint",
+          "text": "Prüfen Sie das Internet und tippen Sie erneut auf „Speichern“."
+        }
+      }
+    }
   },
   "settings": {
     "establishment": {
@@ -1386,6 +1665,7 @@
       "linkedGuardian": "Verknüpfte erziehungsberechtigte Person",
       "noGuardians": "Noch ist keine erziehungsberechtigte Person verfügbar. Fügen Sie zuerst eine bei einem Schüler hinzu.",
       "you": "Sie",
+      "active": "Aktiv",
       "locked": "Gesperrt",
       "actionDisable": "Konto deaktivieren",
       "actionEnable": "Konto reaktivieren",
@@ -1402,6 +1682,11 @@
       "roleChanged": "Neue Rolle: {role}.",
       "actionRelink": "Verknüpfen / neu verknüpfen",
       "actionResetPassword": "Passwort zurücksetzen",
+      "secondStep": "2 Schritte",
+      "actionSecondStep": "Zwei-Schritt-Anmeldung entfernen",
+      "secondStepTitle": "Zwei-Schritt-Anmeldung von {name} entfernen?",
+      "secondStepText": "Nur, wenn die Person ihr Telefon und ihre Ersatzcodes verloren hat. Prüfen Sie zuerst, ob sie es wirklich ist. Ihre offenen Sitzungen werden beendet.",
+      "secondStepRemoved": "Zwei-Schritt-Anmeldung entfernt",
       "actionUnlock": "Entsperren",
       "relinkTitle": "Konto verknüpfen",
       "linkTarget": "Zu verknüpfende Akte",
@@ -1412,14 +1697,14 @@
       "childrenHint": "Suchen Sie mindestens ein Kind und fügen Sie es hinzu.",
       "resetPasswordTitle": "Neues Passwort",
       "newPassword": "Neues Passwort",
-      "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern.",
+      "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern. Bitte keine sehr häufigen Wörter.",
       "passwordReset": "Passwort zurückgesetzt.",
       "errors": {
         "email_taken": "Diese E-Mail wird bereits verwendet.",
         "staff_linked": "Diese Person hat bereits ein Konto.",
         "student_linked": "Dieser Schüler hat bereits ein Konto.",
         "guardian_linked": "Diese erziehungsberechtigte Person hat bereits ein Konto.",
-        "weak_password": "Passwort zu schwach: mindestens 8 Zeichen mit Buchstaben und Ziffern.",
+        "weak_password": "Passwort zu schwach: mindestens 8 Zeichen mit Buchstaben und Ziffern. Bitte keine sehr häufigen Wörter.",
         "retired_role": "Die Rolle Sekretariat gibt es nicht mehr. Geben Sie diesem Konto zuerst eine andere Rolle.",
         "self_role": "Sie können Ihre eigene Rolle nicht ändern.",
         "self_disable": "Sie können Ihr eigenes Konto nicht deaktivieren.",
@@ -1480,7 +1765,8 @@
       "columns": {
         "user": "Benutzer",
         "role": "Rolle",
-        "link": "Verknüpfte Akte"
+        "link": "Verknüpfte Akte",
+        "status": "Status"
       },
       "record": {
         "staff": "Personalakte",
@@ -1513,7 +1799,19 @@
       "title": "Unterschrift und Siegel",
       "text": "Sie werden auf Ehrentafeln, Zeugnisse, Schulbescheinigungen und Schülerausweise gedruckt. Unterschreiben und stempeln Sie ein weißes Blatt und fotografieren Sie beides einzeln aus der Nähe: Das Weiß des Papiers wird automatisch entfernt. Sie können auch direkt hier unterschreiben.",
       "signature": "Unterschrift der Schulleitung",
-      "seal": "Siegel der Schule"
+      "seal": "Siegel der Schule",
+      "others": {
+        "title": "Weitere Stempel der Schulleitung",
+        "text": "Zum Beispiel der Namensstempel. Sie werden mit dem Schulsiegel neben die Unterschrift gedruckt, auf die angekreuzten Dokumente. Der Schülerausweis ist klein: Ein einziger Stempel bleibt dort am besten lesbar.",
+        "add": "Stempel hinzufügen",
+        "name": "Name des Stempels",
+        "defaultName": "Namensstempel",
+        "printedOn": "Wird gedruckt auf",
+        "onReportCards": "Zeugnisse",
+        "onCertificates": "Schulbescheinigungen",
+        "onHonourRolls": "Ehrentafeln",
+        "onSchoolCards": "Schülerausweise"
+      }
     }
   },
   "portal": {
@@ -1744,13 +2042,25 @@
         "title": "Stundenpläne",
         "text": "Die Woche jeder Klasse und jeder Lehrkraft, Tag für Tag."
       },
+      "lessonBook": {
+        "title": "Klassenbuch",
+        "text": "Unterrichtsinhalte und Hausaufgaben, Stunde für Stunde, und der Fortschritt im Lehrplan."
+      },
+      "courses": {
+        "title": "Unterricht und Prüfungen",
+        "text": "Lehrkräfte teilen ihre Unterrichtsinhalte mit den Schülern und senden Prüfungen an die Eltern."
+      },
+      "calendar": {
+        "title": "Schulkalender",
+        "text": "Prüfungen, Klassenkonferenzen und Ferien, in einem einzigen Kalender."
+      },
       "attendance": {
         "title": "Schulleben",
         "text": "Anwesenheitskontrolle nach Klasse, mit erfassten Abwesenheiten und Sanktionen."
       },
       "fees": {
         "title": "Gebühren und Zahlungen",
-        "text": "Geltende Gebühren, Raten und erfasste Zahlungen für jeden Schüler."
+        "text": "Gebühren, Raten und Zahlungen für jeden Schüler, mit nummerierter Quittung."
       },
       "announcements": {
         "title": "Mitteilungen",
@@ -1772,7 +2082,9 @@
         "p3": "Abwesenheiten und Sanktionen",
         "p4": "Mitteilungen der Schule",
         "p5": "Schülerausweis mit QR-Code",
-        "p6": "Nachrichten"
+        "p6": "Nachrichten",
+        "p7": "Klassenbuch und Hausaufgaben",
+        "p8": "Geteilter Unterricht zum Nachlesen"
       },
       "parent": {
         "title": "Elternteil",
@@ -1782,7 +2094,9 @@
         "p3": "Gebühren und Zahlungen",
         "p4": "Nachrichten mit der Schule",
         "p5": "Hinweise zu Abwesenheiten und Zeugnissen",
-        "p6": "Schülerausweis des Kindes"
+        "p6": "Schülerausweis des Kindes",
+        "p7": "Klassenbuch und Hausaufgaben",
+        "p8": "Unterricht und Prüfungen zum Nachlesen"
       },
       "teacher": {
         "title": "Lehrkraft",
@@ -1792,7 +2106,21 @@
         "p3": "Stundenplan",
         "p4": "Mitteilungen und Nachrichten",
         "p5": "Klassenbuch",
-        "p6": "Klassenleitung: Zeugnisse und Ausweise"
+        "p6": "Klassenleitung: Zeugnisse und Ausweise",
+        "p7": "Schultasche: Unterricht und Prüfungen",
+        "p8": "Eigene Anwesenheit erfassen"
+      },
+      "censor": {
+        "title": "Stellv. Schulleitung",
+        "text": "Begleiten Sie das Schulleben",
+        "p1": "Freigabe der Klassenbücher",
+        "p2": "Anwesenheit und Fehlzeiten",
+        "p3": "Sanktionen",
+        "p4": "Klassenkonferenzen",
+        "p5": "Ausweiskontrolle am Eingang",
+        "p6": "Anwesenheit Lehrkräfte",
+        "p7": "Stundenpläne",
+        "p8": "Mitteilungen und Nachrichten"
       },
       "admin": {
         "title": "Verwaltung",
@@ -1802,7 +2130,9 @@
         "p3": "Schulleben und Statistik",
         "p4": "Konten und Rechte",
         "p5": "Anwesenheit Lehrkräfte",
-        "p6": "Papierkorb: 30 Tage"
+        "p6": "Papierkorb: 30 Tage",
+        "p7": "Zugangscodes für Familien",
+        "p8": "Klassenkonferenzen"
       },
       "bursar": {
         "title": "Verwalter",
@@ -1812,7 +2142,9 @@
         "p3": "Offene Beträge im Blick",
         "p4": "Erinnerungen an die Eltern",
         "p5": "Ausgaben und Belege",
-        "p6": "Übersicht der Konten"
+        "p6": "Übersicht der Konten",
+        "p7": "Journal und Bilanz",
+        "p8": "Nachrichten mit der Verwaltung"
       },
       "inspector": {
         "title": "Schulinspektor",
@@ -1820,14 +2152,16 @@
         "p1": "Alle Klassenbücher",
         "p2": "Inhalt jeder Stunde",
         "p3": "Nur lesen, nichts ändern",
-        "p4": "Konto von der Schule angelegt"
+        "p4": "Konto von der Schule angelegt",
+        "p5": "Fortschritt der Lehrpläne",
+        "p6": "Überfällige Stunden"
       }
     },
     "faq": {
       "title": "Antworten auf Ihre Fragen",
       "account": {
         "q": "Wie bekomme ich ein Konto?",
-        "a": "Wählen Sie auf der Anmeldeseite „Konto erstellen“ und dann Elternteil, Lehrkraft oder Verwaltung. Ihr Zugang wird geöffnet, sobald die Schule den Antrag annimmt. Schüler erhalten ihre Zugangsdaten von der Schulleitung."
+        "a": "Schüler und Eltern: Wählen Sie auf der Anmeldeseite „Ich habe einen Code der Schule“ und geben Sie den Code von Ihrem Zettel ein. Ihr Konto wird sofort geöffnet. Lehrkräfte und Verwaltung: Wählen Sie „Konto erstellen“; Ihr Zugang wird geöffnet, sobald die Schule den Antrag annimmt. Eltern ohne Zettel können ebenso vorgehen."
       },
       "children": {
         "q": "Ich habe mehrere Kinder an der Schule. Brauche ich mehrere Konten?",
@@ -1852,7 +2186,7 @@
     },
     "cta": {
       "title": "Bereit für Ihren Bereich?",
-      "text": "Melden Sie sich mit den Zugangsdaten der Schulverwaltung an."
+      "text": "Melden Sie sich an oder eröffnen Sie Ihr Konto mit dem Code der Schule."
     },
     "footer": {
       "bilingual": "Français · English · Español · 中文 · Deutsch · العربية"
@@ -2482,7 +2816,7 @@
       "unchanged": "Sie haben nichts geändert.",
       "already_asked": "Eine Korrektur wartet bereits auf die stellvertretende Schulleitung.",
       "overlap": "Zwei Sequenzen derselben Sektion überschneiden sich.",
-      "password": "Passwort zu schwach: mindestens 8 Zeichen, mit Buchstaben und Ziffern.",
+      "password": "Passwort zu schwach: mindestens 8 Zeichen, mit Buchstaben und Ziffern. Bitte keine sehr häufigen Wörter.",
       "emailTaken": "Zu dieser E-Mail-Adresse gibt es bereits ein Konto."
     },
     "error": "Das war nicht möglich. Versuchen Sie es erneut.",
@@ -3170,10 +3504,232 @@
       "civilityCount": "{count, plural, =0 {Noch nichts gewählt} other {# von {total} gewählt}}",
       "civilitySaved": "Anreden gespeichert.",
       "civilityPropose": "Nach Vornamen vorschlagen",
-      "civilityProposed": "Das sind Vorschläge: Prüfen Sie jeden Namen vor dem Speichern. Unbekannte oder für beide gebräuchliche Vornamen bleiben leer.",
+      "civilityProposed": "Das sind Vorschläge: Prüfen Sie jeden Namen vor dem Speichern, besonders die mit „Zu prüfen“ markierten, deren Vorname für Männer und Frauen üblich ist. Unbekannte Vornamen bleiben leer.",
+      "civilityCheck": "Zu prüfen",
       "lessonsWithoutTeacher": "{count, plural, one {# Stunde ohne Lehrkraft im Stundenplan: Sie wird nicht erfasst} other {# Stunden ohne Lehrkraft im Stundenplan: Sie werden nicht erfasst}}",
       "lessonsWithoutRoom": "{count, plural, one {# Stunde ohne Raum: Der Code jedes Raums wird akzeptiert} other {# Stunden ohne Raum: Der Code jedes Raums wird akzeptiert}}",
-      "allGood": "Alles ist bereit."
+      "allGood": "Alles ist bereit.",
+      "help": {
+        "rules": {
+          "title": "Erfassung einrichten",
+          "intro": "Diese Einstellungen legen fest, wann eine Lehrkraft einchecken kann und was geschieht, wenn sie es nicht tut.",
+          "warning": "Beginnen Sie ein bis zwei Wochen mit „Probe“. Bei „Eingeschaltet“ erhält die Lehrkraft für jede bestätigte Abwesenheit eine Nachricht, auch wenn niemand auf den Hinweis geantwortet hat.",
+          "steps": {
+            "state": {
+              "title": "Wählen Sie den Status",
+              "text": "Zuerst „Probe“, dann „Eingeschaltet“, sobald die Hinweise stimmen."
+            },
+            "delays": {
+              "title": "Prüfen Sie die Fristen",
+              "text": "Die Anfangswerte passen meistens. Jede Frist wird unten erklärt."
+            },
+            "save": {
+              "title": "Tippen Sie auf „Speichern“",
+              "text": "Es ändert sich nichts, bevor Sie gespeichert haben."
+            }
+          },
+          "modes": {
+            "title": "Die drei Status",
+            "off": {
+              "title": "Ausgeschaltet",
+              "text": "Niemand checkt ein und es gibt keine Hinweise."
+            },
+            "trial": {
+              "title": "Probe",
+              "text": "Die erfassten Lehrkräfte checken ein und die Verwaltung erhält die Hinweise. Lehrkräfte erhalten keine Nachricht über Abwesenheiten."
+            },
+            "live": {
+              "title": "Eingeschaltet",
+              "text": "Wie die Probe. Zusätzlich wird die Lehrkraft über ihre Abwesenheiten informiert und muss sie begründen."
+            }
+          },
+          "times": {
+            "title": "Die Fristen bei einer Stunde um 10:30 Uhr",
+            "early": {
+              "title": "Check-in öffnet vor der Stunde: 10 min",
+              "text": "Der Check-in öffnet um 10:20 Uhr."
+            },
+            "late": {
+              "title": "Verspätet nach: 5 min",
+              "text": "Ein Check-in nach 10:35 Uhr gilt als verspätet."
+            },
+            "alert": {
+              "title": "Hinweis ohne Check-in nach: 15 min",
+              "text": "Ohne Check-in um 10:45 Uhr erhält die Verwaltung einen Hinweis."
+            },
+            "auto": {
+              "title": "Automatische Nachricht nach dem Hinweis: 10 min",
+              "text": "Antwortet niemand auf den Hinweis, wird die Abwesenheit um 10:55 Uhr bestätigt. Die Nachricht wird nur bei „Eingeschaltet“ gesendet."
+            },
+            "reminder": {
+              "title": "Erinnerung nach: 24 Stunden",
+              "text": "Bei „Eingeschaltet“ erhält eine Lehrkraft ohne Begründung eine Erinnerung."
+            },
+            "justify": {
+              "title": "Unentschuldigt nach: 48 Stunden",
+              "text": "Bei „Eingeschaltet“ gilt eine Abwesenheit ohne Antwort dann als unentschuldigt."
+            }
+          },
+          "refused": {
+            "title": "Wenn das Speichern abgelehnt wird",
+            "late": "„Verspätet nach“ darf nicht länger sein als „Hinweis ohne Check-in nach“.",
+            "reminder": "„Erinnerung nach“ muss kürzer sein als „Unentschuldigt nach“."
+          }
+        },
+        "followed": {
+          "title": "Erfasste Lehrkräfte auswählen",
+          "intro": "Beginnen Sie mit einigen Lehrkräften und gehen Sie zu allen über, wenn die Probe gut läuft.",
+          "warning": "Mit „Alle Lehrkräfte“ werden alle, die Unterricht haben, erfasst, sobald Sie speichern.",
+          "steps": {
+            "some": {
+              "title": "Tippen Sie auf „Nur die von mir gewählten“",
+              "text": "Die Liste der Lehrkräfte öffnet sich."
+            },
+            "names": {
+              "title": "Haken Sie die Namen an",
+              "text": "Scrollen Sie durch die Liste. Die Zahl der gewählten Lehrkräfte steht unten."
+            },
+            "save": {
+              "title": "Tippen Sie auf „Speichern“",
+              "text": "Die Schaltfläche funktioniert erst, wenn ein Name angehakt ist."
+            }
+          },
+          "notes": {
+            "title": "Gut zu wissen",
+            "others": "Die anderen Lehrkräfte checken nicht ein und stehen nicht in der Tagesübersicht.",
+            "past": "Bereits begonnene Stunden lösen keinen Hinweis aus: Die Erfassung beginnt, wenn Sie speichern.",
+            "account": "Eine erfasste Lehrkraft braucht ein Konto, und ihre Stunden müssen im Stundenplan auf ihren Namen lauten.",
+            "all": "Der Status muss „Probe“ oder „Eingeschaltet“ sein, sonst wird niemand erfasst."
+          }
+        },
+        "ready": {
+          "title": "Fehlendes ergänzen",
+          "intro": "Diese Liste zeigt, was die Erfassung noch behindert. Sie können eine Probe beginnen, ohne alles zu erledigen.",
+          "steps": {
+            "open": {
+              "title": "Öffnen Sie eine Zeile",
+              "text": "Tippen Sie auf eine Zeile mit Pfeil: Die Namen erscheinen."
+            },
+            "fix": {
+              "title": "Korrigieren Sie",
+              "text": "Tippen Sie auf einen Namen, um die Akte der Lehrkraft zu öffnen."
+            },
+            "reload": {
+              "title": "Laden Sie diese Seite neu",
+              "text": "Erledigtes ist aus der Liste verschwunden."
+            }
+          },
+          "lines": {
+            "title": "Was bedeutet jede Zeile?",
+            "account": {
+              "title": "Lehrkraft ohne Konto",
+              "text": "Sie kann nicht einchecken. Sie erstellt ihr Konto auf der Anmeldeseite, danach nimmt die Schule die Anfrage an."
+            },
+            "phone": {
+              "title": "Lehrkraft ohne Telefonnummer",
+              "text": "Tragen Sie die Nummer in ihrer Akte ein. Sie wird für SMS gebraucht."
+            },
+            "civility": {
+              "title": "Lehrkraft ohne Anrede",
+              "text": "Wählen Sie M. (Herr) oder Mme (Frau) und speichern Sie. „Nach Vornamen vorschlagen“ hilft Ihnen, aber prüfen Sie jeden Namen."
+            },
+            "teacher": {
+              "title": "Stunde ohne Lehrkraft",
+              "text": "Diese Stunde wird nicht erfasst. Tragen Sie die Lehrkraft im Stundenplan ein."
+            },
+            "room": {
+              "title": "Stunde ohne Raum",
+              "text": "Der Code jedes Raums wird angenommen. Tragen Sie den Raum im Stundenplan ein."
+            },
+            "place": {
+              "title": "Kein Standort gespeichert",
+              "text": "Folgen Sie der Hilfe im Bereich „Standort der Schule“."
+            },
+            "sending": {
+              "title": "SMS oder Hinweise auf dem Telefon nicht eingerichtet",
+              "text": "Das hält nichts auf: Nachrichten kommen in der Anwendung an. Fragen Sie die Person, die die Website betreut."
+            },
+            "check": {
+              "title": "Automatische Prüfung noch nie gelaufen",
+              "text": "Sie läuft von selbst zwischen 6 und 21 Uhr, wenn jemand die Anwendung geöffnet hat. Warten Sie eine Minute und laden Sie die Seite neu."
+            }
+          }
+        },
+        "rooms": {
+          "title": "Raumcodes vorbereiten",
+          "intro": "Jeder Raum hat seinen Code. Die Lehrkraft scannt ihn zu Beginn der Stunde, um zu zeigen, dass sie da ist.",
+          "warning": "„Code ersetzen“ macht das ausgehängte Blatt unbrauchbar. Tun Sie das nur, wenn der Code kopiert wurde, und hängen Sie danach das neue Blatt auf.",
+          "steps": {
+            "add": {
+              "title": "Fügen Sie die Räume hinzu",
+              "text": "Bietet eine Schaltfläche die Räume aus dem Stundenplan an, tippen Sie darauf. Sonst geben Sie den Namen ein und tippen auf „Hinzufügen“."
+            },
+            "print": {
+              "title": "Drucken Sie",
+              "text": "Der Drucker neben einem Raum liefert ein einzelnes Blatt. „Alle Codes drucken“ liefert alle Räume."
+            },
+            "paper": {
+              "title": "Prüfen Sie das Blatt",
+              "text": "Drucken Sie auf A4 mit 100 %. Der Raumname muss stimmen und der Code vollständig sein."
+            },
+            "wall": {
+              "title": "Hängen Sie es im Raum auf",
+              "text": "Drinnen, in der Nähe des Pults."
+            }
+          },
+          "notes": {
+            "title": "Gut zu wissen",
+            "name": "Verwenden Sie denselben Namen wie im Stundenplan: „Salle 24“, nicht „S24“.",
+            "other": "Ein Check-in mit dem Code eines anderen Raums wird angenommen, aber zur Prüfung markiert.",
+            "remove": "Beim Löschen eines Raums wird auch sein Code unbrauchbar.",
+            "photo": "Speichern Sie auch den Standort der Schule: Ohne ihn kann ein Foto des Codes aus der Ferne genutzt werden."
+          }
+        },
+        "place": {
+          "title": "Standort der Schule speichern",
+          "intro": "Sobald der Standort bekannt ist, wird eine Anmeldung fern der Schule abgelehnt, auch mit einem Foto des Codes.",
+          "warning": "Machen Sie das in der Schule, mit einem Telefon. Der Standort wird gespeichert, sobald Sie auf die Schaltfläche tippen: Von zu Hause aus würde die Website Ihr Haus für die Schule halten.",
+          "steps": {
+            "outside": {
+              "title": "Gehen Sie nach draußen, in die Mitte der Schule",
+              "text": "Unter freiem Himmel, weg von Wänden und Blechdächern."
+            },
+            "phone": {
+              "title": "Schalten Sie den Standort am Telefon ein",
+              "text": "Wählen Sie den genauen Standort und prüfen Sie, ob Sie Internet haben."
+            },
+            "radius": {
+              "title": "Prüfen Sie den zulässigen Umkreis",
+              "text": "200 m passen meistens. Ist ein Gebäude mehr als 200 m von Ihnen entfernt, geben Sie zuerst 300 ein."
+            },
+            "tap": {
+              "title": "Tippen Sie auf „Meinen Standort verwenden“",
+              "text": "Wenn das Telefon fragt, tippen Sie auf „Zulassen“. Die Suche dauert höchstens 30 Sekunden."
+            },
+            "read": {
+              "title": "Lesen Sie „Standort gespeichert“",
+              "text": "Zwei Zahlen erscheinen: Sie sind fertig."
+            }
+          },
+          "checks": {
+            "title": "Standort prüfen",
+            "numbers": "In Nkongsamba liegen die beiden Zahlen nahe bei 4,9 und 9,9.",
+            "map": "Kopieren Sie sie in Google Maps: Die Markierung muss mitten in der Schule liegen.",
+            "again": "Liegt sie woanders, gehen Sie zurück in die Mitte der Schule und tippen Sie erneut auf die Schaltfläche."
+          },
+          "problems": {
+            "title": "Wenn eine Fehlermeldung erscheint",
+            "vague": {
+              "title": "Standort zu ungenau",
+              "text": "Das Gerät liegt um mehr als 60 m daneben: Das ist an einem Computer oder in Gebäuden häufig. Gehen Sie mit einem Telefon nach draußen, warten Sie eine Minute und versuchen Sie es erneut."
+            },
+            "failed": {
+              "title": "Standort nicht gefunden",
+              "text": "Der Standort ist abgelehnt oder ausgeschaltet. Erlauben Sie ihn für diese Website in den Einstellungen des Telefons und versuchen Sie es im Freien erneut."
+            }
+          }
+        }
+      }
     },
     "checkIn": {
       "title": "Einchecken",
@@ -3220,7 +3776,8 @@
         "at": "Um {time}",
         "lateBy": "{minutes} min verspätet"
       },
-      "signIn": "Erneut anmelden"
+      "signIn": "Erneut anmelden",
+      "enter": "Zum Unterricht"
     },
     "dashboard": {
       "title": "Check-in",
@@ -3289,7 +3846,9 @@
       "lesson": "Diese Unterrichtsstunde geht verloren. Niemand kann sie zurückholen.",
       "school_event": "Dieser Termin geht verloren. Niemand kann ihn zurückholen.",
       "holiday": "Diese freien Tage gehen verloren. Niemand kann sie zurückholen.",
-      "fee_installment": "Diese Rate geht verloren. Niemand kann sie zurückholen."
+      "fee_installment": "Diese Rate geht verloren. Niemand kann sie zurückholen.",
+      "course": "Diese Lektion und ihre Seiten gehen verloren. Niemand kann sie zurückholen.",
+      "exam": "Diese Prüfung und ihre Seiten gehen verloren. Niemand kann sie wiederherstellen."
     },
     "kinds": {
       "all": "Alles",
@@ -3300,7 +3859,9 @@
       "lesson": "Stundenplan",
       "school_event": "Kalender",
       "holiday": "Ferien und Feiertage",
-      "fee_installment": "Zahlungsraten"
+      "fee_installment": "Zahlungsraten",
+      "course": "Meine Schultasche",
+      "exam": "Meine Prüfungen"
     },
     "one": {
       "student": "Schüler",
@@ -3310,7 +3871,9 @@
       "lesson": "Unterrichtsstunde",
       "school_event": "Kalendertermin",
       "holiday": "Ferien oder Feiertag",
-      "fee_installment": "Zahlungsrate"
+      "fee_installment": "Zahlungsrate",
+      "course": "Lektion aus der Schultasche",
+      "exam": "Prüfung"
     },
     "empty": "Der Papierkorb ist leer",
     "emptyText": "Was Sie löschen, kommt hierher.",
@@ -3342,10 +3905,10 @@
       "home": "Übersicht",
       "students": "Schulgebühren",
       "unpaid": "Offene Beträge",
-      "notices": "Nachrichten an Familien",
       "expenses": "Ausgaben",
-      "accounting": "Buchhaltung",
-      "requests": "Anträge"
+      "requests": "Anträge",
+      "notices": "Nachrichten an Familien",
+      "accounting": "Buchhaltung"
     },
     "record": {
       "arrears": "Frühere Jahre",
@@ -3568,6 +4131,345 @@
     "activities": "Aktivitäten und Veranstaltungen",
     "other": "Sonstiges"
   },
+  "signatures": {
+    "mySignature": "Meine Unterschrift",
+    "myStamp": "Mein persönlicher Stempel",
+    "myText": "Sie wird neben Ihrem Namen auf Zeugnissen und im Klassenbuch gedruckt. Nur Sie können sie speichern oder ändern.",
+    "haveSeal": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird auf die Dokumente gedruckt, die Sie in der Anwendung erstellen.",
+    "haveSealTeacher": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird mit der Unterschrift der Schulleitung auf die Zeugnisse und allein auf die Schülerausweise der Klasse gedruckt, die Sie als Klassenlehrkraft leiten.",
+    "schoolLink": "Unterschrift der Schulleitung und Schulsiegel",
+    "signHere": "Hier unterschreiben",
+    "import": "Foto importieren",
+    "remove": "Löschen",
+    "empty": "Noch kein Bild",
+    "saved": "Gespeichert.",
+    "removed": "Gelöscht.",
+    "invalid": "Bild nicht verwendbar. Versuchen Sie ein schärferes Foto auf weißem Papier.",
+    "error": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "padTitle": "Unterschreiben Sie im Feld",
+    "padText": "Mit dem Finger auf dem Handy, mit der Maus am Computer.",
+    "padHere": "Hier unterschreiben",
+    "clear": "Leeren",
+    "save": "Speichern",
+    "entrust": "Siegel anvertrauen",
+    "entrustText": "Die angekreuzten Personen drucken das Siegel auf die Dokumente, die sie erstellen. Zeugnisse tragen auch Ihre Unterschrift und Ihre weiteren Stempel. Sie erhalten die Bilder nie, und Sie können das Häkchen jederzeit entfernen.",
+    "sealFirst": "Importieren Sie zuerst das Schulsiegel.",
+    "holders": "{count, plural, one {# Person kann das Siegel neben der Schulleitung verwenden.} other {# Personen können das Siegel neben der Schulleitung verwenden.}}",
+    "noHolders": "Nur die Schulleitung kann das Siegel verwenden.",
+    "searchPeople": "Name, Funktion oder Klasse suchen",
+    "mainTeacher": "Klassenlehrkraft",
+    "teacherRule": "Eine Lehrkraft verwendet das Siegel nur für die Klasse, die sie als Klassenlehrkraft leitet.",
+    "grantsSaved": "Änderungen gespeichert.",
+    "grantedTitle": "Ihnen wurde das Schulsiegel anvertraut",
+    "grantedBody": "Es wird nun auf die Dokumente gedruckt, die Sie in der Anwendung erstellen. Jede Verwendung wird festgehalten.",
+    "withdrawnTitle": "Das Schulsiegel ist Ihnen nicht mehr anvertraut",
+    "withdrawnBody": "Ihre Dokumente werden nun ohne Siegel gedruckt."
+  },
+  "briefcase": {
+    "title": "Meine Schultasche",
+    "subtitle": "Ihr Unterricht, bereit für jede Klasse.",
+    "back": "Zurück",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "retry": "Erneut versuchen",
+    "noStaffTitle": "Konto vervollständigen",
+    "noStaff": "Ihr Konto ist noch nicht mit Ihrer Personalakte verbunden. Bitten Sie die Schulleitung darum.",
+    "today": "Heute, {day}",
+    "tomorrow": "Morgen, {day}",
+    "allCourses": "Alle meine Lektionen",
+    "courses": "{count, plural, =0 {Keine Lektion} one {# Lektion} other {# Lektionen}}",
+    "filter": "Nach Klasse filtern",
+    "allClasses": "Alle Klassen",
+    "pastYears": "Frühere Jahre",
+    "emptyTitle": "Hier ist keine Lektion",
+    "empty": "Fügen Sie eine Lektion hinzu: Fotos Ihres Hefts, PDF, Bilder, Word oder PowerPoint.",
+    "add": "Lektion hinzufügen",
+    "otherWays": "Foto oder anderes",
+    "dropTitle": "Ziehen Sie Ihre Lektionen hierher",
+    "dropText": "PDF, Bilder, Word oder PowerPoint. Mehrere Dateien auf einmal.",
+    "chooseFiles": "Dateien auswählen",
+    "ready": "Bereit für den nächsten Schultag.",
+    "readyToday": "Bereit für heute.",
+    "readyText": "{count, plural, one {# Lektion auf diesem Gerät gespeichert, ohne Internet lesbar.} other {# Lektionen auf diesem Gerät gespeichert, ohne Internet lesbar.}}",
+    "preparing": "Nächste Lektionen werden vorbereitet: {done} von {total}…",
+    "notReady": "{count, plural, one {# Lektion ist noch nicht auf diesem Gerät. Ohne Internet öffnet sie sich nicht.} other {# Lektionen sind noch nicht auf diesem Gerät. Ohne Internet öffnen sie sich nicht.}}",
+    "noCourse": "Keine Lektion gewählt",
+    "toChoose": "Auswählen",
+    "resume": "Weiter auf Seite {page} von {total}",
+    "pageOf": "Seite {page} von {total}",
+    "change": "Lektion für {lesson} ändern",
+    "changeShort": "Lektion wechseln",
+    "chooseTitle": "Welche Lektion für diese Stunde?",
+    "nothingToChoose": "Ihre Schultasche ist noch leer.",
+    "shareMoreTitle": "Auch mit {class} teilen?",
+    "shareMore": "Diese Lektion ist geteilt. Wenn Sie sie wählen, können auch die Schüler der {class} und ihre Eltern sie lesen.",
+    "shareMoreConfirm": "Wählen und teilen",
+    "shared": "Geteilt",
+    "private": "Privat",
+    "onDevice": "Offline",
+    "more": "Aktionen für {title}",
+    "edit": "Lektion bearbeiten",
+    "keep": "Auf diesem Gerät behalten",
+    "drop": "Von diesem Gerät entfernen",
+    "kept": "Lektion gespeichert: Sie öffnet sich ohne Internet.",
+    "dropped": "Lektion von diesem Gerät entfernt. Sie bleibt in Ihrer Schultasche.",
+    "deleteTitle": "„{title}“ löschen?",
+    "deleteText": "Sie kommt in den Papierkorb. Sie können sie 30 Tage lang wiederherstellen.",
+    "deleteShared": "Die Schüler können sie nicht mehr lesen. Sie kommt in den Papierkorb, wo Sie sie 30 Tage lang wiederherstellen können.",
+    "deleted": "Lektion in den Papierkorb verschoben.",
+    "officeFile": "Word oder PowerPoint",
+    "pages": "{count, plural, =0 {Keine Seite} one {# Seite} other {# Seiten}}",
+    "addText": "Wählen Sie den für Sie einfachsten Weg.",
+    "ways": {
+      "photo": "Mein Heft fotografieren",
+      "photoText": "Seite für Seite. Die App richtet die Fotos gerade und macht ein Dokument daraus.",
+      "pdf": "Eine PDF-Datei",
+      "pdfText": "Vom Gerät oder einem USB-Stick",
+      "images": "Bilder aus der Galerie",
+      "imagesText": "Mehrere auf einmal",
+      "office": "Word oder PowerPoint",
+      "officeText": "Die Datei behält ihr Layout"
+    },
+    "yours": "Ihr Unterricht bleibt Ihrer",
+    "yoursText": "Niemand sieht ihn in der App, solange Sie ihn nicht teilen.",
+    "ownOnly": "Fügen Sie Ihren eigenen Unterricht hinzu. Ein gescanntes Schulbuch gehört seinem Verlag.",
+    "used": "Belegter Platz in Ihrer Schultasche: {share}",
+    "unfinishedTitle": "Eine Lektion ist nicht fertig.",
+    "unfinished": "{count, plural, one {# Seite wartet auf diesem Gerät auf Sie.} other {# Seiten warten auf diesem Gerät auf Sie.}}",
+    "goOn": "Fortfahren",
+    "forget": "Löschen",
+    "refused": "„{name}“ kann nicht hinzugefügt werden. Wählen Sie eine PDF-, Bild-, Word- oder PowerPoint-Datei.",
+    "officeTooBig": "„{name}“ ist größer als 4 MB. Speichern Sie die Datei als PDF und fügen Sie das PDF hinzu.",
+    "checkPages": "Seiten prüfen",
+    "making": "Seite {done} von {total}…",
+    "straightened": "Gerade gerichtet und verkleinert",
+    "lightened": "Bereit zum Lesen",
+    "pagesHint": "Tippen Sie auf eine Seite, um sie zuzuschneiden, zu drehen, zu verschieben oder zu löschen.",
+    "editPage": "Seite {page} bearbeiten",
+    "addPage": "Hinzufügen",
+    "continue": "Weiter",
+    "giveUpTitle": "Diese Lektion verwerfen?",
+    "giveUp": "Die vorbereiteten Seiten werden gelöscht. Ihre Originaldateien und Fotos bleiben unverändert.",
+    "giveUpConfirm": "Verwerfen",
+    "cornersHint": "Setzen Sie die vier Punkte auf die Ecken des Blatts.",
+    "corners": {
+      "topLeft": "Ecke oben links",
+      "topRight": "Ecke oben rechts",
+      "bottomRight": "Ecke unten rechts",
+      "bottomLeft": "Ecke unten links"
+    },
+    "turn": "Drehen",
+    "wholePhoto": "Ganzes Foto",
+    "whitePaper": "Weißes Papier",
+    "moveBefore": "Nach vorne",
+    "moveAfter": "Nach hinten",
+    "deletePage": "Seite löschen",
+    "apply": "Übernehmen",
+    "file": "Lektion einordnen",
+    "untitled": "Lektion ohne Titel",
+    "size": "{size, number, ::.0} MB",
+    "officeAdvice": "Diese Datei öffnet sich in der Word- oder PowerPoint-App Ihres Geräts. Um sie hier Seite für Seite zu lesen, speichern Sie sie als PDF und fügen Sie das PDF hinzu.",
+    "queue": "{count, plural, one {Danach ist noch # Lektion einzuordnen.} other {Danach sind noch # Lektionen einzuordnen.}}",
+    "courseTitle": "Titel",
+    "titlePlaceholder": "Beispiel: Lineare Gleichungen",
+    "titleMissing": "Geben Sie der Lektion einen Titel.",
+    "subject": "Fach",
+    "noSubject": "Ohne Fach",
+    "classes": "Meine Klassen",
+    "lesson": "Lektion des Lehrplans",
+    "noLesson": "Keine Lektion",
+    "keepText": "Im Unterricht ohne Internet lesbar",
+    "share": "Mit den Schülern teilen",
+    "shareText": "Die Schüler dieser Klassen und ihre Eltern können sie lesen",
+    "shareNeedsClass": "Wählen Sie zuerst eine Klasse",
+    "reuse": "Nächstes Jahr wieder verwenden",
+    "reuseText": "Die Lektion wird auch in den folgenden Jahren angeboten",
+    "note": "Meine Notiz",
+    "notePlaceholder": "Beispiel: zwei Schüler an die Tafel holen",
+    "notePrivate": "Nur für Sie sichtbar. Sie erscheint nie im Vollbild.",
+    "myNote": "Meine Notiz, nur für mich sichtbar",
+    "putAway": "In meine Schultasche legen",
+    "sending": "Datei wird gesendet…",
+    "sendingPages": "Senden: {done} von {total} Seite(n)",
+    "added": "„{title}“ ist in Ihrer Schultasche.",
+    "saved": "Lektion gespeichert.",
+    "smaller": "Verkleinern",
+    "bigger": "Vergrößern",
+    "project": "Im Vollbild zeigen",
+    "leaveProjection": "Vollbild verlassen",
+    "previous": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "pageFailed": "Diese Seite konnte nicht angezeigt werden.",
+    "officeOpen": "Diese Datei öffnet sich in der Word- oder PowerPoint-App Ihres Geräts.",
+    "openFile": "Datei öffnen",
+    "offline": "Kein Internet. Hier sind die auf diesem Gerät gespeicherten Lektionen.",
+    "backOnline": "Die Verbindung ist zurück.",
+    "openOnline": "Meine ganze Schultasche öffnen",
+    "notKept": "Diese Lektion ist nicht auf diesem Gerät gespeichert. Sie öffnet sich, wenn das Internet zurück ist.",
+    "noneKeptTitle": "Keine Lektion auf diesem Gerät",
+    "noneKept": "Öffnen Sie Ihre Schultasche mit Internet: Die Lektionen des nächsten Schultags werden hier gespeichert.",
+    "onThisDevice": "Auf diesem Gerät",
+    "sharedTitle": "Unterricht zum Nachlesen",
+    "noSharedTitle": "Keine geteilte Lektion",
+    "noShared": "Die Lektionen, die Lehrkräfte mit der Klasse teilen, erscheinen hier.",
+    "otherSubject": "Weitere",
+    "camera": {
+      "title": "Seiten fotografieren",
+      "close": "Kamera schließen",
+      "count": "{count, plural, =0 {Keine Seite} one {# Seite} other {# Seiten}}",
+      "light": "Licht",
+      "aim": "Zeigen Sie die ganze Seite im Bild, auf einem dunkleren Untergrund.",
+      "full": "Die Höchstzahl an Seiten ist erreicht.",
+      "take": "Seite aufnehmen",
+      "done": "Fertig",
+      "denied": "Die App darf die Kamera nicht benutzen. Erlauben Sie es in den Browsereinstellungen oder nutzen Sie die Kamera des Telefons.",
+      "missing": "Hier wurde keine Kamera gefunden.",
+      "failed": "Die Kamera antwortet nicht.",
+      "usePhone": "Foto auswählen oder aufnehmen"
+    },
+    "errors": {
+      "file_type": "Diese Datei hat kein zulässiges Format.",
+      "file_size": "Diese Seite oder Datei ist zu groß.",
+      "file_quota": "Ihre Schultasche ist voll. Löschen Sie Lektionen, die Sie nicht mehr brauchen.",
+      "too_many_pages": "Eine Lektion hat höchstens 80 Seiten. Teilen Sie sie in mehrere Teile.",
+      "unreadable": "Diese Datei kann nicht gelesen werden. Sie ist vielleicht beschädigt oder in einem Format, das dieses Gerät nicht kennt.",
+      "locked_pdf": "Dieses PDF ist passwortgeschützt. Speichern Sie es ohne Passwort und versuchen Sie es erneut.",
+      "offline": "Kein Internet. Ihre Seiten sind hier gespeichert: Versuchen Sie es erneut, wenn die Verbindung zurück ist.",
+      "failed": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+      "invalid": "Fach, Klasse oder Lektion gehört nicht mehr zu Ihnen. Prüfen Sie Ihre Auswahl.",
+      "gone": "Diese Lektion existiert nicht mehr.",
+      "keep": "Die Lektion konnte nicht auf diesem Gerät gespeichert werden. Es ist vielleicht voll.",
+      "storage_full": "Der für den Unterricht der Schule vorgesehene Platz ist voll. Informieren Sie die Schulleitung."
+    },
+    "lessonNotKept": "Diese Stunde ist nicht auf diesem Gerät gespeichert. Sie öffnet sich, wenn das Internet zurück ist."
+  },
+  "exams": {
+    "tabs": "Teile der Schultasche",
+    "courses": "Mein Unterricht",
+    "exams": "Meine Prüfungen",
+    "subtitle": "Ihre Prüfungen bleiben verborgen, bis Sie sie senden.",
+    "add": "Prüfung hinzufügen",
+    "emptyTitle": "Noch keine Prüfung",
+    "empty": "Fügen Sie Aufgaben, Lösung und Punkteschlüssel hinzu. Nach der Prüfung senden Sie alles mit der Note des Kindes an die Eltern.",
+    "toSend": "Zu senden",
+    "coming": "Demnächst",
+    "sent": "Bereits gesendet",
+    "hidden": "Verborgen",
+    "heldOn": "Geschrieben am {day}",
+    "plannedOn": "Geplant am {day}",
+    "grades": "{count, plural, =0 {keine Note eingetragen} one {# Note eingetragen} other {# Noten eingetragen}}",
+    "parts": {
+      "paper": "Aufgaben",
+      "correction": "Lösung",
+      "marking": "Punkteschlüssel"
+    },
+    "missing": {
+      "paper": "Keine Aufgaben",
+      "correction": "Keine Lösung",
+      "marking": "Kein Punkteschlüssel"
+    },
+    "partHints": {
+      "paper": "Was die Schüler zu tun hatten",
+      "correction": "Die erwarteten Antworten",
+      "marking": "Die Punkte jeder Aufgabe"
+    },
+    "send": "An die Eltern senden",
+    "sendFrom": "Sie können sie ab dem {day} an die Eltern senden.",
+    "changeSending": "Sendung ändern",
+    "readBy": "Von {read, plural, one {# Familie} other {# Familien}} von {total} gelesen",
+    "seeReaders": "Liste ansehen",
+    "readOn": "Gelesen am {day}",
+    "notRead": "Noch nicht gelesen",
+    "noAccount": "Eltern ohne Konto",
+    "edit": "Prüfung bearbeiten",
+    "delete": "Prüfung löschen",
+    "deleteSent": "Die Eltern können sie dann nicht mehr lesen. Sie kommt in den Papierkorb und lässt sich dort 30 Tage lang wiederherstellen.",
+    "deleted": "Prüfung in den Papierkorb verschoben.",
+    "save": "Speichern",
+    "saved": "Änderungen gespeichert.",
+    "filesTitle": "1. Ihre Dateien",
+    "filesHint": "Die Aufgaben genügen für den Anfang. Lösung und Punkteschlüssel können später folgen.",
+    "aboutTitle": "2. Die Prüfung",
+    "photoNumber": "Foto {number}",
+    "removeFile": "{name} entfernen",
+    "withoutFile": "Ohne Datei fortfahren",
+    "leaveFiles": "{count, plural, one {Die gewählte Datei ist noch nicht gespeichert. Sie müssen sie erneut auswählen.} other {Die # gewählten Dateien sind noch nicht gespeichert. Sie müssen sie erneut auswählen.}}",
+    "sentLocked": "Die Eltern haben diese Prüfung bereits: Nur der Titel lässt sich noch ändern.",
+    "class": "Klasse und Fach",
+    "chooseClass": "Klasse wählen",
+    "evaluation": "Leistungsbewertung",
+    "chooseEvaluation": "Bewertung wählen",
+    "noEvaluation": "Andere Arbeit, ohne Note in der App",
+    "evaluationHint": "Die für diese Bewertung eingetragenen Noten werden mitgesendet.",
+    "noEvaluationHint": "Diese Prüfung hat keine Note in der App.",
+    "title": "Titel",
+    "titlePlaceholder": "Beispiel: Klassenarbeit 2",
+    "day": "Tag der Prüfung",
+    "hiddenText": "Nur Sie sehen sie. Vor diesem Tag kann sie nicht gesendet werden, und ohne Sie wird nichts gesendet.",
+    "required": {
+      "target": "Wählen Sie die Klasse.",
+      "sequence": "Wählen Sie die Bewertung.",
+      "title": "Geben Sie der Prüfung einen Titel.",
+      "heldOn": "Geben Sie den Tag an."
+    },
+    "photo": "Fotografieren",
+    "file": "PDF oder Bilder",
+    "editPage": "{part}, Seite {page} bearbeiten",
+    "sendingPage": "Seite wird gesendet",
+    "noOffice": "„{name}“: Speichern Sie diese Datei zuerst als PDF und fügen Sie das PDF hinzu. So können alle Eltern sie lesen.",
+    "leaveTitle": "Diese Seite verlassen?",
+    "leaveText": "{count, plural, one {# Seite ist noch nicht angekommen. Sie geht verloren.} other {# Seiten sind noch nicht angekommen. Sie gehen verloren.}}",
+    "leaveConfirm": "Verlassen",
+    "liveChanges": "Eltern sehen sofort, was Sie hier ändern.",
+    "pupils": "{count, plural, one {# Schüler} other {# Schüler}}",
+    "average": "Durchschnitt {value}",
+    "receive": "Was die Eltern erhalten",
+    "thePaper": "Die Aufgaben",
+    "theCorrection": "Lösung und Punkteschlüssel",
+    "theGrade": "Note und Entwicklung",
+    "theGradeText": "Nur vom eigenen Kind",
+    "gradesMissing": "{count, plural, one {# Schüler hat noch keine Note.} other {# Schüler haben noch keine Note.}}",
+    "enterGrades": "Noten eintragen",
+    "advice": "Ihr Rat an die Klasse",
+    "advicePlaceholder": "Beispiel: Wiederholt Aufgabe 2 zu Hause.",
+    "onlyTheirs": "Kein Elternteil sieht die Note eines anderen Schülers.",
+    "sendTo": "{count, plural, one {An # Familie senden} other {An # Familien senden}}",
+    "willSee": "Sie sehen, wer sie gelesen hat.",
+    "changeQuiet": "Die Eltern erhalten keine neue Nachricht.",
+    "withoutAccount": "{count, plural, one {# Schüler hat keine Eltern mit Konto: Die Familie wird nicht benachrichtigt.} other {# Schüler haben keine Eltern mit Konto: Diese Familien werden nicht benachrichtigt.}}",
+    "confirmTitle": "{count, plural, one {An # Familie senden?} other {An # Familien senden?}}",
+    "confirmText": "Die Eltern der Klasse {class} werden sofort benachrichtigt.",
+    "confirmMissing": "{count, plural, one {# Schüler hat keine Note: Seine Eltern sehen „Keine Note“. Die anderen sehen die ihres Kindes.} other {# Schüler haben keine Note: Ihre Eltern sehen „Keine Note“. Die anderen sehen die ihres Kindes.}}",
+    "confirm": "Senden",
+    "sentTo": "{count, plural, one {Prüfung an # Familie gesendet.} other {Prüfung an # Familien gesendet.}}",
+    "familyTitle": "Prüfungen",
+    "noneTitle": "Keine Prüfung erhalten",
+    "none": "Nach einer Prüfung kann die Lehrkraft Ihnen hier Aufgaben, Lösung und die Note Ihres Kindes senden.",
+    "new": "Neu",
+    "open": "Prüfung ansehen",
+    "ofChild": "Prüfung · {name}",
+    "noGrade": "Keine Note",
+    "classAverage": "Klassendurchschnitt: {value}",
+    "evolution": "Entwicklung",
+    "steady": "Gleichbleibend",
+    "gain": "{sign} {value} {count, plural, one {Punkt} other {Punkte}}",
+    "firstGrade": "Das ist die erste Note des Jahres in diesem Fach. Die Kurve beginnt mit der nächsten.",
+    "seePaper": "Aufgaben ansehen",
+    "seeCorrection": "Lösung ansehen",
+    "withMarking": "{count, plural, one {# Seite, mit Punkteschlüssel} other {# Seiten, mit Punkteschlüssel}}",
+    "teacherAdvice": "Der Rat der Lehrkraft",
+    "write": "Der Lehrkraft schreiben",
+    "errors": {
+      "gone": "Diese Prüfung existiert nicht mehr.",
+      "invalid": "Klasse, Fach oder Bewertung gehört nicht mehr zu Ihnen. Prüfen Sie Ihre Auswahl.",
+      "offline": "Kein Internet. Bleiben Sie auf dieser Seite und versuchen Sie es erneut, wenn die Verbindung zurück ist.",
+      "too_many_pages": "Eine Prüfung hat höchstens 40 Seiten, einschließlich Lösung und Punkteschlüssel.",
+      "too_early": "Der Tag der Prüfung ist noch nicht gekommen.",
+      "nothing_to_send": "Wählen Sie mindestens einen Inhalt aus.",
+      "no_parent": "Noch hat kein Elternteil dieser Klasse ein Konto."
+    }
+  },
   "accounting": {
     "pages": {
       "label": "Seiten der Buchhaltung",
@@ -3660,38 +4562,204 @@
       "year": "Schuljahr {year}"
     }
   },
-  "signatures": {
-    "mySignature": "Meine Unterschrift",
-    "myStamp": "Mein persönlicher Stempel",
-    "myText": "Sie wird neben Ihrem Namen auf Zeugnissen und im Klassenbuch gedruckt. Nur Sie können sie speichern oder ändern.",
-    "haveSeal": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird auf die Dokumente gedruckt, die Sie in der Anwendung erstellen.",
-    "haveSealTeacher": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird auf die Zeugnisse und Schülerausweise der Klasse gedruckt, die Sie als Klassenlehrkraft leiten.",
-    "schoolLink": "Unterschrift der Schulleitung und Schulsiegel",
-    "signHere": "Hier unterschreiben",
-    "import": "Foto importieren",
-    "remove": "Löschen",
-    "empty": "Noch kein Bild",
-    "saved": "Gespeichert.",
-    "removed": "Gelöscht.",
-    "invalid": "Bild nicht verwendbar. Versuchen Sie ein schärferes Foto auf weißem Papier.",
-    "error": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.",
-    "padTitle": "Unterschreiben Sie im Feld",
-    "padText": "Mit dem Finger auf dem Handy, mit der Maus am Computer.",
-    "padHere": "Hier unterschreiben",
-    "clear": "Leeren",
-    "save": "Speichern",
-    "entrust": "Siegel anvertrauen",
-    "entrustText": "Die angekreuzten Personen drucken das Siegel auf die Dokumente, die sie erstellen; die Schulbescheinigung trägt auch Ihre Unterschrift. Sie erhalten das Bild nie, und Sie können das Häkchen jederzeit entfernen.",
-    "sealFirst": "Importieren Sie zuerst das Schulsiegel.",
-    "holders": "{count, plural, one {# Person kann das Siegel neben der Schulleitung verwenden.} other {# Personen können das Siegel neben der Schulleitung verwenden.}}",
-    "noHolders": "Nur die Schulleitung kann das Siegel verwenden.",
-    "searchPeople": "Name, Funktion oder Klasse suchen",
-    "mainTeacher": "Klassenlehrkraft",
-    "teacherRule": "Eine Lehrkraft verwendet das Siegel nur für die Klasse, die sie als Klassenlehrkraft leitet.",
-    "grantsSaved": "Änderungen gespeichert.",
-    "grantedTitle": "Ihnen wurde das Schulsiegel anvertraut",
-    "grantedBody": "Es wird nun auf die Dokumente gedruckt, die Sie in der Anwendung erstellen. Jede Verwendung wird festgehalten.",
-    "withdrawnTitle": "Das Schulsiegel ist Ihnen nicht mehr anvertraut",
-    "withdrawnBody": "Ihre Dokumente werden nun ohne Siegel gedruckt."
+  "classroom": {
+    "title": "Unterricht beginnen",
+    "now": "Gerade jetzt",
+    "enter": "Zum Unterricht",
+    "begin": "Lektion starten",
+    "goOn": "Lektion fortsetzen",
+    "roll": "Anwesenheit",
+    "rollDone": "Anwesenheit erfasst",
+    "rollAgain": "Anwesenheit ansehen",
+    "rollFirst": "Zuerst Anwesenheit prüfen",
+    "course": "Die Lektion",
+    "book": "Das Klassenbuch",
+    "allReady": "Alles ist bereit",
+    "forLesson": "Für diese Stunde",
+    "courseAt": "{title}, Seite {page}",
+    "noCourse": "Keine Lektion gewählt",
+    "noCourseText": "Wählen Sie in Ihrer Schultasche eine Lektion für diese Stunde. Anwesenheit und Klassenbuch funktionieren auch ohne sie.",
+    "courseMissing": "Die Lektion ist nicht auf diesem Gerät",
+    "courseMissingText": "Sie öffnet sich, wenn das Internet zurück ist. Anwesenheit und Klassenbuch funktionieren auch ohne sie.",
+    "notYourClass": "Diese Klasse ist Ihnen nicht zugeteilt. Fragen Sie die Schulleitung.",
+    "pupils": "{count, plural, =0 {Keine Schüler} one {# Schüler} other {# Schüler}}",
+    "rollCount": "Erledigt: {absent, plural, =0 {niemand abwesend} other {# abwesend}}{late, plural, =0 {} other {, # verspätet}}",
+    "waitsNetwork": "wartet auf das Netz",
+    "anyNetwork": "Kein Netz im Raum? Alles funktioniert trotzdem.",
+    "when": "{day}, {start} bis {end}",
+    "notCheckedIn": "Sie haben noch nicht eingecheckt.",
+    "refused": "Check-in abgelehnt",
+    "endsIn": "{minutes, plural, one {Endet in # Minute} other {Endet in # Minuten}}",
+    "startsIn": "{minutes, plural, one {Beginnt in # Minute} other {Beginnt in # Minuten}}",
+    "over": "Die Stunde ist um",
+    "deviceFull": "Dieses Gerät ist voll: Die Anwesenheit konnte nicht gespeichert werden.",
+    "saveRoll": "Speichern",
+    "rollHint": "Alle sind anwesend, außer denen, die Sie markieren.",
+    "rollTells": "Beim Speichern erfahren die Eltern, ob ihr Kind anwesend, verspätet oder abwesend ist.",
+    "rollRefused": "Anwesenheit von {class} nicht gespeichert. {reason}",
+    "endTitle": "Ende der Stunde",
+    "session": "Stunde",
+    "sessionText": "{class} · {subject} · {start} bis {end}",
+    "noLessonChosen": "Keine Lektion des Lehrplans gewählt",
+    "noProgramme": "Kein Lehrplan für diese Klasse",
+    "countNoRoll": "{enrolled, plural, one {# Schüler} other {# Schüler}}. Anwesenheit nicht geprüft.",
+    "countRoll": "{enrolled, plural, one {# Schüler} other {# Schüler}}, {absent, plural, =0 {niemand abwesend} other {# abwesend}}, laut Anwesenheitskontrolle",
+    "count": "{enrolled, plural, one {# Schüler} other {# Schüler}}, {absent, plural, =0 {niemand abwesend} other {# abwesend}}",
+    "filled": "Das Klassenbuch ist schon ausgefüllt.",
+    "filledText": "Prüfen, bei Bedarf korrigieren, dann unterschreiben.",
+    "correct": "Korrigieren",
+    "homeworkPlaceholder": "Beispiel: Aufgaben 1 bis 4, Seite 6",
+    "courseOver": "Lektion abgeschlossen",
+    "courseOverText": "Nächstes Mal wählen Sie eine andere",
+    "nextTime": "Nächstes Mal: Seite {page}",
+    "remembered": "Die App merkt es sich",
+    "nextBefore": "Eine Seite früher",
+    "nextAfter": "Eine Seite weiter",
+    "sign": "Stunde unterschreiben",
+    "backHome": "Zurück zur Schultasche",
+    "seeBook": "Klassenbuch ansehen",
+    "noLessonTitle": "Keine Stunde zu dieser Zeit",
+    "noLesson": "Diese Stunde steht nicht mehr in Ihrem Stundenplan. Öffnen Sie Ihre Schultasche, um die nächsten zu sehen.",
+    "bookIs": {
+      "ready": "Vorausgefüllt, am Ende zu unterschreiben",
+      "kept": "Unterschrieben, wartet auf das Netz",
+      "check": "Im Klassenbuch zu prüfen",
+      "signed": "Unterschrieben"
+    },
+    "is": {
+      "ok": "Bereit",
+      "offline": "Wartet auf das Netz"
+    },
+    "done": {
+      "whole": "{title}.",
+      "page": "{title}. Seite {page} der Lektion.",
+      "pages": "{title}. Seiten {from} bis {to} der Lektion."
+    },
+    "endCard": {
+      "signed": "Stunde unterschrieben",
+      "signedText": "Sie steht im Klassenbuch.",
+      "kept": "Stunde auf diesem Gerät unterschrieben",
+      "keptText": "Sie wird von selbst gesendet, sobald das Netz zurück ist.",
+      "check": "Zu prüfen",
+      "checkText": "Diese Stunde wurde inzwischen anderswo geändert. Das Klassenbuch fragt Sie, was bleiben soll."
+    },
+    "finish": "Beenden",
+    "rollErrors": {
+      "invalid": "Die Anwesenheitsliste enthält einen Fehler. Erfassen Sie sie im Schulleben erneut.",
+      "notAssigned": "Sie sind dieser Klasse nicht zugeteilt.",
+      "studentsChanged": "Die Schülerliste hat sich geändert. Erfassen Sie die Anwesenheit im Schulleben erneut.",
+      "lessonChanged": "Der Stundenplan hat sich geändert. Erfassen Sie die Anwesenheit im Schulleben erneut.",
+      "newer": "Es gibt bereits eine neuere Anwesenheitsliste: Sie bleibt erhalten.",
+      "tooOld": "Diese Anwesenheitsliste ist über drei Tage alt. Erfassen Sie sie im Schulleben erneut.",
+      "subject": "Die Anwesenheitsliste enthält einen Fehler. Erfassen Sie sie im Schulleben erneut."
+    },
+    "theRoll": "Die Anwesenheit",
+    "toFill": "Stunde und Schülerzahl sind ausgefüllt. Schreiben Sie, was gemacht wurde, und unterschreiben Sie."
+  },
+  "accessCodes": {
+    "title": "Zugangscodes",
+    "subtitle": "Alle Schüler und Eltern eröffnen ihr Konto selbst, mit dem Code auf ihrem Abschnitt.",
+    "notMainTeacher": "Diese Seite ist der Klassenleitung für ihre Klasse vorbehalten.",
+    "noClass": "Keine Klasse in diesem Jahr.",
+    "pupil": {
+      "title": "Abschnitte für Schüler",
+      "text": "Im Unterricht jedem Schüler persönlich zu geben.",
+      "open": "Konto eröffnet",
+      "given": "Code noch nicht verwendet",
+      "none": "Kein Code"
+    },
+    "parent": {
+      "title": "Abschnitte für Eltern",
+      "text": "Den Eltern selbst zu geben, beim Elternabend oder mit dem Zeugnis: nicht den Schülern.",
+      "open": "Konto eröffnet",
+      "given": "Code noch nicht verwendet",
+      "none": "Kein Code"
+    },
+    "opened": "Eröffnete Konten: {count} von {total}",
+    "printClass": "Klasse drucken ({count})",
+    "printLevel": "Ganze Stufe {level} drucken",
+    "emptyClass": "Kein Schüler in dieser Klasse.",
+    "newCode": "Neuer Code",
+    "newPupilCode": "Neuer Schülercode",
+    "newParentCode": "Neuer Elterncode",
+    "askPupil": "{name} einen neuen Code geben? Der alte funktioniert dann nicht mehr. Das jetzige Passwort bleibt gültig, bis dieser Code verwendet wird.",
+    "askParent": "Einem Elternteil von {name} einen neuen Code geben? Der alte funktioniert dann nicht mehr. Bereits eröffnete Elternkonten ändern sich nicht.",
+    "givenText": "Notieren Sie diesen Code jetzt. Er wird auf der Anmeldeseite unter „Ich habe einen Code der Schule“ verwendet.",
+    "matricule": "Schülernummer",
+    "code": "Code",
+    "close": "Schließen",
+    "give": "Neuen Code geben",
+    "error": "Der Code konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "childTitle": "Konto Ihres Kindes",
+    "childText": "Erste Anmeldung oder Passwort vergessen: Geben Sie ihm einen neuen Code.",
+    "addChild": {
+      "title": "Ein Kind hinzufügen",
+      "text": "Mit der Schülernummer und dem Elterncode auf seinem Abschnitt.",
+      "matricule": "Schülernummer des Kindes",
+      "code": "Elterncode",
+      "submit": "Hinzufügen",
+      "done": "Kind hinzugefügt.",
+      "errors": {
+        "code": "Schülernummer oder Code falsch. Warten Sie nach mehreren Fehlern 15 Minuten, bevor Sie es erneut versuchen.",
+        "used": "Dieser Code wurde bereits verwendet. Bitten Sie die Klassenleitung um einen neuen.",
+        "already_linked": "Dieses Kind ist bereits in Ihrem Bereich.",
+        "no_record": "Ihr Konto ist mit keinem Elterneintrag verknüpft. Bitte wenden Sie sich an die Verwaltung."
+      }
+    },
+    "help": {
+      "title": "Zugangscodes ausgeben",
+      "intro": "Mit einem Code eröffnen Schüler und Eltern ihr Konto selbst. Die Codes werden auf Abschnitte zum Ausschneiden gedruckt.",
+      "warning": "Ein Abschnitt öffnet das Konto für jeden, der ihn in der Hand hat. Geben Sie den Schülerabschnitt dem Schüler und den Elternabschnitt den Eltern persönlich.",
+      "steps": {
+        "choose": {
+          "title": "Wählen Sie die Klasse",
+          "text": "Eine Klassenleitung sieht nur die eigene."
+        },
+        "print": {
+          "title": "Tippen Sie auf „Klasse drucken“",
+          "text": "Es gibt eine Schaltfläche für Schüler und eine für Eltern. Ein PDF mit zehn Abschnitten pro Blatt wird heruntergeladen. Wer schon ein Konto hat, ist nicht dabei."
+        },
+        "hand": {
+          "title": "Drucken, ausschneiden und verteilen",
+          "text": "Schüler erhalten ihren Abschnitt im Unterricht, Eltern beim Elternabend oder mit dem Zeugnis."
+        },
+        "follow": {
+          "title": "Verfolgen Sie, wer sein Konto eröffnet hat",
+          "text": "„Code noch nicht verwendet“: Das Konto ist noch nicht eröffnet. „Konto eröffnet“: Es ist erledigt. Laden Sie die Seite neu, um die letzten Änderungen zu sehen."
+        }
+      },
+      "use": {
+        "title": "Was die Person mit dem Abschnitt macht",
+        "scan": "Sie scannt den QR-Code oder tippt auf der Anmeldeseite auf „Ich habe einen Code der Schule“.",
+        "password": "Sie prüft Schülernummer und Code und wählt ein Passwort. Eltern geben auch ihren Namen und ihre Telefonnummer an.",
+        "signin": "Danach melden sich Schüler mit ihrer Schülernummer an und Eltern mit ihrer Telefonnummer."
+      },
+      "notes": {
+        "title": "Gut zu wissen",
+        "again": "Ein erneuter Druck ergibt dieselben Codes: Schon verteilte Abschnitte bleiben gültig, außer Sie vergeben mit „Neuer Code“ einen anderen.",
+        "level": "Hat eine Stufe mehrere Klassen, druckt eine zweite Schaltfläche die ganze Stufe. Jede Klasse beginnt auf einem neuen Blatt.",
+        "second": "Ein Code gilt nur einmal. Für den zweiten Elternteil eines Schülers tippen Sie bei „Elternteil“ auf „Neuer Code“, sobald der erste sein Konto eröffnet hat.",
+        "siblings": "Hat ein Elternteil mehrere Kinder an der Schule? Er eröffnet ein einziges Konto und verwendet die anderen Abschnitte unter „Meine Kinder“ mit „Ein Kind hinzufügen“."
+      },
+      "trouble": {
+        "title": "Bei Problemen",
+        "lost": {
+          "title": "Abschnitt verloren oder Passwort vergessen",
+          "text": "Tippen Sie beim Schüler auf „Neuer Code“ und notieren Sie den angezeigten Code. Der alte gilt nicht mehr. Eltern können das für ihr Kind auch unter „Meine Kinder“ tun."
+        },
+        "wrong": {
+          "title": "Schülernummer oder Code wird abgelehnt",
+          "text": "Prüfen Sie die Schülernummer und ob die Person wie auf dem Abschnitt „Schüler“ oder „Elternteil“ gewählt hat. Nach fünf Fehlern muss sie 15 Minuten warten."
+        },
+        "used": {
+          "title": "Der Code wurde bereits verwendet",
+          "text": "Das Konto ist eröffnet: Die Person kann sich anmelden. Hat jemand anderes es eröffnet, informieren Sie die Verwaltung."
+        },
+        "closed": {
+          "title": "Das Konto wurde von der Schule geschlossen",
+          "text": "Ein neuer Code öffnet es nicht wieder. Wenden Sie sich an die Verwaltung."
+        }
+      }
+    }
   }
 }

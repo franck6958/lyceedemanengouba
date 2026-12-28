@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import { chipTone } from "@/lib/chip-tone";
 import { cn } from "@/lib/utils";
 import { createSequence, createTerm, setTermStart } from "./actions";
@@ -226,6 +227,7 @@ function StartDialog({
   const [date, setDate] = useState(
     term.startsOn ?? (term.order === 1 ? schoolYear.start : "")
   );
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -239,10 +241,11 @@ function StartDialog({
           onSubmit={(e) => {
             e.preventDefault();
             startTransition(async () => {
-              const result = await setTermStart({
+              const result = await attempt(setTermStart({
                 term_id: term.id,
                 starts_on: date || null,
-              });
+              }));
+              if (result === null) return;
               if (result.error) {
                 toast.error(
                   t(
@@ -294,6 +297,7 @@ function AddDialog({
   const locale = useLocale();
   const tCommon = useTranslations("common");
   const [name, setName] = useState(suggested);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const isTerm = "sectionId" in parent;
 
@@ -301,12 +305,13 @@ function AddDialog({
     startTransition(async () => {
       const values = { name: name.trim(), order };
       const result = isTerm
-        ? await createTerm({
+        ? await attempt(createTerm({
             ...values,
             section_id: parent.sectionId,
             school_year_id: schoolYearId,
-          })
-        : await createSequence({ ...values, term_id: parent.term.id });
+          }))
+        : await attempt(createSequence({ ...values, term_id: parent.term.id }));
+      if (result === null) return;
       if (result.error) {
         toast.error(t(result.error === "duplicate" ? "duplicate" : "error"));
         return;

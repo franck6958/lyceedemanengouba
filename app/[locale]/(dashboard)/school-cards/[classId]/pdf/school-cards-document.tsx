@@ -46,11 +46,16 @@ export function SchoolCardsDocument({
   title,
   cards,
   seal,
+  signature,
+  others,
 }: {
   title: string;
   cards: PrintedCard[];
   /** For those who may use it only. */
   seal?: Buffer;
+  /** The principal's signature and other stamps, under the same rule. */
+  signature?: Buffer;
+  others: Buffer[];
 }) {
   const perPage = COLUMNS * ROWS;
   const pages = Array.from({ length: Math.ceil(cards.length / perPage) }, (_, i) =>
@@ -71,7 +76,7 @@ export function SchoolCardsDocument({
                 height: u(CARD.height),
               }}
             >
-              <Card card={card} seal={seal} />
+              <Card card={card} seal={seal} signature={signature} others={others} />
             </View>
           ))}
         </Page>
@@ -80,8 +85,19 @@ export function SchoolCardsDocument({
   );
 }
 
-function Card({ card, seal }: { card: PrintedCard; seal?: Buffer }) {
-  const text = cardTexts(card);
+function Card({
+  card,
+  seal,
+  signature,
+  others,
+}: {
+  card: PrintedCard;
+  seal?: Buffer;
+  signature?: Buffer;
+  others: Buffer[];
+}) {
+  const signed = Boolean(signature) || others.length > 0;
+  const text = cardTexts(card, signed);
   const qr = qrCode(card.checkUrl);
   const school = card.school.toUpperCase();
   const lastName = card.lastName.toUpperCase();
@@ -227,7 +243,7 @@ function Card({ card, seal }: { card: PrintedCard; seal?: Buffer }) {
           left: u(CARD.left),
           top: u(CARD.photo.top - 4),
           width: u(CARD.info),
-          gap: u(7),
+          gap: u(signed ? 4 : 7),
         }}
       >
         <View>
@@ -264,7 +280,15 @@ function Card({ card, seal }: { card: PrintedCard; seal?: Buffer }) {
                   hyphenationCallback={whole}
                   style={{
                     fontFamily: BOLD,
-                    fontSize: u(fitSize(cell.value, cell.width, 26, 17)),
+                    // On two lines at most, or the class would reach the footer.
+                    fontSize: u(
+                      fitSize(
+                        cell.value,
+                        cell.width,
+                        26,
+                        fitSize(cell.value, cell.width * 1.7, 17, 11)
+                      )
+                    ),
                     lineHeight: 1.2,
                     color: C.ink,
                   }}
@@ -287,6 +311,44 @@ function Card({ card, seal }: { card: PrintedCard; seal?: Buffer }) {
             top: u(CARD.photo.top + CARD.photo.height - 124),
             width: u(130),
             height: u(130),
+            objectFit: "contain",
+          }}
+        />
+      )}
+
+      {/* Above the QR code, which must stay easy to scan. */}
+      {others.length > 0 && (
+        <View
+          style={{
+            position: "absolute",
+            left: u(CARD.stamps.left),
+            top: u(CARD.stamps.top),
+            width: u(CARD.stamps.width),
+            height: u(CARD.stamps.height),
+            flexDirection: "row",
+            justifyContent: "center",
+            gap: u(4),
+          }}
+        >
+          {others.map((data, i) => (
+            <Picture
+              key={i}
+              src={{ data, format: "png" }}
+              style={{ flex: 1, height: "100%", objectFit: "contain" }}
+            />
+          ))}
+        </View>
+      )}
+      {/* Over the stamps, as by hand: there is no other place for it. */}
+      {signature && (
+        <Picture
+          src={{ data: signature, format: "png" }}
+          style={{
+            position: "absolute",
+            left: u(CARD.stamps.left),
+            top: u(CARD.stamps.top),
+            width: u(CARD.stamps.width),
+            height: u(CARD.stamps.height),
             objectFit: "contain",
           }}
         />

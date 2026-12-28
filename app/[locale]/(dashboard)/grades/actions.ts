@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
+import { visibleStudents } from "@/lib/student-access";
 import {
   requireActionProfile,
   ADMIN_ROLES,
@@ -159,6 +161,32 @@ export async function saveGrades(values: GradesBatchValues) {
     }
   }
 
+  // The class, the sequence and the pupils go together: a grade is found by its
+  // pupil, and would otherwise be changed in a class that is someone else's.
+  const studentIds = [...new Set(parsed.data.grades.map((g) => g.student_id))];
+  const klass = await prisma.class.findFirst({
+    where: {
+      id: parsed.data.class_id,
+      establishmentId: profile.establishmentId,
+    },
+    select: { schoolYearId: true, sectionId: true },
+  });
+  if (!klass) return { error: "invalid" as const };
+  const [sequences, enrolled] = await Promise.all([
+    prisma.sequence.count({
+      where: { id: parsed.data.sequence_id, term: klass },
+    }),
+    prisma.enrollment.count({
+      where: {
+        classId: parsed.data.class_id,
+        studentId: { in: studentIds },
+      },
+    }),
+  ]);
+  if (sequences === 0 || enrolled !== studentIds.length) {
+    return { error: "invalid" as const };
+  }
+
   try {
     // A grade sent empty was cleared: it no longer counts in the averages.
     const cleared = parsed.data.grades
@@ -200,7 +228,7 @@ export async function saveGrades(values: GradesBatchValues) {
         ),
     ]);
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "update", "grades", parsed.data.class_id, {
@@ -265,7 +293,7 @@ export async function saveRemark(values: RemarkValues) {
 
   const [student, term, previous] = await Promise.all([
     prisma.student.findFirst({
-      where: { id: studentId, establishmentId: profile.establishmentId },
+      where: { ...visibleStudents(profile), id: studentId },
       select: {
         firstName: true,
         lastName: true,
@@ -358,7 +386,7 @@ export async function saveRemark(values: RemarkValues) {
       }),
     ]);
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(

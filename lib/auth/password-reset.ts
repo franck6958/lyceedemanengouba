@@ -75,7 +75,9 @@ export async function createResetCode(address: string) {
   ]);
   return {
     id: reset.id,
-    mail: user && { to: user.email, code, locale: user.preferredLocale },
+    mail: user?.email
+      ? { to: user.email, code, locale: user.preferredLocale }
+      : null,
   };
 }
 

@@ -1,4 +1,6 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { BookOpen } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
 import { ToConfirm } from "@/components/lesson-book/ui";
 import {
   Table,
@@ -99,23 +101,30 @@ export default async function SyllabusPage() {
                 return (
                   <TableRow key={s.id}>
                     <TableCell className="whitespace-normal">
-                      <span className="block font-bold">
-                        {name(s.subject)} · {s.level}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">
-                        {t("syllabus.summary", {
-                          modules: s.modules.length,
-                          lessons: s.modules.reduce(
-                            (n, m) => n + m._count.lessons,
-                            0
-                          ),
-                        })}
-                        {" · "}
-                        {t(`entry.${s.entry}`)}
-                      </span>
-                      <span className="mt-2 flex flex-col gap-2 md:hidden">
-                        <span className="wrap-anywhere">{source}</span>
-                        {state}
+                      <span className="flex items-center gap-3 max-md:items-start">
+                        <RowTile tone={s.validatedAt ? "green" : "amber"}>
+                          <BookOpen />
+                        </RowTile>
+                        <span className="min-w-0">
+                          <span className="block font-bold">
+                            {name(s.subject)} · {s.level}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">
+                            {t("syllabus.summary", {
+                              modules: s.modules.length,
+                              lessons: s.modules.reduce(
+                                (n, m) => n + m._count.lessons,
+                                0
+                              ),
+                            })}
+                            {" · "}
+                            {t(`entry.${s.entry}`)}
+                          </span>
+                          <span className="mt-2 flex flex-col gap-2 md:hidden">
+                            <span className="wrap-anywhere">{source}</span>
+                            {state}
+                          </span>
+                        </span>
                       </span>
                     </TableCell>
                     <TableCell className="whitespace-normal wrap-anywhere max-md:hidden">

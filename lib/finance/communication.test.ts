@@ -113,8 +113,18 @@ test("who may write to the bursar, and to whom the bursar writes", async () => {
     assert.ok(!(await may(role, "intendant")), `from ${role}`);
   }
   assert.ok(!(await assertRecipientsAllowed(people.intendant, [other.bursar.id])));
+  // A teacher writes to the families of their classes only.
+  assert.ok(!(await may("enseignant", "parent")), "no class");
+  const { id: staffId } = await prisma.staff.create({
+    data: { establishmentId: school, firstName: "E", lastName: "Prof", position: "Enseignant" },
+  });
+  await prisma.class.updateMany({
+    where: { establishmentId: school }, data: { mainTeacherId: staffId },
+  });
+  const teacher = { ...people.enseignant, staffId };
+  assert.ok(await assertRecipientsAllowed(teacher, [people.parent.id]), "their class");
+  assert.ok(await assertRecipientsAllowed(teacher, [people.direction.id]), "a colleague");
   // As before for the others.
-  assert.ok(await may("enseignant", "parent"));
   assert.ok(await may("eleve", "enseignant"));
   assert.ok(!(await may("eleve", "parent")));
   const roles = new Set((await getMessagingDirectory(people.intendant)).map((d) => d.role));

@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useAttempt } from "@/components/use-attempt";
 import type { PublicHoliday } from "@/lib/public-holidays";
 import { addHolidays } from "./actions";
 
@@ -35,6 +36,7 @@ export function PublicHolidaysDialog({
   const [open, setOpen] = useState(false);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [dates, setDates] = useState<Record<string, string>>({});
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const rows = holidays.map((h) => {
@@ -52,14 +54,15 @@ export function PublicHolidaysDialog({
 
   const submit = () => {
     startTransition(async () => {
-      const result = await addHolidays(
+      const result = await attempt(addHolidays(
         selected.map((r) => ({
           name: r.nameFr,
           name_en: r.nameEn,
           start_date: r.date,
           end_date: r.date,
         }))
-      );
+      ));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t("error"));
       } else {

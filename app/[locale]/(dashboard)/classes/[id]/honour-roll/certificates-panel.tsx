@@ -1,10 +1,10 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { FileText } from "lucide-react";
+import { initialsOf, RowTile } from "@/components/row-tile";
+import { PagedTable } from "@/components/paged-list";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Table,
-  TableBody,
   TableCell,
   TableHead,
   TableHeader,
@@ -145,42 +145,49 @@ export async function CertificatesPanel({
       )}
     </section>
     {honours.length > 0 && (
-      <Table className="table-fixed">
-        <TableHeader>
-          <TableRow>
-            <TableHead>{tColumns("student")}</TableHead>
-            <TableHead className="w-32 text-end max-md:hidden">
-              {tColumns("average")}
-            </TableHead>
-            <TableHead className="w-60 max-md:hidden">
-              {tColumns("sending")}
-            </TableHead>
-            <TableHead className="w-28 max-md:w-24">
-              {tColumns("document")}
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {honours.map((h) => {
-            const name = `${h.student.lastName} ${h.student.firstName}`;
-            const average = `${certificateAverage(Number(h.average))} / 20`;
-            const sending = (
-              <Badge
-                variant={h.sentAt ? "default" : "secondary"}
-                className="shrink whitespace-normal"
-              >
-                {t(
-                  h.sentAt
-                    ? "sent"
-                    : h.student._count.guardians > 0
-                      ? "notSent"
-                      : "noParent"
-                )}
-              </Badge>
-            );
-            return (
-              <TableRow key={h.id}>
-                <TableCell className="whitespace-normal">
+      <PagedTable
+        key={term.id}
+        label={t("panelTitle")}
+        className="table-fixed"
+        header={
+          <TableHeader>
+            <TableRow>
+              <TableHead>{tColumns("student")}</TableHead>
+              <TableHead className="w-32 text-end max-md:hidden">
+                {tColumns("average")}
+              </TableHead>
+              <TableHead className="w-60 max-md:hidden">
+                {tColumns("sending")}
+              </TableHead>
+              <TableHead className="w-28 max-md:w-24">
+                {tColumns("document")}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+        }
+        rows={honours.map((h) => {
+        const name = `${h.student.lastName} ${h.student.firstName}`;
+        const average = `${certificateAverage(Number(h.average))} / 20`;
+        const sending = (
+          <Badge
+            variant={h.sentAt ? "default" : "secondary"}
+            className="shrink whitespace-normal"
+          >
+            {t(
+              h.sentAt
+                ? "sent"
+                : h.student._count.guardians > 0
+                  ? "notSent"
+                  : "noParent"
+            )}
+          </Badge>
+        );
+        return (
+          <TableRow key={h.id}>
+            <TableCell className="whitespace-normal">
+              <span className="flex items-center gap-3">
+                <RowTile>{initialsOf(name)}</RowTile>
+                <span className="min-w-0">
                   <span className="block font-semibold wrap-break-word">
                     {name}
                   </span>
@@ -188,30 +195,31 @@ export async function CertificatesPanel({
                     {average}
                     {sending}
                   </span>
-                </TableCell>
-                <TableCell className="text-end tabular-nums max-md:hidden">
-                  {average}
-                </TableCell>
-                <TableCell className="whitespace-normal max-md:hidden">
-                  {sending}
-                </TableCell>
-                <TableCell className="py-1">
-                  <a
-                    href={`/students/${h.studentId}/honour-certificate?termId=${term.id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={t("open", { name })}
-                    className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-ink hover:underline"
-                  >
-                    <FileText aria-hidden className="size-4" />
-                    PDF
-                  </a>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+                </span>
+              </span>
+            </TableCell>
+            <TableCell className="text-end tabular-nums max-md:hidden">
+              {average}
+            </TableCell>
+            <TableCell className="whitespace-normal max-md:hidden">
+              {sending}
+            </TableCell>
+            <TableCell className="py-1">
+              <a
+                href={`/students/${h.studentId}/honour-certificate?termId=${term.id}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={t("open", { name })}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-card px-3 font-semibold text-brand-ink shadow-xs transition-colors hover:border-primary/50 hover:bg-brand-soft max-md:h-11"
+              >
+                <FileText aria-hidden className="size-4" />
+                PDF
+              </a>
+            </TableCell>
+          </TableRow>
+        );
+        })}
+      />
     )}
     </>
   );

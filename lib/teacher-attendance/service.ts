@@ -609,12 +609,16 @@ async function closeOverdue(settings: Settings, now: Date): Promise<string[]> {
 type Result<T> = { answer: T; messages: string[] };
 
 const lessonView = (l: {
+  classId: string;
+  date: string | Date;
   subject: { nameFr: string; nameEn: string };
   className: string;
   room: string | null;
   startTime: string;
   endTime: string;
 }): CheckInLesson => ({
+  classId: l.classId,
+  date: typeof l.date === "string" ? l.date : l.date.toISOString().slice(0, 10),
   subject: { nameFr: l.subject.nameFr, nameEn: l.subject.nameEn },
   className: l.className,
   room: l.room,

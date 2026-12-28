@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, School, Trash2 } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
 import { Pager, usePaged } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import type {
   Class as ClassRow,
   Subject as SubjectRow,
@@ -64,6 +66,7 @@ export function StaffAssignmentsManager({
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const { rows, pager } = usePaged(assignments);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -78,7 +81,8 @@ export function StaffAssignmentsManager({
 
   const onSubmit = (values: StaffAssignmentValues) => {
     startTransition(async () => {
-      const result = await addStaffAssignment(values);
+      const result = await attempt(addStaffAssignment(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(tCommon("requiredField"));
       } else {
@@ -91,8 +95,9 @@ export function StaffAssignmentsManager({
 
   const handleRemove = (subjectId: string, classId: string) => {
     startTransition(async () => {
-      const result = await removeStaffAssignment(staffId, subjectId, classId);
-      if (result?.error) toast.error(result.error);
+      const result = await attempt(removeStaffAssignment(staffId, subjectId, classId));
+      if (result === null) return;
+      if (result && "error" in result) toast.error(tClasses("error"));
     });
   };
 
@@ -187,9 +192,16 @@ export function StaffAssignmentsManager({
           {rows.map((a) => (
             <TableRow key={`${a.classId}-${a.subjectId}`}>
               <TableCell className="font-medium whitespace-normal">
-                {a.class.name}
-                <span className="block text-xs font-normal text-muted-foreground sm:hidden">
-                  {a.subject.nameFr}
+                <span className="flex items-center gap-3">
+                  <RowTile>
+                    <School />
+                  </RowTile>
+                  <span className="min-w-0 font-semibold">
+                    {a.class.name}
+                    <span className="block text-xs font-normal text-muted-foreground sm:hidden">
+                      {a.subject.nameFr}
+                    </span>
+                  </span>
                 </span>
               </TableCell>
               <TableCell className="whitespace-normal max-sm:hidden">
@@ -198,8 +210,7 @@ export function StaffAssignmentsManager({
               <TableCell className="text-end">
                 <Button
                   size="icon"
-                  variant="ghost"
-                  className="text-destructive hover:text-destructive"
+                  variant="rowDanger"
                   aria-label={`${tCommon("delete")} : ${a.class.name}, ${a.subject.nameFr}`}
                   disabled={isPending}
                   onClick={() => handleRemove(a.subjectId, a.classId)}

@@ -1,5 +1,6 @@
 import type { JWT } from "@auth/core/jwt";
 import type { NextAuthConfig, User } from "next-auth";
+import { isIdle, MAX_IDLE } from "@/lib/auth/idle";
 
 /**
  * Session settings without any database access. The proxy uses them as they
@@ -7,7 +8,7 @@ import type { NextAuthConfig, User } from "next-auth";
  * auth.ts adds the account check, which every page and action goes through.
  */
 export const authConfig = {
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: MAX_IDLE },
   pages: {
     signIn: "/login",
     error: "/login",
@@ -24,6 +25,9 @@ export const authConfig = {
         token.guardianId = user.guardianId;
         token.preferredLocale = user.preferredLocale;
         token.credentialVersion = user.credentialVersion;
+      } else if (isIdle(token.role, token.iat)) {
+        // Before the proxy renews the cookie, which would hide it.
+        return null;
       }
       return token;
     },

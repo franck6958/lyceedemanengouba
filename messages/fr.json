@@ -23,19 +23,70 @@
       "staff": "Personnel"
     }
   },
+  "secondStep": {
+    "title": "Double authentification",
+    "text": "En plus du mot de passe, un code à 6 chiffres donné par votre téléphone. Un mot de passe volé ne suffit plus pour entrer.",
+    "askText": "Ouvrez votre application d'authentification et recopiez le code affiché pour LYMANKONG.",
+    "codeLabel": "Code à 6 chiffres",
+    "codeHint": "Il change toutes les 30 secondes.",
+    "recoveryLabel": "Code de secours",
+    "recoveryHint": "Un des codes notés lors de l'activation. Il ne sert qu'une fois.",
+    "useRecovery": "Je n'ai pas mon téléphone",
+    "usePhone": "Utiliser mon téléphone",
+    "anyCode": "Code du téléphone ou code de secours",
+    "confirm": "Valider",
+    "back": "Retour à la connexion",
+    "isOn": "Activée",
+    "isOff": "Désactivée",
+    "left": "{count, plural, =0 {Plus aucun code de secours} one {# code de secours restant} other {# codes de secours restants}}. Pour en avoir de nouveaux, désactivez puis réactivez.",
+    "turnOn": "Activer",
+    "turnOff": "Désactiver",
+    "password": "Mot de passe actuel",
+    "cancel": "Annuler",
+    "continue": "Continuer",
+    "step1": "Installez Google Authenticator, ou une application semblable, sur votre téléphone.",
+    "step2": "Dans l'application, appuyez sur + puis scannez ce code.",
+    "step3": "Recopiez ci-dessous le code à 6 chiffres affiché.",
+    "qrLabel": "Code QR à scanner avec l'application",
+    "openApp": "Ouvrir dans l'application",
+    "keyLabel": "Impossible de scanner ? Saisissez cette clé dans l'application :",
+    "recoveryTitle": "La double authentification est activée. Gardez ces codes de secours.",
+    "recoveryText": "Ils remplacent votre téléphone s'il est perdu. Chaque code sert une fois. Notez-les sur papier, en lieu sûr : ils ne seront plus affichés.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "notCopied": "Copie impossible. Notez le texte à la main.",
+    "saved": "Je les ai notés",
+    "removed": "Double authentification désactivée",
+    "reminderTitle": "Protégez votre compte",
+    "reminderText": "Votre compte donne accès à tout le lycée. Activez la double authentification.",
+    "errors": {
+      "wrong_password": "Mot de passe incorrect.",
+      "wrong_code": "Code incorrect ou déjà utilisé. Attendez le suivant et réessayez.",
+      "locked": "Trop d'essais. Réessayez dans 15 minutes.",
+      "expired": "Connexion impossible. Revenez à la page de connexion et recommencez.",
+      "generic": "Action impossible. Veuillez réessayer."
+    }
+  },
   "auth": {
+    "lockAlert": {
+      "title": "Compte bloqué",
+      "body": "Trop de mauvais mots de passe pour {account}. Le compte est bloqué 15 minutes."
+    },
     "login": {
       "title": "Connexion",
       "subtitle": "Accédez à votre espace LYMANKONG",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "submit": "Se connecter",
+      "tooMany": "Trop d'essais depuis cette connexion. Réessayez dans 15 minutes.",
       "error": "Identifiants incorrects. Veuillez réessayer.",
       "passwordError": "Saisissez votre mot de passe (6 caractères au moins).",
       "pendingNote": "Vous venez de demander un compte ? L'accès s'ouvre dès que le lycée a accepté votre demande.",
       "forgot": "Mot de passe oublié ?",
       "call": "Appelez le {phone}",
-      "noAccount": "Pas encore de compte ? Créer un compte"
+      "noAccount": "Pas encore de compte ? Créer un compte",
+      "identifier": "E-mail, matricule ou téléphone",
+      "identifierHint": "Élève : votre matricule. Parent : votre numéro de téléphone."
     },
     "logout": "Déconnexion",
     "logoutConfirm": {
@@ -44,7 +95,8 @@
       "confirm": "Se déconnecter",
       "cancel": "Rester connecté",
       "waiting": "{count, plural, one {# séance du cahier de textes n'a pas encore été envoyée. Elle sera perdue si vous vous déconnectez maintenant.} other {# séances du cahier de textes n'ont pas encore été envoyées. Elles seront perdues si vous vous déconnectez maintenant.}}",
-      "scans": "{count, plural, one {# pointage n'a pas encore été envoyé. Il sera perdu si vous vous déconnectez maintenant.} other {# pointages n'ont pas encore été envoyés. Ils seront perdus si vous vous déconnectez maintenant.}}"
+      "scans": "{count, plural, one {# pointage n'a pas encore été envoyé. Il sera perdu si vous vous déconnectez maintenant.} other {# pointages n'ont pas encore été envoyés. Ils seront perdus si vous vous déconnectez maintenant.}}",
+      "rolls": "{count, plural, one {# appel n'a pas encore été envoyé. Il sera perdu si vous vous déconnectez maintenant.} other {# appels n'ont pas encore été envoyés. Ils seront perdus si vous vous déconnectez maintenant.}}"
     },
     "brand": {
       "eyebrow": "Plateforme de gestion scolaire",
@@ -80,10 +132,10 @@
       "addChild": "Ajouter un enfant",
       "removeChild": "Retirer l'enfant {number}",
       "password": "Mot de passe",
-      "passwordHint": "8 caractères au moins, avec lettres et chiffres.",
+      "passwordHint": "8 caractères au moins, avec lettres et chiffres. Évitez les mots trop courants.",
       "submit": "Envoyer ma demande",
       "approvalNote": "Votre compte ne s'ouvrira qu'après l'accord du lycée.",
-      "pupilNote": "Élève ? Demandez vos identifiants à la direction du lycée.",
+      "pupilNote": "Élève ? Utilisez le code remis par votre professeur principal.",
       "sentTitle": "Demande envoyée !",
       "sentText": "Le lycée va vérifier vos informations. Dès qu'il aura accepté, connectez-vous avec cette adresse et le mot de passe que vous venez de choisir.",
       "backToSignIn": "Retour à la connexion",
@@ -91,7 +143,7 @@
         "required": "Ce champ est requis.",
         "email": "Adresse e-mail incorrecte.",
         "phone": "Numéro de téléphone incorrect.",
-        "weak": "8 caractères au moins, avec lettres et chiffres.",
+        "weak": "8 caractères au moins, avec lettres et chiffres. Évitez les mots trop courants.",
         "invalid": "Vérifiez les champs du formulaire.",
         "too_many": "Trop de demandes envoyées. Réessayez dans une heure.",
         "unavailable": "La demande n'a pas pu être envoyée. Veuillez réessayer.",
@@ -187,6 +239,34 @@
         "doneBody": "Bonjour,\n\nLe mot de passe de votre compte LYMANKONG vient d'être modifié.\n\nSi ce n'est pas vous, contactez le lycée sans attendre.\n\nLycée du Manengouba",
         "codeTitle": "Choisissez un nouveau mot de passe"
       }
+    },
+    "code": {
+      "title": "J'ai un code",
+      "link": "J'ai un code du lycée",
+      "subtitle": "Avec le code remis par le lycée, votre compte s'ouvre tout de suite. Un nouveau code sert aussi à remplacer un mot de passe oublié.",
+      "pupil": "Élève",
+      "parent": "Parent",
+      "matricule": "Votre matricule",
+      "childMatricule": "Matricule de l'enfant",
+      "code": "Code",
+      "codeFormat": "Le code compte 8 lettres et chiffres, par exemple K7MP-4XQR.",
+      "phoneHint": "Ce numéro vous servira à vous connecter.",
+      "password": "Choisissez un mot de passe",
+      "email": "E-mail (facultatif)",
+      "emailHint": "Utile pour retrouver seul un mot de passe oublié.",
+      "submit": "Ouvrir mon compte",
+      "replace": "Oui, changer le mot de passe de ce compte",
+      "pupilSignIn": "Ensuite, connectez-vous avec votre matricule et votre mot de passe.",
+      "parentSignIn": "Ensuite, connectez-vous avec votre numéro de téléphone et votre mot de passe.",
+      "errors": {
+        "code": "Matricule ou code incorrect. Après plusieurs erreurs, attendez 15 minutes avant de réessayer.",
+        "used": "Ce code a déjà servi. Connectez-vous, ou demandez un nouveau code au professeur principal.",
+        "closed": "Ce compte a été fermé par le lycée. Adressez-vous à l'administration.",
+        "phone_known": "Un compte de parent existe déjà avec ce numéro pour cet enfant. Si c'est le vôtre, vous pouvez changer son mot de passe.",
+        "phone_taken": "Ce numéro a déjà un compte. Connectez-vous, puis ajoutez cet enfant dans « Mes enfants » avec ce code.",
+        "email_taken": "Cette adresse e-mail a déjà un compte. Connectez-vous avec elle, ou laissez ce champ vide.",
+        "invalid": "Vérifiez les champs du formulaire, puis réessayez."
+      }
     }
   },
   "account": {
@@ -260,9 +340,10 @@
     "myTimetable": "Mon emploi du temps",
     "myAttendance": "Mon assiduité",
     "myNotifications": "Notifications",
-    "myFees": "Ma scolarité",
     "myAnnouncements": "Annonces",
     "menu": "Menu",
+    "closeMenu": "Fermer le menu",
+    "openMenu": "Ouvrir le menu",
     "children": "Mes enfants",
     "childrenResults": "Notes de mes enfants",
     "childrenTimetable": "Leurs emplois du temps",
@@ -298,7 +379,6 @@
       "myTimetable": "Votre emploi du temps hebdomadaire",
       "myAttendance": "Vos absences et sanctions",
       "myNotifications": "Présences et absences de vos enfants",
-      "myFees": "Vos frais et versements",
       "myAnnouncements": "Les annonces de l'établissement",
       "children": "La fiche et la situation de chaque enfant",
       "childrenResults": "Les notes, moyennes et bulletins de vos enfants",
@@ -310,7 +390,10 @@
       "schoolCards": "Cartes scolaires des élèves",
       "calendar": "Examens, conseils de classe et congés",
       "teacherAttendance": "Pointage, absences et justificatifs",
-      "trash": "Restaurer ce qui a été supprimé"
+      "trash": "Restaurer ce qui a été supprimé",
+      "briefcase": "Vos cours, prêts pour chaque classe",
+      "sharedCourses": "Les cours partagés par les enseignants",
+      "childrenExams": "Les épreuves envoyées par les enseignants"
     },
     "short": {
       "dashboard": "Accueil",
@@ -320,21 +403,25 @@
       "myResults": "Notes",
       "myTimetable": "Cours",
       "myAttendance": "Absences",
-      "myFees": "Frais",
       "children": "Enfants",
       "childrenResults": "Notes",
       "childrenTimetable": "Cours",
       "childrenAttendance": "Absences",
       "schoolCards": "Carte",
       "calendar": "Agenda",
-      "teacherAttendance": "Présences"
+      "teacherAttendance": "Présences",
+      "briefcase": "Cartable"
     },
     "schoolCards": "Carte scolaire",
     "calendar": "Calendrier",
     "lessonBook": "Cahier de textes",
     "teacherAttendance": "Présence des enseignants",
     "trash": "Corbeille",
-    "updated": "Mise à jour"
+    "updated": "Mise à jour",
+    "briefcase": "Mon cartable",
+    "sharedCourses": "Cours à relire",
+    "childrenExams": "Leurs épreuves",
+    "accessCodes": "Codes d'accès"
   },
   "momo": {
     "title": "Paiement Mobile Money",
@@ -390,6 +477,7 @@
       "teacher_excuse_received": "Justificatif à examiner",
       "teacher_excuse_answered": "Réponse de l'administration",
       "seal_update": "Cachet du lycée",
+      "exam_sent": "Épreuve",
       "family_notice": "Message de l'intendance",
       "expense_accepted": "Dépense acceptée",
       "expense_refused": "Dépense refusée",
@@ -484,7 +572,60 @@
       "error": "L’envoi a échoué. Réessayez."
     },
     "council": "Conseil de classe",
-    "honourRoll": "Tableau d'honneur"
+    "honourRoll": "Tableau d'honneur",
+    "help": {
+      "title": "Préparer et envoyer les bulletins",
+      "intro": "Les bulletins se remplissent tout seuls avec les notes enregistrées. Il reste à les compléter, les relire et prévenir les parents.",
+      "warning": "Un envoi ne s'annule pas : les parents qui ont un compte reçoivent un message avec la moyenne et le rang. Relisez d'abord le PDF.",
+      "steps": {
+        "grades": {
+          "title": "Vérifiez que toutes les notes sont saisies",
+          "text": "Une note absente ne compte pas dans la moyenne : le bulletin peut donc paraître complet alors qu'il manque une matière."
+        },
+        "council": {
+          "title": "Tenez le conseil avec « Conseil de classe »",
+          "text": "Pour chaque élève, cochez les décisions, relisez l'appréciation, puis touchez « Enregistrer et suivant »."
+        },
+        "remark": {
+          "title": "Complétez l'appréciation si besoin",
+          "text": "Dans « Élèves », ouvrez l'élève, puis l'onglet « Bulletin ». Les décisions du conseil, elles, sont enregistrées par la direction ou le censeur."
+        },
+        "pdf": {
+          "title": "Touchez « PDF » et relisez",
+          "text": "Il contient toute la classe, un élève par page. Patientez une vingtaine de secondes. Vous pouvez aussi l'imprimer."
+        },
+        "send": {
+          "title": "Touchez « Envoyer aux parents »",
+          "text": "Confirmez. La date de l'envoi s'affiche ensuite sous la période."
+        }
+      },
+      "notes": {
+        "title": "Bon à savoir",
+        "before": "L'élève et ses parents peuvent ouvrir le bulletin dans l'application dès que des notes sont enregistrées, même avant l'envoi. « Envoyer aux parents » sert à les prévenir.",
+        "fix": "Une erreur dans une note ? Corrigez la note, puis rouvrez le PDF : les moyennes et les rangs sont recalculés.",
+        "again": "Si les bulletins étaient déjà envoyés, les parents verront la correction en rouvrant le bulletin. Pour les prévenir, touchez « Renvoyer aux parents ».",
+        "one": "Pour un seul élève : « Élèves », son nom, l'onglet « Bulletin », puis « Bulletin PDF »."
+      },
+      "trouble": {
+        "title": "En cas de problème",
+        "term": {
+          "title": "Une période n'apparaît pas",
+          "text": "Elle s'affiche dès qu'une première note de cette période est enregistrée pour la classe."
+        },
+        "parent": {
+          "title": "Des élèves n'ont pas de parent avec un compte",
+          "text": "Leurs parents ne sont pas prévenus. Imprimez le bulletin et remettez-le à l'élève."
+        },
+        "seal": {
+          "title": "Le cachet ou la signature du proviseur manque",
+          "text": "Ils s'impriment seulement s'ils sont enregistrés dans « Établissement & Années », et si le PDF est ouvert par la direction ou par une personne à qui le cachet est confié."
+        },
+        "error": {
+          "title": "L'envoi a échoué",
+          "text": "Vérifiez Internet, rechargez la page et regardez la date sous la période. Si elle n'a pas changé, recommencez."
+        }
+      }
+    }
   },
   "import": {
     "title": "Import de données",
@@ -504,22 +645,42 @@
     "importCount": "Importer {count} ligne(s)",
     "importing": "Import en cours...",
     "done": "{count} enregistrement(s) importé(s).",
-    "nothingImported": "Aucun enregistrement importé.",
-    "resultTitle": "Résultat de l'import",
+    "resultDone": "Import réussi",
+    "resultDoneText": "Tout le fichier a été traité. Les personnes déjà enregistrées n'ont pas été modifiées.",
+    "resultKnown": "Tout est déjà enregistré",
+    "resultKnownText": "Toutes ces personnes sont déjà sur le site. Rien n'a été ajouté, modifié ni supprimé.",
+    "resultPartial": "Import terminé, des lignes sont à corriger",
+    "resultFailed": "Rien n'a été importé",
+    "resultFixText": "Corrigez ces lignes dans le fichier, puis renvoyez-le en entier : personne ne sera ajouté deux fois.",
+    "known": "Déjà enregistrés",
+    "knownText": "Si l'une de ces lignes est une autre personne, vérifiez son matricule (élève) ou son téléphone (personnel).",
+    "toFix": "À corriger",
+    "toFixText": "Ces lignes n'ont pas été importées.",
+    "toCheck": "À vérifier",
+    "toCheckText": "Ces lignes ont été importées, avec une remarque.",
+    "anotherFile": "Autre fichier",
+    "seeStudents": "Voir les élèves",
+    "seeStaff": "Voir le personnel",
     "created": "Créés",
-    "skipped": "Ignorés",
     "line": "Ligne",
     "errRequiredName": "Nom et prénom obligatoires.",
     "errDate": "Date invalide (AAAA-MM-JJ).",
     "errEmail": "E-mail invalide.",
-    "errDuplicate": "Matricule déjà existant : {value}.",
     "errTooMany": "Trop de lignes (max 2000).",
-    "errClassNotFound": "Classe introuvable : {name} (élève non importé). Corrigez le nom ou créez la classe.",
-    "errClassAmbiguous": "Plusieurs classes s'appellent {name} (élève non importé).",
-    "errDuplicatePerson": "Déjà enregistré : {name} (non importé). Si c'est une autre personne, ajoutez un matricule (élève) ou un téléphone (personnel).",
+    "errClassNotFound": "Classe introuvable : {name} (ligne non importée). Corrigez le nom ou créez la classe.",
+    "errClassAmbiguous": "Plusieurs classes s'appellent {name} (ligne non importée).",
     "errGender": "Sexe non reconnu (M ou F).",
     "warnNoClass": "Aucune classe indiquée : élève créé sans inscription.",
+    "hintStaff": "Pour les enseignants : une matière par ligne, et ses classes séparées par des virgules. Pour une deuxième matière, répétez la personne sur une autre ligne.",
+    "assigned": "Classes attribuées",
+    "errSubjectNotFound": "Matière introuvable : {name} (ligne non importée). Écrivez son nom complet, une seule matière par ligne.",
+    "errSubjectNotInClass": "Matière non enseignée dans cette classe : {name} (ligne non importée).",
+    "errClassesMissing": "Matière sans classe : indiquez les classes.",
+    "errSubjectMissing": "Classes sans matière : indiquez la matière.",
+    "warnAlreadyTaught": "{count} classe(s) avaient déjà un autre enseignant pour cette matière : les deux sont gardés.",
     "fields": {
+      "subjectName": "Matière",
+      "classNames": "Classes",
       "matricule": "Matricule",
       "lastName": "Nom",
       "firstName": "Prénom",
@@ -814,7 +975,15 @@
     "pageOf": "Page {page} sur {total}",
     "range": "{from}–{to} sur {total, number}",
     "pages": "Pages de la liste",
-    "perPage": "Lignes par page"
+    "perPage": "Lignes par page",
+    "noAnswer": {
+      "title": "Le site n'a pas répondu",
+      "text": "Vérifiez Internet. Avant de recommencer, regardez si votre action n'a pas déjà été enregistrée."
+    }
+  },
+  "help": {
+    "open": "Comment faire ?",
+    "close": "J'ai compris"
   },
   "discipline": {
     "title": "Vie scolaire",
@@ -857,7 +1026,8 @@
       "notAssigned": "Vous n'êtes pas affecté à cette classe.",
       "studentsChanged": "La liste des élèves a changé. Rechargez la page.",
       "unknown": "L'appel n'a pas pu être enregistré. Veuillez réessayer.",
-      "lessonChanged": "L'emploi du temps ou l'appel de cette journée a changé. Rechargez la page."
+      "lessonChanged": "L'emploi du temps ou l'appel de cette journée a changé. Rechargez la page.",
+      "newer": "Un appel plus récent existe déjà : il est gardé."
     },
     "sanctionPages": "Pages des sanctions",
     "gate": "Scanner au portail",
@@ -896,7 +1066,67 @@
     "teacherAbsent": "{name} est absent(e) : je fais l'appel à sa place",
     "teacherWasAbsent": "Enseignant absent, appel fait",
     "missedBefore": "Absent au cours précédent",
-    "parentsNotifiedLesson": "Les parents sont prévenus au premier appel de la journée, puis seulement si la situation de leur enfant change : cours manqué, retard ou retour en classe."
+    "parentsNotifiedLesson": "Les parents sont prévenus au premier appel de la journée, puis seulement si la situation de leur enfant change : cours manqué, retard ou retour en classe.",
+    "help": {
+      "title": "Faire l'appel",
+      "intro": "L'appel se fait à chaque cours. Au départ, les élèves sont marqués présents, sauf ceux que le portail ou le cours précédent signale.",
+      "warning": "« Enregistrer » prévient les parents aussitôt. Relisez la liste avant de toucher le bouton.",
+      "steps": {
+        "lesson": {
+          "title": "Vérifiez le cours choisi",
+          "text": "Les cours de la journée sont en haut, et celui qui est ouvert est coloré. Sans emploi du temps ce jour-là, il y a un seul appel pour la journée."
+        },
+        "mark": {
+          "title": "Marquez les absents et les retards",
+          "text": "À côté du nom, touchez « Absent » ou « En retard »."
+        },
+        "reason": {
+          "title": "Ajoutez le motif si vous le connaissez",
+          "text": "Cochez « Absence justifiée » seulement si la raison est acceptée par le lycée."
+        },
+        "save": {
+          "title": "Touchez « Enregistrer »",
+          "text": "Le bouton est en bas de l'écran. « Tout est enregistré » confirme que c'est fait."
+        }
+      },
+      "signs": {
+        "title": "Les indications sous le nom",
+        "gate": {
+          "title": "Portail à 07:12",
+          "text": "La carte de l'élève a été scannée à l'entrée, à cette heure."
+        },
+        "missed": {
+          "title": "Pas vu au portail",
+          "text": "La carte n'a pas été scannée. L'élève peut quand même être là : regardez dans la classe."
+        },
+        "before": {
+          "title": "Absent au cours précédent",
+          "text": "L'élève est déjà marqué absent. Touchez « Présent » s'il est revenu."
+        },
+        "parent": {
+          "title": "Aucun parent lié, ou parent sans compte",
+          "text": "Aucun message n'arrive dans l'application pour ce parent. Prévenez la famille autrement."
+        }
+      },
+      "notes": {
+        "title": "Bon à savoir",
+        "parents": "Les parents sont prévenus au premier appel de la journée, puis seulement si la situation de leur enfant change.",
+        "fix": "Une erreur ? Corrigez la ligne et enregistrez de nouveau : les parents reçoivent la correction.",
+        "colleague": "Vous remplacez un collègue ? Cochez la case qui porte son nom, en haut de la liste, seulement si ce collègue est vraiment absent.",
+        "offline": "Sans Internet, cette page n'enregistre rien. Les enseignants peuvent faire l'appel avec « Entrer en classe », préparé avant le cours."
+      },
+      "refused": {
+        "title": "Si l'enregistrement est refusé",
+        "changed": {
+          "title": "La liste des élèves ou l'emploi du temps a changé",
+          "text": "Rechargez la page, puis marquez de nouveau les absents : ce qui n'était pas enregistré est perdu."
+        },
+        "subject": {
+          "title": "La matière n'est pas choisie",
+          "text": "Choisissez-la en haut de la liste, puis enregistrez."
+        }
+      }
+    }
   },
   "holidays": {
     "past": "Terminé",
@@ -1081,7 +1311,8 @@
       "studentsNote": "Voir la classe",
       "reportCards": "Bulletins",
       "reportCardsValue": "Ma classe",
-      "reportCardsNote": "Télécharger ou envoyer"
+      "reportCardsNote": "Télécharger ou envoyer",
+      "enterClass": "Entrer en classe"
     },
     "home": {
       "myWeek": "Ma semaine",
@@ -1337,7 +1568,55 @@
     "leaveText": "{count, plural, one {# note n'est pas enregistrée. Elle sera perdue} other {# notes ne sont pas enregistrées. Elles seront perdues}} si vous quittez cette page.",
     "leaveConfirm": "Quitter",
     "leaveCancel": "Rester sur la page",
-    "noStudent": "Aucun élève inscrit dans cette classe."
+    "noStudent": "Aucun élève inscrit dans cette classe.",
+    "help": {
+      "title": "Saisir les notes",
+      "intro": "Écrivez ou dictez une note sur 20 pour chaque élève, puis enregistrez.",
+      "warning": "Dès que vous enregistrez, l'élève et ses parents peuvent voir le résultat dans l'application. Relisez avant.",
+      "steps": {
+        "check": {
+          "title": "Vérifiez la matière, la classe et la séquence",
+          "text": "Elles sont écrites en haut de la page."
+        },
+        "type": {
+          "title": "Écrivez les notes",
+          "text": "De 0 à 20, avec une virgule ou un point, par exemple 14,5. Sur un clavier, la touche Entrée passe à l'élève suivant."
+        },
+        "review": {
+          "title": "Relisez la liste",
+          "text": "Les notes sous 10 sont en rouge. Un point orange marque une note pas encore enregistrée."
+        },
+        "save": {
+          "title": "Touchez « Enregistrer »",
+          "text": "Le bouton est en bas de l'écran. « Tout est enregistré » confirme que c'est fait."
+        }
+      },
+      "voice": {
+        "title": "Dicter les notes",
+        "start": "Touchez « Dicter », puis lisez les notes dans l'ordre de la liste, par exemple « 14 et demi ».",
+        "name": "Pour un élève précis, dites son nom puis sa note, par exemple « Abena 12 ».",
+        "move": "Dites « suivant » pour passer un élève, « retour » pour revenir au précédent et « stop » pour finir.",
+        "unsaved": "La dictée remplit les cases, mais n'enregistre rien. Relisez, puis enregistrez.",
+        "browser": "Il faut Internet, un micro, et le navigateur Chrome, Edge ou Safari."
+      },
+      "notes": {
+        "title": "Bon à savoir",
+        "empty": "Un élève n'a pas composé ? Laissez la case vide : elle ne compte pas dans la moyenne, alors qu'un 0 compte.",
+        "fix": "Pour corriger une note, écrivez la nouvelle et enregistrez. Pour l'effacer, videz la case et enregistrez.",
+        "later": "Vous pouvez enregistrer une partie de la classe et continuer plus tard."
+      },
+      "refused": {
+        "title": "Si les notes ne s'enregistrent pas",
+        "invalid": {
+          "title": "Une note est mal écrite",
+          "text": "Le bouton reste bloqué. Corrigez les lignes marquées « Entre 0 et 20, 2 décimales au plus »."
+        },
+        "error": {
+          "title": "Un message d'erreur s'affiche",
+          "text": "Vérifiez Internet, puis touchez de nouveau « Enregistrer »."
+        }
+      }
+    }
   },
   "settings": {
     "establishment": {
@@ -1386,6 +1665,7 @@
       "linkedGuardian": "Tuteur lié",
       "noGuardians": "Aucun tuteur disponible pour le moment. Ajoutez d'abord un tuteur à un élève.",
       "you": "Vous",
+      "active": "Actif",
       "locked": "Verrouillé",
       "actionDisable": "Désactiver le compte",
       "actionEnable": "Réactiver le compte",
@@ -1402,6 +1682,11 @@
       "roleChanged": "Nouveau rôle : {role}.",
       "actionRelink": "Rattacher / relier",
       "actionResetPassword": "Réinitialiser le mot de passe",
+      "secondStep": "2 étapes",
+      "actionSecondStep": "Retirer la double authentification",
+      "secondStepTitle": "Retirer la double authentification de {name} ?",
+      "secondStepText": "À faire seulement si la personne a perdu son téléphone et ses codes de secours. Vérifiez d'abord que c'est bien elle. Ses sessions ouvertes seront fermées.",
+      "secondStepRemoved": "Double authentification retirée",
       "actionUnlock": "Déverrouiller",
       "relinkTitle": "Rattacher le compte",
       "linkTarget": "Fiche à rattacher",
@@ -1419,7 +1704,7 @@
         "staff_linked": "Ce membre du personnel a déjà un compte.",
         "student_linked": "Cet élève a déjà un compte.",
         "guardian_linked": "Ce tuteur a déjà un compte.",
-        "weak_password": "Mot de passe trop faible : au moins 8 caractères avec lettres et chiffres.",
+        "weak_password": "Mot de passe trop faible : au moins 8 caractères avec lettres et chiffres. Évitez les mots trop courants.",
         "retired_role": "Le rôle Secrétariat n'existe plus. Donnez d'abord un autre rôle à ce compte.",
         "self_role": "Vous ne pouvez pas changer votre propre rôle.",
         "self_disable": "Vous ne pouvez pas désactiver votre propre compte.",
@@ -1480,7 +1765,8 @@
       "columns": {
         "user": "Utilisateur",
         "role": "Rôle",
-        "link": "Rattachement"
+        "link": "Rattachement",
+        "status": "Statut"
       },
       "record": {
         "staff": "Fiche du personnel",
@@ -1513,7 +1799,19 @@
       "title": "Signature et cachet",
       "text": "Ils s'impriment sur les tableaux d'honneur, les bulletins, les certificats de scolarité et les cartes scolaires. Signez et tamponnez une feuille blanche, puis photographiez-les de près, séparément : le blanc du papier est retiré automatiquement. Vous pouvez aussi signer directement ici.",
       "signature": "Signature du proviseur",
-      "seal": "Cachet du lycée"
+      "seal": "Cachet du lycée",
+      "others": {
+        "title": "Autres cachets du proviseur",
+        "text": "Par exemple le cachet qui porte son nom. Ils s'impriment près de sa signature, avec le cachet du lycée, sur les documents cochés. La carte scolaire est petite : un seul cachet y reste le plus lisible.",
+        "add": "Ajouter un cachet",
+        "name": "Nom du cachet",
+        "defaultName": "Cachet nominatif",
+        "printedOn": "S'imprime sur",
+        "onReportCards": "Bulletins",
+        "onCertificates": "Certificats de scolarité",
+        "onHonourRolls": "Tableaux d'honneur",
+        "onSchoolCards": "Cartes scolaires"
+      }
     }
   },
   "portal": {
@@ -1744,13 +2042,25 @@
         "title": "Emplois du temps",
         "text": "La semaine de chaque classe et de chaque enseignant, jour par jour."
       },
+      "lessonBook": {
+        "title": "Cahier de textes",
+        "text": "Les leçons et les devoirs, séance par séance, et l'avancement du programme."
+      },
+      "courses": {
+        "title": "Cours & épreuves",
+        "text": "Les enseignants partagent leurs cours avec les élèves et envoient les épreuves aux parents."
+      },
+      "calendar": {
+        "title": "Calendrier scolaire",
+        "text": "Examens, conseils de classe et congés, réunis dans un seul calendrier."
+      },
       "attendance": {
         "title": "Vie scolaire",
         "text": "Appel par classe, suivi des absences et des sanctions."
       },
       "fees": {
         "title": "Scolarité & paiements",
-        "text": "Frais applicables, échéances et versements enregistrés pour chaque élève."
+        "text": "Frais, échéances et versements de chaque élève, avec un reçu numéroté."
       },
       "announcements": {
         "title": "Annonces",
@@ -1772,7 +2082,9 @@
         "p3": "Absences et sanctions",
         "p4": "Annonces du lycée",
         "p5": "Carte scolaire avec QR code",
-        "p6": "Messagerie"
+        "p6": "Messagerie",
+        "p7": "Cahier de textes et devoirs",
+        "p8": "Cours partagés à relire"
       },
       "parent": {
         "title": "Parent",
@@ -1782,7 +2094,9 @@
         "p3": "Frais et versements",
         "p4": "Messagerie avec le lycée",
         "p5": "Alertes d'absence et de bulletin",
-        "p6": "Carte scolaire de l'enfant"
+        "p6": "Carte scolaire de l'enfant",
+        "p7": "Cahier de textes et devoirs",
+        "p8": "Cours et épreuves à relire"
       },
       "teacher": {
         "title": "Enseignant",
@@ -1792,7 +2106,21 @@
         "p3": "Emploi du temps",
         "p4": "Annonces et messages",
         "p5": "Cahier de textes",
-        "p6": "Prof principal : bulletins, cartes"
+        "p6": "Prof principal : bulletins, cartes",
+        "p7": "Cartable : cours et épreuves",
+        "p8": "Pointage de présence"
+      },
+      "censor": {
+        "title": "Censeur",
+        "text": "Suivre la vie scolaire",
+        "p1": "Visa des cahiers de textes",
+        "p2": "Appel et absences",
+        "p3": "Sanctions",
+        "p4": "Conseils de classe",
+        "p5": "Contrôle des cartes au portail",
+        "p6": "Présence des enseignants",
+        "p7": "Emplois du temps",
+        "p8": "Annonces et messages"
       },
       "admin": {
         "title": "Administration",
@@ -1802,7 +2130,9 @@
         "p3": "Vie scolaire et statistiques",
         "p4": "Comptes et permissions",
         "p5": "Présence des enseignants",
-        "p6": "Corbeille : 30 jours"
+        "p6": "Corbeille : 30 jours",
+        "p7": "Codes d'accès des familles",
+        "p8": "Conseils de classe"
       },
       "bursar": {
         "title": "Intendant",
@@ -1812,7 +2142,9 @@
         "p3": "Suivi des impayés",
         "p4": "Rappels aux parents",
         "p5": "Dépenses et justificatifs",
-        "p6": "Tableau de bord des comptes"
+        "p6": "Tableau de bord des comptes",
+        "p7": "Journal et bilan",
+        "p8": "Messagerie avec l'administration"
       },
       "inspector": {
         "title": "Inspecteur pédagogique",
@@ -1820,14 +2152,16 @@
         "p1": "Cahiers des enseignants",
         "p2": "Contenu de chaque séance",
         "p3": "Consultation sans modification",
-        "p4": "Compte créé par le lycée"
+        "p4": "Compte créé par le lycée",
+        "p5": "Avancement des programmes",
+        "p6": "Séances en retard"
       }
     },
     "faq": {
       "title": "Vos questions, nos réponses",
       "account": {
         "q": "Comment obtenir un compte ?",
-        "a": "Sur la page de connexion, choisissez « Créer un compte », puis Parent, Enseignant ou Administration. Votre accès s'ouvre dès que le lycée a accepté la demande. Les élèves reçoivent leurs identifiants auprès de la direction."
+        "a": "Élèves et parents : sur la page de connexion, choisissez « J'ai un code du lycée » et saisissez le code de votre coupon. Votre compte s'ouvre aussitôt. Enseignants et administration : choisissez « Créer un compte » ; votre accès s'ouvre dès que le lycée a accepté la demande. Un parent sans coupon peut faire de même."
       },
       "children": {
         "q": "J'ai plusieurs enfants au lycée, me faut-il plusieurs comptes ?",
@@ -1852,7 +2186,7 @@
     },
     "cta": {
       "title": "Prêt à retrouver votre espace ?",
-      "text": "Connectez-vous avec les identifiants remis par l'administration du lycée."
+      "text": "Connectez-vous, ou ouvrez votre compte avec le code remis par le lycée."
     },
     "footer": {
       "bilingual": "Français · English · Español · 中文 · Deutsch · العربية"
@@ -2482,7 +2816,7 @@
       "unchanged": "Vous n'avez rien modifié.",
       "already_asked": "Une correction attend déjà la réponse du censeur.",
       "overlap": "Deux séquences d'une même section se chevauchent.",
-      "password": "Mot de passe trop faible : 8 caractères au moins, avec des lettres et des chiffres.",
+      "password": "Mot de passe trop faible : 8 caractères au moins, avec des lettres et des chiffres. Évitez les mots trop courants.",
       "emailTaken": "Cette adresse e-mail a déjà un compte."
     },
     "error": "Action impossible. Réessayez.",
@@ -3170,10 +3504,232 @@
       "civilityCount": "{count, plural, =0 {Aucun choix pour le moment} one {# choix sur {total}} other {# choix sur {total}}}",
       "civilitySaved": "Civilités enregistrées.",
       "civilityPropose": "Proposer d'après les prénoms",
-      "civilityProposed": "Ce sont des propositions : vérifiez chaque nom avant d'enregistrer. Les prénoms inconnus ou donnés aux deux restent vides.",
+      "civilityProposed": "Ce sont des propositions : vérifiez chaque nom avant d'enregistrer, surtout ceux marqués « À vérifier », dont le prénom se donne aux hommes et aux femmes. Les prénoms inconnus restent vides.",
+      "civilityCheck": "À vérifier",
       "lessonsWithoutTeacher": "{count, plural, one {# cours sans enseignant dans l'emploi du temps : il n'est pas suivi} other {# cours sans enseignant dans l'emploi du temps : ils ne sont pas suivis}}",
       "lessonsWithoutRoom": "{count, plural, one {# cours sans salle : le code de n'importe quelle salle est accepté} other {# cours sans salle : le code de n'importe quelle salle est accepté}}",
-      "allGood": "Tout est prêt."
+      "allGood": "Tout est prêt.",
+      "help": {
+        "rules": {
+          "title": "Régler le suivi",
+          "intro": "Ces réglages disent quand un enseignant peut pointer, et ce qui se passe s'il ne pointe pas.",
+          "warning": "Commencez par « Essai » pendant une à deux semaines. En mode « Activé », l'enseignant reçoit un message pour chaque absence confirmée, même si personne n'a répondu à l'alerte.",
+          "steps": {
+            "state": {
+              "title": "Choisissez l'état du suivi",
+              "text": "« Essai » pour commencer, puis « Activé » quand les alertes sont justes."
+            },
+            "delays": {
+              "title": "Vérifiez les délais",
+              "text": "Les valeurs de départ conviennent en général. Chaque délai est expliqué plus bas."
+            },
+            "save": {
+              "title": "Touchez « Enregistrer »",
+              "text": "Rien ne change tant que vous n'avez pas enregistré."
+            }
+          },
+          "modes": {
+            "title": "Les trois états",
+            "off": {
+              "title": "Désactivé",
+              "text": "Personne ne pointe et aucune alerte ne part."
+            },
+            "trial": {
+              "title": "Essai",
+              "text": "Les enseignants suivis pointent et l'administration reçoit les alertes. Les enseignants ne reçoivent aucun message d'absence."
+            },
+            "live": {
+              "title": "Activé",
+              "text": "Comme l'essai. En plus, l'enseignant est prévenu de ses absences et doit les justifier."
+            }
+          },
+          "times": {
+            "title": "Les délais, pour un cours à 10 h 30",
+            "early": {
+              "title": "Pointage ouvert avant le cours : 10 min",
+              "text": "Le pointage s'ouvre à 10 h 20."
+            },
+            "late": {
+              "title": "En retard après : 5 min",
+              "text": "Un pointage après 10 h 35 compte comme un retard."
+            },
+            "alert": {
+              "title": "Alerte sans pointage après : 15 min",
+              "text": "Sans pointage à 10 h 45, l'administration est alertée."
+            },
+            "auto": {
+              "title": "Message automatique après l'alerte : 10 min",
+              "text": "Si personne ne répond à l'alerte, l'absence est confirmée à 10 h 55. Le message part seulement en mode « Activé »."
+            },
+            "reminder": {
+              "title": "Rappel après : 24 h",
+              "text": "En mode « Activé », l'enseignant qui n'a pas justifié reçoit un rappel."
+            },
+            "justify": {
+              "title": "Non justifiée après : 48 h",
+              "text": "En mode « Activé », une absence restée sans réponse devient non justifiée."
+            }
+          },
+          "refused": {
+            "title": "Si l'enregistrement est refusé",
+            "late": "« En retard après » ne doit pas dépasser « Alerte sans pointage après ».",
+            "reminder": "« Rappel après » doit être plus petit que « Non justifiée après »."
+          }
+        },
+        "followed": {
+          "title": "Choisir les enseignants suivis",
+          "intro": "Commencez avec quelques enseignants, puis passez à tous quand l'essai est concluant.",
+          "warning": "Avec « Tous les enseignants », tous ceux qui ont cours sont suivis dès que vous enregistrez.",
+          "steps": {
+            "some": {
+              "title": "Touchez « Seulement ceux que je choisis »",
+              "text": "La liste des enseignants s'ouvre."
+            },
+            "names": {
+              "title": "Cochez les noms",
+              "text": "Faites défiler la liste. Le nombre d'enseignants choisis s'affiche en bas."
+            },
+            "save": {
+              "title": "Touchez « Enregistrer »",
+              "text": "Le bouton ne marche pas tant qu'aucun nom n'est coché."
+            }
+          },
+          "notes": {
+            "title": "Bon à savoir",
+            "others": "Les autres enseignants ne pointent pas et n'apparaissent pas dans le tableau du jour.",
+            "past": "Les cours déjà commencés ne donnent pas d'alerte : le suivi part du moment où vous enregistrez.",
+            "account": "Un enseignant suivi doit avoir un compte, et ses cours doivent être à son nom dans l'emploi du temps.",
+            "all": "L'état du suivi doit être « Essai » ou « Activé », sinon personne n'est suivi."
+          }
+        },
+        "ready": {
+          "title": "Compléter ce qui manque",
+          "intro": "Cette liste montre ce qui gêne encore le suivi. Vous pouvez commencer un essai sans tout finir.",
+          "steps": {
+            "open": {
+              "title": "Ouvrez une ligne",
+              "text": "Touchez une ligne qui a une flèche : les noms concernés s'affichent."
+            },
+            "fix": {
+              "title": "Corrigez",
+              "text": "Touchez un nom pour ouvrir la fiche de l'enseignant."
+            },
+            "reload": {
+              "title": "Rechargez cette page",
+              "text": "Les points réglés ont disparu de la liste."
+            }
+          },
+          "lines": {
+            "title": "Que veut dire chaque ligne ?",
+            "account": {
+              "title": "Enseignant sans compte",
+              "text": "Il ne peut pas pointer. Il crée son compte depuis la page de connexion, puis le lycée accepte sa demande."
+            },
+            "phone": {
+              "title": "Enseignant sans numéro de téléphone",
+              "text": "Ajoutez le numéro dans sa fiche. Il sert aux SMS."
+            },
+            "civility": {
+              "title": "Enseignant sans civilité",
+              "text": "Choisissez M. ou Mme, puis enregistrez. « Proposer d'après les prénoms » vous aide, mais vérifiez chaque nom."
+            },
+            "teacher": {
+              "title": "Cours sans enseignant",
+              "text": "Ce cours n'est pas suivi. Ajoutez l'enseignant dans l'emploi du temps."
+            },
+            "room": {
+              "title": "Cours sans salle",
+              "text": "Le code de n'importe quelle salle est accepté. Ajoutez la salle dans l'emploi du temps."
+            },
+            "place": {
+              "title": "Aucune position enregistrée",
+              "text": "Suivez l'aide du panneau « Position du lycée »."
+            },
+            "sending": {
+              "title": "SMS ou alertes sur téléphone non configurés",
+              "text": "Ce n'est pas bloquant : les messages arrivent dans l'application. Voyez avec la personne qui gère le site."
+            },
+            "check": {
+              "title": "Vérification automatique jamais lancée",
+              "text": "Elle se lance seule entre 6 h et 21 h, quand quelqu'un a l'application ouverte. Attendez une minute, puis rechargez la page."
+            }
+          }
+        },
+        "rooms": {
+          "title": "Préparer les codes des salles",
+          "intro": "Chaque salle a son code. L'enseignant le scanne au début du cours pour montrer qu'il est là.",
+          "warning": "« Remplacer le code » rend la feuille affichée inutilisable. Faites-le seulement si le code a été copié, puis affichez la nouvelle feuille.",
+          "steps": {
+            "add": {
+              "title": "Ajoutez les salles",
+              "text": "Si un bouton propose les salles de l'emploi du temps, touchez-le. Sinon, écrivez le nom et touchez « Ajouter »."
+            },
+            "print": {
+              "title": "Imprimez",
+              "text": "L'imprimante à côté d'une salle sort une seule feuille. « Imprimer tous les codes » sort toutes les salles."
+            },
+            "paper": {
+              "title": "Vérifiez la feuille",
+              "text": "Imprimez en A4, à 100 %. Le nom de la salle doit être juste et le code entier."
+            },
+            "wall": {
+              "title": "Affichez-la dans la salle",
+              "text": "À l'intérieur, près du bureau."
+            }
+          },
+          "notes": {
+            "title": "Bon à savoir",
+            "name": "Écrivez le même nom que dans l'emploi du temps : « Salle 24 », et non « S24 ».",
+            "other": "Un pointage fait avec le code d'une autre salle est accepté, mais signalé à vérifier.",
+            "remove": "Supprimer une salle rend aussi son code inutilisable.",
+            "photo": "Enregistrez aussi la position du lycée : sans elle, une photo du code peut servir à distance."
+          }
+        },
+        "place": {
+          "title": "Enregistrer la position du lycée",
+          "intro": "Une fois la position connue, un pointage fait loin du lycée est refusé, même avec une photo du code.",
+          "warning": "À faire au lycée, avec un téléphone. La position s'enregistre dès que vous touchez le bouton : depuis chez vous, le site prendrait votre maison pour le lycée.",
+          "steps": {
+            "outside": {
+              "title": "Allez dehors, au milieu du lycée",
+              "text": "À ciel ouvert, loin des murs et des toits en tôle."
+            },
+            "phone": {
+              "title": "Activez la localisation du téléphone",
+              "text": "Choisissez la position exacte, et vérifiez que vous avez Internet."
+            },
+            "radius": {
+              "title": "Vérifiez le rayon accepté",
+              "text": "200 m convient en général. Si un bâtiment est à plus de 200 m de vous, écrivez 300 avant de continuer."
+            },
+            "tap": {
+              "title": "Touchez « Utiliser ma position »",
+              "text": "Si le téléphone le demande, touchez « Autoriser ». La recherche dure 30 secondes au plus."
+            },
+            "read": {
+              "title": "Lisez « Position enregistrée »",
+              "text": "Deux nombres s'affichent : c'est terminé."
+            }
+          },
+          "checks": {
+            "title": "Vérifier la position",
+            "numbers": "À Nkongsamba, les deux nombres sont proches de 4,9 et 9,9.",
+            "map": "Copiez-les dans Google Maps : le repère doit tomber au milieu du lycée.",
+            "again": "S'il tombe ailleurs, retournez au milieu du lycée et touchez de nouveau le bouton."
+          },
+          "problems": {
+            "title": "Si un message d'erreur s'affiche",
+            "vague": {
+              "title": "Position trop imprécise",
+              "text": "L'appareil se situe à plus de 60 m près : c'est fréquent sur un ordinateur ou à l'intérieur. Sortez avec un téléphone, attendez une minute, puis réessayez."
+            },
+            "failed": {
+              "title": "Position introuvable",
+              "text": "La localisation est refusée ou éteinte. Autorisez-la pour ce site dans les réglages du téléphone, puis réessayez dehors."
+            }
+          }
+        }
+      }
     },
     "checkIn": {
       "title": "Pointer ma présence",
@@ -3220,7 +3776,8 @@
         "at": "À {time}",
         "lateBy": "{minutes} min de retard"
       },
-      "signIn": "Se reconnecter"
+      "signIn": "Se reconnecter",
+      "enter": "Entrer en classe"
     },
     "dashboard": {
       "title": "Pointage",
@@ -3289,7 +3846,9 @@
       "lesson": "Ce cours sera perdu. Personne ne pourra le récupérer.",
       "school_event": "Cette date sera perdue. Personne ne pourra la récupérer.",
       "holiday": "Ce congé sera perdu. Personne ne pourra le récupérer.",
-      "fee_installment": "Cette échéance sera perdue. Personne ne pourra la récupérer."
+      "fee_installment": "Cette échéance sera perdue. Personne ne pourra la récupérer.",
+      "course": "Ce cours et ses pages seront perdus. Personne ne pourra les récupérer.",
+      "exam": "Cette épreuve et ses pages seront perdues. Personne ne pourra les récupérer."
     },
     "kinds": {
       "all": "Tout",
@@ -3300,7 +3859,9 @@
       "lesson": "Emploi du temps",
       "school_event": "Calendrier",
       "holiday": "Congés",
-      "fee_installment": "Échéances de paiement"
+      "fee_installment": "Échéances de paiement",
+      "course": "Mon cartable",
+      "exam": "Mes épreuves"
     },
     "one": {
       "student": "Élève",
@@ -3310,7 +3871,9 @@
       "lesson": "Cours",
       "school_event": "Date du calendrier",
       "holiday": "Congé",
-      "fee_installment": "Échéance de paiement"
+      "fee_installment": "Échéance de paiement",
+      "course": "Cours du cartable",
+      "exam": "Épreuve"
     },
     "empty": "La corbeille est vide",
     "emptyText": "Ce que vous supprimez arrivera ici.",
@@ -3342,10 +3905,10 @@
       "home": "Tableau de bord",
       "students": "Frais de scolarité",
       "unpaid": "Impayés",
-      "notices": "Messages aux familles",
       "expenses": "Dépenses",
-      "accounting": "Comptabilité",
-      "requests": "Demandes"
+      "requests": "Demandes",
+      "notices": "Messages aux familles",
+      "accounting": "Comptabilité"
     },
     "record": {
       "arrears": "Années précédentes",
@@ -3568,6 +4131,345 @@
     "activities": "Activités et événements",
     "other": "Autre"
   },
+  "signatures": {
+    "mySignature": "Ma signature",
+    "myStamp": "Mon cachet personnel",
+    "myText": "Elle s'imprime à côté de votre nom sur les bulletins et le cahier de textes. Vous seul pouvez l'enregistrer ou la changer.",
+    "haveSeal": "La direction vous a confié le cachet du lycée. Il s'imprime sur les documents que vous sortez de l'application.",
+    "haveSealTeacher": "La direction vous a confié le cachet du lycée. Il s'imprime sur les bulletins, avec la signature du proviseur, et sur les cartes scolaires de la classe dont vous êtes l'enseignant principal.",
+    "schoolLink": "Signature du proviseur et cachet du lycée",
+    "signHere": "Signer ici",
+    "import": "Importer une photo",
+    "remove": "Supprimer",
+    "empty": "Pas encore d'image",
+    "saved": "Enregistré.",
+    "removed": "Supprimé.",
+    "invalid": "Image inutilisable. Essayez une photo plus nette, sur papier blanc.",
+    "error": "L'enregistrement a échoué. Veuillez réessayer.",
+    "padTitle": "Signez dans le cadre",
+    "padText": "Avec le doigt sur un téléphone, avec la souris sur un ordinateur.",
+    "padHere": "Signez ici",
+    "clear": "Effacer",
+    "save": "Enregistrer",
+    "entrust": "Confier le cachet",
+    "entrustText": "Les personnes cochées impriment le cachet sur les documents qu'elles sortent. Les bulletins portent aussi votre signature et vos autres cachets. Elles ne reçoivent jamais les images, et vous pouvez les décocher à tout moment.",
+    "sealFirst": "Importez d'abord le cachet du lycée.",
+    "holders": "{count, plural, one {# personne peut utiliser le cachet, en plus de la direction.} other {# personnes peuvent utiliser le cachet, en plus de la direction.}}",
+    "noHolders": "Seule la direction peut utiliser le cachet.",
+    "searchPeople": "Rechercher un nom, une fonction, une classe",
+    "mainTeacher": "Enseignant principal",
+    "teacherRule": "Un enseignant n'utilise le cachet que pour la classe dont il est l'enseignant principal.",
+    "grantsSaved": "Modifications enregistrées.",
+    "grantedTitle": "Le cachet du lycée vous est confié",
+    "grantedBody": "Il s'imprime désormais sur les documents que vous sortez de l'application. Chaque utilisation est notée.",
+    "withdrawnTitle": "Le cachet du lycée ne vous est plus confié",
+    "withdrawnBody": "Vos documents sortent maintenant sans le cachet."
+  },
+  "briefcase": {
+    "title": "Mon cartable",
+    "subtitle": "Vos cours, prêts pour chaque classe.",
+    "back": "Retour",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "retry": "Réessayer",
+    "noStaffTitle": "Compte à compléter",
+    "noStaff": "Votre compte n'est pas encore relié à votre fiche du personnel. Demandez à la direction de le faire.",
+    "today": "Aujourd'hui, {day}",
+    "tomorrow": "Demain, {day}",
+    "allCourses": "Tous mes cours",
+    "courses": "{count, plural, =0 {Aucun cours} one {# cours} other {# cours}}",
+    "filter": "Filtrer par classe",
+    "allClasses": "Toutes les classes",
+    "pastYears": "Années passées",
+    "emptyTitle": "Aucun cours ici",
+    "empty": "Ajoutez un cours : photos de votre cahier, PDF, images, Word ou PowerPoint.",
+    "add": "Ajouter un cours",
+    "otherWays": "Photo ou autre",
+    "dropTitle": "Glissez vos cours ici",
+    "dropText": "PDF, images, Word ou PowerPoint. Plusieurs fichiers à la fois.",
+    "chooseFiles": "Choisir des fichiers",
+    "ready": "Prêt pour la prochaine journée.",
+    "readyToday": "Prêt pour aujourd'hui.",
+    "readyText": "{count, plural, one {# cours gardé dans cet appareil, lisible sans Internet.} other {# cours gardés dans cet appareil, lisibles sans Internet.}}",
+    "preparing": "Préparation des prochains cours : {done} sur {total}…",
+    "notReady": "{count, plural, one {# cours n'est pas encore dans cet appareil. Sans Internet, il ne s'ouvrira pas.} other {# cours ne sont pas encore dans cet appareil. Sans Internet, ils ne s'ouvriront pas.}}",
+    "noCourse": "Aucun cours choisi",
+    "toChoose": "À choisir",
+    "resume": "Reprise à la page {page} sur {total}",
+    "pageOf": "Page {page} sur {total}",
+    "change": "Changer le cours de {lesson}",
+    "changeShort": "Changer de cours",
+    "chooseTitle": "Quel cours pour cette séance ?",
+    "nothingToChoose": "Votre cartable est encore vide.",
+    "shareMoreTitle": "Partager aussi avec {class} ?",
+    "shareMore": "Ce cours est partagé. Si vous le choisissez, les élèves de {class} et leurs parents pourront le lire aussi.",
+    "shareMoreConfirm": "Choisir et partager",
+    "shared": "Partagé",
+    "private": "Privé",
+    "onDevice": "Hors connexion",
+    "more": "Actions pour {title}",
+    "edit": "Modifier le cours",
+    "keep": "Garder dans cet appareil",
+    "drop": "Retirer de cet appareil",
+    "kept": "Cours gardé : il s'ouvrira sans Internet.",
+    "dropped": "Cours retiré de cet appareil. Il reste dans votre cartable.",
+    "deleteTitle": "Supprimer « {title} » ?",
+    "deleteText": "Il ira dans la corbeille. Vous pourrez le restaurer pendant 30 jours.",
+    "deleteShared": "Les élèves ne pourront plus le lire. Il ira dans la corbeille, où vous pourrez le restaurer pendant 30 jours.",
+    "deleted": "Cours mis à la corbeille.",
+    "officeFile": "Word ou PowerPoint",
+    "pages": "{count, plural, =0 {Aucune page} one {# page} other {# pages}}",
+    "addText": "Choisissez la manière la plus simple pour vous.",
+    "ways": {
+      "photo": "Photographier mon cahier",
+      "photoText": "Page après page. L'application redresse les photos et en fait un seul document.",
+      "pdf": "Un fichier PDF",
+      "pdfText": "Depuis l'appareil ou une clé USB",
+      "images": "Des images de la galerie",
+      "imagesText": "Plusieurs à la fois",
+      "office": "Word ou PowerPoint",
+      "officeText": "Le fichier garde sa mise en page"
+    },
+    "yours": "Vos cours restent à vous",
+    "yoursText": "Personne ne les voit dans l'application tant que vous ne les partagez pas.",
+    "ownOnly": "Ajoutez vos propres cours. Un manuel scanné appartient à son éditeur.",
+    "used": "Place utilisée dans votre cartable : {share}",
+    "unfinishedTitle": "Un cours n'est pas terminé.",
+    "unfinished": "{count, plural, one {# page vous attend dans cet appareil.} other {# pages vous attendent dans cet appareil.}}",
+    "goOn": "Continuer",
+    "forget": "Effacer",
+    "refused": "« {name} » ne peut pas être ajouté. Choisissez un PDF, une image, un Word ou un PowerPoint.",
+    "officeTooBig": "« {name} » dépasse 4 Mo. Enregistrez-le en PDF, puis ajoutez le PDF.",
+    "checkPages": "Vérifier les pages",
+    "making": "Page {done} sur {total}…",
+    "straightened": "Redressées et allégées",
+    "lightened": "Prêtes à lire",
+    "pagesHint": "Touchez une page pour la recadrer, la tourner, la déplacer ou la supprimer.",
+    "editPage": "Modifier la page {page}",
+    "addPage": "Ajouter",
+    "continue": "Continuer",
+    "giveUpTitle": "Abandonner ce cours ?",
+    "giveUp": "Les pages préparées seront effacées. Vos fichiers et vos photos d'origine ne changent pas.",
+    "giveUpConfirm": "Abandonner",
+    "cornersHint": "Placez les quatre points sur les coins de la feuille.",
+    "corners": {
+      "topLeft": "Coin en haut à gauche",
+      "topRight": "Coin en haut à droite",
+      "bottomRight": "Coin en bas à droite",
+      "bottomLeft": "Coin en bas à gauche"
+    },
+    "turn": "Tourner",
+    "wholePhoto": "Photo entière",
+    "whitePaper": "Papier blanc",
+    "moveBefore": "Avancer",
+    "moveAfter": "Reculer",
+    "deletePage": "Supprimer la page",
+    "apply": "Appliquer",
+    "file": "Ranger le cours",
+    "untitled": "Cours sans titre",
+    "size": "{size, number, ::.0} Mo",
+    "officeAdvice": "Ce fichier s'ouvrira dans l'application Word ou PowerPoint de votre appareil. Pour le lire page par page ici, enregistrez-le en PDF et ajoutez le PDF.",
+    "queue": "{count, plural, one {Encore # cours à ranger après celui-ci.} other {Encore # cours à ranger après celui-ci.}}",
+    "courseTitle": "Titre",
+    "titlePlaceholder": "Exemple : Équations du 1er degré",
+    "titleMissing": "Donnez un titre au cours.",
+    "subject": "Matière",
+    "noSubject": "Sans matière",
+    "classes": "Mes classes",
+    "lesson": "Leçon du programme",
+    "noLesson": "Aucune leçon",
+    "keepText": "Lisible en classe sans Internet",
+    "share": "Partager avec les élèves",
+    "shareText": "Les élèves de ces classes et leurs parents pourront le lire",
+    "shareNeedsClass": "Choisissez d'abord une classe",
+    "reuse": "Reprendre l'an prochain",
+    "reuseText": "Le cours reste proposé les années suivantes",
+    "note": "Ma note",
+    "notePlaceholder": "Exemple : faire venir deux élèves au tableau",
+    "notePrivate": "Visible par vous seul. Elle ne s'affiche jamais en plein écran.",
+    "myNote": "Ma note, visible par moi seul",
+    "putAway": "Mettre dans mon cartable",
+    "sending": "Envoi du fichier…",
+    "sendingPages": "Envoi : {done} page(s) sur {total}",
+    "added": "« {title} » est dans votre cartable.",
+    "saved": "Cours enregistré.",
+    "smaller": "Réduire",
+    "bigger": "Agrandir",
+    "project": "Montrer en plein écran",
+    "leaveProjection": "Quitter le plein écran",
+    "previous": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageFailed": "Cette page n'a pas pu s'afficher.",
+    "officeOpen": "Ce fichier s'ouvre dans l'application Word ou PowerPoint de votre appareil.",
+    "openFile": "Ouvrir le fichier",
+    "offline": "Pas d'Internet. Voici les cours gardés dans cet appareil.",
+    "backOnline": "La connexion est revenue.",
+    "openOnline": "Ouvrir tout mon cartable",
+    "notKept": "Ce cours n'est pas gardé dans cet appareil. Il s'ouvrira quand Internet reviendra.",
+    "noneKeptTitle": "Aucun cours dans cet appareil",
+    "noneKept": "Ouvrez votre cartable avec Internet : les cours de la prochaine journée seront gardés ici.",
+    "onThisDevice": "Dans cet appareil",
+    "sharedTitle": "Cours à relire",
+    "noSharedTitle": "Aucun cours partagé",
+    "noShared": "Les cours que les enseignants partagent avec la classe arriveront ici.",
+    "otherSubject": "Autres",
+    "camera": {
+      "title": "Photographier les pages",
+      "close": "Fermer l'appareil photo",
+      "count": "{count, plural, =0 {Aucune page} one {# page} other {# pages}}",
+      "light": "Lampe",
+      "aim": "Placez toute la page dans l'image, sur un fond plus sombre qu'elle.",
+      "full": "Le nombre maximum de pages est atteint.",
+      "take": "Prendre la page",
+      "done": "Terminer",
+      "denied": "L'application n'a pas le droit d'utiliser l'appareil photo. Autorisez-la dans les réglages du navigateur, ou passez par l'appareil photo du téléphone.",
+      "missing": "Aucun appareil photo n'a été trouvé ici.",
+      "failed": "L'appareil photo ne répond pas.",
+      "usePhone": "Choisir ou prendre une photo"
+    },
+    "errors": {
+      "file_type": "Ce fichier n'est pas dans un format accepté.",
+      "file_size": "Cette page ou ce fichier est trop lourd.",
+      "file_quota": "Votre cartable est plein. Supprimez des cours dont vous n'avez plus besoin.",
+      "too_many_pages": "Un cours a 80 pages au plus. Partagez-le en plusieurs parties.",
+      "unreadable": "Ce fichier ne peut pas être lu. Il est peut-être abîmé, ou dans un format que cet appareil ne connaît pas.",
+      "locked_pdf": "Ce PDF est protégé par un mot de passe. Enregistrez-le sans mot de passe, puis réessayez.",
+      "offline": "Pas d'Internet. Vos pages sont gardées ici : réessayez quand la connexion revient.",
+      "failed": "Cela n'a pas marché. Réessayez.",
+      "invalid": "La matière, la classe ou la leçon n'est plus la vôtre. Vérifiez vos choix.",
+      "gone": "Ce cours n'existe plus.",
+      "keep": "Le cours n'a pas pu être gardé dans cet appareil. Il est peut-être plein.",
+      "storage_full": "L'espace prévu pour les cours du lycée est plein. Prévenez la direction."
+    },
+    "lessonNotKept": "Cette séance n'est pas gardée dans cet appareil. Elle s'ouvrira quand Internet reviendra."
+  },
+  "exams": {
+    "tabs": "Parties du cartable",
+    "courses": "Mes cours",
+    "exams": "Mes épreuves",
+    "subtitle": "Vos épreuves restent cachées jusqu'au jour où vous les envoyez.",
+    "add": "Déposer une épreuve",
+    "emptyTitle": "Aucune épreuve ici",
+    "empty": "Déposez le sujet, le corrigé et le barème. Après l'évaluation, vous les envoyez aux parents avec la note de leur enfant.",
+    "toSend": "À envoyer",
+    "coming": "À venir",
+    "sent": "Déjà envoyées",
+    "hidden": "Caché",
+    "heldOn": "Faite le {day}",
+    "plannedOn": "Prévue le {day}",
+    "grades": "{count, plural, =0 {aucune note saisie} one {# note saisie} other {# notes saisies}}",
+    "parts": {
+      "paper": "Sujet",
+      "correction": "Corrigé",
+      "marking": "Barème"
+    },
+    "missing": {
+      "paper": "Sujet absent",
+      "correction": "Corrigé absent",
+      "marking": "Barème absent"
+    },
+    "partHints": {
+      "paper": "Ce que les élèves ont eu à faire",
+      "correction": "Les réponses attendues",
+      "marking": "Les points de chaque question"
+    },
+    "send": "Envoyer aux parents",
+    "sendFrom": "Vous pourrez l'envoyer aux parents à partir du {day}.",
+    "changeSending": "Modifier l'envoi",
+    "readBy": "Lue par {read, plural, one {# famille} other {# familles}} sur {total}",
+    "seeReaders": "Voir la liste",
+    "readOn": "Lue le {day}",
+    "notRead": "Pas encore lue",
+    "noAccount": "Parent sans compte",
+    "edit": "Modifier l'épreuve",
+    "delete": "Supprimer l'épreuve",
+    "deleteSent": "Les parents ne pourront plus la lire. Elle ira dans la corbeille, où vous pourrez la restaurer pendant 30 jours.",
+    "deleted": "Épreuve mise à la corbeille.",
+    "save": "Enregistrer",
+    "saved": "Changements enregistrés.",
+    "filesTitle": "1. Vos fichiers",
+    "filesHint": "Le sujet suffit pour commencer. Le corrigé et le barème peuvent venir plus tard.",
+    "aboutTitle": "2. L'évaluation",
+    "photoNumber": "Photo {number}",
+    "removeFile": "Retirer {name}",
+    "withoutFile": "Continuer sans fichier",
+    "leaveFiles": "{count, plural, one {Le fichier choisi n'est pas encore enregistré. Il faudra le choisir à nouveau.} other {Les # fichiers choisis ne sont pas encore enregistrés. Il faudra les choisir à nouveau.}}",
+    "sentLocked": "Cette épreuve est déjà chez les parents : seul le titre se modifie encore.",
+    "class": "Classe et matière",
+    "chooseClass": "Choisir une classe",
+    "evaluation": "Évaluation",
+    "chooseEvaluation": "Choisir une évaluation",
+    "noEvaluation": "Autre devoir, sans note dans l'application",
+    "evaluationHint": "Les notes saisies pour cette évaluation partiront avec l'épreuve.",
+    "noEvaluationHint": "Cette épreuve n'a pas de note dans l'application.",
+    "title": "Titre",
+    "titlePlaceholder": "Exemple : Devoir surveillé 2",
+    "day": "Jour de l'épreuve",
+    "hiddenText": "Vous seul la voyez. Elle ne peut pas partir avant ce jour, et rien ne part sans vous.",
+    "required": {
+      "target": "Choisissez la classe.",
+      "sequence": "Choisissez l'évaluation.",
+      "title": "Donnez un titre à l'épreuve.",
+      "heldOn": "Indiquez le jour."
+    },
+    "photo": "Photographier",
+    "file": "PDF ou images",
+    "editPage": "{part}, modifier la page {page}",
+    "sendingPage": "Envoi de la page",
+    "noOffice": "« {name} » : enregistrez d'abord ce fichier en PDF, puis ajoutez le PDF. Tous les parents pourront ainsi le lire.",
+    "leaveTitle": "Quitter cette page ?",
+    "leaveText": "{count, plural, one {# page n'est pas encore arrivée. Elle sera perdue.} other {# pages ne sont pas encore arrivées. Elles seront perdues.}}",
+    "leaveConfirm": "Quitter",
+    "liveChanges": "Les parents voient tout de suite ce que vous changez ici.",
+    "pupils": "{count, plural, one {# élève} other {# élèves}}",
+    "average": "Moyenne {value}",
+    "receive": "Ce que les parents recevront",
+    "thePaper": "Le sujet",
+    "theCorrection": "Le corrigé et le barème",
+    "theGrade": "La note et l'évolution",
+    "theGradeText": "De leur enfant uniquement",
+    "gradesMissing": "{count, plural, one {# élève n'a pas encore de note.} other {# élèves n'ont pas encore de note.}}",
+    "enterGrades": "Saisir les notes",
+    "advice": "Votre conseil à la classe",
+    "advicePlaceholder": "Exemple : refaites l'exercice 2 à la maison.",
+    "onlyTheirs": "Aucun parent ne voit la note d'un autre élève.",
+    "sendTo": "{count, plural, one {Envoyer à # famille} other {Envoyer à # familles}}",
+    "willSee": "Vous verrez qui l'a lue.",
+    "changeQuiet": "Les parents ne reçoivent pas de nouveau message.",
+    "withoutAccount": "{count, plural, one {# élève n'a pas de parent avec un compte : sa famille ne sera pas prévenue.} other {# élèves n'ont pas de parent avec un compte : leurs familles ne seront pas prévenues.}}",
+    "confirmTitle": "{count, plural, one {Envoyer à # famille ?} other {Envoyer à # familles ?}}",
+    "confirmText": "Les parents de {class} seront prévenus tout de suite.",
+    "confirmMissing": "{count, plural, one {# élève n'a pas de note : ses parents verront « Aucune note ». Les autres verront celle de leur enfant.} other {# élèves n'ont pas de note : leurs parents verront « Aucune note ». Les autres verront celle de leur enfant.}}",
+    "confirm": "Envoyer",
+    "sentTo": "{count, plural, one {Épreuve envoyée à # famille.} other {Épreuve envoyée à # familles.}}",
+    "familyTitle": "Épreuves",
+    "noneTitle": "Aucune épreuve reçue",
+    "none": "Après une évaluation, l'enseignant peut vous envoyer ici le sujet, le corrigé et la note de votre enfant.",
+    "new": "Nouveau",
+    "open": "Voir l'épreuve",
+    "ofChild": "Épreuve · {name}",
+    "noGrade": "Aucune note",
+    "classAverage": "Moyenne de la classe : {value}",
+    "evolution": "Son évolution",
+    "steady": "Stable",
+    "gain": "{sign} {value} {count, plural, one {point} other {points}}",
+    "firstGrade": "C'est sa première note de l'année dans cette matière. La courbe commencera à la prochaine.",
+    "seePaper": "Voir le sujet",
+    "seeCorrection": "Voir le corrigé",
+    "withMarking": "{count, plural, one {# page, avec le barème} other {# pages, avec le barème}}",
+    "teacherAdvice": "Le conseil du professeur",
+    "write": "Écrire au professeur",
+    "errors": {
+      "gone": "Cette épreuve n'existe plus.",
+      "invalid": "La classe, la matière ou l'évaluation n'est plus la vôtre. Vérifiez vos choix.",
+      "offline": "Pas d'Internet. Restez sur cette page et réessayez quand la connexion revient.",
+      "too_many_pages": "Une épreuve a 40 pages au plus, corrigé et barème compris.",
+      "too_early": "Le jour de l'épreuve n'est pas encore arrivé.",
+      "nothing_to_send": "Choisissez au moins une chose à envoyer.",
+      "no_parent": "Aucun parent de cette classe n'a de compte pour l'instant."
+    }
+  },
   "accounting": {
     "pages": {
       "label": "Pages de la comptabilité",
@@ -3660,38 +4562,204 @@
       "year": "Année {year}"
     }
   },
-  "signatures": {
-    "mySignature": "Ma signature",
-    "myStamp": "Mon cachet personnel",
-    "myText": "Elle s'imprime à côté de votre nom sur les bulletins et le cahier de textes. Vous seul pouvez l'enregistrer ou la changer.",
-    "haveSeal": "La direction vous a confié le cachet du lycée. Il s'imprime sur les documents que vous sortez de l'application.",
-    "haveSealTeacher": "La direction vous a confié le cachet du lycée. Il s'imprime sur les bulletins et les cartes scolaires de la classe dont vous êtes l'enseignant principal.",
-    "schoolLink": "Signature du proviseur et cachet du lycée",
-    "signHere": "Signer ici",
-    "import": "Importer une photo",
-    "remove": "Supprimer",
-    "empty": "Pas encore d'image",
-    "saved": "Enregistré.",
-    "removed": "Supprimé.",
-    "invalid": "Image inutilisable. Essayez une photo plus nette, sur papier blanc.",
-    "error": "L'enregistrement a échoué. Veuillez réessayer.",
-    "padTitle": "Signez dans le cadre",
-    "padText": "Avec le doigt sur un téléphone, avec la souris sur un ordinateur.",
-    "padHere": "Signez ici",
-    "clear": "Effacer",
-    "save": "Enregistrer",
-    "entrust": "Confier le cachet",
-    "entrustText": "Les personnes cochées impriment le cachet sur les documents qu'elles sortent ; le certificat de scolarité porte aussi votre signature. Elles ne reçoivent jamais l'image, et vous pouvez les décocher à tout moment.",
-    "sealFirst": "Importez d'abord le cachet du lycée.",
-    "holders": "{count, plural, one {# personne peut utiliser le cachet, en plus de la direction.} other {# personnes peuvent utiliser le cachet, en plus de la direction.}}",
-    "noHolders": "Seule la direction peut utiliser le cachet.",
-    "searchPeople": "Rechercher un nom, une fonction, une classe",
-    "mainTeacher": "Enseignant principal",
-    "teacherRule": "Un enseignant n'utilise le cachet que pour la classe dont il est l'enseignant principal.",
-    "grantsSaved": "Modifications enregistrées.",
-    "grantedTitle": "Le cachet du lycée vous est confié",
-    "grantedBody": "Il s'imprime désormais sur les documents que vous sortez de l'application. Chaque utilisation est notée.",
-    "withdrawnTitle": "Le cachet du lycée ne vous est plus confié",
-    "withdrawnBody": "Vos documents sortent maintenant sans le cachet."
+  "classroom": {
+    "title": "J'entre en classe",
+    "now": "En ce moment",
+    "enter": "Entrer en classe",
+    "begin": "Commencer le cours",
+    "goOn": "Reprendre le cours",
+    "roll": "Appel",
+    "rollDone": "Appel fait",
+    "rollAgain": "Revoir l'appel",
+    "rollFirst": "Faire l'appel d'abord",
+    "course": "Le cours",
+    "book": "Le cahier de textes",
+    "allReady": "Tout est prêt",
+    "forLesson": "Pour cette séance",
+    "courseAt": "{title}, page {page}",
+    "noCourse": "Aucun cours choisi",
+    "noCourseText": "Choisissez un cours pour cette séance dans votre cartable. L'appel et le cahier de textes marchent sans lui.",
+    "courseMissing": "Le cours n'est pas dans cet appareil",
+    "courseMissingText": "Il s'ouvrira quand Internet reviendra. L'appel et le cahier de textes marchent sans lui.",
+    "notYourClass": "Cette classe ne vous est pas affectée. Demandez à la direction.",
+    "pupils": "{count, plural, =0 {Aucun élève} one {# élève} other {# élèves}}",
+    "rollCount": "Fait : {absent, plural, =0 {aucun absent} one {# absent} other {# absents}}{late, plural, =0 {} other {, # en retard}}",
+    "waitsNetwork": "en attente du réseau",
+    "anyNetwork": "Pas de réseau dans la salle ? Tout fonctionne quand même.",
+    "when": "{day}, {start} à {end}",
+    "notCheckedIn": "Votre présence n'est pas encore pointée.",
+    "refused": "Pointage refusé",
+    "endsIn": "{minutes, plural, one {Fin dans # minute} other {Fin dans # minutes}}",
+    "startsIn": "{minutes, plural, one {Commence dans # minute} other {Commence dans # minutes}}",
+    "over": "L'heure est finie",
+    "deviceFull": "Cet appareil n'a plus de place : l'appel n'a pas pu être gardé.",
+    "saveRoll": "Enregistrer",
+    "rollHint": "Tout le monde est présent, sauf ceux que vous marquez.",
+    "rollTells": "À l'enregistrement, les parents sont prévenus de la présence, du retard ou de l'absence de leur enfant.",
+    "rollRefused": "Appel de {class} non enregistré. {reason}",
+    "endTitle": "Fin du cours",
+    "session": "Séance",
+    "sessionText": "{class} · {subject} · {start} à {end}",
+    "noLessonChosen": "Aucune leçon choisie",
+    "noProgramme": "Pas de programme pour cette classe",
+    "countNoRoll": "{enrolled, plural, one {# élève} other {# élèves}}. L'appel n'est pas fait.",
+    "countRoll": "{enrolled, plural, one {# élève} other {# élèves}}, {absent, plural, =0 {aucun absent} one {# absent} other {# absents}}, d'après l'appel",
+    "count": "{enrolled, plural, one {# élève} other {# élèves}}, {absent, plural, =0 {aucun absent} one {# absent} other {# absents}}",
+    "filled": "Le cahier de textes est déjà rempli.",
+    "filledText": "Vérifiez, corrigez si besoin, puis signez.",
+    "correct": "Corriger",
+    "homeworkPlaceholder": "Exemple : exercices 1 à 4, page 6",
+    "courseOver": "Cours terminé",
+    "courseOverText": "Un autre cours sera à choisir la prochaine fois",
+    "nextTime": "Prochaine fois : page {page}",
+    "remembered": "L'application s'en souviendra",
+    "nextBefore": "Une page plus tôt",
+    "nextAfter": "Une page plus loin",
+    "sign": "Signer la séance",
+    "backHome": "Retour à mon cartable",
+    "seeBook": "Voir le cahier de textes",
+    "noLessonTitle": "Aucune séance à cette heure",
+    "noLesson": "Cette séance n'est plus à votre emploi du temps. Ouvrez votre cartable pour voir les prochaines.",
+    "bookIs": {
+      "ready": "Prérempli, à signer à la fin",
+      "kept": "Signé, en attente du réseau",
+      "check": "À vérifier dans le cahier de textes",
+      "signed": "Signé"
+    },
+    "is": {
+      "ok": "Prêt",
+      "offline": "Attend le réseau"
+    },
+    "done": {
+      "whole": "{title}.",
+      "page": "{title}. Page {page} du cours.",
+      "pages": "{title}. Pages {from} à {to} du cours."
+    },
+    "endCard": {
+      "signed": "Séance signée",
+      "signedText": "Elle est dans le cahier de textes.",
+      "kept": "Séance signée sur cet appareil",
+      "keptText": "Elle partira toute seule dès que le réseau revient.",
+      "check": "À vérifier",
+      "checkText": "Cette séance a changé ailleurs entre-temps. Le cahier de textes vous demandera quoi garder."
+    },
+    "finish": "Terminer",
+    "rollErrors": {
+      "invalid": "L'appel contient une erreur. Refaites-le depuis la vie scolaire.",
+      "notAssigned": "Vous n'êtes pas affecté à cette classe.",
+      "studentsChanged": "La liste des élèves a changé. Refaites l'appel depuis la vie scolaire.",
+      "lessonChanged": "L'emploi du temps a changé. Refaites l'appel depuis la vie scolaire.",
+      "newer": "Un appel plus récent existe déjà : il est gardé.",
+      "tooOld": "Cet appel a plus de trois jours. Refaites-le depuis la vie scolaire.",
+      "subject": "L'appel contient une erreur. Refaites-le depuis la vie scolaire."
+    },
+    "theRoll": "L'appel",
+    "toFill": "La séance et l'effectif sont remplis. Écrivez ce qui a été fait, puis signez."
+  },
+  "accessCodes": {
+    "title": "Codes d'accès",
+    "subtitle": "Chaque élève et chaque parent ouvre son compte seul, avec le code de son coupon.",
+    "notMainTeacher": "Cette page est réservée au professeur principal, pour sa classe.",
+    "noClass": "Aucune classe cette année.",
+    "pupil": {
+      "title": "Coupons des élèves",
+      "text": "À remettre en classe, à chacun en main propre.",
+      "open": "Compte ouvert",
+      "given": "Code à utiliser",
+      "none": "Pas de code"
+    },
+    "parent": {
+      "title": "Coupons des parents",
+      "text": "À remettre aux parents eux-mêmes, en réunion ou avec le bulletin : pas aux élèves.",
+      "open": "Compte ouvert",
+      "given": "Code à utiliser",
+      "none": "Pas de code"
+    },
+    "opened": "Comptes ouverts : {count} sur {total}",
+    "printClass": "Imprimer la classe ({count})",
+    "printLevel": "Imprimer tout le niveau {level}",
+    "emptyClass": "Aucun élève inscrit dans cette classe.",
+    "newCode": "Nouveau code",
+    "newPupilCode": "Nouveau code élève",
+    "newParentCode": "Nouveau code parent",
+    "askPupil": "Donner un nouveau code à {name} ? L'ancien ne marchera plus. Son mot de passe actuel reste valable tant que ce code n'a pas servi.",
+    "askParent": "Donner un nouveau code à un parent de {name} ? L'ancien ne marchera plus. Les comptes de parents déjà ouverts ne changent pas.",
+    "givenText": "Notez ce code maintenant. Il s'utilise sur la page de connexion, avec « J'ai un code du lycée ».",
+    "matricule": "Matricule",
+    "code": "Code",
+    "close": "Fermer",
+    "give": "Donner un nouveau code",
+    "error": "Le code n'a pas pu être donné. Veuillez réessayer.",
+    "childTitle": "Compte de votre enfant",
+    "childText": "Première connexion ou mot de passe oublié : donnez-lui un nouveau code.",
+    "addChild": {
+      "title": "Ajouter un enfant",
+      "text": "Avec le matricule et le code parent de son coupon.",
+      "matricule": "Matricule de l'enfant",
+      "code": "Code parent",
+      "submit": "Ajouter",
+      "done": "Enfant ajouté.",
+      "errors": {
+        "code": "Matricule ou code incorrect. Après plusieurs erreurs, attendez 15 minutes avant de réessayer.",
+        "used": "Ce code a déjà servi. Demandez-en un nouveau au professeur principal.",
+        "already_linked": "Cet enfant est déjà dans votre espace.",
+        "no_record": "Votre compte n'est pas relié à une fiche de parent. Adressez-vous à l'administration."
+      }
+    },
+    "help": {
+      "title": "Donner les codes d'accès",
+      "intro": "Un code permet à un élève ou à un parent d'ouvrir son compte seul. Les codes sont imprimés sur des coupons à découper.",
+      "warning": "Un coupon ouvre le compte à la personne qui le tient. Donnez celui de l'élève à l'élève, et celui du parent au parent lui-même.",
+      "steps": {
+        "choose": {
+          "title": "Choisissez la classe",
+          "text": "Un professeur principal voit seulement la sienne."
+        },
+        "print": {
+          "title": "Touchez « Imprimer la classe »",
+          "text": "Il y a un bouton pour les élèves et un autre pour les parents. Un PDF est téléchargé, avec dix coupons par feuille. Ceux qui ont déjà un compte n'y sont pas."
+        },
+        "hand": {
+          "title": "Imprimez, découpez et distribuez",
+          "text": "Les élèves reçoivent leur coupon en classe. Les parents reçoivent le leur en réunion ou avec le bulletin."
+        },
+        "follow": {
+          "title": "Suivez les ouvertures",
+          "text": "« Code à utiliser » : le compte n'est pas encore ouvert. « Compte ouvert » : c'est fait. Rechargez la page pour voir les derniers changements."
+        }
+      },
+      "use": {
+        "title": "Ce que fait la personne avec son coupon",
+        "scan": "Elle scanne le code QR, ou touche « J'ai un code du lycée » sur la page de connexion.",
+        "password": "Elle vérifie le matricule et le code, puis choisit son mot de passe. Un parent donne aussi son nom et son numéro de téléphone.",
+        "signin": "Ensuite, l'élève se connecte avec son matricule, et le parent avec son numéro de téléphone."
+      },
+      "notes": {
+        "title": "Bon à savoir",
+        "again": "Imprimer de nouveau redonne les mêmes codes : les coupons déjà distribués restent bons, sauf si vous donnez un « Nouveau code ».",
+        "level": "Si un niveau a plusieurs classes, un second bouton imprime tout le niveau. Chaque classe commence sur une nouvelle feuille.",
+        "second": "Un code sert une seule fois. Pour le deuxième parent d'un élève, touchez « Nouveau code » du côté « Parent » une fois que le premier a ouvert son compte.",
+        "siblings": "Un parent a plusieurs enfants au lycée ? Il ouvre un seul compte, puis utilise les autres coupons dans « Mes enfants », avec « Ajouter un enfant »."
+      },
+      "trouble": {
+        "title": "En cas de problème",
+        "lost": {
+          "title": "Coupon perdu ou mot de passe oublié",
+          "text": "Touchez « Nouveau code » en face de l'élève et notez le code affiché. L'ancien code ne marche plus. Un parent peut aussi le faire pour son enfant, dans « Mes enfants »."
+        },
+        "wrong": {
+          "title": "« Matricule ou code incorrect »",
+          "text": "Vérifiez le matricule, et que la personne a choisi « Élève » ou « Parent » comme sur son coupon. Après cinq erreurs, il faut attendre 15 minutes."
+        },
+        "used": {
+          "title": "Le code a déjà servi",
+          "text": "Le compte est ouvert : la personne peut se connecter. Si ce n'est pas elle qui l'a ouvert, prévenez l'administration."
+        },
+        "closed": {
+          "title": "Le compte a été fermé par le lycée",
+          "text": "Un nouveau code ne le rouvre pas. Adressez-vous à l'administration."
+        }
+      }
+    }
   }
 }

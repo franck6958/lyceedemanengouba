@@ -10,6 +10,7 @@ import {
   Link2,
   LockOpen,
   MoreHorizontal,
+  ShieldOff,
   ShieldUser,
   Trash2,
 } from "lucide-react";
@@ -31,9 +32,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import {
   deleteUserAccount,
+  resetSecondFactor,
   resetUserPassword,
   setUserDisabled,
   unlockUserAccount,
@@ -62,6 +65,7 @@ export function UserActions({
   const errorMessage = useErrorMessage();
   const name = accountName(user);
   const [dialog, setDialog] = useState<"role" | "password" | null>(null);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const run = (
@@ -69,7 +73,8 @@ export function UserActions({
     done = tCommon("save")
   ) =>
     startTransition(async () => {
-      const result = await fn();
+      const result = await attempt(fn());
+      if (result === null) return;
       if (result?.error) {
         toast.error(errorMessage(result.error));
       } else {
@@ -88,6 +93,17 @@ export function UserActions({
     run(() => deleteUserAccount(user.id), t("deleted"));
   };
 
+  const handleSecondStep = async () => {
+    const ok = await confirm({
+      title: t("secondStepTitle", { name }),
+      description: t("secondStepText"),
+      confirmLabel: t("actionSecondStep"),
+      destructive: true,
+    });
+    if (!ok) return;
+    run(() => resetSecondFactor(user.id), t("secondStepRemoved"));
+  };
+
   const handleDisable = async () => {
     const ok = await confirm({
       title: t("disableTitle", { name }),
@@ -104,10 +120,11 @@ export function UserActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
+            variant="row"
             size="icon"
             aria-label={t("actionsFor", { name })}
             disabled={isPending}
+            className="max-md:size-10"
           >
             <MoreHorizontal className="size-4" />
           </Button>
@@ -132,6 +149,13 @@ export function UserActions({
             <KeyRound className="size-4" />
             {t("actionResetPassword")}
           </DropdownMenuItem>
+          {/* Only a super administrator; their own, on their account page. */}
+          {user.secondStep && !isSelf && roles.includes("super_admin") && (
+            <DropdownMenuItem onSelect={handleSecondStep}>
+              <ShieldOff className="size-4" />
+              {t("actionSecondStep")}
+            </DropdownMenuItem>
+          )}
           {user.locked && (
             <DropdownMenuItem
               onSelect={() => run(() => unlockUserAccount(user.id))}
@@ -199,11 +223,13 @@ function ResetPasswordDialog({
   const t = useTranslations("settings.users");
   const tCommon = useTranslations("common");
   const [password, setPassword] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const submit = () => {
     startTransition(async () => {
-      const result = await resetUserPassword(user.id, password);
+      const result = await attempt(resetUserPassword(user.id, password));
+      if (result === null) return;
       if (result?.error) {
         toast.error(errorMessage(result.error));
       } else {

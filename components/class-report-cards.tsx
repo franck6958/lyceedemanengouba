@@ -12,6 +12,7 @@ import {
   getPrintableTerms,
   getReportCardSendDates,
 } from "@/lib/class-report-cards";
+import { ReportCardsHelp } from "@/components/report-cards-help";
 import { SendReportCardsButton } from "@/components/send-report-cards-button";
 import { periodName } from "@/lib/names";
 
@@ -44,6 +45,9 @@ export async function ClassReportCards({
         <CardDescription>
           {terms.length > 0 ? t("description") : t("noGrades")}
         </CardDescription>
+        <div className="mt-2">
+          <ReportCardsHelp className={klass.name} canDeliberate={canDeliberate} />
+        </div>
       </CardHeader>
       {terms.length > 0 && (
         <CardContent className="flex flex-col divide-y">

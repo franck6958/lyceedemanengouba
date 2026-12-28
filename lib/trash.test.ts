@@ -240,6 +240,10 @@ test("two people of one conversation come back, whatever the order", async () =>
         entityType: "x",
       },
     });
+    await prisma.secondFactor.create({
+      data: { userId: people.a.id, secret: "sealed", enabledAt: new Date(), lastStep: 7 },
+    });
+    await prisma.recoveryCode.create({ data: { userId: people.a.id, codeHash: "hash" } });
     const before = await snapshot();
     await trashUser(people.admin, people.a.id);
     await trashUser(people.admin, people.b.id);
@@ -248,6 +252,11 @@ test("two people of one conversation come back, whatever the order", async () =>
       assert.ok("item" in result);
     }
     assert.deepEqual(await snapshot(), before);
+    // Coming back does not open the account wider than before.
+    const factor = await prisma.secondFactor.findUnique({ where: { userId: people.a.id } });
+    assert.equal(factor?.lastStep, 7);
+    assert.ok(factor.enabledAt);
+    assert.equal(await prisma.recoveryCode.count({ where: { userId: people.a.id } }), 1);
   }
 });
 

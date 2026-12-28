@@ -35,7 +35,7 @@ export default async function EstablishmentSettingsPage() {
     getTranslations({ locale: "en", namespace: "holidays.public" }),
   ]);
 
-  const [establishment, schoolYears, sections, stamps, accounts] = await Promise.all([
+  const [establishment, schoolYears, sections, stamps, principalStamps, accounts] = await Promise.all([
     prisma.establishment.findUnique({
       where: { id: profile.establishmentId },
     }),
@@ -48,6 +48,10 @@ export default async function EstablishmentSettingsPage() {
       orderBy: { code: "asc" },
     }),
     getStamps(profile.establishmentId),
+    prisma.principalStamp.findMany({
+      where: { establishmentId: profile.establishmentId },
+      orderBy: { createdAt: "asc" },
+    }),
     prisma.user.findMany({
       where: { establishmentId: profile.establishmentId },
       select: {
@@ -160,6 +164,15 @@ export default async function EstablishmentSettingsPage() {
               signature: pngUrl(stamps.signature),
               seal: pngUrl(stamps.seal),
             }}
+            others={principalStamps.map((s) => ({
+              id: s.id,
+              name: s.name,
+              image: pngUrl(Buffer.from(s.data))!,
+              onReportCards: s.onReportCards,
+              onCertificates: s.onCertificates,
+              onHonourRolls: s.onHonourRolls,
+              onSchoolCards: s.onSchoolCards,
+            }))}
             people={people}
           />
         </CardContent>

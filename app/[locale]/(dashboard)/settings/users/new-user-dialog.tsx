@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAttempt } from "@/components/use-attempt";
 import {
   createUserAccountSchema,
   NEW_STAFF,
@@ -51,6 +52,7 @@ export function NewUserDialog({
   const tCommon = useTranslations("common");
   const errorMessage = useErrorMessage();
   const [open, setOpen] = useState(false);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -69,7 +71,8 @@ export function NewUserDialog({
 
   const onSubmit = (values: CreateUserAccountValues) => {
     startTransition(async () => {
-      const result = await createUserAccount(values);
+      const result = await attempt(createUserAccount(values));
+      if (result === null) return;
       if (result?.error) {
         toast.error(errorMessage(result.error));
       } else {

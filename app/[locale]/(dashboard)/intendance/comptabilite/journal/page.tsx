@@ -1,4 +1,5 @@
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Badge } from "@/components/ui/badge";
 import { PortalEmpty } from "@/components/portal-empty";
 import {
   Table,
@@ -84,11 +85,13 @@ export default async function JournalPage({
               <TableCell className="whitespace-nowrap tabular-nums">
                 {bookDay(format, line.day)}
               </TableCell>
-              <TableCell className="whitespace-nowrap">{line.number ?? "—"}</TableCell>
-              <TableCell className="min-w-52 whitespace-normal">
+              <TableCell>
+                {line.number ? <Badge variant="secondary">{line.number}</Badge> : "—"}
+              </TableCell>
+              <TableCell className="min-w-52 font-medium whitespace-normal">
                 {lineLabel(t, line)}
                 {line.method && (
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-xs font-normal text-muted-foreground">
                     {methodLabel(tMethods, line.method)}
                   </span>
                 )}
@@ -98,7 +101,8 @@ export default async function JournalPage({
                   key={i}
                   className={cn(
                     "text-end font-semibold whitespace-nowrap tabular-nums",
-                    n < 0 && "text-destructive"
+                    n < 0 && "text-destructive",
+                    n > 0 && "text-success"
                   )}
                 >
                   {amount(n)}

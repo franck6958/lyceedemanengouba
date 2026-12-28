@@ -135,6 +135,8 @@ export async function notifyGuardiansOfStudents(
   options: {
     pushOnly?: boolean;
     inBell?: boolean;
+    /** Too frequent to be worth a paid message each time. */
+    noSms?: boolean;
     url?: string;
     attachment?: () => Promise<NotificationFile>;
   } = {}
@@ -199,7 +201,7 @@ export async function notifyGuardiansOfStudents(
           })
         );
       }
-      if (guardian.phone && !options.pushOnly) {
+      if (guardian.phone && !options.pushOnly && !options.noSms) {
         tasks.push(
           dispatchOne({
             establishmentId,
@@ -223,7 +225,12 @@ export async function notifyStudentGuardians(
   studentId: string,
   event: NotificationEvent,
   build: (locale: NotificationLocale) => NotificationContent,
-  options: { pushOnly?: boolean; inBell?: boolean } = {}
+  options: {
+    pushOnly?: boolean;
+    inBell?: boolean;
+    noSms?: boolean;
+    url?: string;
+  } = {}
 ): Promise<void> {
   await notifyGuardiansOfStudents(
     establishmentId,

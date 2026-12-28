@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
+  Briefcase,
+  ClipboardCheck,
   CalendarDays,
   CalendarOff,
   CalendarRange,
@@ -17,6 +19,7 @@ import {
   UserCog,
   Wallet,
 } from "lucide-react";
+import { RowTile, type TileTone } from "@/components/row-tile";
 import { EmptyState } from "@/components/empty-state";
 import { Pager, SearchField, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
@@ -37,21 +40,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAttempt } from "@/components/use-attempt";
 import type { listTrash } from "@/lib/trash";
 import { cn } from "@/lib/utils";
 import { eraseFromTrash, restoreFromTrash } from "./actions";
 
 type Item = Awaited<ReturnType<typeof listTrash>>[number];
 
-const KINDS: Record<Item["kind"], { icon: LucideIcon; chip: string }> = {
-  student: { icon: GraduationCap, chip: "chip-aqua" },
-  user: { icon: UserCog, chip: "chip-lavender" },
-  announcement: { icon: Megaphone, chip: "chip-mint" },
-  lesson_note: { icon: NotebookText, chip: "chip-periwinkle" },
-  lesson: { icon: CalendarDays, chip: "chip-aqua" },
-  school_event: { icon: CalendarRange, chip: "chip-lavender" },
-  holiday: { icon: CalendarOff, chip: "chip-mint" },
-  fee_installment: { icon: Wallet, chip: "chip-periwinkle" },
+const KINDS: Record<Item["kind"], { icon: LucideIcon; tone: TileTone }> = {
+  student: { icon: GraduationCap, tone: "teal" },
+  user: { icon: UserCog, tone: "violet" },
+  announcement: { icon: Megaphone, tone: "green" },
+  lesson_note: { icon: NotebookText, tone: "blue" },
+  lesson: { icon: CalendarDays, tone: "teal" },
+  school_event: { icon: CalendarRange, tone: "violet" },
+  holiday: { icon: CalendarOff, tone: "green" },
+  fee_installment: { icon: Wallet, tone: "blue" },
+  course: { icon: Briefcase, tone: "teal" },
+  exam: { icon: ClipboardCheck, tone: "blue" },
 };
 const ALL = "all";
 /** From here on, the days left are shown in red. */
@@ -74,6 +80,7 @@ export function TrashList({
   const confirm = useConfirm();
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState<string>(ALL);
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
 
   const words = plain(search).split(/\s+/).filter(Boolean);
@@ -94,7 +101,8 @@ export function TrashList({
     done: string
   ) =>
     startTransition(async () => {
-      const result = await action(item.id);
+      const result = await attempt(action(item.id));
+      if (result === null) return;
       if (result.error) toast.error(t(`errors.${result.error}`));
       else toast.success(done);
     });
@@ -190,7 +198,7 @@ export function TrashList({
                 <TableHead
                   className={cn(
                     "text-end max-md:ps-0",
-                    canErase ? "w-48 max-md:w-24" : "w-36 max-md:w-16"
+                    canErase ? "w-52 max-lg:w-32 max-md:w-24" : "w-40 max-lg:w-28 max-md:w-16"
                   )}
                 >
                   {/* On a phone the column is only as wide as its buttons. */}
@@ -202,7 +210,7 @@ export function TrashList({
             </TableHeader>
             <TableBody>
               {rows.map((item) => {
-                const { icon: Icon, chip } = KINDS[item.kind];
+                const { icon: Icon, tone } = KINDS[item.kind];
                 const when = format.dateTime(item.deletedAt, {
                   dateStyle: "medium",
                   timeStyle: "short",
@@ -212,15 +220,9 @@ export function TrashList({
                   <TableRow key={item.id}>
                     <TableCell className="whitespace-normal">
                       <div className="flex items-center gap-3">
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "grid size-10 shrink-0 place-items-center rounded-full max-sm:hidden",
-                            chip
-                          )}
-                        >
-                          <Icon className="size-4" />
-                        </span>
+                        <RowTile tone={tone} className="max-sm:hidden">
+                          <Icon />
+                        </RowTile>
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold wrap-anywhere">
                             {item.title}
@@ -258,26 +260,26 @@ export function TrashList({
                     </TableCell>
                     <TableCell className="text-end max-md:px-1">
                       {!item.locked && (
-                        <span className="inline-flex items-center">
+                        <span className="inline-flex items-center gap-1.5">
                           <Button
-                            variant="ghost"
-                            className="max-md:size-9 max-md:p-0"
+                            variant="row"
+                            className="h-9 px-3.5 max-lg:size-9 max-lg:p-0"
                             aria-label={`${t("restore")} : ${item.title}`}
+                            title={t("restore")}
                             disabled={isPending}
                             onClick={() => restore(item)}
                           >
                             <RotateCcw className="size-4" />
-                            <span className="max-md:hidden">{t("restore")}</span>
+                            <span className="max-lg:hidden">{t("restore")}</span>
                           </Button>
                           {canErase && (
                             <Button
-                              variant="ghost"
+                              variant="rowDanger"
                               size="icon"
                               aria-label={`${t("erase")} : ${item.title}`}
                               title={t("erase")}
                               disabled={isPending}
                               onClick={() => erase(item)}
-                              className="text-destructive hover:text-destructive"
                             >
                               <Trash2 className="size-4" />
                             </Button>

@@ -62,6 +62,7 @@ export function HonourCertificateDocument({
   certificates,
   signature,
   seal,
+  others = [],
 }: {
   title: string;
   /** One page each. */
@@ -70,6 +71,8 @@ export function HonourCertificateDocument({
    *  background. Without them their places stay empty, to sign by hand. */
   signature?: Buffer;
   seal?: Buffer;
+  /** The principal's other stamps, between the seal and the signature. */
+  others?: Buffer[];
 }) {
   return (
     <Document title={title} author={HONOUR_SCHOOL.name} language="fr">
@@ -79,6 +82,7 @@ export function HonourCertificateDocument({
           certificate={certificate}
           signature={signature}
           seal={seal}
+          others={others}
         />
       ))}
     </Document>
@@ -89,10 +93,12 @@ function CertificatePage({
   certificate: c,
   signature,
   seal,
+  others,
 }: {
   certificate: HonourCertificate;
   signature?: Buffer;
   seal?: Buffer;
+  others: Buffer[];
 }) {
   const name = layoutName(c.lastName, c.firstName, NAME_WIDTH, {
     one: 40,
@@ -207,7 +213,8 @@ function CertificatePage({
         style={{
           position: "absolute",
           top: INNER.y + 397,
-          left: PAGE.width / 2 - 32,
+          // In the middle, unless the other stamps need its place.
+          left: others.length > 0 ? INNER.x + 186 : PAGE.width / 2 - 32,
           width: 64,
           height: 64,
           alignItems: "center",
@@ -222,6 +229,29 @@ function CertificatePage({
           <Text style={{ fontFamily: SANS, fontSize: 7.5, color: C.bead }}>Cachet</Text>
         )}
       </View>
+
+      {others.length > 0 && (
+        <View
+          style={{
+            position: "absolute",
+            top: INNER.y + 403,
+            left: INNER.x + 262,
+            width: 250,
+            height: 52,
+            flexDirection: "row",
+            justifyContent: "center",
+            gap: 6,
+          }}
+        >
+          {others.map((data, i) => (
+            <Picture
+              key={i}
+              src={{ data, format: "png" }}
+              style={{ flex: 1, maxWidth: 110, height: 52, objectFit: "contain" }}
+            />
+          ))}
+        </View>
+      )}
 
       <View
         style={{

@@ -66,10 +66,12 @@ export async function setNewPassword(token: string, values: NewPasswordValues) {
   }
   const user = await applyNewPassword(token, parsed.data.password);
   if (!user) return { error: "expired" as const };
+  const { email } = user;
+  if (!email) return { success: true as const };
   after(async () => {
     const t = await mailText(user.preferredLocale);
     await sendAccountMail({
-      to: user.email,
+      to: email,
       subject: t("doneSubject"),
       body: t("doneBody"),
     });

@@ -6,6 +6,7 @@ import { CircleCheck, CircleX, Clock, FileCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useAttempt } from "@/components/use-attempt";
 import { setPosterConsent } from "@/lib/poster-consent-actions";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ export function PaperConsent({
 }) {
   const t = useTranslations("honourRoll");
   const confirm = useConfirm();
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const Icon = consent === null ? Clock : consent ? CircleCheck : CircleX;
 
@@ -33,7 +35,8 @@ export function PaperConsent({
     });
     if (!agreed) return;
     startTransition(async () => {
-      const result = await setPosterConsent(studentId, true);
+      const result = await attempt(setPosterConsent(studentId, true));
+      if (result === null) return;
       if ("error" in result) toast.error(t("error"));
       else toast.success(t("accepted"));
     });

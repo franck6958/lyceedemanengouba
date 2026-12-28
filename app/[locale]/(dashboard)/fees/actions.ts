@@ -2,6 +2,7 @@
 
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
+import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import {
   requireActionProfile,
@@ -192,7 +193,7 @@ export async function createInstallment(values: InstallmentValues) {
     });
     installmentId = inst.id;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "unknown" };
+    return actionFailed(error);
   }
 
   await logAudit(profile, "create", "fee_installment", installmentId);

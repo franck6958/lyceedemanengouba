@@ -63,9 +63,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  // Never issue a receipt for a sum other than the one requested.
+  // Never issue a receipt for a sum other than the one requested, nor for one
+  // the message does not give. The transaction stays pending, to be looked at.
   const amountMismatch =
-    payload.amount != null && Number(payload.amount) !== tx.amount;
+    payload.amount == null || Number(payload.amount) !== tx.amount;
   const currencyMismatch =
     payload.currency != null && payload.currency !== "XAF";
   if (amountMismatch || currencyMismatch) {

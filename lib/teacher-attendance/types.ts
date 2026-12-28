@@ -12,6 +12,9 @@ export type Scan = {
 };
 
 export type CheckInLesson = {
+  classId: string;
+  /** YYYY-MM-DD */
+  date: string;
   subject: { nameFr: string; nameEn: string };
   className: string;
   room: string | null;

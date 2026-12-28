@@ -109,8 +109,8 @@ export default async function LessonBookSettingsPage() {
         today={today}
         inspectors={inspectors.map((i) => ({
           id: i.id,
-          name: i.displayName ?? i.email,
-          email: i.email,
+          name: i.displayName ?? i.email ?? "—",
+          email: i.email ?? "—",
           startsOn: iso(i.inspectorAccess?.startsOn ?? null),
           endsOn: iso(i.inspectorAccess?.endsOn ?? null),
           granted: !!i.inspectorAccess,

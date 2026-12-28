@@ -9,6 +9,7 @@ import {
   PenLine,
   Phone,
   School,
+  ShieldCheck,
   Stamp,
 } from "lucide-react";
 import { ChildAvatar } from "@/components/child-links";
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { LANGUAGE_NAMES, toLocale } from "@/i18n/routing";
+import { mayHaveSecondFactor } from "@/lib/auth/second-factor";
 import { ADMIN_ROLES, requireAccount } from "@/lib/auth/session";
 import { chipTone } from "@/lib/chip-tone";
 import { getChildren, getOwnIdentityPhoto, getPortalGuardian } from "@/lib/portal";
@@ -35,6 +37,7 @@ import { ChangePasswordForm } from "./change-password-form";
 import { DisplayNameForm } from "./display-name-form";
 import { OwnSignature } from "./own-signature";
 import { PhotoEditor } from "./photo-editor";
+import { SecondFactor } from "./second-factor";
 import { PushToggle } from "./push-toggle";
 
 export default async function AccountPage() {
@@ -43,7 +46,7 @@ export default async function AccountPage() {
 
   const isParent = profile.role === "parent";
   const signs = canSign(profile.role);
-  const [own, guardian, children, photoUrl, identityPhoto, marks, sealGrants] = await Promise.all([
+  const [own, guardian, children, photoUrl, identityPhoto, marks, sealGrants, factor, recoveryLeft] = await Promise.all([
     getOwnName(profile),
     getPortalGuardian(profile),
     getChildren(profile),
@@ -53,6 +56,11 @@ export default async function AccountPage() {
     canReceiveSeal(profile.role)
       ? prisma.sealGrant.count({ where: { userId: profile.id } })
       : 0,
+    prisma.secondFactor.findUnique({
+      where: { userId: profile.id },
+      select: { enabledAt: true },
+    }),
+    prisma.recoveryCode.count({ where: { userId: profile.id } }),
   ]);
   const mine = marks?.get(profile.id);
 
@@ -248,6 +256,21 @@ export default async function AccountPage() {
               <ChangePasswordForm />
             </CardContent>
           </Card>
+
+          {mayHaveSecondFactor(profile.role) && (
+            <Card id="second-step" className="scroll-mt-24">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ShieldCheck className="size-4 text-primary" />
+                  {t("secondStep.title")}
+                </CardTitle>
+                <CardDescription>{t("secondStep.text")}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <SecondFactor on={!!factor?.enabledAt} left={recoveryLeft} />
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

@@ -1,8 +1,13 @@
+import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { ClassSync } from "@/components/briefcase/class/sync";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
+import { MENU_COOKIE } from "@/components/menu-state";
 import { LessonSync } from "@/components/lesson-book/sync";
 import { NotificationBell } from "@/components/notification-bell";
+import { SecondStepReminder } from "@/components/second-step-reminder";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
+import { shouldHaveSecondFactor } from "@/lib/auth/second-factor";
 import { ADMIN_ROLES, INTERNAL_ROLES, requireAccount } from "@/lib/auth/session";
 import { isRecentUpdate, NAV_ITEMS } from "@/lib/nav";
 import { getOwnIdentityPhoto } from "@/lib/portal";
@@ -16,8 +21,9 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const profile = await requireAccount();
+  const menuClosed = (await cookies()).get(MENU_COOKIE)?.value === "closed";
   // All at once: every page waits for this.
-  const [t, own, photoUrl, identityPhoto, pendingRequests] = await Promise.all([
+  const [t, own, photoUrl, identityPhoto, pendingRequests, secondStep] = await Promise.all([
     getTranslations(),
     getOwnName(profile),
     getPhotoUrl(profile.id),
@@ -27,6 +33,11 @@ export default async function DashboardLayout({
           where: { establishmentId: profile.establishmentId },
         })
       : 0,
+    shouldHaveSecondFactor(profile.role)
+      ? prisma.secondFactor.count({
+          where: { userId: profile.id, enabledAt: { not: null } },
+        })
+      : 1,
   ]);
 
   const items: ShellNavItem[] = NAV_ITEMS.filter((item) =>
@@ -52,12 +63,17 @@ export default async function DashboardLayout({
           initials: own.initials,
         }}
         items={items}
+        menuClosed={menuClosed}
         searchRecords={INTERNAL_ROLES.includes(profile.role)}
         headerAction={<NotificationBell showAll={profile.role === "parent"} />}
       >
         {profile.role === "enseignant" && profile.staffId && (
-          <LessonSync user={profile.id} />
+          <>
+            <LessonSync user={profile.id} />
+            <ClassSync user={profile.id} />
+          </>
         )}
+        {secondStep === 0 && <SecondStepReminder />}
         {children}
       </DashboardShell>
     </ConfirmProvider>

@@ -127,10 +127,10 @@ test("a cookie from before the role changed opens nothing more", async () => {
   assert.doesNotMatch(body, AMOUNT);
 });
 
-/** Not about the school: signing in, own language, callbacks with their own
- *  key; and the bursar's own, tested below. */
+/** Not about the school: signing in, own language, reports on the pages' rules,
+ *  callbacks with their own key; and the bursar's own, tested below. */
 const OTHER_APIS =
-  /^\/api\/(auth|cron|language|payments|intendance|messages|notifications)\b/;
+  /^\/api\/(auth|cron|csp-report|language|payments|intendance|messages|notifications)\b/;
 
 test("the bursar gets a 403 on every API route of the school", async () => {
   await each(apis.filter((p) => !OTHER_APIS.test(p)), async (path) => {
@@ -230,6 +230,54 @@ test("only the bursar's office and the family open a receipt", async () => {
   assert.equal((await get(`/fr/receipts/${payment.id}`, cookies.intendant)).status, 200);
   const student = await (await get(`/fr/students/${payment.studentId}`, cookies.censeur)).text();
   assert.doesNotMatch(student, AMOUNT);
+});
+
+test("a pupil sees no fees anywhere, their parent does", async () => {
+  const { student, class: klass, schoolYearId } = await prisma.enrollment.findFirstOrThrow({
+    where: {
+      schoolYear: { isCurrent: true },
+      student: { establishmentId, userLink: null },
+    },
+    include: { student: true, class: true },
+  });
+  const guardian = await prisma.guardian.create({
+    data: {
+      establishmentId, firstName: "A", lastName: "TEST",
+      students: { create: { studentId: student.id, relationship: "Mère" } },
+    },
+  });
+  const account = async (role: UserRole, link: object) => {
+    const user = await prisma.user.create({
+      data: { establishmentId, role, passwordHash: PASSWORD_HASH, ...link },
+    });
+    return session(user.id, role);
+  };
+  const pupil = await account("eleve", { studentId: student.id });
+  const parent = await account("parent", { guardianId: guardian.id });
+  const payment = await prisma.payment.create({
+    data: {
+      establishmentId, studentId: student.id, schoolYearId, amount: 1000, method: "cash",
+      receiptNumber: `REC-${randomUUID()}`, cashDay: new Date("2026-12-01"),
+    },
+  });
+  await prisma.feeSchedule.create({
+    data: { establishmentId, schoolYearId, classId: klass.id, category: "TEST-FRAIS", amount: 98765 },
+  });
+
+  // What is left to pay, whatever the space between the digits.
+  const OWED = /97\s765/;
+  const home = await (await get("/fr/dashboard", pupil)).text();
+  assert.ok(home.includes("/me/results"), "the pupil's home is drawn");
+  assert.doesNotMatch(home, OWED);
+  assert.ok(!home.includes("/me/fees"));
+  const fees = await (await get("/fr/me/fees", pupil)).text();
+  assert.doesNotMatch(fees, OWED);
+  assert.ok(!fees.includes("TEST-FRAIS"));
+  assert.equal((await get(`/fr/receipts/${payment.id}`, pupil)).status, 403);
+
+  assert.match(await (await get("/fr/dashboard", parent)).text(), OWED);
+  assert.match(await (await get("/fr/me/fees", parent)).text(), /TEST-FRAIS/);
+  assert.equal((await get(`/fr/receipts/${payment.id}`, parent)).status, 200);
 });
 
 type Manifest = {
@@ -368,8 +416,18 @@ test("a Mobile Money confirmation sent twice makes one numbered receipt", async 
       studentId: enrollment.studentId, schoolYearId: enrollment.schoolYearId,
     },
   });
+  const signed = (text: string) =>
+    createHmac("sha256", process.env.MOMO_WEBHOOK_SECRET!).update(text).digest("hex");
+  // Without the sum, or with another one: no receipt.
+  for (const wrong of [{}, { amount: null }, { amount: "" }, { amount: 1 }]) {
+    const text = JSON.stringify({ externalRef, status: "success", ...wrong });
+    const answer = await get("/api/payments/momo", "", {
+      method: "POST", body: text, headers: { "x-momo-signature": signed(text) },
+    });
+    assert.equal(answer.status, 422, text);
+  }
   const body = JSON.stringify({ externalRef, status: "success", amount: 1234, currency: "XAF" });
-  const signature = createHmac("sha256", process.env.MOMO_WEBHOOK_SECRET!).update(body).digest("hex");
+  const signature = signed(body);
   const send = (sign: string) =>
     get("/api/payments/momo", "", { method: "POST", body, headers: { "x-momo-signature": sign } });
   assert.equal((await send("0".repeat(64))).status, 401);

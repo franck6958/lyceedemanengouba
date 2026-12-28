@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAttempt } from "@/components/use-attempt";
 import { decideCancellation, decideExpense } from "../actions";
 
 /** The administration's answer, to a cancellation or to an expense above the
@@ -22,6 +23,7 @@ export function Decision({
   const tExpense = useTranslations("intendance.expenseDecision");
   const confirm = useConfirm();
   const [note, setNote] = useState("");
+  const attempt = useAttempt();
   const [isPending, startTransition] = useTransition();
   const id = `note-${requestId}`;
   const isExpense = kind === "expense";
@@ -49,11 +51,12 @@ export function Decision({
     if (!ok) return;
     startTransition(async () => {
       const answer = isExpense ? decideExpense : decideCancellation;
-      const result = await answer({
+      const result = await attempt(answer({
         request_id: requestId,
         accept,
         note: note.trim() || undefined,
-      });
+      }));
+      if (result === null) return;
       if ("error" in result) {
         toast.error(t(result.error === "answered" ? "answered" : "error"));
         return;

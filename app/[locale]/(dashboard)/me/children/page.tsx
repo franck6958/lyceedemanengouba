@@ -13,7 +13,9 @@ import { PortalEmpty } from "@/components/portal-empty";
 import { Badge } from "@/components/ui/badge";
 import { requireRole } from "@/lib/auth/session";
 import { getChildren } from "@/lib/portal";
+import { NewCodeButton } from "@/components/new-code-button";
 import { StudentFigures } from "../../dashboard/home-parts";
+import { AddChild } from "./add-child";
 
 /** Relationships are stored as typed, in French or in English. */
 const RELATIONSHIPS: Record<string, "mother" | "father" | "guardian"> = {
@@ -28,8 +30,9 @@ const RELATIONSHIPS: Record<string, "mother" | "father" | "guardian"> = {
 
 export default async function MyChildrenPage() {
   const profile = await requireRole("parent");
-  const [t, tSections, format, children] = await Promise.all([
+  const [t, tCodes, tSections, format, children] = await Promise.all([
     getTranslations("portal.children"),
+    getTranslations("accessCodes"),
     getTranslations("sections"),
     getFormatter(),
     getChildren(profile),
@@ -118,11 +121,29 @@ export default async function MyChildrenPage() {
                 ))}
               </dl>
 
+              {child.class && (
+                <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-muted/60 px-4 py-3.5">
+                  <div className="min-w-0 flex-1 basis-44">
+                    <h3 className="text-sm font-bold">{tCodes("childTitle")}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {tCodes("childText")}
+                    </p>
+                  </div>
+                  <NewCodeButton
+                    studentId={child.id}
+                    name={`${child.lastName} ${child.firstName}`}
+                    kind="pupil"
+                    label={tCodes("newCode")}
+                  />
+                </section>
+              )}
               <PosterConsent studentId={child.id} consent={child.posterConsent} />
             </div>
           </article>
         );
       })}
+
+      {profile.guardianId && <AddChild />}
     </div>
   );
 }

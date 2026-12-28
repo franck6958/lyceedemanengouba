@@ -8,6 +8,7 @@ import { after, before, beforeEach, test } from "node:test";
 import type { SessionProfile } from "@/lib/auth/session";
 import { getMissedLessons } from "@/lib/lesson-book/roll-call";
 import { prisma } from "@/lib/prisma";
+import { fillCivilities } from "@/lib/staff-civility";
 import { emptyTestDatabase } from "@/lib/test-database";
 import { getBoard, getOwnExcuses, getPendingExcuses, getReport } from "./queries";
 import { roomCode } from "./room-code";
@@ -630,4 +631,39 @@ test("board and report", async () => {
   assert.equal(report.teachers[0].open, 1);
   assert.equal(report.teachers[0].missedMinutes, 120);
   assert.equal(report.teachers[0].rate, 0.5);
+});
+
+test("civilities are filled in where missing, in this school only", async () => {
+  const other = await prisma.establishment.create({ data: { name: "Autre lycée" } });
+  const add = async (establishmentId: string, civility: string | null = null) =>
+    (
+      await prisma.staff.create({
+        data: { establishmentId, firstName: "A", lastName: "B", position: "x", civility },
+      })
+    ).id;
+  const [man, woman, blank, known] = [
+    await add(school),
+    await add(school),
+    await add(school),
+    await add(school, "Mme"),
+  ];
+  const stranger = await add(other.id);
+  const ids = [man, woman, blank, known, stranger];
+  const filled = await fillCivilities(people.principal, [
+    { id: man, civility: "M." },
+    { id: woman, civility: "Mme" },
+    { id: known, civility: "M." },
+    { id: stranger, civility: "M." },
+  ]);
+  assert.equal(filled, 2);
+  const now = await prisma.staff.findMany({ where: { id: { in: ids } } });
+  assert.deepEqual(
+    ids.map((id) => now.find((s) => s.id === id)!.civility),
+    ["M.", "Mme", null, "Mme", null]
+  );
+  const log = await prisma.auditLog.findMany({ where: { entityId: { in: ids } } });
+  assert.deepEqual(log.map((l) => l.entityId).sort(), [man, woman].sort());
+  assert.ok(log.every((l) => l.actorUserId === people.principal.id));
+  await prisma.staff.deleteMany({ where: { id: { in: ids } } });
+  await prisma.establishment.delete({ where: { id: other.id } });
 });

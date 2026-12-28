@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/teacher-attendance/planned";
 import { getReadiness } from "@/lib/teacher-attendance/queries";
 import { DECIDERS, sameRoom } from "@/lib/teacher-attendance/rules";
+import { CivilityForm } from "./civility-form";
 import { FollowedPanel, PlacePanel, RoomsPanel, RulesPanel } from "./settings-panels";
 
 export default async function SettingsPage() {
@@ -54,7 +55,6 @@ export default async function SettingsPage() {
   const people = [
     { text: t("noAccount", { count: ready.noAccount.length }), list: ready.noAccount },
     { text: t("noPhone", { count: ready.noPhone.length }), list: ready.noPhone },
-    { text: t("noCivility", { count: ready.noCivility.length }), list: ready.noCivility },
   ].filter((p) => p.list.length > 0);
   const lines = [
     settings.latitude === null && t("placeNone"),
@@ -86,7 +86,7 @@ export default async function SettingsPage() {
         followed={settings.followedIds.filter((id) => staff.some((s) => s.id === id))}
       />
       <Panel title={t("ready")}>
-        {lines.length + people.length === 0 ? (
+        {lines.length + people.length + ready.noCivility.length === 0 ? (
           <p className="flex items-center gap-2 font-semibold">
             <CircleCheck aria-hidden className="size-5 text-[var(--state-visaed)]" />
             {t("allGood")}
@@ -119,6 +119,17 @@ export default async function SettingsPage() {
                 </details>
               </li>
             ))}
+            {ready.noCivility.length > 0 && (
+              <li className="flex gap-2.5">
+                <Alert />
+                <details className="min-w-0 flex-1">
+                  <summary className="cursor-pointer">
+                    {t("noCivility", { count: ready.noCivility.length })}
+                  </summary>
+                  <CivilityForm people={ready.noCivility} />
+                </details>
+              </li>
+            )}
           </ul>
         )}
         {settings.lastRunAt && (

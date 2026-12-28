@@ -55,6 +55,35 @@ export async function getStudentRows(establishmentId: string, year: Year) {
   });
 }
 
+export type FeeTotals = ReturnType<typeof feeTotals>;
+
+/** The year's fees added up. Former students are among the rows but are not
+ *  expected to pay this year. */
+export function feeTotals(rows: Awaited<ReturnType<typeof getStudentRows>>) {
+  const enrolled = rows.filter((r) => r.class);
+  const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0);
+  const late = enrolled.filter((r) => r.overdue > 0);
+  return {
+    due: sum(enrolled.map((r) => r.totalDue)),
+    paid: sum(enrolled.map((r) => r.totalPaid)),
+    left: sum(enrolled.map((r) => Math.max(0, r.balance))),
+    late: late.length,
+    lateAmount: sum(late.map((r) => r.overdue)),
+    settled: enrolled.filter((r) => r.totalDue > 0 && r.balance + r.arrears <= 0)
+      .length,
+    enrolled: enrolled.length,
+  };
+}
+
+/** The same for the current school year; null when there is none. */
+export async function getFeeTotals(establishmentId: string) {
+  const year = await prisma.schoolYear.findFirst({
+    where: { establishmentId, isCurrent: true },
+    select: { id: true, startDate: true },
+  });
+  return year && feeTotals(await getStudentRows(establishmentId, year));
+}
+
 /** Installments of different students are the same one when they have the same
  *  name and date. */
 const keyOf = (i: { label: string; dueDate: Date }) =>

@@ -3317,10 +3317,7 @@
     "today": "Cobrado hoy",
     "month": "Cobrado este mes",
     "total": "Cobrado este año escolar",
-    "left": "Pendiente de cobro",
     "payments": "{count, plural, =0 {Ningún pago} one {# pago} other {# pagos}}",
-    "expected": "de {amount} previstos",
-    "expectedArrears": "de {amount} previstos; además, {arrears} de atrasos",
     "pages": {
       "label": "Páginas de intendencia",
       "home": "Resumen",

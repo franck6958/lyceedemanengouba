@@ -3317,10 +3317,7 @@
     "today": "Encaissé aujourd'hui",
     "month": "Encaissé ce mois-ci",
     "total": "Encaissé cette année scolaire",
-    "left": "Reste à recouvrer",
     "payments": "{count, plural, =0 {Aucun versement} one {# versement} other {# versements}}",
-    "expected": "sur {amount} attendus",
-    "expectedArrears": "sur {amount} attendus ; en plus, {arrears} d'arriérés",
     "pages": {
       "label": "Pages de l'intendance",
       "home": "Tableau de bord",

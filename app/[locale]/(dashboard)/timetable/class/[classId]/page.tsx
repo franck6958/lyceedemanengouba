@@ -27,12 +27,12 @@ export default async function ClassTimetablePage({
     include: {
       section: { select: { code: true } },
       classSubjects: { include: { subject: true } },
-      staffAssignments: { include: { staff: true } },
     },
   });
   if (!cls) notFound();
 
-  const [lessons, holidays, rooms] = await Promise.all([
+  const canManage = ADMIN_ROLES.includes(profile.role);
+  const [lessons, holidays, rooms, staff] = await Promise.all([
     getClassLessons(classId, locale),
     getUpcomingHolidays(profile.establishmentId),
     prisma.room.findMany({
@@ -40,6 +40,21 @@ export default async function ClassTimetablePage({
       select: { name: true },
       orderBy: { name: "asc" },
     }),
+    // Everyone, not only the teachers of this class: a class with nobody yet
+    // could not get any otherwise.
+    canManage
+      ? prisma.staff.findMany({
+          where: { establishmentId: profile.establishmentId },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            position: true,
+            assignments: { select: { classId: true, subjectId: true } },
+          },
+          orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+        })
+      : [],
   ]);
 
   const subjects = cls.classSubjects.map((cs) => ({
@@ -47,11 +62,16 @@ export default async function ClassTimetablePage({
     name: localName(cs.subject, locale),
   }));
 
-  const teacherMap = new Map<string, string>();
-  for (const a of cls.staffAssignments) {
-    teacherMap.set(a.staffId, `${a.staff.lastName} ${a.staff.firstName}`);
-  }
-  const teachers = Array.from(teacherMap, ([id, name]) => ({ id, name }));
+  const teachers = staff.map((s) => ({
+    id: s.id,
+    name: `${s.lastName} ${s.firstName}`,
+    position: s.position,
+    // What they teach in this class, then in the whole school.
+    here: s.assignments
+      .filter((a) => a.classId === classId)
+      .map((a) => a.subjectId),
+    subjects: [...new Set(s.assignments.map((a) => a.subjectId))],
+  }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,7 +91,7 @@ export default async function ClassTimetablePage({
             teachers={teachers}
             rooms={rooms.map((r) => r.name)}
             holidays={holidays}
-            canManage={ADMIN_ROLES.includes(profile.role)}
+            canManage={canManage}
           />
         </CardContent>
       </Card>

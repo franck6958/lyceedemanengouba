@@ -20,13 +20,29 @@ export async function createLesson(values: LessonValues) {
       id: parsed.data.class_id,
       establishmentId: profile.establishmentId,
     },
-    select: { id: true },
+    select: {
+      id: true,
+      classSubjects: {
+        where: { subjectId: parsed.data.subject_id },
+        select: { subjectId: true },
+      },
+    },
   });
-  if (!cls) return { error: "forbidden" as const };
+  if (!cls || cls.classSubjects.length === 0) {
+    return { error: "forbidden" as const };
+  }
+
+  const staffId = parsed.data.staff_id || null;
+  if (staffId) {
+    const known = await prisma.staff.count({
+      where: { id: staffId, establishmentId: profile.establishmentId },
+    });
+    if (known === 0) return { error: "forbidden" as const };
+  }
 
   const conflict = await findLessonConflict({
     classId: parsed.data.class_id,
-    staffId: parsed.data.staff_id || null,
+    staffId,
     room: parsed.data.room || null,
     dayOfWeek: parsed.data.day_of_week,
     startTime: parsed.data.start_time,
@@ -35,13 +51,14 @@ export async function createLesson(values: LessonValues) {
   if (conflict) return { error: "conflict" as const, conflict };
 
   let lessonId: string;
+  let assigned = 0;
   try {
-    const lesson = await prisma.lesson.create({
+    const create = prisma.lesson.create({
       data: {
         establishmentId: profile.establishmentId,
         classId: parsed.data.class_id,
         subjectId: parsed.data.subject_id,
-        staffId: parsed.data.staff_id || null,
+        staffId,
         dayOfWeek: parsed.data.day_of_week,
         startTime: parsed.data.start_time,
         endTime: parsed.data.end_time,
@@ -50,13 +67,36 @@ export async function createLesson(values: LessonValues) {
         validFrom: new Date(schoolToday()),
       },
     });
-    lessonId = lesson.id;
+    if (staffId) {
+      // Teaching the lesson gives access to its grades and roll calls.
+      const [lesson, { count }] = await prisma.$transaction([
+        create,
+        prisma.staffAssignment.createMany({
+          data: {
+            staffId,
+            subjectId: parsed.data.subject_id,
+            classId: parsed.data.class_id,
+          },
+          skipDuplicates: true,
+        }),
+      ]);
+      lessonId = lesson.id;
+      assigned = count;
+    } else {
+      lessonId = (await create).id;
+    }
   } catch (error) {
     return actionFailed(error);
   }
 
   await logAudit(profile, "create", "lesson", lessonId);
-  revalidatePath(`/timetable/class/${parsed.data.class_id}`);
+  if (staffId && assigned > 0) {
+    await logAudit(profile, "create", "staff_assignment", staffId, {
+      subject_id: parsed.data.subject_id,
+      class_id: parsed.data.class_id,
+    });
+  }
+  revalidatePath("/", "layout");
   return { success: true as const };
 }
 

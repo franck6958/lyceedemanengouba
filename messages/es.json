@@ -24,12 +24,17 @@
     }
   },
   "auth": {
+    "lockAlert": {
+      "title": "Cuenta bloqueada",
+      "body": "Demasiadas contraseñas incorrectas para {account}. La cuenta queda bloqueada 15 minutos."
+    },
     "login": {
       "title": "Iniciar sesión",
       "subtitle": "Acceda a su espacio LYMANKONG",
       "email": "Correo electrónico",
       "password": "Contraseña",
       "submit": "Entrar",
+      "tooMany": "Demasiados intentos desde esta conexión. Inténtelo de nuevo en 15 minutos.",
       "error": "Datos incorrectos. Inténtelo de nuevo.",
       "passwordError": "Escriba su contraseña (al menos 6 caracteres).",
       "pendingNote": "¿Acaba de solicitar una cuenta? Podrá entrar en cuanto el centro acepte su solicitud.",

@@ -67,7 +67,15 @@ function SignInPanel({
       const result = await attempt(login(values, check));
       if (result === null) return;
       if (result?.error) {
-        setError(t(result.error === "captcha" ? "auth.captcha" : "auth.login.error"));
+        setError(
+          t(
+            result.error === "captcha"
+              ? "auth.captcha"
+              : result.error === "too_many"
+                ? "auth.login.tooMany"
+                : "auth.login.error"
+          )
+        );
       }
     });
   };

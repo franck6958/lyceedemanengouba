@@ -24,12 +24,17 @@
     }
   },
   "auth": {
+    "lockAlert": {
+      "title": "Compte bloqué",
+      "body": "Trop de mauvais mots de passe pour {account}. Le compte est bloqué 15 minutes."
+    },
     "login": {
       "title": "Connexion",
       "subtitle": "Accédez à votre espace LYMANKONG",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
       "submit": "Se connecter",
+      "tooMany": "Trop d'essais depuis cette connexion. Réessayez dans 15 minutes.",
       "error": "Identifiants incorrects. Veuillez réessayer.",
       "passwordError": "Saisissez votre mot de passe (6 caractères au moins).",
       "pendingNote": "Vous venez de demander un compte ? L'accès s'ouvre dès que le lycée a accepté votre demande.",

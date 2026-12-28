@@ -24,12 +24,17 @@
     }
   },
   "auth": {
+    "lockAlert": {
+      "title": "Account locked",
+      "body": "Too many wrong passwords for {account}. The account is locked for 15 minutes."
+    },
     "login": {
       "title": "Sign in",
       "subtitle": "Access your LYMANKONG workspace",
       "email": "Email address",
       "password": "Password",
       "submit": "Sign in",
+      "tooMany": "Too many attempts from this connection. Try again in 15 minutes.",
       "error": "Incorrect credentials. Please try again.",
       "passwordError": "Enter your password (at least 6 characters).",
       "pendingNote": "Just asked for an account? You can sign in as soon as the school accepts your request.",

@@ -24,12 +24,17 @@
     }
   },
   "auth": {
+    "lockAlert": {
+      "title": "账户已锁定",
+      "body": "{account} 的错误密码次数过多，账户已锁定 15 分钟。"
+    },
     "login": {
       "title": "登录",
       "subtitle": "进入您的 LYMANKONG 空间",
       "email": "电子邮箱",
       "password": "密码",
       "submit": "登录",
+      "tooMany": "此网络的尝试次数过多，请 15 分钟后再试。",
       "error": "登录信息不正确，请重试。",
       "passwordError": "请输入密码（至少 6 个字符）。",
       "pendingNote": "刚刚申请了账户？学校接受申请后即可登录。",

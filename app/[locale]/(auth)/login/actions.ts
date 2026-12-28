@@ -26,6 +26,9 @@ export async function login(values: LoginValues, captcha: string) {
     if (error instanceof CredentialsSignin && error.code === "captcha") {
       return { error: "captcha" as const };
     }
+    if (error instanceof CredentialsSignin && error.code === "too_many") {
+      return { error: "too_many" as const };
+    }
     if (error instanceof AuthError) {
       return { error: "invalid_credentials" as const };
     }

@@ -24,12 +24,17 @@
     }
   },
   "auth": {
+    "lockAlert": {
+      "title": "Konto gesperrt",
+      "body": "Zu viele falsche Passwörter für {account}. Das Konto ist 15 Minuten gesperrt."
+    },
     "login": {
       "title": "Anmelden",
       "subtitle": "Öffnen Sie Ihren LYMANKONG-Bereich",
       "email": "E-Mail-Adresse",
       "password": "Passwort",
       "submit": "Anmelden",
+      "tooMany": "Zu viele Versuche über diese Verbindung. Versuchen Sie es in 15 Minuten erneut.",
       "error": "Falsche Zugangsdaten. Bitte versuchen Sie es erneut.",
       "passwordError": "Geben Sie Ihr Passwort ein (mindestens 6 Zeichen).",
       "pendingNote": "Gerade ein Konto beantragt? Sie können sich anmelden, sobald die Schule Ihren Antrag annimmt.",

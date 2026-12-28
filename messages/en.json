@@ -1575,13 +1575,14 @@
       "seal": "School seal",
       "others": {
         "title": "Principal's other stamps",
-        "text": "For example the stamp with their name. They are printed under the signature, with the school seal, on the documents ticked.",
+        "text": "For example the stamp with their name. They are printed next to the signature, with the school seal, on the documents ticked.",
         "add": "Add a stamp",
         "name": "Name of the stamp",
         "defaultName": "Name stamp",
         "printedOn": "Printed on",
         "onReportCards": "Report cards",
-        "onCertificates": "Enrolment certificates"
+        "onCertificates": "Enrolment certificates",
+        "onHonourRolls": "Rolls of honour"
       }
     }
   },

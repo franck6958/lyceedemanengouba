@@ -73,12 +73,17 @@ export async function savePrincipalStamp(formData: FormData) {
 /** The documents one of the principal's other stamps is printed on. */
 export async function setPrincipalStampUse(
   id: string,
-  use: { onReportCards: boolean; onCertificates: boolean }
+  use: {
+    onReportCards: boolean;
+    onCertificates: boolean;
+    onHonourRolls: boolean;
+  }
 ) {
   const profile = await requireActionProfile(...ADMIN_ROLES);
   const data = {
     onReportCards: use?.onReportCards === true,
     onCertificates: use?.onCertificates === true,
+    onHonourRolls: use?.onHonourRolls === true,
   };
   const { count } = await prisma.principalStamp.updateMany({
     where: { id: String(id), establishmentId: profile.establishmentId },

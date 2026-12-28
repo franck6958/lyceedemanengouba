@@ -1575,13 +1575,14 @@
       "seal": "学校印章",
       "others": {
         "title": "校长的其他印章",
-        "text": "例如校长姓名章。它们与学校印章一起，印在所勾选文件的校长签名下方。",
+        "text": "例如校长姓名章。它们与学校印章一起，印在所勾选文件的校长签名旁。",
         "add": "添加印章",
         "name": "印章名称",
         "defaultName": "姓名章",
         "printedOn": "印在",
         "onReportCards": "成绩单",
-        "onCertificates": "在读证明"
+        "onCertificates": "在读证明",
+        "onHonourRolls": "荣誉榜"
       }
     }
   },

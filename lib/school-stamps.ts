@@ -10,3 +10,16 @@ export async function getStamps(establishmentId: string) {
   };
   return { signature: of("signature"), seal: of("seal") };
 }
+
+/** The principal's other stamps chosen for a kind of document. */
+export async function getOtherStamps(
+  establishmentId: string,
+  use: "onReportCards" | "onCertificates" | "onHonourRolls"
+) {
+  const rows = await prisma.principalStamp.findMany({
+    where: { establishmentId, [use]: true },
+    select: { data: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return rows.map((r) => Buffer.from(r.data));
+}

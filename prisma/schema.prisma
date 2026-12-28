@@ -1719,6 +1719,7 @@ model PrincipalStamp {
   data            Bytes
   onReportCards   Boolean       @default(true)
   onCertificates  Boolean       @default(true)
+  onHonourRolls   Boolean       @default(true)
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 

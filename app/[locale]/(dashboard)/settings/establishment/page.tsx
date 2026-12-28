@@ -170,6 +170,7 @@ export default async function EstablishmentSettingsPage() {
               image: pngUrl(Buffer.from(s.data))!,
               onReportCards: s.onReportCards,
               onCertificates: s.onCertificates,
+              onHonourRolls: s.onHonourRolls,
             }))}
             people={people}
           />

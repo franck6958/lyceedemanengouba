@@ -14,7 +14,7 @@ import { IN_CLASS } from "@/lib/next-year";
 import { honourTemplate, notifyGuardiansOfStudents } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { classSeries } from "@/lib/school-card";
-import { getStamps } from "@/lib/school-stamps";
+import { getOtherStamps, getStamps } from "@/lib/school-stamps";
 
 export const honourSelect = {
   id: true,
@@ -51,12 +51,17 @@ export const toCertificate = (row: HonourRow): HonourCertificate => ({
 /** One page per student, all of the same school. Access must be checked by
  *  the caller. */
 export async function renderHonourCertificates(rows: HonourRow[]) {
-  const stamps = await getStamps(rows[0].class.establishmentId);
+  const { establishmentId } = rows[0].class;
+  const [stamps, others] = await Promise.all([
+    getStamps(establishmentId),
+    getOtherStamps(establishmentId, "onHonourRolls"),
+  ]);
   const buffer = await renderToBuffer(
     createElement(HonourCertificateDocument, {
       title: "Tableau d'honneur",
       certificates: rows.map(toCertificate),
       ...stamps,
+      others,
     }) as unknown as ReactElement<DocumentProps>
   );
   return new Uint8Array(buffer);

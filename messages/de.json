@@ -523,7 +523,11 @@
     "errEmail": "Ungültige E-Mail.",
     "errDuplicate": "Schülernummer existiert bereits: {value}.",
     "errTooMany": "Zu viele Zeilen (höchstens 2000).",
-    "warnClassNotFound": "Klasse nicht gefunden: {name} (Schüler ohne Einschreibung angelegt).",
+    "errClassNotFound": "Klasse nicht gefunden: {name} (Schüler nicht importiert). Korrigieren Sie den Namen oder legen Sie die Klasse an.",
+    "errClassAmbiguous": "Mehrere Klassen heißen {name} (Schüler nicht importiert).",
+    "errDuplicatePerson": "Bereits erfasst: {name} (nicht importiert). Falls es eine andere Person ist, ergänzen Sie eine Matrikelnummer (Schüler) oder Telefonnummer (Personal).",
+    "errGender": "Geschlecht nicht erkannt (M oder F).",
+    "warnNoClass": "Keine Klasse angegeben: Schüler ohne Einschreibung angelegt.",
     "fields": {
       "matricule": "Schülernummer",
       "lastName": "Nachname",

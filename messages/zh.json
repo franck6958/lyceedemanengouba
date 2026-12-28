@@ -523,7 +523,11 @@
     "errEmail": "邮箱无效。",
     "errDuplicate": "学号已存在：{value}。",
     "errTooMany": "行数过多（最多 2000 行）。",
-    "warnClassNotFound": "找不到班级：{name}（学生已创建，但未注册）。",
+    "errClassNotFound": "找不到班级：{name}（未导入该学生）。请更正名称或创建班级。",
+    "errClassAmbiguous": "有多个班级名为 {name}（未导入该学生）。",
+    "errDuplicatePerson": "已登记：{name}（未导入）。如果是另一个人，请填写学号（学生）或电话（教职工）。",
+    "errGender": "无法识别性别（M 或 F）。",
+    "warnNoClass": "未填写班级：已创建学生，但未注册班级。",
     "fields": {
       "matricule": "学号",
       "lastName": "姓",

@@ -523,7 +523,11 @@
     "errEmail": "E-mail invalide.",
     "errDuplicate": "Matricule déjà existant : {value}.",
     "errTooMany": "Trop de lignes (max 2000).",
-    "warnClassNotFound": "Classe introuvable : {name} (élève créé sans inscription).",
+    "errClassNotFound": "Classe introuvable : {name} (élève non importé). Corrigez le nom ou créez la classe.",
+    "errClassAmbiguous": "Plusieurs classes s'appellent {name} (élève non importé).",
+    "errDuplicatePerson": "Déjà enregistré : {name} (non importé). Si c'est une autre personne, ajoutez un matricule (élève) ou un téléphone (personnel).",
+    "errGender": "Sexe non reconnu (M ou F).",
+    "warnNoClass": "Aucune classe indiquée : élève créé sans inscription.",
     "fields": {
       "matricule": "Matricule",
       "lastName": "Nom",

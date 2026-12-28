@@ -523,7 +523,11 @@
     "errEmail": "Invalid email.",
     "errDuplicate": "Student ID already exists: {value}.",
     "errTooMany": "Too many rows (max 2000).",
-    "warnClassNotFound": "Class not found: {name} (student created without enrolment).",
+    "errClassNotFound": "Class not found: {name} (student not imported). Correct the name or create the class.",
+    "errClassAmbiguous": "Several classes are called {name} (student not imported).",
+    "errDuplicatePerson": "Already recorded: {name} (not imported). If this is someone else, add a student ID (student) or a phone number (staff).",
+    "errGender": "Gender not recognised (M or F).",
+    "warnNoClass": "No class given: student created without enrolment.",
     "fields": {
       "matricule": "Student ID",
       "lastName": "Last name",

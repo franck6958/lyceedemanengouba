@@ -23,7 +23,7 @@ export const importStudentRowSchema = z.object({
   matricule: opt(50),
   lastName: z.string().trim().min(1, "lastName_required").max(100),
   firstName: z.string().trim().min(1, "firstName_required").max(100),
-  gender: z.enum(["", "M", "F"]).optional(),
+  gender: z.enum(["", "M", "F"], "gender_format").optional(),
   dob: dobField,
   pob: opt(120),
   address: opt(200),

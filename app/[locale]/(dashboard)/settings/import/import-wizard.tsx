@@ -34,7 +34,8 @@ import {
   importStudentRowSchema,
   importStaffRowSchema,
 } from "@/lib/validation/import";
-import { importStudents, importStaff, type ImportResult } from "./actions";
+import type { ImportResult } from "@/lib/import-records";
+import { importStudents, importStaff } from "./actions";
 
 type ParsedRow = {
   line: number;
@@ -42,6 +43,16 @@ type ParsedRow = {
   valid: boolean;
   error?: string;
 };
+
+/** Excel often saves in the old Windows encoding, which breaks the accents. */
+async function readText(file: File) {
+  const bytes = await file.arrayBuffer();
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
 
 export function ImportWizard() {
   const t = useTranslations("import");
@@ -73,14 +84,17 @@ export function ImportWizard() {
   const fieldLabel = (f: string) => t(`fields.${f}`);
 
   const translateError = (message: string) => {
-    if (message.startsWith("class_not_found:"))
-      return t("warnClassNotFound", { name: message.split(":")[1] });
-    if (message.startsWith("duplicate_matricule:"))
-      return t("errDuplicate", { value: message.split(":")[1] });
+    const [code, value] = message.split(/:(.*)/);
+    if (code === "class_not_found") return t("errClassNotFound", { name: value });
+    if (code === "class_ambiguous") return t("errClassAmbiguous", { name: value });
+    if (code === "duplicate_matricule") return t("errDuplicate", { value });
+    if (code === "duplicate_person") return t("errDuplicatePerson", { name: value });
     const known: Record<string, string> = {
       lastName_required: t("errRequiredName"),
       firstName_required: t("errRequiredName"),
       dob_format: t("errDate"),
+      gender_format: t("errGender"),
+      no_class: t("warnNoClass"),
       email_format: t("errEmail"),
       too_many_rows: t("errTooMany"),
     };
@@ -89,7 +103,7 @@ export function ImportWizard() {
 
   const onFile = async (file: File) => {
     setResult(null);
-    const text = await file.text();
+    const text = await readText(file);
     const parsed = Papa.parse<string[]>(text, { skipEmptyLines: "greedy" });
     const data = parsed.data.filter((r) => r.some((c) => c && c.trim() !== ""));
     if (data.length < 2) {
@@ -143,7 +157,14 @@ export function ImportWizard() {
         entity === "students"
           ? await importStudents(payload)
           : await importStaff(payload);
-      setResult(res);
+      // Only the valid rows were sent: back to the line numbers of the table.
+      const placed = <T extends { row: number }>(notes: T[]) =>
+        notes.map((n) => ({ ...n, row: validRows[n.row - 1]?.line ?? n.row }));
+      setResult({
+        ...res,
+        errors: placed(res.errors),
+        warnings: placed(res.warnings),
+      });
       if (res.created > 0) toast.success(t("done", { count: res.created }));
       else toast.error(t("nothingImported"));
     });
@@ -267,8 +288,8 @@ export function ImportWizard() {
             {t("skipped")}: {result.skipped}
           </p>
           {result.warnings.length > 0 && (
-            <div className="text-amber-600 dark:text-amber-400">
-              {result.warnings.slice(0, 20).map((w, i) => (
+            <div className="max-h-60 overflow-y-auto text-amber-600 dark:text-amber-400">
+              {result.warnings.map((w, i) => (
                 <p key={i} className="text-xs">
                   {t("line")} {w.row}: {translateError(w.message)}
                 </p>
@@ -276,8 +297,8 @@ export function ImportWizard() {
             </div>
           )}
           {result.errors.length > 0 && (
-            <div className="text-destructive">
-              {result.errors.slice(0, 20).map((e, i) => (
+            <div className="max-h-60 overflow-y-auto text-destructive">
+              {result.errors.map((e, i) => (
                 <p key={i} className="text-xs">
                   {t("line")} {e.row}: {translateError(e.message)}
                 </p>

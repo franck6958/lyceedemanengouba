@@ -57,9 +57,8 @@ export async function sendAccountMail(
       });
     return { ok: true };
   } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof Error ? error.message : "unknown",
-    };
+    // Without an answer on any address, the message is empty: the code remains.
+    const { message, code } = error as { message?: string; code?: string };
+    return { ok: false, error: message || code || "unknown" };
   }
 }

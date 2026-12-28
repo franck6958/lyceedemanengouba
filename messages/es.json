@@ -3159,6 +3159,9 @@
       "noPhone": "{count, plural, one {# docente sin número de teléfono} other {# docentes sin número de teléfono}}",
       "noAccount": "{count, plural, one {# docente sin cuenta: no puede fichar} other {# docentes sin cuenta: no pueden fichar}}",
       "noCivility": "{count, plural, one {# docente sin tratamiento (Sr. o Sra.)} other {# docentes sin tratamiento (Sr. o Sra.)}}",
+      "civilityHint": "Pulse M. (Sr.) o Mme (Sra.) junto a cada nombre y guarde. Puede rellenar una parte y continuar más tarde.",
+      "civilityCount": "{count, plural, =0 {Nada elegido por ahora} one {# elegido de {total}} other {# elegidos de {total}}}",
+      "civilitySaved": "Tratamientos guardados.",
       "lessonsWithoutTeacher": "{count, plural, one {# clase sin docente en el horario: no se sigue} other {# clases sin docente en el horario: no se siguen}}",
       "lessonsWithoutRoom": "{count, plural, one {# clase sin aula: se acepta el código de cualquier aula} other {# clases sin aula: se acepta el código de cualquier aula}}",
       "allGood": "Todo está listo."

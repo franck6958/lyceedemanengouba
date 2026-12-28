@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { PHONE_BUTTON } from "@/lib/phone-button";
 import { login } from "./actions";
+import { SecondStepField } from "./second-step";
 import { AuthShell } from "./auth-shell";
 import { ErrorBox, Field, PasswordField } from "./fields";
 import { GoogleButton } from "./google-button";
@@ -59,14 +60,25 @@ function SignInPanel({
     formState: { errors },
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
 
+  // The password is right: what is left is the code of the second step.
+  const [askCode, setAskCode] = useState(false);
+  const [code, setCode] = useState("");
+
   const onSubmit = (values: LoginValues) => {
     setError(null);
     startTransition(async () => {
       const check = await captcha.current?.take();
       if (typeof check !== "string") return setError(t("auth.captcha"));
-      const result = await attempt(login(values, check));
+      const result = await attempt(login({ ...values, code: askCode ? code : undefined }, check));
       if (result === null) return;
+      if (result?.error === "code_needed") return setAskCode(true);
+      if (result?.error === "wrong_code") {
+        setCode("");
+        return setError(t("secondStep.errors.wrong_code"));
+      }
       if (result?.error) {
+        setAskCode(false);
+        setCode("");
         setError(
           t(
             result.error === "captcha"
@@ -103,6 +115,14 @@ function SignInPanel({
           <Suspense>
             <ReturnNotice />
           </Suspense>
+          {askCode && (
+            <>
+              <p className="text-sm">{t("secondStep.askText")}</p>
+              <SecondStepField value={code} onChange={(e) => setCode(e.target.value)} />
+            </>
+          )}
+          {/* Kept, out of sight: the code is sent with them. */}
+          <div className={askCode ? "hidden" : "contents"}>
           {features.google && <GoogleButton />}
           <Field
             id="signin-email"
@@ -140,15 +160,18 @@ function SignInPanel({
               </a>
             </p>
           )}
+          </div>
           <Turnstile ref={captcha} siteKey={features.turnstileKey} action="login" />
           {error && <ErrorBox>{error}</ErrorBox>}
           <Button
             type="submit"
             size="lg"
-            disabled={isPending}
+            disabled={isPending || (askCode && !code.trim())}
             className={cn("mt-1 h-13 w-full text-base", PHONE_BUTTON)}
           >
-            {isPending ? t("common.loading") : t("auth.login.submit")}
+            {isPending
+              ? t("common.loading")
+              : t(askCode ? "secondStep.confirm" : "auth.login.submit")}
             {!isPending && <ArrowRight className="max-md:hidden" />}
           </Button>
         </form>

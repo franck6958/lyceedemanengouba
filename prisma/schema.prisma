@@ -534,6 +534,31 @@ model User {
   correctionsDecided   LessonCorrection[]  @relation("CorrectionDecider")
   notifications        Notification[]
   trashed              TrashItem[]
+  secondFactor         SecondFactor?
+  recoveryCodes        RecoveryCode[]
+}
+
+/// Second step of the sign-in: an authenticator application.
+model SecondFactor {
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Encrypted with a key drawn from AUTH_SECRET.
+  secret    String
+  /// Null until a first code has been given.
+  enabledAt DateTime?
+  /// Half minute of the last code used: none works twice.
+  lastStep  Int       @default(0)
+  createdAt DateTime  @default(now())
+}
+
+/// Replaces the phone once. Only the hash is kept.
+model RecoveryCode {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String
+
+  @@unique([userId, codeHash])
 }
 
 /// One "forgotten password" request: a 6-digit code sent by e-mail, then a

@@ -69,6 +69,7 @@ export async function changePassword(values: ChangePasswordValues) {
     email: await signInNameOf(user),
     password: parsed.data.newPassword,
     captcha: serverPass(),
+    pass: serverPass(),
     redirect: false,
   });
 

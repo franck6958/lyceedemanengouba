@@ -6,6 +6,11 @@ export function canManageRole(profile: { role: UserRole }, role: UserRole): bool
   return role !== "super_admin" || profile.role === "super_admin";
 }
 
+/** Only a super_admin makes an account of the direction: a stolen account of
+ *  the direction must not be able to leave another one behind. */
+export const canGiveRole = (profile: { role: UserRole }, role: UserRole): boolean =>
+  profile.role === "super_admin" || (role !== "super_admin" && role !== "direction");
+
 /** Position given to a staff record created together with its account. */
 export const STAFF_POSITIONS: Partial<Record<UserRole, string>> = {
   super_admin: "Administrateur",

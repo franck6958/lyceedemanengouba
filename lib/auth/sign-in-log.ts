@@ -36,7 +36,8 @@ const details = (source: string | null) => (source ? { source } : {});
 export async function logSignIn(
   account: Known,
   source: string | null,
-  via: "password" | "google"
+  via: "password" | "google",
+  step?: "phone" | "recovery"
 ) {
   await prisma.auditLog
     .create({
@@ -46,7 +47,7 @@ export async function logSignIn(
         action: "signed_in",
         entityType,
         entityId: account.id,
-        metadata: { via, ...details(source) },
+        metadata: { via, ...(step && { step }), ...details(source) },
       },
     })
     .catch((error) => console.error("[sign-in] not in the journal", error));

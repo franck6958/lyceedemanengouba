@@ -7,12 +7,14 @@ import { prisma } from "@/lib/prisma";
 import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import {
+  canGiveRole,
   canManageRole,
   mapCreateError,
   RELATIONSHIP_LABELS,
   STAFF_POSITIONS,
 } from "@/lib/accounts";
 import { schoolToday } from "@/lib/attendance";
+import { deleteSecondFactor } from "@/lib/auth/second-factor";
 import { logAudit } from "@/lib/audit";
 import { RETIRED_ROLES } from "@/lib/roles";
 import { trashUser } from "@/lib/trash";
@@ -43,7 +45,7 @@ export async function createUserAccount(values: CreateUserAccountValues) {
   if (!parsed.success) return { error: "invalid" as const };
 
   const { role } = parsed.data;
-  if (!canManageRole(profile, role)) return { error: "forbidden" as const };
+  if (!canGiveRole(profile, role)) return { error: "forbidden" as const };
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
 
@@ -165,6 +167,18 @@ export async function unlockUserAccount(userId: string) {
   return { success: true as const };
 }
 
+/** For someone who has lost both their phone and their recovery codes. */
+export async function resetSecondFactor(userId: string) {
+  const profile = await requireActionProfile("super_admin");
+  // Their own takes the password and a code (account/second-factor-actions.ts).
+  if (userId === profile.id) return { error: "forbidden" as const };
+  const user = await findScopedUser(profile, userId);
+  if (!user || !(await deleteSecondFactor(userId))) return { error: "not_found" as const };
+  await logAudit(profile, "remove_second_factor", "user_account", userId);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
 /** Closes an account, or opens it again. Its open sessions end at once: every
  *  page and action reads the account (auth.ts). */
 export async function setUserDisabled(userId: string, disabled: boolean) {
@@ -215,7 +229,7 @@ export async function changeUserRole(userId: string, values: ChangeRoleValues) {
     },
   });
   if (!user) return { error: "not_found" as const };
-  if (!canManageRole(profile, user.role) || !canManageRole(profile, role)) {
+  if (!canManageRole(profile, user.role) || !canGiveRole(profile, role)) {
     return { error: "forbidden" as const };
   }
 

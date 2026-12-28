@@ -57,12 +57,13 @@ export const ROLES = (Object.keys(ROLE_LOOKS) as UserRole[]).filter(
   (role) => !RETIRED_ROLES.includes(role)
 );
 
-/** Only a super administrator gives or changes that role. An account is an
+/** Only a super administrator gives these two roles (lib/accounts.ts). An account is an
  *  inspector's from the start: nobody becomes one. */
 export const manageableRoles = (canManageSuperAdmins: boolean) =>
   ROLES.filter(
     (role): role is Exclude<UserRole, "inspecteur" | "secretariat"> =>
-      role !== "inspecteur" && (canManageSuperAdmins || role !== "super_admin")
+      role !== "inspecteur" &&
+      (canManageSuperAdmins || (role !== "super_admin" && role !== "direction"))
   );
 
 /** Roles linked to a staff record, not to a pupil or a guardian. */

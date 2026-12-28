@@ -4643,6 +4643,61 @@
         "already_linked": "Cet enfant est déjà dans votre espace.",
         "no_record": "Votre compte n'est pas relié à une fiche de parent. Adressez-vous à l'administration."
       }
+    },
+    "help": {
+      "title": "Donner les codes d'accès",
+      "intro": "Un code permet à un élève ou à un parent d'ouvrir son compte seul. Les codes sont imprimés sur des coupons à découper.",
+      "warning": "Un coupon ouvre le compte à la personne qui le tient. Donnez celui de l'élève à l'élève, et celui du parent au parent lui-même.",
+      "steps": {
+        "choose": {
+          "title": "Choisissez la classe",
+          "text": "Un professeur principal voit seulement la sienne."
+        },
+        "print": {
+          "title": "Touchez « Imprimer la classe »",
+          "text": "Il y a un bouton pour les élèves et un autre pour les parents. Un PDF est téléchargé, avec dix coupons par feuille. Ceux qui ont déjà un compte n'y sont pas."
+        },
+        "hand": {
+          "title": "Imprimez, découpez et distribuez",
+          "text": "Les élèves reçoivent leur coupon en classe. Les parents reçoivent le leur en réunion ou avec le bulletin."
+        },
+        "follow": {
+          "title": "Suivez les ouvertures",
+          "text": "« Code à utiliser » : le compte n'est pas encore ouvert. « Compte ouvert » : c'est fait. Rechargez la page pour voir les derniers changements."
+        }
+      },
+      "use": {
+        "title": "Ce que fait la personne avec son coupon",
+        "scan": "Elle scanne le code QR, ou touche « J'ai un code du lycée » sur la page de connexion.",
+        "password": "Elle vérifie le matricule et le code, puis choisit son mot de passe. Un parent donne aussi son nom et son numéro de téléphone.",
+        "signin": "Ensuite, l'élève se connecte avec son matricule, et le parent avec son numéro de téléphone."
+      },
+      "notes": {
+        "title": "Bon à savoir",
+        "again": "Imprimer de nouveau redonne les mêmes codes : les coupons déjà distribués restent bons, sauf si vous donnez un « Nouveau code ».",
+        "level": "Si un niveau a plusieurs classes, un second bouton imprime tout le niveau. Chaque classe commence sur une nouvelle feuille.",
+        "second": "Un code sert une seule fois. Pour le deuxième parent d'un élève, touchez « Nouveau code » du côté « Parent » une fois que le premier a ouvert son compte.",
+        "siblings": "Un parent a plusieurs enfants au lycée ? Il ouvre un seul compte, puis utilise les autres coupons dans « Mes enfants », avec « Ajouter un enfant »."
+      },
+      "trouble": {
+        "title": "En cas de problème",
+        "lost": {
+          "title": "Coupon perdu ou mot de passe oublié",
+          "text": "Touchez « Nouveau code » en face de l'élève et notez le code affiché. L'ancien code ne marche plus. Un parent peut aussi le faire pour son enfant, dans « Mes enfants »."
+        },
+        "wrong": {
+          "title": "« Matricule ou code incorrect »",
+          "text": "Vérifiez le matricule, et que la personne a choisi « Élève » ou « Parent » comme sur son coupon. Après cinq erreurs, il faut attendre 15 minutes."
+        },
+        "used": {
+          "title": "Le code a déjà servi",
+          "text": "Le compte est ouvert : la personne peut se connecter. Si ce n'est pas elle qui l'a ouvert, prévenez l'administration."
+        },
+        "closed": {
+          "title": "Le compte a été fermé par le lycée",
+          "text": "Un nouveau code ne le rouvre pas. Adressez-vous à l'administration."
+        }
+      }
     }
   }
 }

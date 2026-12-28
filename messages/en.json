@@ -4643,6 +4643,61 @@
         "already_linked": "This child is already in your space.",
         "no_record": "Your account is not linked to a parent record. Please contact the administration."
       }
+    },
+    "help": {
+      "title": "Give out access codes",
+      "intro": "A code lets a student or a parent open their account by themselves. Codes are printed on coupons to cut out.",
+      "warning": "A coupon opens the account for whoever holds it. Give the student's coupon to the student, and the parent's to the parent in person.",
+      "steps": {
+        "choose": {
+          "title": "Choose the class",
+          "text": "A class teacher only sees their own."
+        },
+        "print": {
+          "title": "Press “Print the class”",
+          "text": "There is one button for students and another for parents. A PDF is downloaded, with ten coupons per sheet. People who already have an account are left out."
+        },
+        "hand": {
+          "title": "Print, cut out and hand out",
+          "text": "Students get their coupon in class. Parents get theirs at a meeting or with the report card."
+        },
+        "follow": {
+          "title": "See who has opened their account",
+          "text": "“Code to be used”: the account is not open yet. “Account open”: it is done. Reload the page to see the latest changes."
+        }
+      },
+      "use": {
+        "title": "What the person does with the coupon",
+        "scan": "They scan the QR code, or press “I have a code from the school” on the sign-in page.",
+        "password": "They check the student ID and the code, then choose a password. A parent also gives their name and phone number.",
+        "signin": "After that, students sign in with their student ID, and parents with their phone number."
+      },
+      "notes": {
+        "title": "Good to know",
+        "again": "Printing again gives the same codes: coupons already handed out stay valid, unless you give a “New code”.",
+        "level": "If a level has several classes, a second button prints the whole level. Each class starts on a new sheet.",
+        "second": "A code works only once. For a student's second parent, press “New code” on the “Parent” side once the first has opened their account.",
+        "siblings": "Does a parent have several children at the school? They open one account, then use the other coupons in “My children”, with “Add a child”."
+      },
+      "trouble": {
+        "title": "If something goes wrong",
+        "lost": {
+          "title": "Lost coupon or forgotten password",
+          "text": "Press “New code” next to the student and write down the code shown. The old code stops working. A parent can also do it for their child, in “My children”."
+        },
+        "wrong": {
+          "title": "The student ID or code is refused",
+          "text": "Check the student ID, and that the person chose “Student” or “Parent” as on the coupon. After five mistakes, they must wait 15 minutes."
+        },
+        "used": {
+          "title": "The code has already been used",
+          "text": "The account is open: the person can sign in. If someone else opened it, tell the administration."
+        },
+        "closed": {
+          "title": "The account was closed by the school",
+          "text": "A new code does not open it again. Contact the administration."
+        }
+      }
     }
   }
 }

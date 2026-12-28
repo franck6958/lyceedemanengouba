@@ -4643,6 +4643,61 @@
         "already_linked": "Dieses Kind ist bereits in Ihrem Bereich.",
         "no_record": "Ihr Konto ist mit keinem Elterneintrag verknüpft. Bitte wenden Sie sich an die Verwaltung."
       }
+    },
+    "help": {
+      "title": "Zugangscodes ausgeben",
+      "intro": "Mit einem Code eröffnen Schüler und Eltern ihr Konto selbst. Die Codes werden auf Abschnitte zum Ausschneiden gedruckt.",
+      "warning": "Ein Abschnitt öffnet das Konto für jeden, der ihn in der Hand hat. Geben Sie den Schülerabschnitt dem Schüler und den Elternabschnitt den Eltern persönlich.",
+      "steps": {
+        "choose": {
+          "title": "Wählen Sie die Klasse",
+          "text": "Eine Klassenleitung sieht nur die eigene."
+        },
+        "print": {
+          "title": "Tippen Sie auf „Klasse drucken“",
+          "text": "Es gibt eine Schaltfläche für Schüler und eine für Eltern. Ein PDF mit zehn Abschnitten pro Blatt wird heruntergeladen. Wer schon ein Konto hat, ist nicht dabei."
+        },
+        "hand": {
+          "title": "Drucken, ausschneiden und verteilen",
+          "text": "Schüler erhalten ihren Abschnitt im Unterricht, Eltern beim Elternabend oder mit dem Zeugnis."
+        },
+        "follow": {
+          "title": "Verfolgen Sie, wer sein Konto eröffnet hat",
+          "text": "„Code noch nicht verwendet“: Das Konto ist noch nicht eröffnet. „Konto eröffnet“: Es ist erledigt. Laden Sie die Seite neu, um die letzten Änderungen zu sehen."
+        }
+      },
+      "use": {
+        "title": "Was die Person mit dem Abschnitt macht",
+        "scan": "Sie scannt den QR-Code oder tippt auf der Anmeldeseite auf „Ich habe einen Code der Schule“.",
+        "password": "Sie prüft Schülernummer und Code und wählt ein Passwort. Eltern geben auch ihren Namen und ihre Telefonnummer an.",
+        "signin": "Danach melden sich Schüler mit ihrer Schülernummer an und Eltern mit ihrer Telefonnummer."
+      },
+      "notes": {
+        "title": "Gut zu wissen",
+        "again": "Ein erneuter Druck ergibt dieselben Codes: Schon verteilte Abschnitte bleiben gültig, außer Sie vergeben mit „Neuer Code“ einen anderen.",
+        "level": "Hat eine Stufe mehrere Klassen, druckt eine zweite Schaltfläche die ganze Stufe. Jede Klasse beginnt auf einem neuen Blatt.",
+        "second": "Ein Code gilt nur einmal. Für den zweiten Elternteil eines Schülers tippen Sie bei „Elternteil“ auf „Neuer Code“, sobald der erste sein Konto eröffnet hat.",
+        "siblings": "Hat ein Elternteil mehrere Kinder an der Schule? Er eröffnet ein einziges Konto und verwendet die anderen Abschnitte unter „Meine Kinder“ mit „Ein Kind hinzufügen“."
+      },
+      "trouble": {
+        "title": "Bei Problemen",
+        "lost": {
+          "title": "Abschnitt verloren oder Passwort vergessen",
+          "text": "Tippen Sie beim Schüler auf „Neuer Code“ und notieren Sie den angezeigten Code. Der alte gilt nicht mehr. Eltern können das für ihr Kind auch unter „Meine Kinder“ tun."
+        },
+        "wrong": {
+          "title": "Schülernummer oder Code wird abgelehnt",
+          "text": "Prüfen Sie die Schülernummer und ob die Person wie auf dem Abschnitt „Schüler“ oder „Elternteil“ gewählt hat. Nach fünf Fehlern muss sie 15 Minuten warten."
+        },
+        "used": {
+          "title": "Der Code wurde bereits verwendet",
+          "text": "Das Konto ist eröffnet: Die Person kann sich anmelden. Hat jemand anderes es eröffnet, informieren Sie die Verwaltung."
+        },
+        "closed": {
+          "title": "Das Konto wurde von der Schule geschlossen",
+          "text": "Ein neuer Code öffnet es nicht wieder. Wenden Sie sich an die Verwaltung."
+        }
+      }
     }
   }
 }

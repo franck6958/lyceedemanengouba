@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { PortalEmpty } from "@/components/portal-empty";
 import { getClassCodeRows, getCodeClasses } from "@/lib/access-codes";
 import { requireRole } from "@/lib/auth/session";
+import { AccessCodesHelp } from "./access-codes-help";
 import { CodesBrowser } from "./codes-browser";
 
 /** Codes that let pupils and parents open their accounts by themselves. */
@@ -31,6 +32,11 @@ export default async function AccessCodesPage({
           {t("title")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+        {klass && (
+          <div className="mt-4">
+            <AccessCodesHelp />
+          </div>
+        )}
       </section>
       {klass ? (
         <CodesBrowser

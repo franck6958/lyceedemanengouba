@@ -4643,6 +4643,61 @@
         "already_linked": "Este hijo ya está en su espacio.",
         "no_record": "Su cuenta no está vinculada a una ficha de padre o madre. Diríjase a la administración."
       }
+    },
+    "help": {
+      "title": "Entregar los códigos de acceso",
+      "intro": "Un código permite a un alumno o a un padre abrir su cuenta sin ayuda. Los códigos se imprimen en cupones para recortar.",
+      "warning": "Un cupón abre la cuenta a quien lo tenga. Entregue el del alumno al alumno, y el del padre al padre en persona.",
+      "steps": {
+        "choose": {
+          "title": "Elija la clase",
+          "text": "Un tutor solo ve la suya."
+        },
+        "print": {
+          "title": "Pulse «Imprimir la clase»",
+          "text": "Hay un botón para los alumnos y otro para los padres. Se descarga un PDF con diez cupones por hoja. No aparecen quienes ya tienen cuenta."
+        },
+        "hand": {
+          "title": "Imprima, recorte y reparta",
+          "text": "Los alumnos reciben su cupón en clase. Los padres, en una reunión o con el boletín."
+        },
+        "follow": {
+          "title": "Siga las cuentas abiertas",
+          "text": "«Código por usar»: la cuenta aún no está abierta. «Cuenta abierta»: ya está hecho. Recargue la página para ver los últimos cambios."
+        }
+      },
+      "use": {
+        "title": "Qué hace la persona con su cupón",
+        "scan": "Escanea el código QR, o pulsa «Tengo un código del instituto» en la página de inicio de sesión.",
+        "password": "Comprueba la matrícula y el código, y elige su contraseña. Un padre indica también su nombre y su número de teléfono.",
+        "signin": "Después, el alumno inicia sesión con su matrícula, y el padre con su número de teléfono."
+      },
+      "notes": {
+        "title": "Conviene saber",
+        "again": "Imprimir de nuevo da los mismos códigos: los cupones ya entregados siguen sirviendo, salvo si usted da un «Código nuevo».",
+        "level": "Si un nivel tiene varias clases, un segundo botón imprime todo el nivel. Cada clase empieza en una hoja nueva.",
+        "second": "Un código sirve una sola vez. Para el segundo padre de un alumno, pulse «Código nuevo» en el lado «Padre o madre» cuando el primero haya abierto su cuenta.",
+        "siblings": "¿Un padre tiene varios hijos en el instituto? Abre una sola cuenta y usa los otros cupones en «Mis hijos», con «Añadir un hijo»."
+      },
+      "trouble": {
+        "title": "Si hay un problema",
+        "lost": {
+          "title": "Cupón perdido o contraseña olvidada",
+          "text": "Pulse «Código nuevo» junto al alumno y anote el código que aparece. El anterior deja de funcionar. Un padre también puede hacerlo para su hijo, en «Mis hijos»."
+        },
+        "wrong": {
+          "title": "Se rechaza la matrícula o el código",
+          "text": "Compruebe la matrícula, y que la persona haya elegido «Alumno» o «Padre o madre» como en su cupón. Tras cinco errores, hay que esperar 15 minutos."
+        },
+        "used": {
+          "title": "El código ya se ha usado",
+          "text": "La cuenta está abierta: la persona puede iniciar sesión. Si no la abrió ella, avise a la administración."
+        },
+        "closed": {
+          "title": "El instituto ha cerrado la cuenta",
+          "text": "Un código nuevo no la vuelve a abrir. Diríjase a la administración."
+        }
+      }
     }
   }
 }

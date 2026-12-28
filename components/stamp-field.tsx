@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ImageUp, LoaderCircle, PenLine, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ export function StampField({
   maxSide,
   save,
   remove,
+  children,
 }: {
   kind: Kind;
   title: string;
@@ -27,6 +28,8 @@ export function StampField({
   maxSide?: number;
   save: (form: FormData) => Promise<Result>;
   remove?: (kind: Kind) => Promise<Result>;
+  /** Between the picture and the buttons. */
+  children?: ReactNode;
 }) {
   const t = useTranslations("signatures");
   const input = useRef<HTMLInputElement>(null);
@@ -107,7 +110,8 @@ export function StampField({
           if (file) store(file);
         }}
       />
-      <div className="flex flex-wrap gap-2">
+      {children}
+      <div className="mt-auto flex flex-wrap gap-2">
         {kind === "signature" && (
           <Button
             type="button"

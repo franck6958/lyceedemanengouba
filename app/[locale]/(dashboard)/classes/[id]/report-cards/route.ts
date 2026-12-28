@@ -43,7 +43,7 @@ export async function GET(
     include: reportCardEnrollment,
     orderBy: [{ student: { lastName: "asc" } }, { student: { firstName: "asc" } }],
   });
-  const { seal } = await takeSchoolStamps(
+  const stamps = await takeSchoolStamps(
     profile,
     klass,
     "class_report_cards",
@@ -54,7 +54,7 @@ export async function GET(
     enrollments,
     term.id,
     `Bulletins - ${klass.name} - ${term.name}`,
-    seal
+    stamps
   );
   if (!pdf) {
     return NextResponse.json({ error: "no_students" }, { status: 404 });

@@ -1570,9 +1570,19 @@
     },
     "stamps": {
       "title": "Unterschrift und Siegel",
-      "text": "Sie werden auf Ehrentafeln, Zeugnisse, Schulbescheinigungen und Schülerausweise gedruckt. Unterschreiben und stempeln Sie ein weißes Blatt und fotografieren Sie beides einzeln aus der Nähe: Das Weiß des Papiers wird automatisch entfernt. Sie können auch direkt hier unterschreiben.",
+      "text": "Sie werden auf Ehrentafeln, Zeugnisse und Schulbescheinigungen gedruckt; Schülerausweise tragen nur das Siegel. Unterschreiben und stempeln Sie ein weißes Blatt und fotografieren Sie beides einzeln aus der Nähe: Das Weiß des Papiers wird automatisch entfernt. Sie können auch direkt hier unterschreiben.",
       "signature": "Unterschrift der Schulleitung",
-      "seal": "Siegel der Schule"
+      "seal": "Siegel der Schule",
+      "others": {
+        "title": "Weitere Stempel der Schulleitung",
+        "text": "Zum Beispiel der Namensstempel. Sie werden mit dem Schulsiegel unter die Unterschrift gedruckt, auf die angekreuzten Dokumente.",
+        "add": "Stempel hinzufügen",
+        "name": "Name des Stempels",
+        "defaultName": "Namensstempel",
+        "printedOn": "Wird gedruckt auf",
+        "onReportCards": "Zeugnisse",
+        "onCertificates": "Schulbescheinigungen"
+      }
     }
   },
   "portal": {
@@ -3676,7 +3686,7 @@
     "myStamp": "Mein persönlicher Stempel",
     "myText": "Sie wird neben Ihrem Namen auf Zeugnissen und im Klassenbuch gedruckt. Nur Sie können sie speichern oder ändern.",
     "haveSeal": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird auf die Dokumente gedruckt, die Sie in der Anwendung erstellen.",
-    "haveSealTeacher": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird auf die Zeugnisse und Schülerausweise der Klasse gedruckt, die Sie als Klassenlehrkraft leiten.",
+    "haveSealTeacher": "Die Schulleitung hat Ihnen das Schulsiegel anvertraut. Es wird mit der Unterschrift der Schulleitung auf die Zeugnisse und allein auf die Schülerausweise der Klasse gedruckt, die Sie als Klassenlehrkraft leiten.",
     "schoolLink": "Unterschrift der Schulleitung und Schulsiegel",
     "signHere": "Hier unterschreiben",
     "import": "Foto importieren",
@@ -3692,7 +3702,7 @@
     "clear": "Leeren",
     "save": "Speichern",
     "entrust": "Siegel anvertrauen",
-    "entrustText": "Die angekreuzten Personen drucken das Siegel auf die Dokumente, die sie erstellen; die Schulbescheinigung trägt auch Ihre Unterschrift. Sie erhalten das Bild nie, und Sie können das Häkchen jederzeit entfernen.",
+    "entrustText": "Die angekreuzten Personen drucken das Siegel auf die Dokumente, die sie erstellen. Zeugnisse tragen auch Ihre Unterschrift und Ihre weiteren Stempel. Sie erhalten die Bilder nie, und Sie können das Häkchen jederzeit entfernen.",
     "sealFirst": "Importieren Sie zuerst das Schulsiegel.",
     "holders": "{count, plural, one {# Person kann das Siegel neben der Schulleitung verwenden.} other {# Personen können das Siegel neben der Schulleitung verwenden.}}",
     "noHolders": "Nur die Schulleitung kann das Siegel verwenden.",

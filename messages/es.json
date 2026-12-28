@@ -1570,9 +1570,19 @@
     },
     "stamps": {
       "title": "Firma y sello",
-      "text": "Se imprimen en los cuadros de honor, los boletines, los certificados de escolaridad y los carnés escolares. Firme y selle una hoja blanca y fotografíelos de cerca, por separado: el blanco del papel se elimina automáticamente. También puede firmar directamente aquí.",
+      "text": "Se imprimen en los cuadros de honor, los boletines y los certificados de escolaridad; los carnés escolares solo llevan el sello. Firme y selle una hoja blanca y fotografíelos de cerca, por separado: el blanco del papel se elimina automáticamente. También puede firmar directamente aquí.",
       "signature": "Firma del director",
-      "seal": "Sello del centro"
+      "seal": "Sello del centro",
+      "others": {
+        "title": "Otros sellos del director",
+        "text": "Por ejemplo, el sello con su nombre. Se imprimen debajo de la firma, junto con el sello del centro, en los documentos marcados.",
+        "add": "Añadir un sello",
+        "name": "Nombre del sello",
+        "defaultName": "Sello con el nombre",
+        "printedOn": "Se imprime en",
+        "onReportCards": "Boletines",
+        "onCertificates": "Certificados de escolaridad"
+      }
     }
   },
   "portal": {
@@ -3676,7 +3686,7 @@
     "myStamp": "Mi sello personal",
     "myText": "Se imprime junto a su nombre en los boletines y en el libro de clase. Solo usted puede guardarla o cambiarla.",
     "haveSeal": "La dirección le ha confiado el sello del centro. Se imprime en los documentos que usted saca de la aplicación.",
-    "haveSealTeacher": "La dirección le ha confiado el sello del centro. Se imprime en los boletines y los carnés escolares de la clase de la que es docente principal.",
+    "haveSealTeacher": "La dirección le ha confiado el sello del centro. Se imprime en los boletines, con la firma del director, y en los carnés escolares de la clase de la que es docente principal.",
     "schoolLink": "Firma del director y sello del centro",
     "signHere": "Firmar aquí",
     "import": "Importar una foto",
@@ -3692,7 +3702,7 @@
     "clear": "Borrar",
     "save": "Guardar",
     "entrust": "Confiar el sello",
-    "entrustText": "Las personas marcadas imprimen el sello en los documentos que sacan; el certificado de escolaridad lleva también su firma. Nunca reciben la imagen y puede desmarcarlas en cualquier momento.",
+    "entrustText": "Las personas marcadas imprimen el sello en los documentos que sacan. Los boletines llevan también su firma y sus otros sellos. Nunca reciben las imágenes y puede desmarcarlas en cualquier momento.",
     "sealFirst": "Importe primero el sello del centro.",
     "holders": "{count, plural, one {# persona puede usar el sello, además de la dirección.} other {# personas pueden usar el sello, además de la dirección.}}",
     "noHolders": "Solo la dirección puede usar el sello.",

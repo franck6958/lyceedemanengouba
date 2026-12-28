@@ -9,6 +9,7 @@ import {
 import { PdfQr } from "@/components/pdf-qr";
 import type { ReportCardData, ReportCardGroup } from "@/lib/report-card";
 import { mentionForAverage } from "@/lib/mentions";
+import type { SchoolMarks } from "@/lib/signatures";
 import { SCHOOL } from "@/lib/school";
 import { SchoolEmblem } from "./school-emblem";
 
@@ -263,12 +264,17 @@ export type ReportCardDocumentProps = {
 type Marks = {
   /** By staff record. */
   signatures: Map<string, Buffer>;
-  seal?: Buffer;
+  /** The school's: empty for those who may not use them. */
+  stamps: SchoolMarks;
 };
+
+/** Room under the principal's signature for their other stamps. */
+const OTHERS = 30;
 
 function ReportCardPage(props: ReportCardDocumentProps & Marks) {
   const { lang, data } = props;
   const t = LABELS[lang];
+  const { seal, signature, others } = props.stamps;
   const num = (n: number | null) =>
     n === null ? "" : n.toFixed(2).replace(".", lang === "fr" ? "," : ".");
   const remarkFor = (n: number | null) => mentionForAverage(n, lang) ?? "";
@@ -277,7 +283,8 @@ function ReportCardPage(props: ReportCardDocumentProps & Marks) {
   const rowCount = data.groups.reduce((n, g) => n + g.rows.length + 1, 0);
   // Signatures need some height, when the list leaves room for it.
   const tallest = props.signatures.size > 0 ? 21 : 16;
-  const rowHeight = Math.max(8, Math.min(tallest, 295 / Math.max(rowCount, 1)));
+  const listHeight = others.length > 0 ? 295 - OTHERS : 295;
+  const rowHeight = Math.max(8, Math.min(tallest, listHeight / Math.max(rowCount, 1)));
   const rowFont = rowHeight < 11 ? 6 : 7.5;
   const seqWidth = COLUMNS.sequences / Math.max(data.sequences.length, 1);
   const seqWeight =
@@ -717,17 +724,57 @@ function ReportCardPage(props: ReportCardDocumentProps & Marks) {
                       .join(" ")}
                   </Text>
                   <Text style={[s.center, { marginTop: 5 }]}>{t.head}</Text>
-                  {props.seal && (
-                    <View style={{ height: 40, alignItems: "center" }}>
-                      <Picture
-                        src={{ data: props.seal, format: "png" }}
-                        style={{ width: 90, height: 40, objectFit: "contain" }}
-                      />
+                  {(seal || signature) && (
+                    <View
+                      style={{
+                        height: 44,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {seal && (
+                        <Picture
+                          src={{ data: seal, format: "png" }}
+                          style={{ width: 46, height: 44, objectFit: "contain" }}
+                        />
+                      )}
+                      {signature && (
+                        // Over the edge of the seal, as by hand.
+                        <Picture
+                          src={{ data: signature, format: "png" }}
+                          style={{
+                            width: 74,
+                            height: 38,
+                            marginLeft: seal ? -10 : 0,
+                            objectFit: "contain",
+                          }}
+                        />
+                      )}
                     </View>
                   )}
                 </View>
                 <PdfQr url={props.checkUrl} caption={t.scan} size={58} />
               </View>
+              {others.length > 0 && (
+                <View
+                  style={{
+                    height: OTHERS,
+                    paddingHorizontal: 4,
+                    paddingBottom: 2,
+                    flexDirection: "row",
+                    justifyContent: "center",
+                  }}
+                >
+                  {others.map((data, i) => (
+                    <Picture
+                      key={i}
+                      src={{ data, format: "png" }}
+                      style={{ flex: 1, height: OTHERS - 2, marginHorizontal: 2, objectFit: "contain" }}
+                    />
+                  ))}
+                </View>
+              )}
             </View>
           </View>
           <View

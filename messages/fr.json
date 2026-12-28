@@ -95,6 +95,7 @@
         "invalid": "Vérifiez les champs du formulaire.",
         "too_many": "Trop de demandes envoyées. Réessayez dans une heure.",
         "unavailable": "La demande n'a pas pu être envoyée. Veuillez réessayer.",
+        "bursar_exists": "Le lycée a déjà un intendant. Pour en ajouter un autre, adressez-vous à l'administration.",
         "google_expired": "Votre passage par Google a expiré. Touchez de nouveau « Continuer avec Google »."
       },
       "next": "Continuer",

@@ -4,6 +4,7 @@ import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
 import { after } from "next/server";
 import { getLocale } from "next-intl/server";
+import { bursarSignupOpen } from "@/lib/auth/bursar-signup";
 import { readGoogleProfile } from "@/lib/auth/google-signup";
 import { alertNewRequest } from "@/lib/auth/request-alert";
 import { requestSource } from "@/lib/auth/keyed-hash";
@@ -35,6 +36,10 @@ export async function requestAccount(
   const data = parsed.data;
   if (data.website) return { success: true as const };
   if (!(await passesTurnstile(captcha, "signup"))) return { error: "captcha" as const };
+  // The page may have been open since before the bursar's account.
+  if (data.role === "intendant" && !(await bursarSignupOpen())) {
+    return { error: "bursar_exists" as const };
+  }
 
   const [establishment, sourceHash, locale] = await Promise.all([
     prisma.establishment.findFirst({

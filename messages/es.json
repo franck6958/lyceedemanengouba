@@ -95,6 +95,7 @@
         "invalid": "Revise el formulario.",
         "too_many": "Se han enviado demasiadas solicitudes. Inténtelo de nuevo dentro de una hora.",
         "unavailable": "No se ha podido enviar la solicitud. Inténtelo de nuevo.",
+        "bursar_exists": "El instituto ya tiene un administrador económico. Para añadir otro, diríjase a la administración.",
         "google_expired": "Su conexión con Google ha caducado. Pulse de nuevo «Continuar con Google»."
       },
       "next": "Continuar",

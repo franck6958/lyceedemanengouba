@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { bursarSignupOpen } from "@/lib/auth/bursar-signup";
 import { authFeatures } from "@/lib/auth/features";
 import { getPublicContact } from "@/lib/public-contact";
 import { AuthCard } from "./auth-card";
@@ -13,6 +14,6 @@ export default async function LoginPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const contact = await getPublicContact();
-  return <AuthCard key="signin" initialMode="signin" phone={contact.phones[0]} features={authFeatures()} />;
+  const [contact, bursarOpen] = await Promise.all([getPublicContact(), bursarSignupOpen()]);
+  return <AuthCard key="signin" initialMode="signin" phone={contact.phones[0]} features={authFeatures()} bursarOpen={bursarOpen} />;
 }

@@ -95,6 +95,7 @@
         "invalid": "请检查表单。",
         "too_many": "提交的申请过多，请一小时后再试。",
         "unavailable": "申请未能提交，请重试。",
+        "bursar_exists": "学校已有总务人员。如需再添加一位，请联系校方行政部门。",
         "google_expired": "您的 Google 登录已过期。请再次点按“使用 Google 继续”。"
       },
       "next": "继续",

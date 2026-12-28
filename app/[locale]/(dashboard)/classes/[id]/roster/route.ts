@@ -53,6 +53,7 @@ export async function GET(
       headers: {
         "Content-Type": XLSX_CONTENT_TYPE,
         "Content-Disposition": `attachment; filename="${baseName}.xlsx"`,
+        "Cache-Control": "private, no-store",
       },
     });
   }
@@ -72,6 +73,7 @@ export async function GET(
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="${baseName}.pdf"`,
+      "Cache-Control": "private, no-store",
     },
   });
 }

@@ -1,4 +1,5 @@
-import { createHash } from "crypto";
+import { createHash, randomBytes } from "crypto";
+import type { JWT } from "@auth/core/jwt";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -17,6 +18,37 @@ import { loginSchema } from "@/lib/validation/auth";
 // MAX_ATTEMPTS consecutive failed sign-ins.
 const MAX_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
+
+/** Compared with when there is no account to sign in to, so that the time the
+ *  answer takes does not say so. The hash of a password nobody knows. */
+let noAccount: Promise<string> | undefined;
+const noAccountHash = () =>
+  (noAccount ??= bcrypt.hash(randomBytes(32).toString("base64url"), 12));
+
+/**
+ * Counts a sign-in before its password is looked at, so that passwords tried
+ * all at once can't exceed the limit. False while the account is locked. The
+ * last try allowed locks it at once; a right password opens it again.
+ */
+async function countAttempt(id: string): Promise<boolean> {
+  const open = {
+    id,
+    OR: [{ lockedUntil: null }, { lockedUntil: { lte: new Date() } }],
+  };
+  const counted = await prisma.user.updateMany({
+    where: { ...open, failedLoginAttempts: { lt: MAX_ATTEMPTS - 1 } },
+    data: { failedLoginAttempts: { increment: 1 } },
+  });
+  if (counted.count > 0) return true;
+  const last = await prisma.user.updateMany({
+    where: { ...open, failedLoginAttempts: { gte: MAX_ATTEMPTS - 1 } },
+    data: {
+      failedLoginAttempts: 0,
+      lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000),
+    },
+  });
+  return last.count > 0;
+}
 
 /**
  * Fingerprint of the stored password hash, kept in the (encrypted) session
@@ -60,6 +92,51 @@ export const inspectorMayEnter = (
     (!access.endsOn || today <= access.endsOn.toISOString().slice(0, 10))
   );
 };
+
+/**
+ * The session as the account is now, or null when it has ended: the account was
+ * closed or deleted, or its password changed. Role and link changes apply at
+ * once instead of at the next sign-in. Every token has to go through here
+ * before it is believed.
+ */
+export async function refreshToken(token: JWT): Promise<JWT | null> {
+  if (!token.sub) return null;
+  const account = await prisma.user.findUnique({
+    where: { id: token.sub },
+    select: {
+      email: true,
+      passwordHash: true,
+      disabledAt: true,
+      establishmentId: true,
+      role: true,
+      sectionScope: true,
+      staffId: true,
+      studentId: true,
+      guardianId: true,
+      preferredLocale: true,
+      inspectorAccess: { select: { startsOn: true, endsOn: true } },
+    },
+  });
+  if (
+    !account ||
+    isClosed(account) ||
+    (account.role === "inspecteur" &&
+      !inspectorMayEnter(account.inspectorAccess)) ||
+    token.credentialVersion !== credentialVersion(account.passwordHash)
+  ) {
+    return null;
+  }
+
+  token.email = account.email;
+  token.establishmentId = account.establishmentId;
+  token.role = account.role;
+  token.sectionScope = account.sectionScope;
+  token.staffId = account.staffId;
+  token.studentId = account.studentId;
+  token.guardianId = account.guardianId;
+  token.preferredLocale = account.preferredLocale;
+  return token;
+}
 
 class CaptchaError extends CredentialsSignin {
   code = "captcha";
@@ -111,47 +188,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               where: { email: email.toLowerCase() },
             })))
           : await findAccountWithoutEmail(email);
-        if (!user) return null;
-
-        // Closed by the administration.
-        if (isClosed(user)) return null;
-
-        // Reject while the account is temporarily locked.
-        if (user.lockedUntil && user.lockedUntil > new Date()) return null;
+        // Unknown, closed by the administration, or locked for a while.
+        if (!user || isClosed(user) || !(await countAttempt(user.id))) {
+          await bcrypt.compare(parsed.data.password, await noAccountHash());
+          return null;
+        }
 
         const valid = await bcrypt.compare(
           parsed.data.password,
           user.passwordHash
         );
+        if (!valid) return null;
 
-        if (!valid) {
-          const attempts = user.failedLoginAttempts + 1;
-          const lock = attempts >= MAX_ATTEMPTS;
-          await prisma.user.update({
-            where: { id: user.id },
-            data: {
-              failedLoginAttempts: lock ? 0 : attempts,
-              lockedUntil: lock
-                ? new Date(Date.now() + LOCK_MINUTES * 60_000)
-                : user.lockedUntil,
-            },
-          });
-          return null;
-        }
+        // The right password: clear the failure counters.
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { failedLoginAttempts: 0, lockedUntil: null },
+        });
 
         if (user.role === "inspecteur") {
           const access = await prisma.inspectorAccess.findUnique({
             where: { userId: user.id },
           });
           if (!inspectorMayEnter(access)) return null;
-        }
-
-        // Successful sign-in: clear any failure counters.
-        if (user.failedLoginAttempts > 0 || user.lockedUntil) {
-          await prisma.user.update({
-            where: { id: user.id },
-            data: { failedLoginAttempts: 0, lockedUntil: null },
-          });
         }
 
         return sessionUser(user);
@@ -202,45 +261,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return authConfig.callbacks.jwt({ token, user });
       }
 
-      // Re-check the account whenever a page or an action reads the session: returning null ends the session
-      // when the account was deleted or its password changed, and role / link
-      // changes apply immediately instead of at the next sign-in.
-      if (!token.sub) return null;
-      const account = await prisma.user.findUnique({
-        where: { id: token.sub },
-        select: {
-          email: true,
-          passwordHash: true,
-          disabledAt: true,
-          establishmentId: true,
-          role: true,
-          sectionScope: true,
-          staffId: true,
-          studentId: true,
-          guardianId: true,
-          preferredLocale: true,
-          inspectorAccess: { select: { startsOn: true, endsOn: true } },
-        },
-      });
-      if (
-        !account ||
-        isClosed(account) ||
-        (account.role === "inspecteur" &&
-          !inspectorMayEnter(account.inspectorAccess)) ||
-        token.credentialVersion !== credentialVersion(account.passwordHash)
-      ) {
-        return null;
-      }
-
-      token.email = account.email;
-      token.establishmentId = account.establishmentId;
-      token.role = account.role;
-      token.sectionScope = account.sectionScope;
-      token.staffId = account.staffId;
-      token.studentId = account.studentId;
-      token.guardianId = account.guardianId;
-      token.preferredLocale = account.preferredLocale;
-      return token;
+      // Whenever a page or an action reads the session.
+      return refreshToken(token);
     },
   },
 });

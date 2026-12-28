@@ -64,6 +64,7 @@ export async function GET(
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="${safeFilename(`bulletins-${klass.name}-${term.name}`)}.pdf"`,
+      "Cache-Control": "private, no-store",
     },
   });
 }

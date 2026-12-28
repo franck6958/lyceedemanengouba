@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { Pager, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -57,14 +58,19 @@ export function TeacherTable({
           {rows.map((b) => (
             <TableRow key={b.id} className="relative">
               <TableCell className="whitespace-normal">
-                <Link
-                  href={link(b.id)}
-                  className="font-bold wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
-                >
-                  {b.name}
-                </Link>
-                <span className="block text-xs wrap-anywhere text-muted-foreground md:hidden">
-                  {b.teaches.join(" · ")}
+                <span className="flex items-center gap-3">
+                  <RowTile tone="teal">{initialsOf(b.name)}</RowTile>
+                  <span className="min-w-0">
+                    <Link
+                      href={link(b.id)}
+                      className="font-bold wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+                    >
+                      {b.name}
+                    </Link>
+                    <span className="block text-xs wrap-anywhere text-muted-foreground md:hidden">
+                      {b.teaches.join(" · ")}
+                    </span>
+                  </span>
                 </span>
               </TableCell>
               <TableCell className="whitespace-normal max-md:hidden">

@@ -263,7 +263,7 @@ export function ImportWizard() {
                   ))}
                   <TableCell>
                     {r.valid ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                      <span className="inline-grid size-6 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
                         <Check className="size-3.5" />
                       </span>
                     ) : (

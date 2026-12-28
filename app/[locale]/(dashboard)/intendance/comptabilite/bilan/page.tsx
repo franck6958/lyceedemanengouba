@@ -1,3 +1,10 @@
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { FINANCE_ROLES, requireFinance } from "@/lib/auth/session";
@@ -88,27 +95,27 @@ export default async function ReportPage({
         {r.months.length > 1 && (
           <Panel title={t("byMonth")}>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm tabular-nums">
-                <thead>
-                  <tr className="border-b text-xs text-muted-foreground">
-                    <th className="py-2 text-start font-medium">{t("month")}</th>
-                    <th className="px-2 text-end font-medium">{t("received")}</th>
-                    <th className="px-2 text-end font-medium">{t("spent")}</th>
-                    <th className="text-end font-medium">{t("result")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
+              <table className="w-full text-sm tabular-nums [&_td]:px-2.5 [&_th]:px-2.5">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("month")}</TableHead>
+                    <TableHead className="text-end">{t("received")}</TableHead>
+                    <TableHead className="text-end">{t("spent")}</TableHead>
+                    <TableHead className="text-end">{t("result")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {r.months.map((m) => (
-                    <tr key={m.month}>
-                      <td className="py-2.5">{monthLabel(format, m.month)}</td>
-                      <td className="px-2 text-end">{format.number(m.received)}</td>
-                      <td className="px-2 text-end">{format.number(m.spent)}</td>
-                      <td className="text-end font-semibold">
+                    <TableRow key={m.month}>
+                      <TableCell className="font-medium">{monthLabel(format, m.month)}</TableCell>
+                      <TableCell className="text-end">{format.number(m.received)}</TableCell>
+                      <TableCell className="text-end">{format.number(m.spent)}</TableCell>
+                      <TableCell className="text-end font-semibold">
                         {format.number(m.received - m.spent)}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
+                </TableBody>
               </table>
             </div>
           </Panel>

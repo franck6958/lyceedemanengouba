@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Check, DoorOpen, type LucideIcon, RotateCcw, Save } from "lucide-react";
 import { toast } from "sonner";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -221,26 +222,31 @@ export function OutcomeForm({
                 className="max-lg:flex max-lg:flex-col"
               >
                 <TableCell className="whitespace-normal max-lg:pb-0">
-                  <p className="font-semibold wrap-break-word">{r.name}</p>
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                    {r.matricule} ·{" "}
-                    {r.average === null
-                      ? t("noAverage")
-                      : t("average", {
-                          average: format.number(r.average, {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          }),
-                        })}
-                    {r.council && (
-                      <Badge variant="secondary">{t(`council.${r.council}`)}</Badge>
-                    )}
-                    {r.saved && (
-                      <Badge className="chip-mint border-transparent">
-                        {t("recorded")}
-                      </Badge>
-                    )}
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <RowTile>{initialsOf(r.name)}</RowTile>
+                    <div className="min-w-0">
+                      <p className="font-semibold wrap-break-word">{r.name}</p>
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                        {r.matricule} ·{" "}
+                        {r.average === null
+                          ? t("noAverage")
+                          : t("average", {
+                              average: format.number(r.average, {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              }),
+                            })}
+                        {r.council && (
+                          <Badge variant="secondary">{t(`council.${r.council}`)}</Badge>
+                        )}
+                        {r.saved && (
+                          <Badge className="chip-mint border-transparent">
+                            {t("recorded")}
+                          </Badge>
+                        )}
+                      </p>
+                    </div>
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div

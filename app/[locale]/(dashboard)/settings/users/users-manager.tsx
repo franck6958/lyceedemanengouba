@@ -337,14 +337,13 @@ export function UsersManager({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((u, i) => {
+                {rows.map((u) => {
                   const parts = partsOf(u);
                   return (
                     <TableRow
                       key={u.id}
-                      style={{ animationDelay: `${Math.min(i, 12) * 28}ms` }}
                       className={cn(
-                        "user-row h-[4.5rem]",
+                        "h-[4.5rem]",
                         u.id === currentUserId && "bg-brand-soft/45",
                         u.disabled && "[&>td:not(:last-child)]:opacity-60"
                       )}

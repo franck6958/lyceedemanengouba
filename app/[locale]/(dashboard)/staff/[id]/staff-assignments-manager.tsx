@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, School, Trash2 } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
 import { Pager, usePaged } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import {
@@ -191,9 +192,16 @@ export function StaffAssignmentsManager({
           {rows.map((a) => (
             <TableRow key={`${a.classId}-${a.subjectId}`}>
               <TableCell className="font-medium whitespace-normal">
-                {a.class.name}
-                <span className="block text-xs font-normal text-muted-foreground sm:hidden">
-                  {a.subject.nameFr}
+                <span className="flex items-center gap-3">
+                  <RowTile>
+                    <School />
+                  </RowTile>
+                  <span className="min-w-0 font-semibold">
+                    {a.class.name}
+                    <span className="block text-xs font-normal text-muted-foreground sm:hidden">
+                      {a.subject.nameFr}
+                    </span>
+                  </span>
                 </span>
               </TableCell>
               <TableCell className="whitespace-normal max-sm:hidden">
@@ -202,8 +210,7 @@ export function StaffAssignmentsManager({
               <TableCell className="text-end">
                 <Button
                   size="icon"
-                  variant="ghost"
-                  className="text-destructive hover:text-destructive"
+                  variant="rowDanger"
                   aria-label={`${tCommon("delete")} : ${a.class.name}, ${a.subject.nameFr}`}
                   disabled={isPending}
                   onClick={() => handleRemove(a.subjectId, a.classId)}

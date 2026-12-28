@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronRight, Plus, Users } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
 import { LinkPending } from "@/components/link-pending";
 import { Pager, SearchField, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
@@ -98,12 +99,9 @@ export function StaffManager({
                   href={`/staff/${member.id}`}
                   className="flex items-center gap-3 rounded-xl px-4 py-3 outline-none hover:text-brand-ink focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
-                  <span
-                    aria-hidden
-                    className="chip-aqua grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold"
-                  >
+                  <RowTile tone="teal">
                     {`${member.lastName.charAt(0)}${member.firstName.charAt(0)}`.toUpperCase()}
-                  </span>
+                  </RowTile>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold wrap-break-word">
                       {member.lastName} {member.firstName}

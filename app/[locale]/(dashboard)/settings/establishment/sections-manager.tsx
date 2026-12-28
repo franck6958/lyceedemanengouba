@@ -154,9 +154,9 @@ export function SectionsManager({ sections }: { sections: Section[] }) {
           {sections.map((section) => (
             <TableRow key={section.id}>
               <TableCell>
-                <Badge variant="outline">{section.code}</Badge>
+                <Badge className="py-1">{section.code}</Badge>
               </TableCell>
-              <TableCell>{section.nameFr}</TableCell>
+              <TableCell className="font-semibold">{section.nameFr}</TableCell>
               <TableCell>{section.nameEn}</TableCell>
             </TableRow>
           ))}

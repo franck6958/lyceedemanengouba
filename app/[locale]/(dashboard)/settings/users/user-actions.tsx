@@ -120,11 +120,11 @@ export function UserActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
+            variant="row"
             size="icon"
             aria-label={t("actionsFor", { name })}
             disabled={isPending}
-            className="size-10 rounded-xl border bg-card text-brand-ink shadow-xs hover:border-primary/50 hover:bg-brand-soft hover:text-brand-ink aria-expanded:border-primary/50 aria-expanded:bg-brand-soft md:size-9"
+            className="max-md:size-10"
           >
             <MoreHorizontal className="size-4" />
           </Button>

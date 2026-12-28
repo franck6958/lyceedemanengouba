@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, FileText, Trophy } from "lucide-react";
-import { ChildAvatar } from "@/components/child-links";
+import { StudentPhoto } from "@/components/child-links";
 import { EmptyState } from "@/components/empty-state";
 import { PagedTable } from "@/components/paged-list";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -149,7 +150,7 @@ export default async function HonourRollPage({
                 </TableRow>
               </TableHeader>
             }
-            rows={students.map((s, i) => {
+            rows={students.map((s) => {
             const average =
               s.average === null
                 ? "—"
@@ -162,7 +163,11 @@ export default async function HonourRollPage({
               >
                 <TableCell className="whitespace-normal max-md:pb-0">
                   <div className="flex items-center gap-3">
-                    <ChildAvatar child={s} tone={i} />
+                    {s.photoUrl ? (
+                      <StudentPhoto src={s.photoUrl} className="size-11 rounded-2xl" />
+                    ) : (
+                      <RowTile>{initialsOf(`${s.lastName} ${s.firstName}`)}</RowTile>
+                    )}
                     <div className="min-w-0">
                       <p className="font-semibold wrap-break-word">
                         {s.lastName} {s.firstName}

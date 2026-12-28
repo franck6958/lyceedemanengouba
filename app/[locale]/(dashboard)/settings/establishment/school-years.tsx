@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Pencil, Plus } from "lucide-react";
+import { CalendarDays, Pencil, Plus } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -170,12 +171,13 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
           {schoolYears.map((year) => (
             <TableRow key={year.id}>
               <TableCell className="font-medium">
-                {year.label}
-                {year.isCurrent && (
-                  <Badge variant="secondary" className="ms-2">
-                    {t("current")}
-                  </Badge>
-                )}
+                <span className="flex items-center gap-3 font-semibold">
+                  <RowTile tone={year.isCurrent ? "violet" : "slate"}>
+                    <CalendarDays />
+                  </RowTile>
+                  {year.label}
+                  {year.isCurrent && <Badge>{t("current")}</Badge>}
+                </span>
               </TableCell>
               <TableCell>{formatDate(year.startDate)}</TableCell>
               <TableCell>{formatDate(year.endDate)}</TableCell>
@@ -183,7 +185,8 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
                 {!year.isCurrent && (
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="row"
+                    className="me-1.5"
                     disabled={isPending}
                     onClick={() => handleSetCurrent(year.id)}
                   >
@@ -192,7 +195,7 @@ export function SchoolYears({ schoolYears }: { schoolYears: SchoolYear[] }) {
                 )}
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="row"
                   disabled={isPending}
                   aria-label={`${tCommon("edit")} : ${year.label}`}
                   onClick={() => openForm(year)}

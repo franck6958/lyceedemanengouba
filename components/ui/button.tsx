@@ -18,6 +18,10 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
+        // In the rows of the tables.
+        row: "rounded-xl border bg-card text-brand-ink shadow-xs hover:border-primary/50 hover:bg-brand-soft aria-expanded:border-primary/50 aria-expanded:bg-brand-soft",
+        rowDanger:
+          "rounded-xl border bg-card text-destructive shadow-xs hover:border-destructive/40 hover:bg-destructive/10 focus-visible:ring-destructive/20",
         link: "text-brand-ink underline-offset-4 hover:underline",
       },
       size: {

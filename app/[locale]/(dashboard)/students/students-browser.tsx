@@ -13,6 +13,7 @@ import {
   Trash2,
   UserRoundX,
 } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
 import { Pager, usePaged } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -402,18 +403,12 @@ function StudentList({
                     {s.photoUrl ? (
                       <StudentPhoto
                         src={s.photoUrl}
-                        className="size-10 rounded-full"
+                        className="size-11 rounded-2xl"
                       />
                     ) : (
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold",
-                          s.gender === "M" ? "chip-aqua" : "chip-lavender"
-                        )}
-                      >
+                      <RowTile tone={s.gender === "M" ? "teal" : "violet"}>
                         {`${s.lastName.charAt(0)}${s.firstName.charAt(0)}`.toUpperCase()}
-                      </span>
+                      </RowTile>
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold wrap-break-word">
@@ -460,9 +455,9 @@ function StudentList({
                 {canManage && (
                   <TableCell className="text-end max-md:px-1">
                     {/* Above the link that covers the row. */}
-                    <span className="relative z-10 inline-flex">
+                    <span className="relative z-10 inline-flex gap-1.5">
                       <Button
-                        variant="ghost"
+                        variant="row"
                         size="icon"
                         aria-label={`${tCommon("edit")} : ${name}`}
                         onClick={() => setEditing(s)}
@@ -470,12 +465,11 @@ function StudentList({
                         <Pencil className="size-4" />
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="rowDanger"
                         size="icon"
                         aria-label={`${tCommon("delete")} : ${name}`}
                         disabled={isPending}
                         onClick={() => remove(s)}
-                        className="text-destructive hover:text-destructive"
                       >
                         <Trash2 className="size-4" />
                       </Button>

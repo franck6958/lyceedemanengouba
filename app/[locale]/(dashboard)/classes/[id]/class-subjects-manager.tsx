@@ -5,7 +5,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { BookOpen, Plus, Trash2 } from "lucide-react";
+import { RowTile } from "@/components/row-tile";
+import { Badge } from "@/components/ui/badge";
 import { Pager, usePaged } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import {
@@ -186,18 +188,26 @@ export function ClassSubjectsManager({
           {rows.map((row) => (
             <TableRow key={row.subjectId}>
               <TableCell className="font-medium whitespace-normal">
-                {row.nameFr}
-                <span className="block text-xs font-normal text-muted-foreground sm:hidden">
-                  {t("coefficient")} : {row.coefficient}
+                <span className="flex items-center gap-3">
+                  <RowTile>
+                    <BookOpen />
+                  </RowTile>
+                  <span className="min-w-0 font-semibold">
+                    {row.nameFr}
+                    <span className="block text-xs font-normal text-muted-foreground sm:hidden">
+                      {t("coefficient")} : {row.coefficient}
+                    </span>
+                  </span>
                 </span>
               </TableCell>
-              <TableCell className="max-sm:hidden">{row.coefficient}</TableCell>
+              <TableCell className="max-sm:hidden">
+                <Badge className="tabular-nums">{row.coefficient}</Badge>
+              </TableCell>
               {canManage && (
                 <TableCell className="text-end">
                   <Button
                     size="icon"
-                    variant="ghost"
-                    className="text-destructive hover:text-destructive"
+                    variant="rowDanger"
                     aria-label={`${tCommon("delete")} : ${row.nameFr}`}
                     disabled={isPending}
                     onClick={() => handleRemove(row.subjectId)}

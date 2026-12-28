@@ -1,5 +1,6 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { FileText } from "lucide-react";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { PagedTable } from "@/components/paged-list";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -184,12 +185,17 @@ export async function CertificatesPanel({
         return (
           <TableRow key={h.id}>
             <TableCell className="whitespace-normal">
-              <span className="block font-semibold wrap-break-word">
-                {name}
-              </span>
-              <span className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground tabular-nums md:hidden">
-                {average}
-                {sending}
+              <span className="flex items-center gap-3">
+                <RowTile>{initialsOf(name)}</RowTile>
+                <span className="min-w-0">
+                  <span className="block font-semibold wrap-break-word">
+                    {name}
+                  </span>
+                  <span className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground tabular-nums md:hidden">
+                    {average}
+                    {sending}
+                  </span>
+                </span>
               </span>
             </TableCell>
             <TableCell className="text-end tabular-nums max-md:hidden">
@@ -204,7 +210,7 @@ export async function CertificatesPanel({
                 target="_blank"
                 rel="noreferrer"
                 aria-label={t("open", { name })}
-                className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-ink hover:underline"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-card px-3 font-semibold text-brand-ink shadow-xs transition-colors hover:border-primary/50 hover:bg-brand-soft max-md:h-11"
               >
                 <FileText aria-hidden className="size-4" />
                 PDF

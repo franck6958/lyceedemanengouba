@@ -1,5 +1,6 @@
 import { FileSpreadsheet, FileText, FileX2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { EmptyState } from "@/components/empty-state";
 import { PagedTable } from "@/components/paged-list";
 import { MonthPicker } from "@/components/teacher-attendance/month-picker";
@@ -98,8 +99,11 @@ export default async function ReportPage({
               <TableCell className="p-0 whitespace-normal">
                 <Link
                   href={`/teacher-attendance/staff/${r.staffId}?month=${month}`}
-                  className="flex min-h-11 items-center min-w-28 px-3 py-2 font-semibold wrap-break-word text-brand-ink underline-offset-4 hover:underline"
+                  className="flex min-h-11 items-center gap-3 min-w-28 px-3 py-2 font-semibold wrap-break-word text-brand-ink underline-offset-4 hover:underline"
                 >
+                  <RowTile tone="teal" className="max-lg:hidden">
+                    {initialsOf(r.teacher)}
+                  </RowTile>
                   {r.teacher}
                 </Link>
               </TableCell>

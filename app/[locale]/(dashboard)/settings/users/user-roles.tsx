@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { Badge } from "@/components/ui/badge";
 import type { UserRole } from "@/lib/generated/prisma/client";
 import { RETIRED_ROLES } from "@/lib/roles";
@@ -113,20 +114,6 @@ export function RoleBadge({ role }: { role: UserRole }) {
 /** Initials in the colours of the role. Decorative: the name is beside it. */
 export function RoleAvatar({ name, role }: { name: string; role: UserRole }) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-2xl bg-linear-to-br text-[0.8rem] font-bold tracking-wide text-white shadow-sm ring-1 ring-inset ring-white/25",
-        ROLE_LOOKS[role].avatar
-      )}
-    >
-      {name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((word) => word.charAt(0))
-        .join("")
-        .toUpperCase()}
-    </span>
+    <RowTile className={ROLE_LOOKS[role].avatar}>{initialsOf(name)}</RowTile>
   );
 }

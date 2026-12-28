@@ -4,6 +4,7 @@ import { Fragment, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Clock, LoaderCircle, Save, ScanLine, X } from "lucide-react";
+import { initialsOf, RowTile } from "@/components/row-tile";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -209,43 +210,51 @@ export function AttendanceGrid({
                     {i + 1}
                   </TableCell>
                   <TableCell className="whitespace-normal max-sm:pb-0">
-                    <div className="min-w-0">
-                      <p id={`name-${s.id}`} className="font-semibold wrap-break-word">
-                        {s.name}
-                      </p>
-                      {s.gate && (
-                        <p
-                          className={cn(
-                            "flex items-center gap-1 text-xs font-medium",
-                            s.gate === "missed" ? "text-warning" : "text-success"
-                          )}
-                        >
-                          <ScanLine aria-hidden className="size-3.5" />
-                          {s.gate === "missed"
-                            ? t("gateMissed")
-                            : t("gatePassed", { time: s.gate })}
+                    <div className="flex items-center gap-3">
+                      <RowTile
+                        tone={s.absent ? "red" : s.late ? "amber" : "teal"}
+                        className="max-sm:hidden"
+                      >
+                        {initialsOf(s.name)}
+                      </RowTile>
+                      <div className="min-w-0">
+                        <p id={`name-${s.id}`} className="font-semibold wrap-break-word">
+                          {s.name}
                         </p>
-                      )}
-                      {s.missedBefore && (
-                        <p className="text-xs font-medium text-warning">
-                          {t("missedBefore")}
-                        </p>
-                      )}
-                      {s.parents.length === 0 ? (
-                        <p className="text-xs font-medium text-destructive">
-                          {t("noParent")}
-                        </p>
-                      ) : (
-                        <p className="text-xs wrap-break-word text-muted-foreground">
-                          {s.parents
-                            .map((p) =>
-                              p.hasAccount
-                                ? p.name
-                                : t("withoutAccount", { name: p.name })
-                            )
-                            .join(" · ")}
-                        </p>
-                      )}
+                        {s.gate && (
+                          <p
+                            className={cn(
+                              "flex items-center gap-1 text-xs font-medium",
+                              s.gate === "missed" ? "text-warning" : "text-success"
+                            )}
+                          >
+                            <ScanLine aria-hidden className="size-3.5" />
+                            {s.gate === "missed"
+                              ? t("gateMissed")
+                              : t("gatePassed", { time: s.gate })}
+                          </p>
+                        )}
+                        {s.missedBefore && (
+                          <p className="text-xs font-medium text-warning">
+                            {t("missedBefore")}
+                          </p>
+                        )}
+                        {s.parents.length === 0 ? (
+                          <p className="text-xs font-medium text-destructive">
+                            {t("noParent")}
+                          </p>
+                        ) : (
+                          <p className="text-xs wrap-break-word text-muted-foreground">
+                            {s.parents
+                              .map((p) =>
+                                p.hasAccount
+                                  ? p.name
+                                  : t("withoutAccount", { name: p.name })
+                              )
+                              .join(" · ")}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell>

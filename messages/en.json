@@ -3170,7 +3170,8 @@
       "civilityCount": "{count, plural, =0 {Nothing chosen yet} other {# of {total} chosen}}",
       "civilitySaved": "Titles saved.",
       "civilityPropose": "Suggest from first names",
-      "civilityProposed": "These are suggestions: check each name before saving. Names that are unknown or given to both are left blank.",
+      "civilityProposed": "These are suggestions: check each name before saving, especially those marked “To check”, whose first name is given to both men and women. Unknown names are left blank.",
+      "civilityCheck": "To check",
       "lessonsWithoutTeacher": "{count, plural, one {# lesson without a teacher on the timetable: it is not followed} other {# lessons without a teacher on the timetable: they are not followed}}",
       "lessonsWithoutRoom": "{count, plural, one {# lesson without a room: the code of any room is accepted} other {# lessons without a room: the code of any room is accepted}}",
       "allGood": "Everything is ready."

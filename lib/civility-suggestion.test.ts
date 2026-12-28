@@ -21,12 +21,23 @@ test("the first known name decides, whatever the accents and capitals", () => {
     "Dieudonnée": "Mme",
   };
   for (const [name, expected] of Object.entries(cases))
-    assert.equal(suggestCivility(name), expected, name);
+    assert.deepEqual(suggestCivility(name), { civility: expected, sure: true }, name);
 });
 
-test("no proposal when unknown or given to both", () => {
-  for (const name of ["Dominique", "Claude", "Divine", "Prudence", "Xyz", "", " - "])
-    assert.equal(suggestCivility(name), null, name);
+test("given to both: the more common one, marked as unsure", () => {
+  const cases = {
+    Yannick: "M.",
+    Dominique: "M.",
+    Blessing: "Mme",
+    "Claude Bernard": "M.",
+    "Dominique Hortense": "Mme",
+  };
+  for (const [name, expected] of Object.entries(cases))
+    assert.deepEqual(suggestCivility(name), { civility: expected, sure: false }, name);
+});
+
+test("no proposal when unknown", () => {
+  for (const name of ["Xyz", "", " - "]) assert.equal(suggestCivility(name), null, name);
 });
 
 test("a name is in one list only", () => {

@@ -4,6 +4,17 @@ import { computeArrears, computeStudentBalances } from "@/lib/fees";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
+export type ClassRecovery = {
+  id: string;
+  name: string;
+  students: number;
+  due: number;
+  left: number;
+};
+/** Share of what is due that has been paid; null when nothing is due. */
+export const recoveryRate = ({ due, left }: { due: number; left: number }) =>
+  due > 0 ? (due - left) / due : null;
+
 /** What came in and went out today, this month and for the current school year,
  *  and what the students enrolled this year still owe. */
 export async function getFinanceSummary(establishmentId: string) {
@@ -56,19 +67,32 @@ export async function getFinanceSummary(establishmentId: string) {
     computeArrears(establishmentId, year),
     prisma.enrollment.findMany({
       where: { schoolYearId: year.id },
-      select: { studentId: true },
+      select: { studentId: true, class: { select: { id: true, name: true } } },
     }),
   ]);
-  const balances = [
-    ...(
-      await computeStudentBalances(
-        enrollments.map((e) => e.studentId),
-        year.id
-      )
-    ).values(),
-  ];
+  const totals = await computeStudentBalances(
+    enrollments.map((e) => e.studentId),
+    year.id
+  );
+  const balances = [...totals.values()];
+  const classes = new Map<string, ClassRecovery>();
+  for (const { studentId, class: c } of enrollments) {
+    const row =
+      classes.get(c.id) ?? { ...c, students: 0, due: 0, left: 0 };
+    const { totalDue, balance } = totals.get(studentId)!;
+    row.students += 1;
+    row.due += totalDue;
+    row.left += Math.max(0, balance);
+    classes.set(c.id, row);
+  }
   return {
     year: year.label,
+    /** The class furthest behind first. */
+    classes: [...classes.values()].sort(
+      (a, b) =>
+        (recoveryRate(a) ?? 2) - (recoveryRate(b) ?? 2) ||
+        a.name.localeCompare(b.name)
+    ),
     today: onDay,
     month: inMonth,
     total: inYear,

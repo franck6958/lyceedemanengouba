@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import {
+  BookOpenText,
   ClipboardList,
   HandCoins,
   LayoutDashboard,
@@ -19,6 +20,7 @@ const PAGES = [
   { id: "unpaid", href: "/intendance/impayes", icon: TriangleAlert },
   { id: "notices", href: "/intendance/rappels", icon: Send },
   { id: "expenses", href: "/intendance/depenses", icon: Receipt },
+  { id: "accounting", href: "/intendance/comptabilite", icon: BookOpenText },
   { id: "requests", href: "/intendance/demandes", icon: ClipboardList },
 ] as const;
 
@@ -28,7 +30,7 @@ export function FinanceNav({ waiting }: { waiting: number }) {
   return (
     <nav
       aria-label={t("label")}
-      className="grid grid-cols-2 gap-1 rounded-xl border bg-card p-1 shadow-sm sm:flex sm:self-start"
+      className="grid grid-cols-2 gap-1 rounded-xl border bg-card p-1 shadow-sm sm:flex sm:flex-wrap sm:self-start"
     >
       {PAGES.map(({ id, href, icon: Icon }) => {
         // Just after signing in, the address is still that of the other homes.

@@ -242,7 +242,7 @@ type Manifest = {
 const OWN =
   /\(auth\)|\/account\/|lib\/auth\/actions|lib\/notifications\/actions|me\/notifications/;
 const THEIRS = [
-  "recordPayment", "requestCancellation", "remindParents", "initiateMobileMoneyPayment",
+  "recordPayment", "requestCancellation", "remindParents", "recordTransfer", "closeDay", "initiateMobileMoneyPayment",
   "sendNotice", "createThread", "postMessage", "markRead",
 ];
 
@@ -294,7 +294,7 @@ test("each other role gets a 403 from every action of the bursar's space", async
   // The administration decides but does not take money in.
   const refused = (role: UserRole, name: string) =>
     ["super_admin", "direction"].includes(role)
-      ? ["recordPayment", "requestCancellation"].includes(name)
+      ? ["recordPayment", "requestCancellation", "recordTransfer", "closeDay"].includes(name)
       : role !== "intendant";
   for (const role of ROLES) {
     for (const [id, { exportedName }] of actions) {

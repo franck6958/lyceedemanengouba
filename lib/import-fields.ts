@@ -51,6 +51,39 @@ function norm(header: string): string {
     .replace(/\s+/g, " ");
 }
 
+/** A person's name whatever the order, the case and the accents. */
+export const nameKey = (...names: string[]) =>
+  [...new Set(norm(names.join(" ")).split(/[^\p{L}\p{N}]+/u))]
+    .filter(Boolean)
+    .sort()
+    .join(" ");
+
+/** Last nine digits, so that +237 6… and 6… are the same number. */
+export const phoneKey = (phone?: string | null) => {
+  const digits = (phone ?? "").replace(/\D/g, "").slice(-9);
+  return digits.length === 9 ? digits : "";
+};
+
+const CLASS_WORDS: [RegExp, string][] = [
+  [/^sixieme\b/, "6"],
+  [/^cinquieme\b/, "5"],
+  [/^quatrieme\b/, "4"],
+  [/^troisieme\b/, "3"],
+  [/^seconde\b/, "2"],
+  [/^premiere\b/, "1"],
+  [/^([1-6])\s*(ieme|eme|ere|re|nde|nd|de|e)\b/, "$1"],
+  [/^(terminale|term|tle|t)\b/, "tle"],
+  [/\ballemand\b/, "all"],
+  [/\bespagnol\b/, "esp"],
+  [/\bchinois\b/, "chi"],
+  [/\barabe\b/, "arb"],
+];
+
+/** "1ere a espagnol", "1ère A Esp" and "1e A-Esp" are the same class. */
+export const classKey = (name: string) =>
+  CLASS_WORDS.reduce((s, [word, short]) => s.replace(word, short), norm(name))
+    .replace(/[^a-z0-9]/g, "");
+
 const ALIASES: Record<ImportEntity, Record<string, string>> = {
   students: {
     matricule: "matricule",
@@ -141,15 +174,17 @@ export function mapHeaders(
   return map;
 }
 
-export function normalizeGender(value: string): "" | "M" | "F" {
+/** What is not understood is kept, for the check to refuse it. */
+export function normalizeGender(value: string): string {
   const n = norm(value);
   if (["m", "masculin", "male", "garcon", "boy", "homme", "h"].includes(n))
     return "M";
   if (["f", "feminin", "female", "fille", "girl", "femme"].includes(n))
     return "F";
-  return "";
+  return value;
 }
 
+/** Same here: a date is never dropped without a word. */
 export function normalizeDate(value: string): string {
   const s = value.trim();
   if (!s) return "";
@@ -157,7 +192,7 @@ export function normalizeDate(value: string): string {
   if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
   m = s.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})$/);
   if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-  return "";
+  return s;
 }
 
 /** Builds a `{ field: value }` record from a raw row using the header map. */

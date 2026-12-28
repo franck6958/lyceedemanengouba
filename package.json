@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test messages/messages.test.ts lib/notifications/templates.test.ts lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/day-attendance.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts lib/teacher-attendance/rules.test.ts lib/nav.test.ts lib/seal-rules.test.ts lib/civility-suggestion.test.ts",
+    "test": "tsx --test messages/messages.test.ts lib/notifications/templates.test.ts lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/day-attendance.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts lib/teacher-attendance/rules.test.ts lib/nav.test.ts lib/seal-rules.test.ts lib/civility-suggestion.test.ts lib/import-fields.test.ts",
     "postinstall": "prisma generate",
     "seed:admin": "tsx --env-file=.env.local scripts/bootstrap-admin.ts",
     "seed:classes": "tsx --env-file=.env.local scripts/seed-classes.ts",
@@ -17,7 +17,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
-    "test:db": "tsx --conditions=react-server --test --test-concurrency=1 lib/lesson-book/service.test.ts lib/teacher-attendance/service.test.ts lib/trash.test.ts lib/finance/protection.test.ts lib/finance/payments.test.ts lib/finance/expenses.test.ts lib/finance/cash.test.ts lib/finance/communication.test.ts",
+    "test:db": "tsx --conditions=react-server --test --test-concurrency=1 lib/lesson-book/service.test.ts lib/teacher-attendance/service.test.ts lib/trash.test.ts lib/finance/protection.test.ts lib/finance/payments.test.ts lib/finance/expenses.test.ts lib/finance/cash.test.ts lib/finance/communication.test.ts lib/import-records.test.ts",
     "test:access": "tsx --conditions=react-server --test scripts/finance-access.test.ts"
   },
   "dependencies": {

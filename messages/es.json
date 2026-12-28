@@ -514,7 +514,11 @@
     "errEmail": "Correo no válido.",
     "errDuplicate": "La matrícula ya existe: {value}.",
     "errTooMany": "Demasiadas filas (máximo 2000).",
-    "warnClassNotFound": "Clase no encontrada: {name} (alumno creado sin inscribir).",
+    "errClassNotFound": "Clase no encontrada: {name} (alumno no importado). Corrija el nombre o cree la clase.",
+    "errClassAmbiguous": "Varias clases se llaman {name} (alumno no importado).",
+    "errDuplicatePerson": "Ya registrado: {name} (no importado). Si es otra persona, añada una matrícula (alumno) o un teléfono (personal).",
+    "errGender": "Sexo no reconocido (M o F).",
+    "warnNoClass": "Ninguna clase indicada: alumno creado sin inscripción.",
     "fields": {
       "matricule": "Matrícula",
       "lastName": "Apellidos",

@@ -1570,9 +1570,19 @@
     },
     "stamps": {
       "title": "Signature et cachet",
-      "text": "Ils s'impriment sur les tableaux d'honneur, les bulletins, les certificats de scolarité et les cartes scolaires. Signez et tamponnez une feuille blanche, puis photographiez-les de près, séparément : le blanc du papier est retiré automatiquement. Vous pouvez aussi signer directement ici.",
+      "text": "Ils s'impriment sur les tableaux d'honneur, les bulletins et les certificats de scolarité ; les cartes scolaires ne portent que le cachet. Signez et tamponnez une feuille blanche, puis photographiez-les de près, séparément : le blanc du papier est retiré automatiquement. Vous pouvez aussi signer directement ici.",
       "signature": "Signature du proviseur",
-      "seal": "Cachet du lycée"
+      "seal": "Cachet du lycée",
+      "others": {
+        "title": "Autres cachets du proviseur",
+        "text": "Par exemple le cachet qui porte son nom. Ils s'impriment sous sa signature, avec le cachet du lycée, sur les documents cochés.",
+        "add": "Ajouter un cachet",
+        "name": "Nom du cachet",
+        "defaultName": "Cachet nominatif",
+        "printedOn": "S'imprime sur",
+        "onReportCards": "Bulletins",
+        "onCertificates": "Certificats de scolarité"
+      }
     }
   },
   "portal": {
@@ -3676,7 +3686,7 @@
     "myStamp": "Mon cachet personnel",
     "myText": "Elle s'imprime à côté de votre nom sur les bulletins et le cahier de textes. Vous seul pouvez l'enregistrer ou la changer.",
     "haveSeal": "La direction vous a confié le cachet du lycée. Il s'imprime sur les documents que vous sortez de l'application.",
-    "haveSealTeacher": "La direction vous a confié le cachet du lycée. Il s'imprime sur les bulletins et les cartes scolaires de la classe dont vous êtes l'enseignant principal.",
+    "haveSealTeacher": "La direction vous a confié le cachet du lycée. Il s'imprime sur les bulletins, avec la signature du proviseur, et sur les cartes scolaires de la classe dont vous êtes l'enseignant principal.",
     "schoolLink": "Signature du proviseur et cachet du lycée",
     "signHere": "Signer ici",
     "import": "Importer une photo",
@@ -3692,7 +3702,7 @@
     "clear": "Effacer",
     "save": "Enregistrer",
     "entrust": "Confier le cachet",
-    "entrustText": "Les personnes cochées impriment le cachet sur les documents qu'elles sortent ; le certificat de scolarité porte aussi votre signature. Elles ne reçoivent jamais l'image, et vous pouvez les décocher à tout moment.",
+    "entrustText": "Les personnes cochées impriment le cachet sur les documents qu'elles sortent. Les bulletins portent aussi votre signature et vos autres cachets. Elles ne reçoivent jamais les images, et vous pouvez les décocher à tout moment.",
     "sealFirst": "Importez d'abord le cachet du lycée.",
     "holders": "{count, plural, one {# personne peut utiliser le cachet, en plus de la direction.} other {# personnes peuvent utiliser le cachet, en plus de la direction.}}",
     "noHolders": "Seule la direction peut utiliser le cachet.",

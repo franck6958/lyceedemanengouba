@@ -40,6 +40,7 @@ export type CertificateDocumentProps = {
   /** The principal's, for those who may use them. */
   signature?: Buffer;
   seal?: Buffer;
+  others: Buffer[];
 };
 
 export function CertificateDocument(p: CertificateDocumentProps) {
@@ -105,6 +106,17 @@ export function CertificateDocument(p: CertificateDocumentProps) {
                     style={{ width: 130, height: 60, marginLeft: -14, objectFit: "contain" }}
                   />
                 )}
+              </View>
+            )}
+            {p.others.length > 0 && (
+              <View style={{ marginTop: 8, flexDirection: "row" }}>
+                {p.others.map((data, i) => (
+                  <Picture
+                    key={i}
+                    src={{ data, format: "png" }}
+                    style={{ width: 105, height: 52, marginLeft: 6, objectFit: "contain" }}
+                  />
+                ))}
               </View>
             )}
           </View>

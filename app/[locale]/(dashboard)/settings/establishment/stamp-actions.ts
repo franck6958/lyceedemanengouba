@@ -7,6 +7,10 @@ import { routing, toLocale } from "@/i18n/routing";
 import { logAudit } from "@/lib/audit";
 import { ADMIN_ROLES, requireActionProfile } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import {
+  MAX_PRINCIPAL_STAMPS,
+  PRINCIPAL_STAMP_NAME_MAX,
+} from "@/lib/principal-stamps";
 import { canReceiveSeal } from "@/lib/seal-rules";
 import { readStamp } from "@/lib/signatures";
 import { deliver, writeToUsers } from "@/lib/teacher-attendance/outbox";
@@ -26,6 +30,73 @@ export async function saveStamp(formData: FormData) {
     update: { data },
   });
   await logAudit(profile, "update", "school_stamp", establishmentId, { kind });
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+/** Adds one of the principal's other stamps, or changes the picture of one. */
+export async function savePrincipalStamp(formData: FormData) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const { establishmentId } = profile;
+  const id = formData.get("id");
+  const name = String(formData.get("name") ?? "").trim();
+  const stamp = await readStamp(formData);
+  if (!stamp || (!id && (!name || name.length > PRINCIPAL_STAMP_NAME_MAX))) {
+    return { error: "invalid" as const };
+  }
+  const { data } = stamp;
+
+  if (typeof id === "string" && id) {
+    const { count } = await prisma.principalStamp.updateMany({
+      where: { id, establishmentId },
+      data: { data },
+    });
+    if (count === 0) return { error: "not_found" as const };
+    await logAudit(profile, "update", "principal_stamp", id);
+  } else {
+    if (
+      (await prisma.principalStamp.count({ where: { establishmentId } })) >=
+      MAX_PRINCIPAL_STAMPS
+    ) {
+      return { error: "full" as const };
+    }
+    const created = await prisma.principalStamp.create({
+      data: { establishmentId, name, data },
+      select: { id: true },
+    });
+    await logAudit(profile, "create", "principal_stamp", created.id, { name });
+  }
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+/** The documents one of the principal's other stamps is printed on. */
+export async function setPrincipalStampUse(
+  id: string,
+  use: { onReportCards: boolean; onCertificates: boolean }
+) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const data = {
+    onReportCards: use?.onReportCards === true,
+    onCertificates: use?.onCertificates === true,
+  };
+  const { count } = await prisma.principalStamp.updateMany({
+    where: { id: String(id), establishmentId: profile.establishmentId },
+    data,
+  });
+  if (count === 0) return { error: "not_found" as const };
+  await logAudit(profile, "update", "principal_stamp", String(id), data);
+  revalidatePath("/", "layout");
+  return { success: true as const };
+}
+
+export async function removePrincipalStamp(id: string) {
+  const profile = await requireActionProfile(...ADMIN_ROLES);
+  const { count } = await prisma.principalStamp.deleteMany({
+    where: { id: String(id), establishmentId: profile.establishmentId },
+  });
+  if (count === 0) return { error: "not_found" as const };
+  await logAudit(profile, "delete", "principal_stamp", String(id));
   revalidatePath("/", "layout");
   return { success: true as const };
 }

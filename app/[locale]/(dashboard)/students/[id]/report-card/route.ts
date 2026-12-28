@@ -58,7 +58,7 @@ export async function GET(
     return NextResponse.json({ error: "no_enrollment" }, { status: 404 });
   }
 
-  const { seal } = await takeSchoolStamps(
+  const stamps = await takeSchoolStamps(
     profile,
     enrollment.class,
     "report_card",
@@ -69,7 +69,7 @@ export async function GET(
     [enrollment],
     termId,
     `Bulletin - ${student.lastName} ${student.firstName}`,
-    seal
+    stamps
   );
   if (!pdf) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });

@@ -129,6 +129,7 @@ model Establishment {
   accountRequests  AccountRequest[]
   lessonNotes      LessonNote[]
   stamps           SchoolStamp[]
+  principalStamps  PrincipalStamp[]
   pastLessons      PastLesson[]
   syllabuses       Syllabus[]
   lessonBook       LessonBookSettings?
@@ -1706,6 +1707,22 @@ model SchoolStamp {
   updatedAt       DateTime      @updatedAt
 
   @@id([establishmentId, kind])
+}
+
+/// The principal's other stamps, such as the one with their name. They go with
+/// the school's seal, on the documents chosen for each.
+model PrincipalStamp {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  name            String
+  data            Bytes
+  onReportCards   Boolean       @default(true)
+  onCertificates  Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([establishmentId])
 }
 
 /// A member of staff's own signature and stamp, as transparent PNGs. Only they

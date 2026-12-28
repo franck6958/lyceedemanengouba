@@ -27,7 +27,7 @@ Personne ne peut décider pour son propre cours ni répondre à sa propre demand
 
 ## Mise en service
 
-1. **Tâche planifiée.** Définir `CRON_SECRET` sur l'hébergeur, puis faire appeler chaque minute `https://<site>/api/cron/teacher-attendance` avec l'en-tête `Authorization: Bearer <CRON_SECRET>`. L'offre gratuite de Vercel ne permet qu'un passage par jour : utiliser un service de tâches planifiées externe, ou l'offre Pro. Sans cette tâche, les alertes ne partent que lorsqu'un membre du personnel a l'application ouverte.
+1. **Tâche planifiée.** Définir `CRON_SECRET` sur l'hébergeur (sans lui, tous les appels sont refusés, y compris les rappels de frais du matin), puis faire appeler chaque minute `https://<site>/api/cron/teacher-attendance` avec l'en-tête `Authorization: Bearer <CRON_SECRET>`. L'offre gratuite de Vercel ne permet qu'un passage par jour : utiliser un service de tâches planifiées externe, ou l'offre Pro. Sans cette tâche, les alertes ne partent que lorsqu'un membre du personnel a l'application ouverte.
 2. **SMS.** Renseigner `SMS_GATEWAY_URL` et `SMS_GATEWAY_API_KEY`. Sans fournisseur, les messages n'arrivent que dans l'application.
 3. **Fiches du personnel.** Compléter le téléphone, la civilité et le compte de chaque enseignant. La rubrique « À compléter » des réglages donne la liste.
 4. **Salles.** Ajouter les salles de l'emploi du temps, imprimer les codes et les afficher à l'intérieur des salles.

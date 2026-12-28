@@ -312,7 +312,8 @@
       "teacherAttendance": "Fichajes, ausencias y justificaciones",
       "trash": "Restaurar lo que se ha eliminado",
       "briefcase": "Sus lecciones, listas para cada clase",
-      "sharedCourses": "Las lecciones compartidas por los profesores"
+      "sharedCourses": "Las lecciones compartidas por los profesores",
+      "childrenExams": "Los exámenes enviados por los docentes"
     },
     "short": {
       "dashboard": "Inicio",
@@ -339,7 +340,8 @@
     "trash": "Papelera",
     "updated": "Actualizado",
     "briefcase": "Mi cartera",
-    "sharedCourses": "Lecciones para repasar"
+    "sharedCourses": "Lecciones para repasar",
+    "childrenExams": "Sus exámenes"
   },
   "momo": {
     "title": "Pago por Mobile Money",
@@ -394,7 +396,8 @@
       "teacher_absence_update": "Asistencia de los docentes",
       "teacher_excuse_received": "Justificación por examinar",
       "teacher_excuse_answered": "Respuesta de la administración",
-      "seal_update": "Sello del centro"
+      "seal_update": "Sello del centro",
+      "exam_sent": "Examen"
     }
   },
   "push": {
@@ -3276,7 +3279,8 @@
       "school_event": "Se perderá esta fecha. Nadie podrá recuperarla.",
       "holiday": "Se perderán estas fechas. Nadie podrá recuperarlas.",
       "fee_installment": "Se perderá este plazo. Nadie podrá recuperarlo.",
-      "course": "Esta lección y sus páginas se perderán. Nadie podrá recuperarlas."
+      "course": "Esta lección y sus páginas se perderán. Nadie podrá recuperarlas.",
+      "exam": "Este examen y sus páginas se perderán. Nadie podrá recuperarlos."
     },
     "kinds": {
       "all": "Todo",
@@ -3288,7 +3292,8 @@
       "school_event": "Calendario",
       "holiday": "Vacaciones y festivos",
       "fee_installment": "Plazos de pago",
-      "course": "Mi cartera"
+      "course": "Mi cartera",
+      "exam": "Mis exámenes"
     },
     "one": {
       "student": "Alumno",
@@ -3299,7 +3304,8 @@
       "school_event": "Fecha del calendario",
       "holiday": "Vacaciones o festivo",
       "fee_installment": "Plazo de pago",
-      "course": "Lección de la cartera"
+      "course": "Lección de la cartera",
+      "exam": "Examen"
     },
     "empty": "La papelera está vacía",
     "emptyText": "Lo que elimine llegará aquí.",
@@ -3709,7 +3715,7 @@
       "count": "{count, plural, =0 {Ninguna página} one {# página} other {# páginas}}",
       "light": "Linterna",
       "aim": "Encuadre toda la página, sobre un fondo más oscuro que ella.",
-      "full": "Esta lección ya tiene el número máximo de páginas.",
+      "full": "Se ha alcanzado el número máximo de páginas.",
       "take": "Tomar la página",
       "done": "Terminar",
       "denied": "La aplicación no tiene permiso para usar la cámara. Autorícela en los ajustes del navegador o use la cámara del teléfono.",
@@ -3730,6 +3736,126 @@
       "gone": "Esta lección ya no existe.",
       "keep": "La lección no se pudo guardar en este dispositivo. Puede que esté lleno.",
       "storage_full": "El espacio previsto para las lecciones del centro está lleno. Avise a la dirección."
+    }
+  },
+  "exams": {
+    "tabs": "Partes de la cartera",
+    "courses": "Mis lecciones",
+    "exams": "Mis exámenes",
+    "subtitle": "Sus exámenes permanecen ocultos hasta el día en que los envía.",
+    "add": "Añadir un examen",
+    "emptyTitle": "Ningún examen aquí",
+    "empty": "Añada el enunciado, la corrección y el baremo. Después de la evaluación, envíelos a los padres con la nota de su hijo.",
+    "toSend": "Por enviar",
+    "coming": "Próximos",
+    "sent": "Ya enviados",
+    "hidden": "Oculto",
+    "heldOn": "Realizado el {day}",
+    "plannedOn": "Previsto para el {day}",
+    "grades": "{count, plural, =0 {ninguna nota registrada} one {# nota registrada} other {# notas registradas}}",
+    "parts": {
+      "paper": "Enunciado",
+      "correction": "Corrección",
+      "marking": "Baremo"
+    },
+    "missing": {
+      "paper": "Sin enunciado",
+      "correction": "Sin corrección",
+      "marking": "Sin baremo"
+    },
+    "partHints": {
+      "paper": "Lo que los alumnos tenían que hacer",
+      "correction": "Las respuestas esperadas",
+      "marking": "Los puntos de cada pregunta"
+    },
+    "send": "Enviar a los padres",
+    "sendFrom": "Podrá enviarlo a los padres a partir del {day}.",
+    "changeSending": "Modificar el envío",
+    "readBy": "Leído por {read, plural, one {# familia} other {# familias}} de {total}",
+    "seeReaders": "Ver la lista",
+    "readOn": "Leído el {day}",
+    "notRead": "Aún no leído",
+    "noAccount": "Padre sin cuenta",
+    "edit": "Modificar el examen",
+    "delete": "Eliminar el examen",
+    "deleteSent": "Los padres ya no podrán leerlo. Irá a la papelera, donde podrá restaurarlo durante 30 días.",
+    "deleted": "Examen enviado a la papelera.",
+    "save": "Guardar",
+    "saved": "Cambios guardados.",
+    "continue": "Continuar",
+    "sentLocked": "Los padres ya tienen este examen: solo se puede modificar el título.",
+    "class": "Clase y asignatura",
+    "chooseClass": "Elegir una clase",
+    "evaluation": "Evaluación",
+    "chooseEvaluation": "Elegir una evaluación",
+    "noEvaluation": "Otro control, sin nota en la aplicación",
+    "evaluationHint": "Las notas registradas para esta evaluación se enviarán con el examen.",
+    "noEvaluationHint": "Este examen no tiene nota en la aplicación.",
+    "title": "Título",
+    "titlePlaceholder": "Ejemplo: Control 2",
+    "day": "Día del examen",
+    "hiddenText": "Solo usted lo ve. No puede enviarse antes de ese día, y nada se envía sin usted.",
+    "required": {
+      "target": "Elija la clase.",
+      "sequence": "Elija la evaluación.",
+      "title": "Ponga un título al examen.",
+      "heldOn": "Indique el día."
+    },
+    "photo": "Fotografiar",
+    "file": "PDF o imágenes",
+    "editPage": "{part}, modificar la página {page}",
+    "sendingPage": "Enviando la página",
+    "noOffice": "«{name}»: guarde primero este archivo en PDF y añada el PDF. Así todos los padres podrán leerlo.",
+    "leaveTitle": "¿Salir de esta página?",
+    "leaveText": "{count, plural, one {# página aún no ha llegado. Se perderá.} other {# páginas aún no han llegado. Se perderán.}}",
+    "leaveConfirm": "Salir",
+    "liveChanges": "Los padres ven enseguida lo que cambia aquí.",
+    "pupils": "{count, plural, one {# alumno} other {# alumnos}}",
+    "average": "Media {value}",
+    "receive": "Lo que recibirán los padres",
+    "thePaper": "El enunciado",
+    "theCorrection": "La corrección y el baremo",
+    "theGrade": "La nota y la evolución",
+    "theGradeText": "Solo de su hijo",
+    "gradesMissing": "{count, plural, one {# alumno aún no tiene nota.} other {# alumnos aún no tienen nota.}}",
+    "enterGrades": "Registrar las notas",
+    "advice": "Su consejo a la clase",
+    "advicePlaceholder": "Ejemplo: repitan el ejercicio 2 en casa.",
+    "onlyTheirs": "Ningún padre ve la nota de otro alumno.",
+    "sendTo": "{count, plural, one {Enviar a # familia} other {Enviar a # familias}}",
+    "willSee": "Verá quién lo ha leído.",
+    "changeQuiet": "Los padres no reciben un nuevo mensaje.",
+    "withoutAccount": "{count, plural, one {# alumno no tiene ningún padre con cuenta: no se avisará a su familia.} other {# alumnos no tienen ningún padre con cuenta: no se avisará a sus familias.}}",
+    "confirmTitle": "{count, plural, one {¿Enviar a # familia?} other {¿Enviar a # familias?}}",
+    "confirmText": "Se avisará enseguida a los padres de {class}.",
+    "confirmMissing": "{count, plural, one {# alumno no tiene nota: sus padres verán «Sin nota». Los demás verán la de su hijo.} other {# alumnos no tienen nota: sus padres verán «Sin nota». Los demás verán la de su hijo.}}",
+    "confirm": "Enviar",
+    "sentTo": "{count, plural, one {Examen enviado a # familia.} other {Examen enviado a # familias.}}",
+    "familyTitle": "Exámenes",
+    "noneTitle": "Ningún examen recibido",
+    "none": "Después de una evaluación, el docente puede enviarle aquí el enunciado, la corrección y la nota de su hijo.",
+    "new": "Nuevo",
+    "open": "Ver el examen",
+    "ofChild": "Examen · {name}",
+    "noGrade": "Sin nota",
+    "classAverage": "Media de la clase: {value}",
+    "evolution": "Su evolución",
+    "steady": "Estable",
+    "gain": "{sign} {value} {count, plural, one {punto} other {puntos}}",
+    "firstGrade": "Es su primera nota del año en esta asignatura. La curva empezará con la próxima.",
+    "seePaper": "Ver el enunciado",
+    "seeCorrection": "Ver la corrección",
+    "withMarking": "{count, plural, one {# página, con el baremo} other {# páginas, con el baremo}}",
+    "teacherAdvice": "El consejo del docente",
+    "write": "Escribir al docente",
+    "errors": {
+      "gone": "Este examen ya no existe.",
+      "invalid": "La clase, la asignatura o la evaluación ya no es suya. Revise sus elecciones.",
+      "offline": "Sin Internet. Permanezca en esta página y reinténtelo cuando vuelva la conexión.",
+      "too_many_pages": "Un examen tiene 40 páginas como máximo, con la corrección y el baremo.",
+      "too_early": "Aún no ha llegado el día del examen.",
+      "nothing_to_send": "Elija al menos una cosa para enviar.",
+      "no_parent": "Ningún padre de esta clase tiene cuenta por ahora."
     }
   }
 }

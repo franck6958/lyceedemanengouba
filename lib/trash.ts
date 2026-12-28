@@ -32,6 +32,7 @@ const ROOT_TABLE: Record<TrashKind, string> = {
   holiday: "Holiday",
   fee_installment: "FeeInstallment",
   course: "Course",
+  exam: "Exam",
 };
 
 /** Checked once the row is locked: a session signed meanwhile stays. */
@@ -399,16 +400,16 @@ function takenError(kind: TrashKind, error: unknown) {
 // Who sees and does what
 // ---------------------------------------------------------------------------
 
-/** The direction sees everything but the courses, which are their teacher's
+/** The direction sees everything but the courses and exams, their teacher's
  *  own. The others see what they may delete, whoever did it, but only their own
- *  announcements, drafts and courses. */
+ *  announcements, drafts, courses and exams. */
 function visibleTo(profile: SessionProfile): Prisma.TrashItemWhereInput {
   const where = { establishmentId: profile.establishmentId };
   if (ADMIN_ROLES.includes(profile.role)) {
-    return { ...where, kind: { not: "course" } };
+    return { ...where, kind: { notIn: ["course", "exam"] } };
   }
   const own: Prisma.TrashItemWhereInput = {
-    kind: { in: ["announcement", "lesson_note", "course"] },
+    kind: { in: ["announcement", "lesson_note", "course", "exam"] },
     deletedById: profile.id,
   };
   const shared: TrashKind[] = [];
@@ -791,6 +792,29 @@ export async function trashCourse(profile: SessionProfile, id: string) {
     ]
       .filter(Boolean)
       .join(" · "),
+  });
+}
+
+/** An exam of the briefcase: the parents it was sent to no longer see it. */
+export async function trashExam(profile: SessionProfile, id: string) {
+  const exam = await prisma.exam.findFirst({
+    where: {
+      id,
+      establishmentId: profile.establishmentId,
+      staffId: profile.staffId ?? "",
+    },
+    select: {
+      title: true,
+      subject: { select: { nameFr: true, nameEn: true } },
+      class: { select: { name: true } },
+    },
+  });
+  if (!exam) return false;
+  return moveToTrash(profile, {
+    kind: "exam",
+    entityId: id,
+    title: exam.title,
+    detail: `${localName(exam.subject, profile.preferredLocale)} · ${exam.class.name}`,
   });
 }
 

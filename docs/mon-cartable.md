@@ -1,7 +1,7 @@
 # Mon cartable
 
-L'espace où un enseignant garde ses cours. Partie 1 : « Mes cours ». Les parties
-« Mes épreuves » et « J'entre en classe » viendront ensuite.
+L'espace où un enseignant garde ses cours. Partie 1 : « Mes cours ».
+Partie 2 : « Mes épreuves ». La partie « J'entre en classe » viendra ensuite.
 
 ## Ce que fait la partie 1
 
@@ -18,7 +18,31 @@ L'espace où un enseignant garde ses cours. Partie 1 : « Mes cours ». Les part
 - **Partager** : les élèves des classes choisies et leurs parents lisent le cours dans
   « Cours à relire » (`/me/courses`). La note privée ne leur est jamais envoyée.
 
-## Règles
+## Ce que fait la partie 2
+
+- **Déposer une épreuve** (`/briefcase/exams/new`) : classe, évaluation, titre, jour, puis
+  trois parties : sujet, corrigé, barème. Chaque page est envoyée dès qu'elle est prête.
+- **Envoyer aux parents** (`/briefcase/exams/[id]/send`) : l'enseignant choisit ce qui
+  part (sujet, corrigé et barème, note et évolution) et ajoute un conseil.
+- **Lire** (`/me/exams`) : le parent voit la note de son enfant, son évolution, le sujet et
+  le corrigé, et peut écrire au professeur. L'enseignant voit quelles familles ont ouvert
+  l'épreuve.
+
+Règles des épreuves (`lib/briefcase/exam-service.ts`) :
+
+- Avant l'envoi, seul l'enseignant voit l'épreuve : ni les parents, ni les élèves, ni la
+  direction. L'envoi est refusé avant le jour de l'épreuve.
+- Seuls les parents des élèves de la classe au moment de l'envoi la reçoivent. Les élèves
+  ne la voient pas dans leur propre compte.
+- Un parent ne reçoit que les notes de son enfant. La moyenne de la classe s'affiche à
+  partir de 5 notes, pour ne pas laisser deviner celles des autres.
+- Après l'envoi, la classe, l'évaluation et le jour ne changent plus. Modifier l'envoi ou
+  les pages change ce que voient les parents, sans nouveau message.
+- Les parents sont prévenus par la cloche, l'alerte du téléphone et l'e-mail. Jamais par
+  SMS, car chaque SMS est payant. La note n'est pas dans le message.
+- 40 pages au plus par épreuve. Un Word s'enregistre d'abord en PDF.
+
+## Règles des cours
 
 - Un cours n'appartient qu'à son enseignant. La direction ne le voit pas, même dans la
   corbeille.
@@ -30,7 +54,7 @@ L'espace où un enseignant garde ses cours. Partie 1 : « Mes cours ». Les part
   l'application demande avant.
 - Limites (`lib/briefcase/rules.ts`) : 80 pages par cours, 1 Mo par page, 4 Mo par
   fichier Word ou PowerPoint, 50 Mo par enseignant,
-  300 Mo pour tous les cours ensemble.
+  300 Mo pour tous les cours et les épreuves ensemble.
 
 ## Où sont les fichiers
 

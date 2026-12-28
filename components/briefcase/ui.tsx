@@ -65,7 +65,7 @@ export function ScreenFrame({
   children: ReactNode;
 }) {
   const t = useTranslations("briefcase");
-  const arrow = <ArrowLeft className="size-5 rtl:rotate-180" />;
+  const arrow = <ArrowLeft className="size-5" />;
   return (
     <div className="flex min-h-dvh flex-col text-sm">
       <div aria-hidden className="h-1 shrink-0 bg-grad-tri" />

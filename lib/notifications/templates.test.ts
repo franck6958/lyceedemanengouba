@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { routing } from "../../i18n/routing";
 import { periodName } from "../names";
-import { absenceTemplate, honourTemplate, resultsTemplate } from "./templates";
+import { absenceTemplate, examTemplate, honourTemplate, resultsTemplate } from "./templates";
 
 for (const locale of routing.locales) {
   test(`messages to families in ${locale}`, () => {
@@ -25,6 +25,15 @@ for (const locale of routing.locales) {
     });
     assert.ok(honour.subject.endsWith(`(${term})`));
 
+    // The notifications page reads the child and the exam in the subject.
+    const exam = examTemplate(locale, {
+      studentName: "Tchoumi Prisca",
+      title: "Évaluation 3",
+      subject: "Maths",
+    });
+    assert.ok(exam.subject.endsWith(" — Tchoumi Prisca (Évaluation 3)"));
+    assert.ok(exam.body.includes("Maths") && exam.body.includes("Évaluation 3"));
+
     const { body } = absenceTemplate(locale, {
       studentName: "Tchoumi Prisca",
       className: "3ème",
@@ -40,6 +49,6 @@ for (const locale of routing.locales) {
       justified: false,
     });
     assert.ok(body.includes("08:15") && body.includes("Moukoko"));
-    assert.ok(!/undefined|\[object/.test(body + results.body + honour.body));
+    assert.ok(!/undefined|\[object/.test(body + results.body + honour.body + exam.body));
   });
 }

@@ -327,7 +327,7 @@ export function CourseReader({
             )}
           >
             <Button type="button" variant="outline" size="icon" className={arrow} disabled={page === 1} aria-label={t("previous")} onClick={() => go(page - 1)}>
-              <ChevronLeft className="rtl:rotate-180" />
+              <ChevronLeft />
             </Button>
             <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-5 gap-y-1">
               {projected && <span className="truncate text-muted-foreground">{detail}</span>}
@@ -346,7 +346,7 @@ export function CourseReader({
               )}
             </div>
             <Button type="button" variant="outline" size="icon" className={arrow} disabled={page === total} aria-label={t("nextPage")} onClick={() => go(page + 1)}>
-              <ChevronRight className="rtl:rotate-180" />
+              <ChevronRight />
             </Button>
           </footer>
           {/* The next page is there before it is asked for. */}

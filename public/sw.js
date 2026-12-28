@@ -13,7 +13,7 @@ const CHECK_IN_PAGE = /^\/(fr|en)\/(teacher-attendance|offline)\/check-in$/;
 // Page to read the courses kept on the device without network, kept the same way
 // (lib/briefcase/device.ts). The courses themselves are not in it.
 const BRIEFCASE_CACHE = "lymankong-briefcase";
-const BRIEFCASE_PAGE = /^\/([a-z]{2})\/(?:offline\/briefcase|briefcase(?:\/([^/]+))?)\/?$/;
+const BRIEFCASE_PAGE = /^\/([a-z]{2})\/(?:offline\/briefcase|briefcase(?:\/(?!exams)([^/]+))?)\/?$/;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/icons/tile-192.png?v=3", "/icons/tile-512.png?v=3", "/logo-lycee.png"];
 

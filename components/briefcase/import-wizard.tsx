@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
@@ -36,16 +36,8 @@ import {
   writeDraftPage,
 } from "@/lib/briefcase/device";
 import { takeOver } from "@/lib/briefcase/handoff";
-import { PdfError, pdfToPages } from "@/lib/briefcase/pdf";
+import { framePage } from "@/lib/briefcase/pictures";
 import {
-  detectPage,
-  type Framing,
-  framePage,
-  PictureError,
-  toSource,
-} from "@/lib/briefcase/pictures";
-import {
-  type CourseError,
   MAX_FILE_BYTES,
   MAX_PAGES,
   MAX_TEACHER_BYTES,
@@ -64,43 +56,12 @@ import {
 } from "./files";
 import { PageCamera } from "./page-camera";
 import { PageEditor } from "./page-editor";
+import { Picker, Thumb } from "./page-parts";
+import { codeOf, send, SendError } from "./send";
 import { KindIcon, ScreenFrame, useExtent } from "./ui";
-import { useObjectUrl } from "./use-object-url";
+import { usePageMaker } from "./use-page-maker";
 
 type Step = "choose" | "pages" | "file";
-
-class SendError extends Error {
-  constructor(readonly code: CourseError | "invalid" | "gone") {
-    super(code);
-  }
-}
-
-/** One request, tried again when the network fails: it often comes back. */
-async function send(url: string, body: Blob) {
-  for (let attempt = 0; ; attempt++) {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/octet-stream" },
-      body,
-    }).catch(() => null);
-    if (response?.ok) return;
-    if (response && response.status < 500) {
-      const result = await response.json().catch(() => null);
-      throw new SendError(result?.error ?? "failed");
-    }
-    if (attempt === 3) throw new SendError(response ? "failed" : "offline");
-    await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
-  }
-}
-
-const codeOf = (error: unknown) =>
-  error instanceof PdfError
-    ? error.code
-    : error instanceof PictureError
-      ? (error.message as CourseError)
-      : error instanceof SendError
-        ? error.code
-        : "failed";
 
 export function ImportWizard({
   user,
@@ -127,8 +88,6 @@ export function ImportWizard({
   const [found, setFound] = useState<Awaited<ReturnType<typeof readDraft>>>(null);
   const [camera, setCamera] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  /** Pages being made from a file or from photos. */
-  const [making, setMaking] = useState({ done: 0, total: 0 });
   const [sending, setSending] = useState<{ done: number; total: number } | null>(null);
   const [dragged, setDragged] = useState<string | null>(null);
 
@@ -140,8 +99,6 @@ export function ImportWizard({
 
   /** The pages as they are now, for the work that goes on in the background. */
   const latest = useRef<DraftPage[]>([]);
-  const chain = useRef<Promise<void>>(Promise.resolve());
-  const stop = useRef<AbortController>(new AbortController());
   /** What the server already has of this course. */
   const sent = useRef<{ id: string; signature: string; count: number } | null>(null);
 
@@ -154,68 +111,6 @@ export function ImportWizard({
       order: next.map((p) => p.id),
     });
   };
-  const add = async (page: Omit<DraftPage, "id">, as: CourseKind) => {
-    const made = { ...page, id: crypto.randomUUID() };
-    await writeDraftPage(user, made);
-    change([...latest.current, made], as);
-  };
-
-  /** One thing at a time: a phone has little memory, and the order matters. */
-  const enqueue = (total: number, work: (signal: AbortSignal) => Promise<void>) => {
-    const { signal } = stop.current;
-    setMaking((m) => ({ ...m, total: m.total + total }));
-    chain.current = chain.current.then(async () => {
-      if (signal.aborted) return;
-      try {
-        await work(signal);
-      } catch (error) {
-        if (signal.aborted) return;
-        console.error(error);
-        toast.error(t(`errors.${codeOf(error)}`));
-      }
-    });
-    const own = chain.current;
-    void own.then(() => {
-      if (chain.current === own) setMaking({ done: 0, total: 0 });
-    });
-  };
-  const advance = () => setMaking((m) => ({ ...m, done: m.done + 1 }));
-
-  const room = () => latest.current.length < MAX_PAGES;
-  const addPhotos = (photos: Blob[], as: "photo" | "images") => {
-    for (const photo of photos) {
-      enqueue(1, async () => {
-        if (!room()) throw new PdfError("too_many_pages");
-        const source = await toSource(photo);
-        // A photo of a notebook is straightened; a picture is left as it is.
-        const framing: Framing =
-          as === "photo"
-            ? { quad: await detectPage(source), turn: 0, clean: true }
-            : { quad: null, turn: 0, clean: false };
-        await add({ source, ...framing, ...(await framePage(source, framing)) }, kindOf(as));
-        advance();
-      });
-    }
-  };
-  const addPdf = (file: File, as: CourseKind) =>
-    enqueue(1, (signal) =>
-      pdfToPages(
-        file,
-        async (picture, position, total) => {
-          if (signal.aborted) return;
-          if (!room()) throw new PdfError("too_many_pages");
-          if (position === 1) {
-            setMaking((m) => ({ ...m, total: m.total - 1 + total }));
-          }
-          await add(
-            { source: picture.blob, quad: null, turn: 0, clean: false, ...picture },
-            as
-          );
-          advance();
-        },
-        signal
-      )
-    );
   /** The first pages say what the course is. */
   const kindOf = (as: CourseKind): CourseKind =>
     latest.current.length > 0 ? kindRef.current : as;
@@ -224,6 +119,16 @@ export function ImportWizard({
     kindRef.current = as;
     setKind(as);
   };
+
+  const { making, addPhotos, addPdf, abort } = usePageMaker<CourseKind>({
+    room: () => latest.current.length < MAX_PAGES,
+    add: async (page, as) => {
+      const made = { ...page, id: crypto.randomUUID() };
+      await writeDraftPage(user, made);
+      change([...latest.current, made], kindOf(as));
+    },
+    onError: (error) => toast.error(t(`errors.${codeOf(error)}`)),
+  });
 
   /** Starts a new course from one batch of files. */
   const start = (batch: Batch) => {
@@ -246,7 +151,7 @@ export function ImportWizard({
     setOffice(null);
     setStep("pages");
     if (batch.kind === "pdf") addPdf(file, "pdf");
-    else addPhotos(batch.files, "images");
+    else addPhotos(batch.files, false, "images");
   };
   const open = (files: File[]) => {
     const { batches, refused } = sortFiles(files);
@@ -282,17 +187,9 @@ export function ImportWizard({
     const timer = setTimeout(begin);
     return () => clearTimeout(timer);
   }, []);
-  useEffect(
-    () => () => {
-      stop.current.abort();
-      stop.current = new AbortController();
-    },
-    []
-  );
 
   const reset = () => {
-    stop.current.abort();
-    stop.current = new AbortController();
+    abort();
     latest.current = [];
     setPages([]);
     setOffice(null);
@@ -399,7 +296,7 @@ export function ImportWizard({
 
   const inputs = (
     <>
-      <Picker ref={pickPhoto} accept={IMAGE_ACCEPT} capture="environment" onFiles={(files) => addPhotos(files, "photo")} />
+      <Picker ref={pickPhoto} accept={IMAGE_ACCEPT} capture="environment" onFiles={(files) => addPhotos(files, true, "photo")} />
       <Picker ref={pickPdf} accept={PDF_ACCEPT} multiple onFiles={open} />
       <Picker ref={pickImages} accept={IMAGE_ACCEPT} multiple onFiles={open} />
       <Picker ref={pickOffice} accept={OFFICE_ACCEPT} multiple onFiles={open} />
@@ -411,8 +308,8 @@ export function ImportWizard({
           const { batches, refused } = sortFiles(files);
           for (const name of refused) toast.error(t("refused", { name }));
           for (const b of batches) {
-            if (b.kind === "pdf") addPdf(b.files[0], kindOf("pdf"));
-            else if (b.kind === "images") addPhotos(b.files, "images");
+            if (b.kind === "pdf") addPdf(b.files[0], "pdf");
+            else if (b.kind === "images") addPhotos(b.files, false, "images");
             else toast.error(t("refused", { name: b.files[0].name }));
           }
         }}
@@ -421,7 +318,7 @@ export function ImportWizard({
         <PageCamera
           count={pages.length + making.total - making.done}
           full={pages.length + making.total - making.done >= MAX_PAGES}
-          onShot={(photo) => addPhotos([photo], "photo")}
+          onShot={(photo) => addPhotos([photo], true, "photo")}
           onPhone={() => {
             setCamera(false);
             pickPhoto.current?.click();
@@ -530,7 +427,7 @@ export function ImportWizard({
             disabled={busy || pages.length === 0}
             onClick={() => setStep("file")}
           >
-            <ArrowRight aria-hidden className="rtl:rotate-180" />
+            <ArrowRight aria-hidden />
             {t("continue")}
           </Button>
         }
@@ -706,25 +603,6 @@ export function ImportWizard({
   );
 }
 
-function Picker({
-  onFiles,
-  ...props
-}: Omit<ComponentProps<"input">, "onChange"> & { onFiles: (files: File[]) => void }) {
-  return (
-    <input
-      {...props}
-      type="file"
-      hidden
-      onChange={(e) => {
-        const files = [...(e.target.files ?? [])];
-        // The same file can be chosen again.
-        e.target.value = "";
-        if (files.length > 0) onFiles(files);
-      }}
-    />
-  );
-}
-
 function Way({
   icon: Icon,
   chip,
@@ -752,33 +630,8 @@ function Way({
           <span className="block font-bold">{title}</span>
           <span className="block text-muted-foreground">{text}</span>
         </span>
-        <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground rtl:rotate-180" />
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       </button>
     </li>
-  );
-}
-
-function Thumb({
-  blob,
-  label,
-  onClick,
-}: {
-  blob: Blob;
-  label: string;
-  onClick: () => void;
-}) {
-  const url = useObjectUrl(blob);
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="aspect-[3/4] w-full overflow-hidden rounded-xl border bg-white shadow-sm outline-none hover:border-brand-ink focus-visible:ring-[3px] focus-visible:ring-ring/50"
-    >
-      {url && (
-        // eslint-disable-next-line @next/next/no-img-element -- still in the browser
-        <img src={url} alt="" draggable={false} className="size-full object-contain" />
-      )}
-    </button>
   );
 }

@@ -312,7 +312,8 @@
       "teacherAttendance": "Check-ins, absences and explanations",
       "trash": "Restore what was deleted",
       "briefcase": "Your lessons, ready for each class",
-      "sharedCourses": "Lessons shared by the teachers"
+      "sharedCourses": "Lessons shared by the teachers",
+      "childrenExams": "The exams sent by the teachers"
     },
     "short": {
       "dashboard": "Home",
@@ -339,7 +340,8 @@
     "trash": "Trash",
     "updated": "Updated",
     "briefcase": "My briefcase",
-    "sharedCourses": "Lessons to reread"
+    "sharedCourses": "Lessons to reread",
+    "childrenExams": "Their exams"
   },
   "momo": {
     "title": "Mobile Money payment",
@@ -394,7 +396,8 @@
       "teacher_absence_update": "Teacher attendance",
       "teacher_excuse_received": "Explanation to examine",
       "teacher_excuse_answered": "Answer from the administration",
-      "seal_update": "School seal"
+      "seal_update": "School seal",
+      "exam_sent": "Exam"
     }
   },
   "push": {
@@ -3276,7 +3279,8 @@
       "school_event": "This date will be lost. Nobody will be able to recover it.",
       "holiday": "This holiday will be lost. Nobody will be able to recover it.",
       "fee_installment": "This instalment will be lost. Nobody will be able to recover it.",
-      "course": "This lesson and its pages will be lost. Nobody will be able to get them back."
+      "course": "This lesson and its pages will be lost. Nobody will be able to get them back.",
+      "exam": "This exam and its pages will be lost. No one will be able to get them back."
     },
     "kinds": {
       "all": "Everything",
@@ -3288,7 +3292,8 @@
       "school_event": "Calendar",
       "holiday": "Holidays",
       "fee_installment": "Fee instalments",
-      "course": "My briefcase"
+      "course": "My briefcase",
+      "exam": "My exams"
     },
     "one": {
       "student": "Student",
@@ -3299,7 +3304,8 @@
       "school_event": "Calendar date",
       "holiday": "Holiday",
       "fee_installment": "Fee instalment",
-      "course": "Briefcase lesson"
+      "course": "Briefcase lesson",
+      "exam": "Exam"
     },
     "empty": "The trash is empty",
     "emptyText": "What you delete will arrive here.",
@@ -3709,7 +3715,7 @@
       "count": "{count, plural, =0 {No page} one {# page} other {# pages}}",
       "light": "Light",
       "aim": "Fit the whole page in the picture, on a background darker than the page.",
-      "full": "This lesson already has the maximum number of pages.",
+      "full": "The maximum number of pages has been reached.",
       "take": "Take the page",
       "done": "Done",
       "denied": "The app is not allowed to use the camera. Allow it in the browser settings, or use the phone's own camera.",
@@ -3730,6 +3736,126 @@
       "gone": "This lesson no longer exists.",
       "keep": "The lesson could not be kept on this device. It may be full.",
       "storage_full": "The space set aside for the school's lessons is full. Tell the school management."
+    }
+  },
+  "exams": {
+    "tabs": "Parts of the briefcase",
+    "courses": "My lessons",
+    "exams": "My exams",
+    "subtitle": "Your exams stay hidden until the day you send them.",
+    "add": "Add an exam",
+    "emptyTitle": "No exam here",
+    "empty": "Add the paper, the correction and the marking scheme. After the evaluation, send them to the parents with their child's grade.",
+    "toSend": "To send",
+    "coming": "Coming up",
+    "sent": "Already sent",
+    "hidden": "Hidden",
+    "heldOn": "Held on {day}",
+    "plannedOn": "Planned for {day}",
+    "grades": "{count, plural, =0 {no grade entered} one {# grade entered} other {# grades entered}}",
+    "parts": {
+      "paper": "Paper",
+      "correction": "Correction",
+      "marking": "Marking scheme"
+    },
+    "missing": {
+      "paper": "No paper",
+      "correction": "No correction",
+      "marking": "No marking scheme"
+    },
+    "partHints": {
+      "paper": "What the pupils had to do",
+      "correction": "The expected answers",
+      "marking": "The points of each question"
+    },
+    "send": "Send to parents",
+    "sendFrom": "You can send it to parents from {day}.",
+    "changeSending": "Change what was sent",
+    "readBy": "Read by {read, plural, one {# family} other {# families}} out of {total}",
+    "seeReaders": "See the list",
+    "readOn": "Read on {day}",
+    "notRead": "Not read yet",
+    "noAccount": "Parent without account",
+    "edit": "Edit the exam",
+    "delete": "Delete the exam",
+    "deleteSent": "Parents will no longer be able to read it. It goes to the trash, where you can restore it for 30 days.",
+    "deleted": "Exam moved to the trash.",
+    "save": "Save",
+    "saved": "Changes saved.",
+    "continue": "Continue",
+    "sentLocked": "Parents already have this exam: only the title can still be changed.",
+    "class": "Class and subject",
+    "chooseClass": "Choose a class",
+    "evaluation": "Evaluation",
+    "chooseEvaluation": "Choose an evaluation",
+    "noEvaluation": "Other test, with no grade in the app",
+    "evaluationHint": "The grades entered for this evaluation will go with the exam.",
+    "noEvaluationHint": "This exam has no grade in the app.",
+    "title": "Title",
+    "titlePlaceholder": "Example: Class test 2",
+    "day": "Day of the exam",
+    "hiddenText": "Only you can see it. It cannot leave before that day, and nothing leaves without you.",
+    "required": {
+      "target": "Choose the class.",
+      "sequence": "Choose the evaluation.",
+      "title": "Give the exam a title.",
+      "heldOn": "Enter the day."
+    },
+    "photo": "Take photos",
+    "file": "PDF or pictures",
+    "editPage": "{part}, edit page {page}",
+    "sendingPage": "Sending the page",
+    "noOffice": "\"{name}\": save this file as a PDF first, then add the PDF. That way every parent can read it.",
+    "leaveTitle": "Leave this page?",
+    "leaveText": "{count, plural, one {# page has not arrived yet. It will be lost.} other {# pages have not arrived yet. They will be lost.}}",
+    "leaveConfirm": "Leave",
+    "liveChanges": "Parents see at once what you change here.",
+    "pupils": "{count, plural, one {# pupil} other {# pupils}}",
+    "average": "Average {value}",
+    "receive": "What parents will receive",
+    "thePaper": "The paper",
+    "theCorrection": "The correction and marking scheme",
+    "theGrade": "The grade and progress",
+    "theGradeText": "Their own child's only",
+    "gradesMissing": "{count, plural, one {# pupil has no grade yet.} other {# pupils have no grade yet.}}",
+    "enterGrades": "Enter the grades",
+    "advice": "Your advice to the class",
+    "advicePlaceholder": "Example: do exercise 2 again at home.",
+    "onlyTheirs": "No parent sees another pupil's grade.",
+    "sendTo": "{count, plural, one {Send to # family} other {Send to # families}}",
+    "willSee": "You will see who has read it.",
+    "changeQuiet": "Parents do not get another message.",
+    "withoutAccount": "{count, plural, one {# pupil has no parent with an account: the family will not be told.} other {# pupils have no parent with an account: their families will not be told.}}",
+    "confirmTitle": "{count, plural, one {Send to # family?} other {Send to # families?}}",
+    "confirmText": "The parents of {class} will be told at once.",
+    "confirmMissing": "{count, plural, one {# pupil has no grade: the parents will see \"No grade\". The others will see their child's.} other {# pupils have no grade: their parents will see \"No grade\". The others will see their child's.}}",
+    "confirm": "Send",
+    "sentTo": "{count, plural, one {Exam sent to # family.} other {Exam sent to # families.}}",
+    "familyTitle": "Exams",
+    "noneTitle": "No exam received",
+    "none": "After an evaluation, the teacher can send you the paper, the correction and your child's grade here.",
+    "new": "New",
+    "open": "See the exam",
+    "ofChild": "Exam · {name}",
+    "noGrade": "No grade",
+    "classAverage": "Class average: {value}",
+    "evolution": "Progress",
+    "steady": "Steady",
+    "gain": "{sign}{value} {count, plural, one {point} other {points}}",
+    "firstGrade": "This is the first grade of the year in this subject. The curve will start with the next one.",
+    "seePaper": "See the paper",
+    "seeCorrection": "See the correction",
+    "withMarking": "{count, plural, one {# page, with the marking scheme} other {# pages, with the marking scheme}}",
+    "teacherAdvice": "The teacher's advice",
+    "write": "Write to the teacher",
+    "errors": {
+      "gone": "This exam no longer exists.",
+      "invalid": "The class, subject or evaluation is no longer yours. Check your choices.",
+      "offline": "No Internet. Stay on this page and try again when the connection is back.",
+      "too_many_pages": "An exam has 40 pages at most, correction and marking scheme included.",
+      "too_early": "The day of the exam has not come yet.",
+      "nothing_to_send": "Choose at least one thing to send.",
+      "no_parent": "No parent of this class has an account for now."
     }
   }
 }

@@ -58,7 +58,7 @@ const HIDDEN_POLL_MS = 60_000;
 const LATE_MS = 2 * 60_000;
 
 /** Pages made of what the bell announces. */
-const LIVE_PAGES = ["/dashboard", "/lesson-book", "/me/attendance", "/messages", "/me/notifications", "/teacher-attendance"];
+const LIVE_PAGES = ["/dashboard", "/lesson-book", "/me/attendance", "/me/exams", "/messages", "/me/notifications", "/teacher-attendance"];
 
 const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   message: { icon: MessageCircle, tone: "chip-aqua" },
@@ -76,6 +76,7 @@ const LOOKS: Record<FeedItem["kind"], { icon: LucideIcon; tone: string }> = {
   },
   presence_recorded: { icon: CircleCheck, tone: "chip-mint" },
   results_published: { icon: FileText, tone: "chip-lavender" },
+  exam_sent: { icon: FileCheck, tone: "chip-aqua" },
   honour_roll: { icon: Trophy, tone: "bg-gold/10 text-gold" },
   fee_payment_recorded: { icon: Wallet, tone: "chip-mint" },
   fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },

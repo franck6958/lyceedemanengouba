@@ -54,6 +54,7 @@ import type { CourseCard, NextLesson } from "@/lib/briefcase/types";
 import { useOnline } from "@/lib/lesson-book/device";
 import { cn } from "@/lib/utils";
 import { ACCEPT } from "./files";
+import { BriefcaseTabs } from "./tabs";
 import { KindIcon, useExtent } from "./ui";
 
 type Next = { date: string; inDays: number; lessons: NextLesson[] } | null;
@@ -111,6 +112,8 @@ export function BriefcaseHome({
           <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
         </div>
       </section>
+
+      <BriefcaseTabs current="courses" />
 
       <DropZone />
 
@@ -409,7 +412,7 @@ function LessonRow({
                 : t("pageOf", { page: 1, total: course.pages })}
           </span>
         </span>
-        <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground rtl:rotate-180" />
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       </Link>
       <Button
         type="button"

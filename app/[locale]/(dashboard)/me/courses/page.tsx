@@ -67,7 +67,7 @@ export default async function SharedCoursesPage({
                           ].join(" · ")}
                         </span>
                       </span>
-                      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground rtl:rotate-180" />
+                      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
                     </Link>
                   </li>
                 ))}

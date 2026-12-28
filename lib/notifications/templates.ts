@@ -360,6 +360,27 @@ export function resultsTemplate(
   };
 }
 
+/** An evaluation sent by a teacher. The grade stays in the app. */
+export function examTemplate(
+  locale: NotificationLocale,
+  p: { studentName: string; title: string; subject: string }
+): NotificationContent {
+  if (isOther(locale)) {
+    const { hello, exam } = PHRASES[locale];
+    return letter(`${exam.title} — ${p.studentName} (${p.title})`, hello, exam.text(p));
+  }
+  if (locale === "en") {
+    return {
+      subject: `Evaluation available — ${p.studentName} (${p.title})`,
+      body: `Dear parent,\n\n${p.subject}: the evaluation "${p.title}" taken by ${p.studentName} is available in your account.\n\n— LYMANKONG`,
+    };
+  }
+  return {
+    subject: `Épreuve disponible — ${p.studentName} (${p.title})`,
+    body: `Bonjour,\n\n${p.subject} : l'épreuve « ${p.title} » passée par ${p.studentName} est disponible dans votre espace.\n\n— LYMANKONG`,
+  };
+}
+
 export function honourTemplate(
   locale: NotificationLocale,
   change: HonourChange,

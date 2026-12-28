@@ -175,6 +175,13 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["parent"],
   },
   {
+    href: "/me/exams",
+    labelKey: "childrenExams",
+    icon: "exams",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
     href: "/school-cards",
     labelKey: "schoolCards",
     icon: "schoolCards",

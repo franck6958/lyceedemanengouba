@@ -5,6 +5,7 @@ import {
   CircleCheck,
   CircleX,
   Clock,
+  FileCheck,
   FileText,
   type LucideIcon,
   Megaphone,
@@ -35,6 +36,7 @@ const LOOKS: Partial<Record<Item["event"], { icon: LucideIcon; tone: string }>> 
   },
   presence_recorded: { icon: CircleCheck, tone: "chip-mint" },
   results_published: { icon: FileText, tone: "chip-lavender" },
+  exam_sent: { icon: FileCheck, tone: "chip-aqua" },
   honour_roll: { icon: Trophy, tone: "bg-gold/10 text-gold" },
   fee_payment_recorded: { icon: Wallet, tone: "chip-mint" },
   fee_due_reminder: { icon: Clock, tone: "bg-warning/10 text-warning" },
@@ -104,7 +106,7 @@ export default async function NotificationsPage() {
   }
 
   /** Where the parent can read more about a notification. */
-  const detailOf = ({ event, studentId }: Item) => {
+  const detailOf = ({ event, studentId, href }: Item) => {
     if (event === "announcement_published") {
       return { href: "/me/announcements", label: t("nav.schoolAnnouncements") };
     }
@@ -115,6 +117,11 @@ export default async function NotificationsPage() {
         return {
           href: `/me/results${query}`,
           label: t("notifications.openReportCard"),
+        };
+      case "exam_sent":
+        return {
+          href: href ?? `/me/exams${query}`,
+          label: t("exams.open"),
         };
       case "honour_roll":
         return {

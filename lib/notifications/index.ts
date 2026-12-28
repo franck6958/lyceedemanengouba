@@ -11,6 +11,7 @@ export {
   latenessTemplate,
   presenceTemplate,
   resultsTemplate,
+  examTemplate,
   honourTemplate,
   paymentTemplate,
   feeReminderTemplate,

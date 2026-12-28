@@ -34,3 +34,23 @@ export const progressSchema = z.object({
   classId: id.nullable(),
   page: z.number().int().min(1).max(1000),
 });
+
+export const examValuesSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  classId: id,
+  subjectId: id,
+  /** Null for a test whose grades are not entered in the app. */
+  sequenceId: id.nullable(),
+  heldOn: z.iso.date(),
+});
+export type ExamValues = z.infer<typeof examValuesSchema>;
+
+export const examPartSchema = z.enum(["paper", "correction", "marking"]);
+
+export const sendingSchema = z.object({
+  advice: z.string().trim().max(1000),
+  sendPaper: z.boolean(),
+  sendCorrection: z.boolean(),
+  sendGrades: z.boolean(),
+});
+export type SendingValues = z.infer<typeof sendingSchema>;

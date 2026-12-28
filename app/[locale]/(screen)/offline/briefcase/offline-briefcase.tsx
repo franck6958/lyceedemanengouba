@@ -206,7 +206,7 @@ function Row({
       className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-start outline-none hover:bg-brand-soft/60 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50"
     >
       {children}
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground rtl:rotate-180" />
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
     </button>
   );
 }

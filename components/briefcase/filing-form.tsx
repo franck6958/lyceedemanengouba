@@ -230,7 +230,7 @@ export function FilingForm({
   );
 }
 
-function Choice({
+export function Choice({
   icon: Icon,
   chip,
   title,

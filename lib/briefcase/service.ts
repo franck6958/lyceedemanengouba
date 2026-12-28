@@ -18,14 +18,14 @@ import { storedBytes, storeFile, sweepFiles } from "./storage";
 
 const DAY = 24 * 60 * 60 * 1000;
 
-type Refused = { error: CourseError | "invalid" | "gone" };
+export type Refused = { error: CourseError | "invalid" | "gone" };
 
 /** A teacher with their staff record: nobody else has a briefcase. */
 export const ownsBriefcase = (
   p: SessionProfile | null
 ): p is SessionProfile & { staffId: string } =>
   p?.role === "enseignant" && !!p.staffId;
-type Teacher = SessionProfile & { staffId: string };
+export type Teacher = SessionProfile & { staffId: string };
 
 const mine = (p: Teacher, id: string) => ({
   id,
@@ -131,17 +131,17 @@ export async function createCourse(
   return { id };
 }
 
-/** Bytes a teacher keeps in the briefcase, a course being sent included. */
+/** Bytes a teacher keeps in the briefcase: courses, even being sent, and exams. */
 export async function usedBytes(staffId: string) {
-  const { _sum } = await prisma.course.aggregate({
-    where: { staffId },
-    _sum: { size: true },
-  });
-  return _sum.size ?? 0;
+  const [courses, exams] = await Promise.all([
+    prisma.course.aggregate({ where: { staffId }, _sum: { size: true } }),
+    prisma.examPage.aggregate({ where: { exam: { staffId } }, _sum: { size: true } }),
+  ]);
+  return (courses._sum.size ?? 0) + (exams._sum.size ?? 0);
 }
 
 /** Why a file of this size can't be kept, if it can't. */
-async function noRoom(staffId: string, size: number) {
+export async function noRoom(staffId: string, size: number) {
   const [own, all] = await Promise.all([usedBytes(staffId), storedBytes()]);
   if (own + size > MAX_TEACHER_BYTES) return "file_quota" as const;
   return all + size > MAX_TOTAL_BYTES ? ("storage_full" as const) : null;

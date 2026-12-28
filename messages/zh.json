@@ -312,7 +312,8 @@
       "teacherAttendance": "签到、缺勤与说明",
       "trash": "恢复已删除的内容",
       "briefcase": "您的课程，随时可用于每个班级",
-      "sharedCourses": "老师分享的课程"
+      "sharedCourses": "老师分享的课程",
+      "childrenExams": "老师发送的试卷"
     },
     "short": {
       "dashboard": "首页",
@@ -339,7 +340,8 @@
     "trash": "回收站",
     "updated": "新更新",
     "briefcase": "我的教案包",
-    "sharedCourses": "课程复习"
+    "sharedCourses": "课程复习",
+    "childrenExams": "孩子的试卷"
   },
   "momo": {
     "title": "Mobile Money 付款",
@@ -394,7 +396,8 @@
       "teacher_absence_update": "教师考勤",
       "teacher_excuse_received": "待审核的说明",
       "teacher_excuse_answered": "行政部门的答复",
-      "seal_update": "学校公章"
+      "seal_update": "学校公章",
+      "exam_sent": "试卷"
     }
   },
   "push": {
@@ -3276,7 +3279,8 @@
       "school_event": "该日期将丢失，任何人都无法找回。",
       "holiday": "该假期将丢失，任何人都无法找回。",
       "fee_installment": "该分期将丢失，任何人都无法找回。",
-      "course": "该课程及其页面将丢失，任何人都无法恢复。"
+      "course": "该课程及其页面将丢失，任何人都无法恢复。",
+      "exam": "该试卷及其页面将丢失，任何人都无法恢复。"
     },
     "kinds": {
       "all": "全部",
@@ -3288,7 +3292,8 @@
       "school_event": "日历",
       "holiday": "假期",
       "fee_installment": "付款分期",
-      "course": "我的教案包"
+      "course": "我的教案包",
+      "exam": "我的试卷"
     },
     "one": {
       "student": "学生",
@@ -3299,7 +3304,8 @@
       "school_event": "日历日期",
       "holiday": "假期",
       "fee_installment": "付款分期",
-      "course": "教案包课程"
+      "course": "教案包课程",
+      "exam": "试卷"
     },
     "empty": "回收站是空的",
     "emptyText": "您删除的内容会出现在这里。",
@@ -3709,7 +3715,7 @@
       "count": "{count, plural, =0 {没有页面} other {# 页}}",
       "light": "手电筒",
       "aim": "让整页都在画面中，背景要比纸张暗。",
-      "full": "该课程已达到最大页数。",
+      "full": "已达到最大页数。",
       "take": "拍摄此页",
       "done": "完成",
       "denied": "应用无权使用相机。请在浏览器设置中允许，或使用手机自带相机。",
@@ -3730,6 +3736,126 @@
       "gone": "该课程已不存在。",
       "keep": "无法将课程保存在本设备，空间可能已满。",
       "storage_full": "学校课程的存储空间已满。请通知校方。"
+    }
+  },
+  "exams": {
+    "tabs": "教案包的各部分",
+    "courses": "我的课程",
+    "exams": "我的试卷",
+    "subtitle": "在您发送之前，试卷始终保密。",
+    "add": "添加试卷",
+    "emptyTitle": "暂无试卷",
+    "empty": "添加试题、答案和评分标准。考试结束后，连同孩子的成绩一起发送给家长。",
+    "toSend": "待发送",
+    "coming": "即将进行",
+    "sent": "已发送",
+    "hidden": "保密",
+    "heldOn": "考试日期：{day}",
+    "plannedOn": "计划日期：{day}",
+    "grades": "{count, plural, =0 {尚未录入成绩} other {已录入 # 个成绩}}",
+    "parts": {
+      "paper": "试题",
+      "correction": "答案",
+      "marking": "评分标准"
+    },
+    "missing": {
+      "paper": "无试题",
+      "correction": "无答案",
+      "marking": "无评分标准"
+    },
+    "partHints": {
+      "paper": "学生需要完成的内容",
+      "correction": "参考答案",
+      "marking": "每题的分值"
+    },
+    "send": "发送给家长",
+    "sendFrom": "自 {day} 起可发送给家长。",
+    "changeSending": "修改发送内容",
+    "readBy": "{total} 个家庭中已有 {read} 个查看",
+    "seeReaders": "查看名单",
+    "readOn": "{day} 已查看",
+    "notRead": "尚未查看",
+    "noAccount": "家长无账户",
+    "edit": "修改试卷",
+    "delete": "删除试卷",
+    "deleteSent": "家长将无法再查看。试卷会移入回收站，30 天内可以恢复。",
+    "deleted": "试卷已移入回收站。",
+    "save": "保存",
+    "saved": "更改已保存。",
+    "continue": "继续",
+    "sentLocked": "家长已收到这份试卷：只能修改标题。",
+    "class": "班级和科目",
+    "chooseClass": "选择班级",
+    "evaluation": "考核",
+    "chooseEvaluation": "选择考核",
+    "noEvaluation": "其他测验（应用中无成绩）",
+    "evaluationHint": "该考核已录入的成绩将随试卷一起发送。",
+    "noEvaluationHint": "该试卷在应用中没有成绩。",
+    "title": "标题",
+    "titlePlaceholder": "例如：第二次测验",
+    "day": "考试日期",
+    "hiddenText": "只有您能看到。在该日期之前无法发送，未经您操作不会发送任何内容。",
+    "required": {
+      "target": "请选择班级。",
+      "sequence": "请选择考核。",
+      "title": "请填写试卷标题。",
+      "heldOn": "请填写日期。"
+    },
+    "photo": "拍照",
+    "file": "PDF 或图片",
+    "editPage": "{part}，修改第 {page} 页",
+    "sendingPage": "正在上传页面",
+    "noOffice": "“{name}”：请先将该文件另存为 PDF，再添加 PDF，这样所有家长都能阅读。",
+    "leaveTitle": "离开此页面？",
+    "leaveText": "{count, plural, other {还有 # 页尚未上传，离开后将会丢失。}}",
+    "leaveConfirm": "离开",
+    "liveChanges": "您在此处的更改，家长会立即看到。",
+    "pupils": "{count, plural, other {# 名学生}}",
+    "average": "平均分 {value}",
+    "receive": "家长将收到的内容",
+    "thePaper": "试题",
+    "theCorrection": "答案和评分标准",
+    "theGrade": "成绩与进步情况",
+    "theGradeText": "仅限自己的孩子",
+    "gradesMissing": "{count, plural, other {还有 # 名学生没有成绩。}}",
+    "enterGrades": "录入成绩",
+    "advice": "给全班的建议",
+    "advicePlaceholder": "例如：请在家重做第 2 题。",
+    "onlyTheirs": "家长看不到其他学生的成绩。",
+    "sendTo": "{count, plural, other {发送给 # 个家庭}}",
+    "willSee": "您可以看到谁已查看。",
+    "changeQuiet": "家长不会收到新的通知。",
+    "withoutAccount": "{count, plural, other {# 名学生的家长没有账户，将不会收到通知。}}",
+    "confirmTitle": "{count, plural, other {发送给 # 个家庭？}}",
+    "confirmText": "{class} 的家长将立即收到通知。",
+    "confirmMissing": "{count, plural, other {# 名学生没有成绩：其家长将看到“无成绩”。其他家长会看到自己孩子的成绩。}}",
+    "confirm": "发送",
+    "sentTo": "{count, plural, other {试卷已发送给 # 个家庭。}}",
+    "familyTitle": "试卷",
+    "noneTitle": "尚未收到试卷",
+    "none": "考试结束后，老师可以在这里向您发送试题、答案和孩子的成绩。",
+    "new": "新",
+    "open": "查看试卷",
+    "ofChild": "试卷 · {name}",
+    "noGrade": "无成绩",
+    "classAverage": "班级平均分：{value}",
+    "evolution": "进步情况",
+    "steady": "持平",
+    "gain": "{sign}{value} {count, plural, other {分}}",
+    "firstGrade": "这是本学年该科目的第一个成绩，下次考试后将显示曲线。",
+    "seePaper": "查看试题",
+    "seeCorrection": "查看答案",
+    "withMarking": "{count, plural, other {# 页，含评分标准}}",
+    "teacherAdvice": "老师的建议",
+    "write": "给老师写信",
+    "errors": {
+      "gone": "该试卷已不存在。",
+      "invalid": "该班级、科目或考核已不属于您。请检查您的选择。",
+      "offline": "没有网络。请停留在此页面，网络恢复后重试。",
+      "too_many_pages": "一份试卷最多 40 页（含答案和评分标准）。",
+      "too_early": "考试日期尚未到来。",
+      "nothing_to_send": "请至少选择一项发送内容。",
+      "no_parent": "该班级目前没有家长拥有账户。"
     }
   }
 }

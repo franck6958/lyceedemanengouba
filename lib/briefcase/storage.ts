@@ -3,7 +3,7 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
 /*
- * Where the content of the courses is kept. Nothing else reads or writes
+ * Where the content of the courses and exams is kept. Nothing else reads or writes
  * StoredFile.data: to move the files out of the database, change this file.
  */
 
@@ -43,8 +43,9 @@ export async function sweepFiles() {
     WHERE f."createdAt" < (now() AT TIME ZONE 'UTC') - interval '1 day'
       AND NOT EXISTS (SELECT 1 FROM "CoursePage" p WHERE p."fileId" = f."id")
       AND NOT EXISTS (SELECT 1 FROM "Course" c WHERE c."fileId" = f."id")
+      AND NOT EXISTS (SELECT 1 FROM "ExamPage" e WHERE e."fileId" = f."id")
       AND NOT EXISTS (
         SELECT 1 FROM "TrashRow" r
-        WHERE r."table" IN ('CoursePage', 'Course') AND r."data" ->> 'fileId' = f."id"
+        WHERE r."table" IN ('CoursePage', 'Course', 'ExamPage') AND r."data" ->> 'fileId' = f."id"
       )`;
 }

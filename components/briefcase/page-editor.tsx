@@ -194,12 +194,12 @@ export function PageEditor({
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           <Button type="button" variant="outline" disabled={position === 1 || busy} onClick={() => onMove(-1)}>
-            <ArrowLeft aria-hidden className="rtl:rotate-180" />
+            <ArrowLeft aria-hidden />
             {t("moveBefore")}
           </Button>
           <Button type="button" variant="outline" disabled={position === total || busy} onClick={() => onMove(1)}>
             {t("moveAfter")}
-            <ArrowRight aria-hidden className="rtl:rotate-180" />
+            <ArrowRight aria-hidden />
           </Button>
           <Button type="button" variant="destructive" disabled={busy} onClick={onDelete} className="sm:ms-auto">
             <Trash2 aria-hidden />

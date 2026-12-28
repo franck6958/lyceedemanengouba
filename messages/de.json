@@ -312,7 +312,8 @@
       "teacherAttendance": "Check-ins, Abwesenheiten und Begründungen",
       "trash": "Gelöschtes wiederherstellen",
       "briefcase": "Ihr Unterricht, bereit für jede Klasse",
-      "sharedCourses": "Von den Lehrkräften geteilter Unterricht"
+      "sharedCourses": "Von den Lehrkräften geteilter Unterricht",
+      "childrenExams": "Von Lehrkräften gesendete Prüfungen"
     },
     "short": {
       "dashboard": "Start",
@@ -339,7 +340,8 @@
     "trash": "Papierkorb",
     "updated": "Aktualisiert",
     "briefcase": "Meine Schultasche",
-    "sharedCourses": "Unterricht zum Nachlesen"
+    "sharedCourses": "Unterricht zum Nachlesen",
+    "childrenExams": "Ihre Prüfungen"
   },
   "momo": {
     "title": "Zahlung per Mobile Money",
@@ -394,7 +396,8 @@
       "teacher_absence_update": "Anwesenheit der Lehrkräfte",
       "teacher_excuse_received": "Begründung zu prüfen",
       "teacher_excuse_answered": "Antwort der Verwaltung",
-      "seal_update": "Schulsiegel"
+      "seal_update": "Schulsiegel",
+      "exam_sent": "Prüfung"
     }
   },
   "push": {
@@ -3276,7 +3279,8 @@
       "school_event": "Dieser Termin geht verloren. Niemand kann ihn zurückholen.",
       "holiday": "Diese freien Tage gehen verloren. Niemand kann sie zurückholen.",
       "fee_installment": "Diese Rate geht verloren. Niemand kann sie zurückholen.",
-      "course": "Diese Lektion und ihre Seiten gehen verloren. Niemand kann sie zurückholen."
+      "course": "Diese Lektion und ihre Seiten gehen verloren. Niemand kann sie zurückholen.",
+      "exam": "Diese Prüfung und ihre Seiten gehen verloren. Niemand kann sie wiederherstellen."
     },
     "kinds": {
       "all": "Alles",
@@ -3288,7 +3292,8 @@
       "school_event": "Kalender",
       "holiday": "Ferien und Feiertage",
       "fee_installment": "Zahlungsraten",
-      "course": "Meine Schultasche"
+      "course": "Meine Schultasche",
+      "exam": "Meine Prüfungen"
     },
     "one": {
       "student": "Schüler",
@@ -3299,7 +3304,8 @@
       "school_event": "Kalendertermin",
       "holiday": "Ferien oder Feiertag",
       "fee_installment": "Zahlungsrate",
-      "course": "Lektion aus der Schultasche"
+      "course": "Lektion aus der Schultasche",
+      "exam": "Prüfung"
     },
     "empty": "Der Papierkorb ist leer",
     "emptyText": "Was Sie löschen, kommt hierher.",
@@ -3709,7 +3715,7 @@
       "count": "{count, plural, =0 {Keine Seite} one {# Seite} other {# Seiten}}",
       "light": "Licht",
       "aim": "Zeigen Sie die ganze Seite im Bild, auf einem dunkleren Untergrund.",
-      "full": "Diese Lektion hat bereits die maximale Seitenzahl.",
+      "full": "Die Höchstzahl an Seiten ist erreicht.",
       "take": "Seite aufnehmen",
       "done": "Fertig",
       "denied": "Die App darf die Kamera nicht benutzen. Erlauben Sie es in den Browsereinstellungen oder nutzen Sie die Kamera des Telefons.",
@@ -3730,6 +3736,126 @@
       "gone": "Diese Lektion existiert nicht mehr.",
       "keep": "Die Lektion konnte nicht auf diesem Gerät gespeichert werden. Es ist vielleicht voll.",
       "storage_full": "Der für den Unterricht der Schule vorgesehene Platz ist voll. Informieren Sie die Schulleitung."
+    }
+  },
+  "exams": {
+    "tabs": "Teile der Schultasche",
+    "courses": "Mein Unterricht",
+    "exams": "Meine Prüfungen",
+    "subtitle": "Ihre Prüfungen bleiben verborgen, bis Sie sie senden.",
+    "add": "Prüfung hinzufügen",
+    "emptyTitle": "Noch keine Prüfung",
+    "empty": "Fügen Sie Aufgaben, Lösung und Punkteschlüssel hinzu. Nach der Prüfung senden Sie alles mit der Note des Kindes an die Eltern.",
+    "toSend": "Zu senden",
+    "coming": "Demnächst",
+    "sent": "Bereits gesendet",
+    "hidden": "Verborgen",
+    "heldOn": "Geschrieben am {day}",
+    "plannedOn": "Geplant am {day}",
+    "grades": "{count, plural, =0 {keine Note eingetragen} one {# Note eingetragen} other {# Noten eingetragen}}",
+    "parts": {
+      "paper": "Aufgaben",
+      "correction": "Lösung",
+      "marking": "Punkteschlüssel"
+    },
+    "missing": {
+      "paper": "Keine Aufgaben",
+      "correction": "Keine Lösung",
+      "marking": "Kein Punkteschlüssel"
+    },
+    "partHints": {
+      "paper": "Was die Schüler zu tun hatten",
+      "correction": "Die erwarteten Antworten",
+      "marking": "Die Punkte jeder Aufgabe"
+    },
+    "send": "An die Eltern senden",
+    "sendFrom": "Sie können sie ab dem {day} an die Eltern senden.",
+    "changeSending": "Sendung ändern",
+    "readBy": "Von {read, plural, one {# Familie} other {# Familien}} von {total} gelesen",
+    "seeReaders": "Liste ansehen",
+    "readOn": "Gelesen am {day}",
+    "notRead": "Noch nicht gelesen",
+    "noAccount": "Eltern ohne Konto",
+    "edit": "Prüfung bearbeiten",
+    "delete": "Prüfung löschen",
+    "deleteSent": "Die Eltern können sie dann nicht mehr lesen. Sie kommt in den Papierkorb und lässt sich dort 30 Tage lang wiederherstellen.",
+    "deleted": "Prüfung in den Papierkorb verschoben.",
+    "save": "Speichern",
+    "saved": "Änderungen gespeichert.",
+    "continue": "Weiter",
+    "sentLocked": "Die Eltern haben diese Prüfung bereits: Nur der Titel lässt sich noch ändern.",
+    "class": "Klasse und Fach",
+    "chooseClass": "Klasse wählen",
+    "evaluation": "Leistungsbewertung",
+    "chooseEvaluation": "Bewertung wählen",
+    "noEvaluation": "Andere Arbeit, ohne Note in der App",
+    "evaluationHint": "Die für diese Bewertung eingetragenen Noten werden mitgesendet.",
+    "noEvaluationHint": "Diese Prüfung hat keine Note in der App.",
+    "title": "Titel",
+    "titlePlaceholder": "Beispiel: Klassenarbeit 2",
+    "day": "Tag der Prüfung",
+    "hiddenText": "Nur Sie sehen sie. Vor diesem Tag kann sie nicht gesendet werden, und ohne Sie wird nichts gesendet.",
+    "required": {
+      "target": "Wählen Sie die Klasse.",
+      "sequence": "Wählen Sie die Bewertung.",
+      "title": "Geben Sie der Prüfung einen Titel.",
+      "heldOn": "Geben Sie den Tag an."
+    },
+    "photo": "Fotografieren",
+    "file": "PDF oder Bilder",
+    "editPage": "{part}, Seite {page} bearbeiten",
+    "sendingPage": "Seite wird gesendet",
+    "noOffice": "„{name}“: Speichern Sie diese Datei zuerst als PDF und fügen Sie das PDF hinzu. So können alle Eltern sie lesen.",
+    "leaveTitle": "Diese Seite verlassen?",
+    "leaveText": "{count, plural, one {# Seite ist noch nicht angekommen. Sie geht verloren.} other {# Seiten sind noch nicht angekommen. Sie gehen verloren.}}",
+    "leaveConfirm": "Verlassen",
+    "liveChanges": "Eltern sehen sofort, was Sie hier ändern.",
+    "pupils": "{count, plural, one {# Schüler} other {# Schüler}}",
+    "average": "Durchschnitt {value}",
+    "receive": "Was die Eltern erhalten",
+    "thePaper": "Die Aufgaben",
+    "theCorrection": "Lösung und Punkteschlüssel",
+    "theGrade": "Note und Entwicklung",
+    "theGradeText": "Nur vom eigenen Kind",
+    "gradesMissing": "{count, plural, one {# Schüler hat noch keine Note.} other {# Schüler haben noch keine Note.}}",
+    "enterGrades": "Noten eintragen",
+    "advice": "Ihr Rat an die Klasse",
+    "advicePlaceholder": "Beispiel: Wiederholt Aufgabe 2 zu Hause.",
+    "onlyTheirs": "Kein Elternteil sieht die Note eines anderen Schülers.",
+    "sendTo": "{count, plural, one {An # Familie senden} other {An # Familien senden}}",
+    "willSee": "Sie sehen, wer sie gelesen hat.",
+    "changeQuiet": "Die Eltern erhalten keine neue Nachricht.",
+    "withoutAccount": "{count, plural, one {# Schüler hat keine Eltern mit Konto: Die Familie wird nicht benachrichtigt.} other {# Schüler haben keine Eltern mit Konto: Diese Familien werden nicht benachrichtigt.}}",
+    "confirmTitle": "{count, plural, one {An # Familie senden?} other {An # Familien senden?}}",
+    "confirmText": "Die Eltern der Klasse {class} werden sofort benachrichtigt.",
+    "confirmMissing": "{count, plural, one {# Schüler hat keine Note: Seine Eltern sehen „Keine Note“. Die anderen sehen die ihres Kindes.} other {# Schüler haben keine Note: Ihre Eltern sehen „Keine Note“. Die anderen sehen die ihres Kindes.}}",
+    "confirm": "Senden",
+    "sentTo": "{count, plural, one {Prüfung an # Familie gesendet.} other {Prüfung an # Familien gesendet.}}",
+    "familyTitle": "Prüfungen",
+    "noneTitle": "Keine Prüfung erhalten",
+    "none": "Nach einer Prüfung kann die Lehrkraft Ihnen hier Aufgaben, Lösung und die Note Ihres Kindes senden.",
+    "new": "Neu",
+    "open": "Prüfung ansehen",
+    "ofChild": "Prüfung · {name}",
+    "noGrade": "Keine Note",
+    "classAverage": "Klassendurchschnitt: {value}",
+    "evolution": "Entwicklung",
+    "steady": "Gleichbleibend",
+    "gain": "{sign} {value} {count, plural, one {Punkt} other {Punkte}}",
+    "firstGrade": "Das ist die erste Note des Jahres in diesem Fach. Die Kurve beginnt mit der nächsten.",
+    "seePaper": "Aufgaben ansehen",
+    "seeCorrection": "Lösung ansehen",
+    "withMarking": "{count, plural, one {# Seite, mit Punkteschlüssel} other {# Seiten, mit Punkteschlüssel}}",
+    "teacherAdvice": "Der Rat der Lehrkraft",
+    "write": "Der Lehrkraft schreiben",
+    "errors": {
+      "gone": "Diese Prüfung existiert nicht mehr.",
+      "invalid": "Klasse, Fach oder Bewertung gehört nicht mehr zu Ihnen. Prüfen Sie Ihre Auswahl.",
+      "offline": "Kein Internet. Bleiben Sie auf dieser Seite und versuchen Sie es erneut, wenn die Verbindung zurück ist.",
+      "too_many_pages": "Eine Prüfung hat höchstens 40 Seiten, einschließlich Lösung und Punkteschlüssel.",
+      "too_early": "Der Tag der Prüfung ist noch nicht gekommen.",
+      "nothing_to_send": "Wählen Sie mindestens einen Inhalt aus.",
+      "no_parent": "Noch hat kein Elternteil dieser Klasse ein Konto."
     }
   }
 }

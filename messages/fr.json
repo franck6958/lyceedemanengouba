@@ -312,7 +312,8 @@
       "teacherAttendance": "Pointage, absences et justificatifs",
       "trash": "Restaurer ce qui a été supprimé",
       "briefcase": "Vos cours, prêts pour chaque classe",
-      "sharedCourses": "Les cours partagés par les enseignants"
+      "sharedCourses": "Les cours partagés par les enseignants",
+      "childrenExams": "Les épreuves envoyées par les enseignants"
     },
     "short": {
       "dashboard": "Accueil",
@@ -339,7 +340,8 @@
     "trash": "Corbeille",
     "updated": "Mise à jour",
     "briefcase": "Mon cartable",
-    "sharedCourses": "Cours à relire"
+    "sharedCourses": "Cours à relire",
+    "childrenExams": "Leurs épreuves"
   },
   "momo": {
     "title": "Paiement Mobile Money",
@@ -394,7 +396,8 @@
       "teacher_absence_update": "Présence des enseignants",
       "teacher_excuse_received": "Justificatif à examiner",
       "teacher_excuse_answered": "Réponse de l'administration",
-      "seal_update": "Cachet du lycée"
+      "seal_update": "Cachet du lycée",
+      "exam_sent": "Épreuve"
     }
   },
   "push": {
@@ -3276,7 +3279,8 @@
       "school_event": "Cette date sera perdue. Personne ne pourra la récupérer.",
       "holiday": "Ce congé sera perdu. Personne ne pourra le récupérer.",
       "fee_installment": "Cette échéance sera perdue. Personne ne pourra la récupérer.",
-      "course": "Ce cours et ses pages seront perdus. Personne ne pourra les récupérer."
+      "course": "Ce cours et ses pages seront perdus. Personne ne pourra les récupérer.",
+      "exam": "Cette épreuve et ses pages seront perdues. Personne ne pourra les récupérer."
     },
     "kinds": {
       "all": "Tout",
@@ -3288,7 +3292,8 @@
       "school_event": "Calendrier",
       "holiday": "Congés",
       "fee_installment": "Échéances de paiement",
-      "course": "Mon cartable"
+      "course": "Mon cartable",
+      "exam": "Mes épreuves"
     },
     "one": {
       "student": "Élève",
@@ -3299,7 +3304,8 @@
       "school_event": "Date du calendrier",
       "holiday": "Congé",
       "fee_installment": "Échéance de paiement",
-      "course": "Cours du cartable"
+      "course": "Cours du cartable",
+      "exam": "Épreuve"
     },
     "empty": "La corbeille est vide",
     "emptyText": "Ce que vous supprimez arrivera ici.",
@@ -3709,7 +3715,7 @@
       "count": "{count, plural, =0 {Aucune page} one {# page} other {# pages}}",
       "light": "Lampe",
       "aim": "Placez toute la page dans l'image, sur un fond plus sombre qu'elle.",
-      "full": "Ce cours a déjà le nombre maximum de pages.",
+      "full": "Le nombre maximum de pages est atteint.",
       "take": "Prendre la page",
       "done": "Terminer",
       "denied": "L'application n'a pas le droit d'utiliser l'appareil photo. Autorisez-la dans les réglages du navigateur, ou passez par l'appareil photo du téléphone.",
@@ -3730,6 +3736,126 @@
       "gone": "Ce cours n'existe plus.",
       "keep": "Le cours n'a pas pu être gardé dans cet appareil. Il est peut-être plein.",
       "storage_full": "L'espace prévu pour les cours du lycée est plein. Prévenez la direction."
+    }
+  },
+  "exams": {
+    "tabs": "Parties du cartable",
+    "courses": "Mes cours",
+    "exams": "Mes épreuves",
+    "subtitle": "Vos épreuves restent cachées jusqu'au jour où vous les envoyez.",
+    "add": "Déposer une épreuve",
+    "emptyTitle": "Aucune épreuve ici",
+    "empty": "Déposez le sujet, le corrigé et le barème. Après l'évaluation, vous les envoyez aux parents avec la note de leur enfant.",
+    "toSend": "À envoyer",
+    "coming": "À venir",
+    "sent": "Déjà envoyées",
+    "hidden": "Caché",
+    "heldOn": "Faite le {day}",
+    "plannedOn": "Prévue le {day}",
+    "grades": "{count, plural, =0 {aucune note saisie} one {# note saisie} other {# notes saisies}}",
+    "parts": {
+      "paper": "Sujet",
+      "correction": "Corrigé",
+      "marking": "Barème"
+    },
+    "missing": {
+      "paper": "Sujet absent",
+      "correction": "Corrigé absent",
+      "marking": "Barème absent"
+    },
+    "partHints": {
+      "paper": "Ce que les élèves ont eu à faire",
+      "correction": "Les réponses attendues",
+      "marking": "Les points de chaque question"
+    },
+    "send": "Envoyer aux parents",
+    "sendFrom": "Vous pourrez l'envoyer aux parents à partir du {day}.",
+    "changeSending": "Modifier l'envoi",
+    "readBy": "Lue par {read, plural, one {# famille} other {# familles}} sur {total}",
+    "seeReaders": "Voir la liste",
+    "readOn": "Lue le {day}",
+    "notRead": "Pas encore lue",
+    "noAccount": "Parent sans compte",
+    "edit": "Modifier l'épreuve",
+    "delete": "Supprimer l'épreuve",
+    "deleteSent": "Les parents ne pourront plus la lire. Elle ira dans la corbeille, où vous pourrez la restaurer pendant 30 jours.",
+    "deleted": "Épreuve mise à la corbeille.",
+    "save": "Enregistrer",
+    "saved": "Changements enregistrés.",
+    "continue": "Continuer",
+    "sentLocked": "Cette épreuve est déjà chez les parents : seul le titre se modifie encore.",
+    "class": "Classe et matière",
+    "chooseClass": "Choisir une classe",
+    "evaluation": "Évaluation",
+    "chooseEvaluation": "Choisir une évaluation",
+    "noEvaluation": "Autre devoir, sans note dans l'application",
+    "evaluationHint": "Les notes saisies pour cette évaluation partiront avec l'épreuve.",
+    "noEvaluationHint": "Cette épreuve n'a pas de note dans l'application.",
+    "title": "Titre",
+    "titlePlaceholder": "Exemple : Devoir surveillé 2",
+    "day": "Jour de l'épreuve",
+    "hiddenText": "Vous seul la voyez. Elle ne peut pas partir avant ce jour, et rien ne part sans vous.",
+    "required": {
+      "target": "Choisissez la classe.",
+      "sequence": "Choisissez l'évaluation.",
+      "title": "Donnez un titre à l'épreuve.",
+      "heldOn": "Indiquez le jour."
+    },
+    "photo": "Photographier",
+    "file": "PDF ou images",
+    "editPage": "{part}, modifier la page {page}",
+    "sendingPage": "Envoi de la page",
+    "noOffice": "« {name} » : enregistrez d'abord ce fichier en PDF, puis ajoutez le PDF. Tous les parents pourront ainsi le lire.",
+    "leaveTitle": "Quitter cette page ?",
+    "leaveText": "{count, plural, one {# page n'est pas encore arrivée. Elle sera perdue.} other {# pages ne sont pas encore arrivées. Elles seront perdues.}}",
+    "leaveConfirm": "Quitter",
+    "liveChanges": "Les parents voient tout de suite ce que vous changez ici.",
+    "pupils": "{count, plural, one {# élève} other {# élèves}}",
+    "average": "Moyenne {value}",
+    "receive": "Ce que les parents recevront",
+    "thePaper": "Le sujet",
+    "theCorrection": "Le corrigé et le barème",
+    "theGrade": "La note et l'évolution",
+    "theGradeText": "De leur enfant uniquement",
+    "gradesMissing": "{count, plural, one {# élève n'a pas encore de note.} other {# élèves n'ont pas encore de note.}}",
+    "enterGrades": "Saisir les notes",
+    "advice": "Votre conseil à la classe",
+    "advicePlaceholder": "Exemple : refaites l'exercice 2 à la maison.",
+    "onlyTheirs": "Aucun parent ne voit la note d'un autre élève.",
+    "sendTo": "{count, plural, one {Envoyer à # famille} other {Envoyer à # familles}}",
+    "willSee": "Vous verrez qui l'a lue.",
+    "changeQuiet": "Les parents ne reçoivent pas de nouveau message.",
+    "withoutAccount": "{count, plural, one {# élève n'a pas de parent avec un compte : sa famille ne sera pas prévenue.} other {# élèves n'ont pas de parent avec un compte : leurs familles ne seront pas prévenues.}}",
+    "confirmTitle": "{count, plural, one {Envoyer à # famille ?} other {Envoyer à # familles ?}}",
+    "confirmText": "Les parents de {class} seront prévenus tout de suite.",
+    "confirmMissing": "{count, plural, one {# élève n'a pas de note : ses parents verront « Aucune note ». Les autres verront celle de leur enfant.} other {# élèves n'ont pas de note : leurs parents verront « Aucune note ». Les autres verront celle de leur enfant.}}",
+    "confirm": "Envoyer",
+    "sentTo": "{count, plural, one {Épreuve envoyée à # famille.} other {Épreuve envoyée à # familles.}}",
+    "familyTitle": "Épreuves",
+    "noneTitle": "Aucune épreuve reçue",
+    "none": "Après une évaluation, l'enseignant peut vous envoyer ici le sujet, le corrigé et la note de votre enfant.",
+    "new": "Nouveau",
+    "open": "Voir l'épreuve",
+    "ofChild": "Épreuve · {name}",
+    "noGrade": "Aucune note",
+    "classAverage": "Moyenne de la classe : {value}",
+    "evolution": "Son évolution",
+    "steady": "Stable",
+    "gain": "{sign} {value} {count, plural, one {point} other {points}}",
+    "firstGrade": "C'est sa première note de l'année dans cette matière. La courbe commencera à la prochaine.",
+    "seePaper": "Voir le sujet",
+    "seeCorrection": "Voir le corrigé",
+    "withMarking": "{count, plural, one {# page, avec le barème} other {# pages, avec le barème}}",
+    "teacherAdvice": "Le conseil du professeur",
+    "write": "Écrire au professeur",
+    "errors": {
+      "gone": "Cette épreuve n'existe plus.",
+      "invalid": "La classe, la matière ou l'évaluation n'est plus la vôtre. Vérifiez vos choix.",
+      "offline": "Pas d'Internet. Restez sur cette page et réessayez quand la connexion revient.",
+      "too_many_pages": "Une épreuve a 40 pages au plus, corrigé et barème compris.",
+      "too_early": "Le jour de l'épreuve n'est pas encore arrivé.",
+      "nothing_to_send": "Choisissez au moins une chose à envoyer.",
+      "no_parent": "Aucun parent de cette classe n'a de compte pour l'instant."
     }
   }
 }

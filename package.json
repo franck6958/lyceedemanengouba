@@ -17,7 +17,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
-    "test:db": "tsx --conditions=react-server --test --test-concurrency=1 lib/briefcase/service.test.ts lib/lesson-book/service.test.ts lib/teacher-attendance/service.test.ts lib/trash.test.ts lib/finance/protection.test.ts lib/finance/payments.test.ts lib/finance/expenses.test.ts",
+    "test:db": "tsx --conditions=react-server --test --test-concurrency=1 lib/briefcase/service.test.ts lib/briefcase/exams.test.ts lib/lesson-book/service.test.ts lib/teacher-attendance/service.test.ts lib/trash.test.ts lib/finance/protection.test.ts lib/finance/payments.test.ts lib/finance/expenses.test.ts",
     "test:access": "tsx --conditions=react-server --test scripts/finance-access.test.ts"
   },
   "dependencies": {

@@ -78,6 +78,8 @@ enum NotificationEvent {
   teacher_excuse_answered
   /// The school's seal was entrusted to someone, or taken back.
   seal_update
+  /// A teacher sent the paper of an evaluation, its correction or the grade.
+  exam_sent
 }
 
 // ---------------------------------------------------------------------------
@@ -135,6 +137,7 @@ model Establishment {
   teacherPresence  TeacherAttendanceSettings?
   trash            TrashItem[]
   courses          Course[]
+  exams            Exam[]
   storedFiles      StoredFile[]
   payments         Payment[]
   feeAdjustments   FeeAdjustment[]
@@ -264,6 +267,7 @@ model Class {
   teacherSessions  TeacherSession[]
   courses          CourseClass[]
   coursePicks      CoursePick[]
+  exams            Exam[]
 
   @@unique([schoolYearId, sectionId, name])
 }
@@ -293,6 +297,7 @@ model Subject {
   teacherSessions  TeacherSession[]
   courses          Course[]
   coursePicks      CoursePick[]
+  exams            Exam[]
 
   @@unique([sectionId, nameFr])
 }
@@ -347,6 +352,7 @@ model Student {
   alerts           StudentAlert[]
   excuses          AbsenceExcuse[]
   honours          HonourCertificate[]
+  exams            ExamFamily[]
 
   @@unique([establishmentId, matricule])
 }
@@ -432,6 +438,7 @@ model Staff {
   excuses                TeacherExcuse[]
   courses                Course[]
   coursePicks            CoursePick[]
+  exams                  Exam[]
 }
 
 model StaffAssignment {
@@ -579,6 +586,8 @@ enum TrashKind {
   fee_installment
   /// A course of a teacher's briefcase.
   course
+  /// An exam of a teacher's briefcase.
+  exam
 }
 
 /// Something deleted that can still be restored (lib/trash.ts). It has really
@@ -692,6 +701,7 @@ model Sequence {
 
   grades      Grade[]
   lessonNotes LessonNote[]
+  exams       Exam[]
 
   @@unique([termId, order])
 }
@@ -2009,8 +2019,79 @@ model StoredFile {
   data            Bytes
   createdAt       DateTime      @default(now())
 
-  page   CoursePage?
-  course Course?
+  page     CoursePage?
+  course   Course?
+  examPage ExamPage?
 
   @@index([createdAt])
+}
+
+enum ExamPart {
+  paper
+  correction
+  /// How the marks are shared out.
+  marking
+}
+
+/// An evaluation a teacher keeps in their briefcase, hidden from everyone until
+/// they send it to the parents of the class (docs/mon-cartable.md).
+model Exam {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  staffId         String
+  staff           Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  classId         String
+  class           Class         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId       String
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  /// The evaluation its grades are entered under; null when it has none.
+  sequenceId      String?
+  sequence        Sequence?     @relation(fields: [sequenceId], references: [id], onDelete: SetNull)
+  title           String
+  heldOn          DateTime      @db.Date
+  /// Advice to the class, read by the parents.
+  advice          String?
+  sendPaper       Boolean       @default(true)
+  /// With the marking scheme.
+  sendCorrection  Boolean       @default(true)
+  sendGrades      Boolean       @default(true)
+  /// Null as long as the parents know nothing of it.
+  sentAt          DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  pages    ExamPage[]
+  families ExamFamily[]
+
+  @@index([staffId, heldOn])
+}
+
+model ExamPage {
+  /// Chosen by the device: a page sent twice arrives once.
+  id       String     @id
+  examId   String
+  exam     Exam       @relation(fields: [examId], references: [id], onDelete: Cascade)
+  part     ExamPart
+  position Int
+  width    Int
+  height   Int
+  size     Int
+  /// Changes with the content, so it is also the page's address.
+  fileId   String     @unique
+  file     StoredFile @relation(fields: [fileId], references: [id], onDelete: NoAction)
+
+  @@index([examId, part, position])
+}
+
+/// A pupil whose parents were sent an exam, and when one of them opened it.
+model ExamFamily {
+  examId    String
+  exam      Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+
+  @@id([examId, studentId])
+  @@index([studentId])
 }

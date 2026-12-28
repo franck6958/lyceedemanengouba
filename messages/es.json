@@ -1340,7 +1340,10 @@
     "save": "Guardar",
     "saved": "Notas guardadas.",
     "error": "No se han podido guardar las notas. Inténtelo de nuevo.",
-    "leave": "Algunas notas no están guardadas. ¿Salir de todos modos?",
+    "leaveTitle": "¿Salir sin guardar?",
+    "leaveText": "{count, plural, one {# nota no está guardada. Se perderá} other {# notas no están guardadas. Se perderán}} si sale de esta página.",
+    "leaveConfirm": "Salir",
+    "leaveCancel": "Quedarse en la página",
     "noStudent": "Ningún alumno inscrito en esta clase."
   },
   "settings": {
@@ -3170,6 +3173,11 @@
       "noPhone": "{count, plural, one {# docente sin número de teléfono} other {# docentes sin número de teléfono}}",
       "noAccount": "{count, plural, one {# docente sin cuenta: no puede fichar} other {# docentes sin cuenta: no pueden fichar}}",
       "noCivility": "{count, plural, one {# docente sin tratamiento (Sr. o Sra.)} other {# docentes sin tratamiento (Sr. o Sra.)}}",
+      "civilityHint": "Pulse M. (Sr.) o Mme (Sra.) junto a cada nombre y guarde. Puede rellenar una parte y continuar más tarde.",
+      "civilityCount": "{count, plural, =0 {Nada elegido por ahora} one {# elegido de {total}} other {# elegidos de {total}}}",
+      "civilitySaved": "Tratamientos guardados.",
+      "civilityPropose": "Proponer según los nombres",
+      "civilityProposed": "Son propuestas: compruebe cada nombre antes de guardar. Los nombres desconocidos o usados para ambos quedan vacíos.",
       "lessonsWithoutTeacher": "{count, plural, one {# clase sin docente en el horario: no se sigue} other {# clases sin docente en el horario: no se siguen}}",
       "lessonsWithoutRoom": "{count, plural, one {# clase sin aula: se acepta el código de cualquier aula} other {# clases sin aula: se acepta el código de cualquier aula}}",
       "allGood": "Todo está listo."

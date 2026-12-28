@@ -1340,7 +1340,10 @@
     "save": "Enregistrer",
     "saved": "Notes enregistrées.",
     "error": "Les notes n'ont pas pu être enregistrées. Veuillez réessayer.",
-    "leave": "Des notes ne sont pas enregistrées. Quitter quand même ?",
+    "leaveTitle": "Quitter sans enregistrer ?",
+    "leaveText": "{count, plural, one {# note n'est pas enregistrée. Elle sera perdue} other {# notes ne sont pas enregistrées. Elles seront perdues}} si vous quittez cette page.",
+    "leaveConfirm": "Quitter",
+    "leaveCancel": "Rester sur la page",
     "noStudent": "Aucun élève inscrit dans cette classe."
   },
   "settings": {
@@ -3170,6 +3173,11 @@
       "noPhone": "{count, plural, one {# enseignant sans numéro de téléphone} other {# enseignants sans numéro de téléphone}}",
       "noAccount": "{count, plural, one {# enseignant sans compte : il ne peut pas pointer} other {# enseignants sans compte : ils ne peuvent pas pointer}}",
       "noCivility": "{count, plural, one {# enseignant sans civilité (M. ou Mme)} other {# enseignants sans civilité (M. ou Mme)}}",
+      "civilityHint": "Touchez M. ou Mme devant chaque nom, puis enregistrez. Vous pouvez en remplir une partie et continuer plus tard.",
+      "civilityCount": "{count, plural, =0 {Aucun choix pour le moment} one {# choix sur {total}} other {# choix sur {total}}}",
+      "civilitySaved": "Civilités enregistrées.",
+      "civilityPropose": "Proposer d'après les prénoms",
+      "civilityProposed": "Ce sont des propositions : vérifiez chaque nom avant d'enregistrer. Les prénoms inconnus ou donnés aux deux restent vides.",
       "lessonsWithoutTeacher": "{count, plural, one {# cours sans enseignant dans l'emploi du temps : il n'est pas suivi} other {# cours sans enseignant dans l'emploi du temps : ils ne sont pas suivis}}",
       "lessonsWithoutRoom": "{count, plural, one {# cours sans salle : le code de n'importe quelle salle est accepté} other {# cours sans salle : le code de n'importe quelle salle est accepté}}",
       "allGood": "Tout est prêt."

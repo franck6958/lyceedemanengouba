@@ -1340,7 +1340,10 @@
     "save": "保存",
     "saved": "成绩已保存。",
     "error": "成绩未能保存，请重试。",
-    "leave": "部分成绩尚未保存，仍要离开吗？",
+    "leaveTitle": "不保存就离开吗？",
+    "leaveText": "{count, plural, other {有 # 个成绩尚未保存}}。离开此页面后将会丢失。",
+    "leaveConfirm": "离开",
+    "leaveCancel": "留在此页面",
     "noStudent": "该班没有注册学生。"
   },
   "settings": {
@@ -3170,6 +3173,11 @@
       "noPhone": "{count, plural, other {# 位教师没有电话号码}}",
       "noAccount": "{count, plural, other {# 位教师没有账户：无法签到}}",
       "noCivility": "{count, plural, other {# 位教师没有称谓（先生或女士）}}",
+      "civilityHint": "在每个姓名旁点选 M.（先生）或 Mme（女士），然后保存。可以先填一部分，以后再继续。",
+      "civilityCount": "{count, plural, =0 {尚未选择} other {已选择 #/{total}}}",
+      "civilitySaved": "称谓已保存。",
+      "civilityPropose": "根据名字建议",
+      "civilityProposed": "这些只是建议：保存前请逐一核对。无法识别或男女通用的名字会留空。",
       "lessonsWithoutTeacher": "{count, plural, other {课程表中有 # 节课没有教师：不予跟踪}}",
       "lessonsWithoutRoom": "{count, plural, other {# 节课没有教室：接受任何教室的二维码}}",
       "allGood": "一切就绪。"

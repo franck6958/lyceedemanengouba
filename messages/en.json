@@ -1340,7 +1340,10 @@
     "save": "Save",
     "saved": "Grades saved.",
     "error": "The grades could not be saved. Please try again.",
-    "leave": "Some grades are not saved. Leave anyway?",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "{count, plural, one {# grade is not saved. It} other {# grades are not saved. They}} will be lost if you leave this page.",
+    "leaveConfirm": "Leave",
+    "leaveCancel": "Stay on the page",
     "noStudent": "No student enrolled in this class."
   },
   "settings": {
@@ -3170,6 +3173,11 @@
       "noPhone": "{count, plural, one {# teacher without a phone number} other {# teachers without a phone number}}",
       "noAccount": "{count, plural, one {# teacher without an account: they cannot check in} other {# teachers without an account: they cannot check in}}",
       "noCivility": "{count, plural, one {# teacher without a title (Mr or Mrs)} other {# teachers without a title (Mr or Mrs)}}",
+      "civilityHint": "Tap M. (Mr) or Mme (Mrs) next to each name, then save. You can fill in some of them and continue later.",
+      "civilityCount": "{count, plural, =0 {Nothing chosen yet} other {# of {total} chosen}}",
+      "civilitySaved": "Titles saved.",
+      "civilityPropose": "Suggest from first names",
+      "civilityProposed": "These are suggestions: check each name before saving. Names that are unknown or given to both are left blank.",
       "lessonsWithoutTeacher": "{count, plural, one {# lesson without a teacher on the timetable: it is not followed} other {# lessons without a teacher on the timetable: they are not followed}}",
       "lessonsWithoutRoom": "{count, plural, one {# lesson without a room: the code of any room is accepted} other {# lessons without a room: the code of any room is accepted}}",
       "allGood": "Everything is ready."

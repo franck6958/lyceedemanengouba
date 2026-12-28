@@ -32,13 +32,12 @@ export async function GET(_request: Request, { params }: Context) {
   const profile = await getSessionProfile();
   if (!profile) return new Response(null, { status: 401 });
   const scope = await readerScope(profile);
+  if (!scope) return new Response(null, { status: 403 });
   const { id } = await params;
-  const course =
-    scope &&
-    (await prisma.course.findFirst({
-      where: { id, ...scope },
-      select: { fileId: true, fileName: true },
-    }));
+  const course = await prisma.course.findFirst({
+    where: { id, ...scope },
+    select: { fileId: true, fileName: true },
+  });
   const file = course?.fileId ? await readFile(course.fileId) : null;
   if (!course || !file) return new Response(null, { status: 404 });
   const name = course.fileName ?? "cours";

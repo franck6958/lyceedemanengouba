@@ -17,3 +17,11 @@ export const staffAssignmentSchema = z.object({
   class_id: z.string().min(1),
 });
 export type StaffAssignmentValues = z.infer<typeof staffAssignmentSchema>;
+
+/** The civility of several people at once. */
+export const civilitiesSchema = z
+  .array(z.object({ id: z.string().min(1), civility: z.enum(["M.", "Mme"]) }))
+  .min(1)
+  .max(500)
+  .refine((all) => new Set(all.map((v) => v.id)).size === all.length);
+export type CivilityValues = z.infer<typeof civilitiesSchema>;

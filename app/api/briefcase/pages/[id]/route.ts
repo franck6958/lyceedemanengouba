@@ -11,7 +11,7 @@ export async function GET(
   const profile = await getSessionProfile();
   if (!profile) return new Response(null, { status: 401 });
   const scope = await readerScope(profile);
-  if (!scope) return new Response(null, { status: 404 });
+  if (!scope) return new Response(null, { status: 403 });
   const { id } = await params;
   const page = await prisma.coursePage.findFirst({
     where: { id, course: scope },

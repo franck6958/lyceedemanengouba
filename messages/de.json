@@ -1340,7 +1340,10 @@
     "save": "Speichern",
     "saved": "Noten gespeichert.",
     "error": "Die Noten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-    "leave": "Einige Noten sind nicht gespeichert. Trotzdem verlassen?",
+    "leaveTitle": "Ohne Speichern verlassen?",
+    "leaveText": "{count, plural, one {# Note ist nicht gespeichert. Sie geht verloren} other {# Noten sind nicht gespeichert. Sie gehen verloren}}, wenn Sie diese Seite verlassen.",
+    "leaveConfirm": "Verlassen",
+    "leaveCancel": "Auf der Seite bleiben",
     "noStudent": "Kein Schüler in dieser Klasse eingeschrieben."
   },
   "settings": {
@@ -3170,6 +3173,11 @@
       "noPhone": "{count, plural, one {# Lehrkraft ohne Telefonnummer} other {# Lehrkräfte ohne Telefonnummer}}",
       "noAccount": "{count, plural, one {# Lehrkraft ohne Konto: Sie kann nicht einchecken} other {# Lehrkräfte ohne Konto: Sie können nicht einchecken}}",
       "noCivility": "{count, plural, one {# Lehrkraft ohne Anrede (Herr oder Frau)} other {# Lehrkräfte ohne Anrede (Herr oder Frau)}}",
+      "civilityHint": "Tippen Sie neben jedem Namen auf M. (Herr) oder Mme (Frau) und speichern Sie. Sie können einen Teil ausfüllen und später weitermachen.",
+      "civilityCount": "{count, plural, =0 {Noch nichts gewählt} other {# von {total} gewählt}}",
+      "civilitySaved": "Anreden gespeichert.",
+      "civilityPropose": "Nach Vornamen vorschlagen",
+      "civilityProposed": "Das sind Vorschläge: Prüfen Sie jeden Namen vor dem Speichern. Unbekannte oder für beide gebräuchliche Vornamen bleiben leer.",
       "lessonsWithoutTeacher": "{count, plural, one {# Stunde ohne Lehrkraft im Stundenplan: Sie wird nicht erfasst} other {# Stunden ohne Lehrkraft im Stundenplan: Sie werden nicht erfasst}}",
       "lessonsWithoutRoom": "{count, plural, one {# Stunde ohne Raum: Der Code jedes Raums wird akzeptiert} other {# Stunden ohne Raum: Der Code jedes Raums wird akzeptiert}}",
       "allGood": "Alles ist bereit."

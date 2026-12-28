@@ -11,13 +11,12 @@ export async function GET(
   const profile = await getSessionProfile();
   if (!profile) return new Response(null, { status: 401 });
   const scope = await examPageScope(profile);
+  if (!scope) return new Response(null, { status: 403 });
   const { id } = await params;
-  const page =
-    scope &&
-    (await prisma.examPage.findFirst({
-      where: { AND: [{ fileId: id }, scope] },
-      select: { fileId: true },
-    }));
+  const page = await prisma.examPage.findFirst({
+    where: { AND: [{ fileId: id }, scope] },
+    select: { fileId: true },
+  });
   const file = page && (await readFile(page.fileId));
   if (!file) return new Response(null, { status: 404 });
   return new Response(file.data, {

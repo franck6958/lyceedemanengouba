@@ -8,7 +8,8 @@ export const passwordSchema = z
   .regex(/\d/, "weak");
 
 export const loginSchema = z.object({
-  email: z.email(),
+  /** An e-mail, a pupil's matricule or a parent's phone number. */
+  email: z.string().trim().min(3).max(200),
   password: z.string().min(6),
 });
 

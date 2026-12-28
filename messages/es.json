@@ -35,7 +35,9 @@
       "pendingNote": "¿Acaba de solicitar una cuenta? Podrá entrar en cuanto el centro acepte su solicitud.",
       "forgot": "¿Ha olvidado su contraseña?",
       "call": "Llamar al {phone}",
-      "noAccount": "¿Aún no tiene cuenta? Crear una cuenta"
+      "noAccount": "¿Aún no tiene cuenta? Crear una cuenta",
+      "identifier": "Correo, matrícula o teléfono",
+      "identifierHint": "Alumno: su matrícula. Padre o madre: su número de teléfono."
     },
     "logout": "Cerrar sesión",
     "logoutConfirm": {
@@ -84,7 +86,7 @@
       "passwordHint": "Al menos 8 caracteres, con letras y números.",
       "submit": "Enviar mi solicitud",
       "approvalNote": "Su cuenta solo se abre cuando el centro ha dado su acuerdo.",
-      "pupilNote": "¿Es alumno? Pida sus datos de acceso a la dirección.",
+      "pupilNote": "¿Alumno? Use el código entregado por el tutor de su clase.",
       "sentTitle": "¡Solicitud enviada!",
       "sentText": "El centro comprobará sus datos. Cuando la acepte, entre con este correo y la contraseña que acaba de elegir.",
       "backToSignIn": "Volver al inicio de sesión",
@@ -187,6 +189,34 @@
         "doneSubject": "Su contraseña ha cambiado",
         "doneBody": "Buenos días:\n\nLa contraseña de su cuenta LYMANKONG acaba de cambiarse.\n\nSi no ha sido usted, póngase en contacto con el centro de inmediato.\n\nLycée du Manengouba",
         "codeTitle": "Elija una nueva contraseña"
+      }
+    },
+    "code": {
+      "title": "Tengo un código",
+      "link": "Tengo un código del instituto",
+      "subtitle": "Con el código entregado por el instituto, su cuenta se abre de inmediato. Un código nuevo también sirve para reemplazar una contraseña olvidada.",
+      "pupil": "Alumno",
+      "parent": "Padre o madre",
+      "matricule": "Su matrícula",
+      "childMatricule": "Matrícula del hijo",
+      "code": "Código",
+      "codeFormat": "El código tiene 8 letras y cifras, por ejemplo K7MP-4XQR.",
+      "phoneHint": "Usará este número para iniciar sesión.",
+      "password": "Elija una contraseña",
+      "email": "Correo electrónico (opcional)",
+      "emailHint": "Útil para recuperar por sí mismo una contraseña olvidada.",
+      "submit": "Abrir mi cuenta",
+      "replace": "Sí, cambiar la contraseña de esta cuenta",
+      "pupilSignIn": "Después, inicie sesión con su matrícula y su contraseña.",
+      "parentSignIn": "Después, inicie sesión con su número de teléfono y su contraseña.",
+      "errors": {
+        "code": "Matrícula o código incorrecto. Tras varios errores, espere 15 minutos antes de volver a intentarlo.",
+        "used": "Este código ya se ha usado. Inicie sesión o pida un código nuevo al tutor de la clase.",
+        "closed": "El instituto ha cerrado esta cuenta. Diríjase a la administración.",
+        "phone_known": "Ya existe una cuenta de padre o madre con este número para este hijo. Si es la suya, puede cambiar su contraseña.",
+        "phone_taken": "Este número ya tiene una cuenta. Inicie sesión y añada a este hijo en «Mis hijos» con este código.",
+        "email_taken": "Este correo ya tiene una cuenta. Inicie sesión con él o deje este campo vacío.",
+        "invalid": "Compruebe los campos del formulario y vuelva a intentarlo."
       }
     }
   },
@@ -342,7 +372,8 @@
     "updated": "Actualizado",
     "briefcase": "Mi cartera",
     "sharedCourses": "Lecciones para repasar",
-    "childrenExams": "Sus exámenes"
+    "childrenExams": "Sus exámenes",
+    "accessCodes": "Códigos de acceso"
   },
   "momo": {
     "title": "Pago por Mobile Money",
@@ -4105,5 +4136,56 @@
     },
     "theRoll": "La lista",
     "toFill": "La sesión y el número de alumnos ya están rellenados. Escriba lo que se ha hecho y firme."
+  },
+  "accessCodes": {
+    "title": "Códigos de acceso",
+    "subtitle": "Cada alumno y cada padre o madre abre su propia cuenta con el código de su cupón.",
+    "notMainTeacher": "Esta página está reservada al tutor de la clase, para su clase.",
+    "noClass": "Ninguna clase este año.",
+    "pupil": {
+      "title": "Cupones de los alumnos",
+      "text": "Para entregar en clase, a cada uno en mano.",
+      "open": "Cuenta abierta",
+      "given": "Código por usar",
+      "none": "Sin código"
+    },
+    "parent": {
+      "title": "Cupones de los padres",
+      "text": "Para entregar a los propios padres, en una reunión o con el boletín: no a los alumnos.",
+      "open": "Cuenta abierta",
+      "given": "Código por usar",
+      "none": "Sin código"
+    },
+    "opened": "Cuentas abiertas: {count} de {total}",
+    "printClass": "Imprimir la clase ({count})",
+    "printLevel": "Imprimir todo el nivel {level}",
+    "emptyClass": "Ningún alumno inscrito en esta clase.",
+    "newCode": "Código nuevo",
+    "newPupilCode": "Código nuevo de alumno",
+    "newParentCode": "Código nuevo de padre o madre",
+    "askPupil": "¿Dar un código nuevo a {name}? El anterior dejará de funcionar. Su contraseña actual sigue siendo válida hasta que se use este código.",
+    "askParent": "¿Dar un código nuevo a un padre o madre de {name}? El anterior dejará de funcionar. Las cuentas de padres ya abiertas no cambian.",
+    "givenText": "Anote este código ahora. Se usa en la página de inicio de sesión, con «Tengo un código del instituto».",
+    "matricule": "Matrícula",
+    "code": "Código",
+    "close": "Cerrar",
+    "give": "Dar un código nuevo",
+    "error": "No se ha podido dar el código. Vuelva a intentarlo.",
+    "childTitle": "Cuenta de su hijo",
+    "childText": "Primera conexión o contraseña olvidada: dele un código nuevo.",
+    "addChild": {
+      "title": "Añadir un hijo",
+      "text": "Con la matrícula y el código de padre o madre de su cupón.",
+      "matricule": "Matrícula del hijo",
+      "code": "Código de padre o madre",
+      "submit": "Añadir",
+      "done": "Hijo añadido.",
+      "errors": {
+        "code": "Matrícula o código incorrecto. Tras varios errores, espere 15 minutos antes de volver a intentarlo.",
+        "used": "Este código ya se ha usado. Pida uno nuevo al tutor de la clase.",
+        "already_linked": "Este hijo ya está en su espacio.",
+        "no_record": "Su cuenta no está vinculada a una ficha de padre o madre. Diríjase a la administración."
+      }
+    }
   }
 }

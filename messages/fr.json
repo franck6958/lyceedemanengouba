@@ -35,7 +35,9 @@
       "pendingNote": "Vous venez de demander un compte ? L'accès s'ouvre dès que le lycée a accepté votre demande.",
       "forgot": "Mot de passe oublié ?",
       "call": "Appelez le {phone}",
-      "noAccount": "Pas encore de compte ? Créer un compte"
+      "noAccount": "Pas encore de compte ? Créer un compte",
+      "identifier": "E-mail, matricule ou téléphone",
+      "identifierHint": "Élève : votre matricule. Parent : votre numéro de téléphone."
     },
     "logout": "Déconnexion",
     "logoutConfirm": {
@@ -84,7 +86,7 @@
       "passwordHint": "8 caractères au moins, avec lettres et chiffres.",
       "submit": "Envoyer ma demande",
       "approvalNote": "Votre compte ne s'ouvrira qu'après l'accord du lycée.",
-      "pupilNote": "Élève ? Demandez vos identifiants à la direction du lycée.",
+      "pupilNote": "Élève ? Utilisez le code remis par votre professeur principal.",
       "sentTitle": "Demande envoyée !",
       "sentText": "Le lycée va vérifier vos informations. Dès qu'il aura accepté, connectez-vous avec cette adresse et le mot de passe que vous venez de choisir.",
       "backToSignIn": "Retour à la connexion",
@@ -187,6 +189,34 @@
         "doneSubject": "Votre mot de passe a été modifié",
         "doneBody": "Bonjour,\n\nLe mot de passe de votre compte LYMANKONG vient d'être modifié.\n\nSi ce n'est pas vous, contactez le lycée sans attendre.\n\nLycée du Manengouba",
         "codeTitle": "Choisissez un nouveau mot de passe"
+      }
+    },
+    "code": {
+      "title": "J'ai un code",
+      "link": "J'ai un code du lycée",
+      "subtitle": "Avec le code remis par le lycée, votre compte s'ouvre tout de suite. Un nouveau code sert aussi à remplacer un mot de passe oublié.",
+      "pupil": "Élève",
+      "parent": "Parent",
+      "matricule": "Votre matricule",
+      "childMatricule": "Matricule de l'enfant",
+      "code": "Code",
+      "codeFormat": "Le code compte 8 lettres et chiffres, par exemple K7MP-4XQR.",
+      "phoneHint": "Ce numéro vous servira à vous connecter.",
+      "password": "Choisissez un mot de passe",
+      "email": "E-mail (facultatif)",
+      "emailHint": "Utile pour retrouver seul un mot de passe oublié.",
+      "submit": "Ouvrir mon compte",
+      "replace": "Oui, changer le mot de passe de ce compte",
+      "pupilSignIn": "Ensuite, connectez-vous avec votre matricule et votre mot de passe.",
+      "parentSignIn": "Ensuite, connectez-vous avec votre numéro de téléphone et votre mot de passe.",
+      "errors": {
+        "code": "Matricule ou code incorrect. Après plusieurs erreurs, attendez 15 minutes avant de réessayer.",
+        "used": "Ce code a déjà servi. Connectez-vous, ou demandez un nouveau code au professeur principal.",
+        "closed": "Ce compte a été fermé par le lycée. Adressez-vous à l'administration.",
+        "phone_known": "Un compte de parent existe déjà avec ce numéro pour cet enfant. Si c'est le vôtre, vous pouvez changer son mot de passe.",
+        "phone_taken": "Ce numéro a déjà un compte. Connectez-vous, puis ajoutez cet enfant dans « Mes enfants » avec ce code.",
+        "email_taken": "Cette adresse e-mail a déjà un compte. Connectez-vous avec elle, ou laissez ce champ vide.",
+        "invalid": "Vérifiez les champs du formulaire, puis réessayez."
       }
     }
   },
@@ -342,7 +372,8 @@
     "updated": "Mise à jour",
     "briefcase": "Mon cartable",
     "sharedCourses": "Cours à relire",
-    "childrenExams": "Leurs épreuves"
+    "childrenExams": "Leurs épreuves",
+    "accessCodes": "Codes d'accès"
   },
   "momo": {
     "title": "Paiement Mobile Money",
@@ -4105,5 +4136,56 @@
     },
     "theRoll": "L'appel",
     "toFill": "La séance et l'effectif sont remplis. Écrivez ce qui a été fait, puis signez."
+  },
+  "accessCodes": {
+    "title": "Codes d'accès",
+    "subtitle": "Chaque élève et chaque parent ouvre son compte seul, avec le code de son coupon.",
+    "notMainTeacher": "Cette page est réservée au professeur principal, pour sa classe.",
+    "noClass": "Aucune classe cette année.",
+    "pupil": {
+      "title": "Coupons des élèves",
+      "text": "À remettre en classe, à chacun en main propre.",
+      "open": "Compte ouvert",
+      "given": "Code à utiliser",
+      "none": "Pas de code"
+    },
+    "parent": {
+      "title": "Coupons des parents",
+      "text": "À remettre aux parents eux-mêmes, en réunion ou avec le bulletin : pas aux élèves.",
+      "open": "Compte ouvert",
+      "given": "Code à utiliser",
+      "none": "Pas de code"
+    },
+    "opened": "Comptes ouverts : {count} sur {total}",
+    "printClass": "Imprimer la classe ({count})",
+    "printLevel": "Imprimer tout le niveau {level}",
+    "emptyClass": "Aucun élève inscrit dans cette classe.",
+    "newCode": "Nouveau code",
+    "newPupilCode": "Nouveau code élève",
+    "newParentCode": "Nouveau code parent",
+    "askPupil": "Donner un nouveau code à {name} ? L'ancien ne marchera plus. Son mot de passe actuel reste valable tant que ce code n'a pas servi.",
+    "askParent": "Donner un nouveau code à un parent de {name} ? L'ancien ne marchera plus. Les comptes de parents déjà ouverts ne changent pas.",
+    "givenText": "Notez ce code maintenant. Il s'utilise sur la page de connexion, avec « J'ai un code du lycée ».",
+    "matricule": "Matricule",
+    "code": "Code",
+    "close": "Fermer",
+    "give": "Donner un nouveau code",
+    "error": "Le code n'a pas pu être donné. Veuillez réessayer.",
+    "childTitle": "Compte de votre enfant",
+    "childText": "Première connexion ou mot de passe oublié : donnez-lui un nouveau code.",
+    "addChild": {
+      "title": "Ajouter un enfant",
+      "text": "Avec le matricule et le code parent de son coupon.",
+      "matricule": "Matricule de l'enfant",
+      "code": "Code parent",
+      "submit": "Ajouter",
+      "done": "Enfant ajouté.",
+      "errors": {
+        "code": "Matricule ou code incorrect. Après plusieurs erreurs, attendez 15 minutes avant de réessayer.",
+        "used": "Ce code a déjà servi. Demandez-en un nouveau au professeur principal.",
+        "already_linked": "Cet enfant est déjà dans votre espace.",
+        "no_record": "Votre compte n'est pas relié à une fiche de parent. Adressez-vous à l'administration."
+      }
+    }
   }
 }

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, KeyRound, User } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { SchoolScene } from "@/components/school-scene";
 import { Button } from "@/components/ui/button";
@@ -95,11 +95,13 @@ function SignInPanel({
           {features.google && <GoogleButton />}
           <Field
             id="signin-email"
-            icon={Mail}
-            label={t("auth.login.email")}
-            type="email"
-            autoComplete="email"
-            error={errors.email && t("auth.signup.errors.email")}
+            icon={User}
+            label={t("auth.login.identifier")}
+            hint={t("auth.login.identifierHint")}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            error={errors.email && t("auth.signup.errors.required")}
             {...register("email")}
           />
           <PasswordField
@@ -140,6 +142,16 @@ function SignInPanel({
           </Button>
         </form>
 
+        <Button
+          asChild
+          variant="outline"
+          className="-mt-2 h-14 text-base max-md:mx-auto max-md:w-full max-md:max-w-[27rem] md:h-12 md:text-sm"
+        >
+          <Link href="/login/code">
+            <KeyRound aria-hidden />
+            {t("auth.code.link")}
+          </Link>
+        </Button>
         <Button
           asChild
           variant="outline"

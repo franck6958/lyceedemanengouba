@@ -35,7 +35,9 @@
       "pendingNote": "刚刚申请了账户？学校接受申请后即可登录。",
       "forgot": "忘记密码？",
       "call": "拨打 {phone}",
-      "noAccount": "还没有账户？创建账户"
+      "noAccount": "还没有账户？创建账户",
+      "identifier": "电子邮箱、学号或电话",
+      "identifierHint": "学生：您的学号。家长：您的电话号码。"
     },
     "logout": "退出登录",
     "logoutConfirm": {
@@ -84,7 +86,7 @@
       "passwordHint": "至少 8 个字符，须包含字母和数字。",
       "submit": "提交申请",
       "approvalNote": "学校同意后，您的账户才会开通。",
-      "pupilNote": "您是学生？请向学校办公室索取登录信息。",
+      "pupilNote": "是学生吗？请使用班主任发给您的访问码。",
       "sentTitle": "申请已提交！",
       "sentText": "学校将核实您的信息。申请被接受后，请使用此邮箱和刚刚设置的密码登录。",
       "backToSignIn": "返回登录",
@@ -187,6 +189,34 @@
         "doneSubject": "您的密码已更改",
         "doneBody": "您好！\n\n您的 LYMANKONG 账户密码刚刚已更改。\n\n如果这不是您本人的操作，请立即联系学校。\n\nLycée du Manengouba",
         "codeTitle": "设置新密码"
+      }
+    },
+    "code": {
+      "title": "我有访问码",
+      "link": "我有学校发的访问码",
+      "subtitle": "使用学校发的访问码，账户立即开通。新的访问码也可用来重设忘记的密码。",
+      "pupil": "学生",
+      "parent": "家长",
+      "matricule": "您的学号",
+      "childMatricule": "孩子的学号",
+      "code": "访问码",
+      "codeFormat": "访问码由 8 个字母和数字组成，例如 K7MP-4XQR。",
+      "phoneHint": "您将使用此号码登录。",
+      "password": "设置密码",
+      "email": "电子邮箱（选填）",
+      "emailHint": "忘记密码时可自行找回。",
+      "submit": "开通我的账户",
+      "replace": "是的，更改此账户的密码",
+      "pupilSignIn": "之后请使用学号和密码登录。",
+      "parentSignIn": "之后请使用电话号码和密码登录。",
+      "errors": {
+        "code": "学号或访问码不正确。多次输错后，请等待 15 分钟再试。",
+        "used": "此访问码已被使用。请登录，或向班主任索取新的访问码。",
+        "closed": "此账户已被学校关闭。请联系行政部门。",
+        "phone_known": "该孩子已有使用此号码的家长账户。如果是您的账户，您可以更改其密码。",
+        "phone_taken": "此号码已有账户。请先登录，然后在“我的孩子”中用此访问码添加该孩子。",
+        "email_taken": "此电子邮箱已有账户。请用它登录，或将此栏留空。",
+        "invalid": "请检查表单内容，然后重试。"
       }
     }
   },
@@ -342,7 +372,8 @@
     "updated": "新更新",
     "briefcase": "我的教案包",
     "sharedCourses": "课程复习",
-    "childrenExams": "孩子的试卷"
+    "childrenExams": "孩子的试卷",
+    "accessCodes": "访问码"
   },
   "momo": {
     "title": "Mobile Money 付款",
@@ -4105,5 +4136,56 @@
     },
     "theRoll": "点名",
     "toFill": "课时和人数已填好。请填写完成的内容，然后签名。"
+  },
+  "accessCodes": {
+    "title": "访问码",
+    "subtitle": "每位学生和家长都可以用领取单上的访问码自行开通账户。",
+    "notMainTeacher": "此页面仅供班主任管理自己的班级。",
+    "noClass": "今年没有班级。",
+    "pupil": {
+      "title": "学生领取单",
+      "text": "在课堂上亲手发给每位学生。",
+      "open": "账户已开通",
+      "given": "访问码待使用",
+      "none": "无访问码"
+    },
+    "parent": {
+      "title": "家长领取单",
+      "text": "请在家长会上或随成绩单直接交给家长，不要交给学生。",
+      "open": "账户已开通",
+      "given": "访问码待使用",
+      "none": "无访问码"
+    },
+    "opened": "已开通 {count} 个账户，共 {total} 个",
+    "printClass": "打印本班（{count}）",
+    "printLevel": "打印整个年级 {level}",
+    "emptyClass": "此班级没有注册学生。",
+    "newCode": "新访问码",
+    "newPupilCode": "新的学生访问码",
+    "newParentCode": "新的家长访问码",
+    "askPupil": "要给 {name} 新的访问码吗？旧的将失效。在新访问码使用之前，当前密码仍然有效。",
+    "askParent": "要给 {name} 的家长新的访问码吗？旧的将失效。已开通的家长账户不受影响。",
+    "givenText": "请立即记下此访问码。在登录页面点击“我有学校发的访问码”即可使用。",
+    "matricule": "学号",
+    "code": "访问码",
+    "close": "关闭",
+    "give": "发放新访问码",
+    "error": "无法发放访问码，请重试。",
+    "childTitle": "您孩子的账户",
+    "childText": "首次登录或忘记密码：给孩子一个新的访问码。",
+    "addChild": {
+      "title": "添加孩子",
+      "text": "使用领取单上的学号和家长访问码。",
+      "matricule": "孩子的学号",
+      "code": "家长访问码",
+      "submit": "添加",
+      "done": "已添加孩子。",
+      "errors": {
+        "code": "学号或访问码不正确。多次输错后，请等待 15 分钟再试。",
+        "used": "此访问码已被使用。请向班主任索取新的访问码。",
+        "already_linked": "该孩子已在您的空间中。",
+        "no_record": "您的账户未关联家长档案。请联系行政部门。"
+      }
+    }
   }
 }

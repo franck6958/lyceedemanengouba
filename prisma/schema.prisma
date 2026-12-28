@@ -357,8 +357,32 @@ model Student {
   excuses          AbsenceExcuse[]
   honours          HonourCertificate[]
   exams            ExamFamily[]
+  accessCodes      AccessCode[]
 
   @@unique([establishmentId, matricule])
+}
+
+enum AccessCodeKind {
+  pupil
+  parent
+}
+
+/// A code printed on a coupon, that opens the pupil's or a parent's account
+/// without anyone's approval. The code itself is never stored: it is computed
+/// from the server's secret and `version` (lib/access-codes.ts), so that a lost
+/// sheet can be printed again unchanged.
+model AccessCode {
+  studentId   String
+  student     Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  kind        AccessCodeKind
+  /// One more each time a new code is given: the previous one stops working.
+  version     Int            @default(1)
+  issuedAt    DateTime       @default(now())
+  usedAt      DateTime?
+  attempts    Int            @default(0)
+  lockedUntil DateTime?
+
+  @@id([studentId, kind])
 }
 
 model Guardian {
@@ -460,7 +484,11 @@ model User {
   id                  String        @id @default(cuid())
   establishmentId     String
   establishment       Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
-  email               String        @unique
+  /// Null for families who opened their account with a code and have none:
+  /// they sign in with the pupil's matricule or the parent's phone.
+  email               String?       @unique
+  /// Last nine digits. Only for parents who opened their account with a code.
+  phone               String?       @unique
   passwordHash        String
   /// Google's stable identifier, once the person has signed in with Google.
   googleId            String?       @unique
@@ -2011,11 +2039,11 @@ model CoursePage {
 
 model CourseClass {
   courseId String
-  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   classId  String
-  class    Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class    Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
   /// Where reading stopped with this class.
-  lastPage Int    @default(1)
+  lastPage Int      @default(1)
   /// Said at the end of a lesson. Null: finished once the last page is reached.
   finished Boolean?
 

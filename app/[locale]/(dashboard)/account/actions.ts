@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { signIn } from "@/auth";
+import { signInNameOf } from "@/lib/access-codes";
 import { prisma } from "@/lib/prisma";
 import { getSessionProfile } from "@/lib/auth/session";
 import { serverPass } from "@/lib/auth/turnstile";
@@ -65,7 +66,7 @@ export async function changePassword(values: ChangePasswordValues) {
   // The password change revokes every existing session, including this one:
   // sign in again so only the user's other devices are disconnected.
   await signIn("credentials", {
-    email: user.email,
+    email: await signInNameOf(user),
     password: parsed.data.newPassword,
     captcha: serverPass(),
     redirect: false,

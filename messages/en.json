@@ -35,7 +35,9 @@
       "pendingNote": "Just asked for an account? You can sign in as soon as the school accepts your request.",
       "forgot": "Forgot your password?",
       "call": "Call {phone}",
-      "noAccount": "No account yet? Create an account"
+      "noAccount": "No account yet? Create an account",
+      "identifier": "E-mail, student ID or phone",
+      "identifierHint": "Student: your student ID. Parent: your phone number."
     },
     "logout": "Sign out",
     "logoutConfirm": {
@@ -84,7 +86,7 @@
       "passwordHint": "At least 8 characters, with letters and digits.",
       "submit": "Send my request",
       "approvalNote": "Your account only opens once the school has agreed.",
-      "pupilNote": "Student? Ask the school office for your sign-in details.",
+      "pupilNote": "Student? Use the code given by your class teacher.",
       "sentTitle": "Request sent!",
       "sentText": "The school will check your details. Once it has accepted, sign in with this address and the password you have just chosen.",
       "backToSignIn": "Back to sign in",
@@ -187,6 +189,34 @@
         "doneSubject": "Your password has been changed",
         "doneBody": "Hello,\n\nThe password of your LYMANKONG account has just been changed.\n\nIf this was not you, contact the school straight away.\n\nLycée du Manengouba",
         "codeTitle": "Choose a new password"
+      }
+    },
+    "code": {
+      "title": "I have a code",
+      "link": "I have a code from the school",
+      "subtitle": "With the code given by the school, your account opens at once. A new code also replaces a forgotten password.",
+      "pupil": "Student",
+      "parent": "Parent",
+      "matricule": "Your student ID",
+      "childMatricule": "Child's student ID",
+      "code": "Code",
+      "codeFormat": "The code has 8 letters and digits, for example K7MP-4XQR.",
+      "phoneHint": "You will sign in with this number.",
+      "password": "Choose a password",
+      "email": "E-mail (optional)",
+      "emailHint": "Lets you recover a forgotten password by yourself.",
+      "submit": "Open my account",
+      "replace": "Yes, change this account's password",
+      "pupilSignIn": "Afterwards, sign in with your student ID and your password.",
+      "parentSignIn": "Afterwards, sign in with your phone number and your password.",
+      "errors": {
+        "code": "Wrong student ID or code. After several mistakes, wait 15 minutes before trying again.",
+        "used": "This code has already been used. Sign in, or ask the class teacher for a new code.",
+        "closed": "This account was closed by the school. Please contact the administration.",
+        "phone_known": "A parent account already exists with this number for this child. If it is yours, you can change its password.",
+        "phone_taken": "This number already has an account. Sign in, then add this child under “My children” with this code.",
+        "email_taken": "This e-mail address already has an account. Sign in with it, or leave this field empty.",
+        "invalid": "Check the form, then try again."
       }
     }
   },
@@ -342,7 +372,8 @@
     "updated": "Updated",
     "briefcase": "My briefcase",
     "sharedCourses": "Lessons to reread",
-    "childrenExams": "Their exams"
+    "childrenExams": "Their exams",
+    "accessCodes": "Access codes"
   },
   "momo": {
     "title": "Mobile Money payment",
@@ -4105,5 +4136,56 @@
     },
     "theRoll": "The roll call",
     "toFill": "The session and the head count are filled in. Write what was done, then sign."
+  },
+  "accessCodes": {
+    "title": "Access codes",
+    "subtitle": "Every student and every parent opens their own account with the code on their coupon.",
+    "notMainTeacher": "This page is for class teachers, for their own class.",
+    "noClass": "No class this year.",
+    "pupil": {
+      "title": "Student coupons",
+      "text": "To hand out in class, to each student in person.",
+      "open": "Account open",
+      "given": "Code to be used",
+      "none": "No code"
+    },
+    "parent": {
+      "title": "Parent coupons",
+      "text": "To give to the parents themselves, at a meeting or with the report card: not to students.",
+      "open": "Account open",
+      "given": "Code to be used",
+      "none": "No code"
+    },
+    "opened": "Accounts open: {count} of {total}",
+    "printClass": "Print the class ({count})",
+    "printLevel": "Print the whole level {level}",
+    "emptyClass": "No student enrolled in this class.",
+    "newCode": "New code",
+    "newPupilCode": "New student code",
+    "newParentCode": "New parent code",
+    "askPupil": "Give {name} a new code? The old one will stop working. Their current password stays valid until this code is used.",
+    "askParent": "Give a new code to a parent of {name}? The old one will stop working. Parent accounts already open do not change.",
+    "givenText": "Write this code down now. It is used on the sign-in page, under “I have a code from the school”.",
+    "matricule": "Student ID",
+    "code": "Code",
+    "close": "Close",
+    "give": "Give a new code",
+    "error": "The code could not be given. Please try again.",
+    "childTitle": "Your child's account",
+    "childText": "First sign-in or forgotten password: give them a new code.",
+    "addChild": {
+      "title": "Add a child",
+      "text": "With the student ID and the parent code on their coupon.",
+      "matricule": "Child's student ID",
+      "code": "Parent code",
+      "submit": "Add",
+      "done": "Child added.",
+      "errors": {
+        "code": "Wrong student ID or code. After several mistakes, wait 15 minutes before trying again.",
+        "used": "This code has already been used. Ask the class teacher for a new one.",
+        "already_linked": "This child is already in your space.",
+        "no_record": "Your account is not linked to a parent record. Please contact the administration."
+      }
+    }
   }
 }

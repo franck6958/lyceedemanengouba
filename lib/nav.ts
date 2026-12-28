@@ -322,6 +322,13 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
+    href: "/access-codes",
+    labelKey: "accessCodes",
+    icon: "accessCodes",
+    group: "academic",
+    roles: ["super_admin", "direction", "censeur", "enseignant"],
+  },
+  {
     href: "/staff",
     labelKey: "staff",
     icon: "staff",

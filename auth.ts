@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { authConfig } from "@/auth.config";
+import { findAccountWithoutEmail } from "@/lib/access-codes";
 import { authFeatures } from "@/lib/auth/features";
 import { forgetGoogleProfile, rememberGoogleProfile } from "@/lib/auth/google-signup";
 import { passesTurnstile } from "@/lib/auth/turnstile";
@@ -103,11 +104,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Accounts from sign-up requests are stored in lower case; phones like
         // to capitalise the first letter.
         const { email } = parsed.data;
-        const user =
-          (await prisma.user.findUnique({ where: { email } })) ??
-          (await prisma.user.findUnique({
-            where: { email: email.toLowerCase() },
-          }));
+        // Families who opened their account with a code may have no address.
+        const user = email.includes("@")
+          ? ((await prisma.user.findUnique({ where: { email } })) ??
+            (await prisma.user.findUnique({
+              where: { email: email.toLowerCase() },
+            })))
+          : await findAccountWithoutEmail(email);
         if (!user) return null;
 
         // Closed by the administration.

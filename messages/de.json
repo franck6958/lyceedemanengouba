@@ -35,7 +35,9 @@
       "pendingNote": "Gerade ein Konto beantragt? Sie können sich anmelden, sobald die Schule Ihren Antrag annimmt.",
       "forgot": "Passwort vergessen?",
       "call": "{phone} anrufen",
-      "noAccount": "Noch kein Konto? Konto erstellen"
+      "noAccount": "Noch kein Konto? Konto erstellen",
+      "identifier": "E-Mail, Schülernummer oder Telefon",
+      "identifierHint": "Schüler: Ihre Schülernummer. Eltern: Ihre Telefonnummer."
     },
     "logout": "Abmelden",
     "logoutConfirm": {
@@ -84,7 +86,7 @@
       "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffern.",
       "submit": "Meinen Antrag senden",
       "approvalNote": "Ihr Konto wird erst geöffnet, wenn die Schule zugestimmt hat.",
-      "pupilNote": "Schüler? Fragen Sie die Schulleitung nach Ihren Zugangsdaten.",
+      "pupilNote": "Schüler? Verwenden Sie den Code von Ihrer Klassenleitung.",
       "sentTitle": "Antrag gesendet!",
       "sentText": "Die Schule prüft Ihre Angaben. Sobald sie zugestimmt hat, melden Sie sich mit dieser Adresse und dem eben gewählten Passwort an.",
       "backToSignIn": "Zurück zur Anmeldung",
@@ -187,6 +189,34 @@
         "doneSubject": "Ihr Passwort wurde geändert",
         "doneBody": "Guten Tag,\n\ndas Passwort Ihres LYMANKONG-Kontos wurde soeben geändert.\n\nWenn Sie das nicht waren, wenden Sie sich bitte sofort an die Schule.\n\nLycée du Manengouba",
         "codeTitle": "Neues Passwort wählen"
+      }
+    },
+    "code": {
+      "title": "Ich habe einen Code",
+      "link": "Ich habe einen Code der Schule",
+      "subtitle": "Mit dem Code der Schule wird Ihr Konto sofort eröffnet. Ein neuer Code ersetzt auch ein vergessenes Passwort.",
+      "pupil": "Schüler",
+      "parent": "Elternteil",
+      "matricule": "Ihre Schülernummer",
+      "childMatricule": "Schülernummer des Kindes",
+      "code": "Code",
+      "codeFormat": "Der Code hat 8 Buchstaben und Ziffern, zum Beispiel K7MP-4XQR.",
+      "phoneHint": "Mit dieser Nummer melden Sie sich an.",
+      "password": "Wählen Sie ein Passwort",
+      "email": "E-Mail (freiwillig)",
+      "emailHint": "Damit können Sie ein vergessenes Passwort selbst zurücksetzen.",
+      "submit": "Mein Konto eröffnen",
+      "replace": "Ja, das Passwort dieses Kontos ändern",
+      "pupilSignIn": "Melden Sie sich danach mit Ihrer Schülernummer und Ihrem Passwort an.",
+      "parentSignIn": "Melden Sie sich danach mit Ihrer Telefonnummer und Ihrem Passwort an.",
+      "errors": {
+        "code": "Schülernummer oder Code falsch. Warten Sie nach mehreren Fehlern 15 Minuten, bevor Sie es erneut versuchen.",
+        "used": "Dieser Code wurde bereits verwendet. Melden Sie sich an oder bitten Sie die Klassenleitung um einen neuen Code.",
+        "closed": "Dieses Konto wurde von der Schule geschlossen. Bitte wenden Sie sich an die Verwaltung.",
+        "phone_known": "Für dieses Kind gibt es mit dieser Nummer bereits ein Elternkonto. Wenn es Ihres ist, können Sie sein Passwort ändern.",
+        "phone_taken": "Diese Nummer hat bereits ein Konto. Melden Sie sich an und fügen Sie dieses Kind unter „Meine Kinder“ mit diesem Code hinzu.",
+        "email_taken": "Diese E-Mail-Adresse hat bereits ein Konto. Melden Sie sich damit an oder lassen Sie dieses Feld leer.",
+        "invalid": "Prüfen Sie das Formular und versuchen Sie es erneut."
       }
     }
   },
@@ -342,7 +372,8 @@
     "updated": "Aktualisiert",
     "briefcase": "Meine Schultasche",
     "sharedCourses": "Unterricht zum Nachlesen",
-    "childrenExams": "Ihre Prüfungen"
+    "childrenExams": "Ihre Prüfungen",
+    "accessCodes": "Zugangscodes"
   },
   "momo": {
     "title": "Zahlung per Mobile Money",
@@ -4105,5 +4136,56 @@
     },
     "theRoll": "Die Anwesenheit",
     "toFill": "Stunde und Schülerzahl sind ausgefüllt. Schreiben Sie, was gemacht wurde, und unterschreiben Sie."
+  },
+  "accessCodes": {
+    "title": "Zugangscodes",
+    "subtitle": "Alle Schüler und Eltern eröffnen ihr Konto selbst, mit dem Code auf ihrem Abschnitt.",
+    "notMainTeacher": "Diese Seite ist der Klassenleitung für ihre Klasse vorbehalten.",
+    "noClass": "Keine Klasse in diesem Jahr.",
+    "pupil": {
+      "title": "Abschnitte für Schüler",
+      "text": "Im Unterricht jedem Schüler persönlich zu geben.",
+      "open": "Konto eröffnet",
+      "given": "Code noch nicht verwendet",
+      "none": "Kein Code"
+    },
+    "parent": {
+      "title": "Abschnitte für Eltern",
+      "text": "Den Eltern selbst zu geben, beim Elternabend oder mit dem Zeugnis: nicht den Schülern.",
+      "open": "Konto eröffnet",
+      "given": "Code noch nicht verwendet",
+      "none": "Kein Code"
+    },
+    "opened": "Eröffnete Konten: {count} von {total}",
+    "printClass": "Klasse drucken ({count})",
+    "printLevel": "Ganze Stufe {level} drucken",
+    "emptyClass": "Kein Schüler in dieser Klasse.",
+    "newCode": "Neuer Code",
+    "newPupilCode": "Neuer Schülercode",
+    "newParentCode": "Neuer Elterncode",
+    "askPupil": "{name} einen neuen Code geben? Der alte funktioniert dann nicht mehr. Das jetzige Passwort bleibt gültig, bis dieser Code verwendet wird.",
+    "askParent": "Einem Elternteil von {name} einen neuen Code geben? Der alte funktioniert dann nicht mehr. Bereits eröffnete Elternkonten ändern sich nicht.",
+    "givenText": "Notieren Sie diesen Code jetzt. Er wird auf der Anmeldeseite unter „Ich habe einen Code der Schule“ verwendet.",
+    "matricule": "Schülernummer",
+    "code": "Code",
+    "close": "Schließen",
+    "give": "Neuen Code geben",
+    "error": "Der Code konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "childTitle": "Konto Ihres Kindes",
+    "childText": "Erste Anmeldung oder Passwort vergessen: Geben Sie ihm einen neuen Code.",
+    "addChild": {
+      "title": "Ein Kind hinzufügen",
+      "text": "Mit der Schülernummer und dem Elterncode auf seinem Abschnitt.",
+      "matricule": "Schülernummer des Kindes",
+      "code": "Elterncode",
+      "submit": "Hinzufügen",
+      "done": "Kind hinzugefügt.",
+      "errors": {
+        "code": "Schülernummer oder Code falsch. Warten Sie nach mehreren Fehlern 15 Minuten, bevor Sie es erneut versuchen.",
+        "used": "Dieser Code wurde bereits verwendet. Bitten Sie die Klassenleitung um einen neuen.",
+        "already_linked": "Dieses Kind ist bereits in Ihrem Bereich.",
+        "no_record": "Ihr Konto ist mit keinem Elterneintrag verknüpft. Bitte wenden Sie sich an die Verwaltung."
+      }
+    }
   }
 }

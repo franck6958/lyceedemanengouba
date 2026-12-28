@@ -7,7 +7,7 @@ import { INTERNAL_ROLES } from "@/lib/roles";
 type Person = { firstName: string; lastName: string };
 
 type NamedUser = {
-  email: string;
+  email: string | null;
   displayName: string | null;
   staff: Person | null;
   student: Person | null;
@@ -42,7 +42,7 @@ const personOf = (u: NamedUser) => u.staff ?? u.student ?? u.guardian;
 export function userDisplayName(u: NamedUser): string {
   const person = personOf(u);
   if (person) return `${person.lastName} ${person.firstName}`;
-  return u.displayName || nameFromEmail(u.email);
+  return u.displayName || nameFromEmail(u.email ?? "—");
 }
 
 /**

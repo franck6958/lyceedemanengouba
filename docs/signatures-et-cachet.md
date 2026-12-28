@@ -16,9 +16,9 @@ Sortir des documents déjà signés et tamponnés, sans repasser sur le papier, 
 | Personne | Cachet du lycée |
 | --- | --- |
 | Direction, super administrateur | Toujours |
-| Censeur, secrétariat | Si la direction le leur confie |
+| Censeur | Si la direction le lui confie |
 | Enseignant | Si la direction le lui confie, et seulement pour la classe dont il est l'enseignant principal |
-| Parents, élèves, inspecteurs | Jamais : la case reste vide |
+| Parents, élèves, inspecteurs, intendant | Jamais : la case reste vide |
 
 Règles dans `lib/seal-rules.ts`. La direction confie ou retire le cachet dans **Établissement → Signature et cachet → Confier le cachet**. La personne est prévenue dans l'application.
 
@@ -40,6 +40,6 @@ Un document est toujours fabriqué au moment où on l'ouvre : il porte la signat
 
 Chaque utilisation du cachet est notée dans le journal d'audit (`use_seal`), comme les droits donnés et retirés (`grant_seal`, `withdraw_seal`).
 
-## À la fusion avec l'intendance
+## Intendance et comptes fermés
 
-Cette branche ne connaît ni l'intendant ni les comptes fermés. L'intendant apparaîtra de lui-même dans la liste ; ajouter les comptes fermés (`disabledAt`) aux personnes à ne pas proposer.
+L'intendant n'a ni signature ni cachet : aucun de ses documents n'en porte pour l'instant. Un compte fermé n'est pas proposé dans la liste.

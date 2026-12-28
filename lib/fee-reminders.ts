@@ -1,12 +1,9 @@
 import "server-only";
 import { schoolDay, schoolToday } from "@/lib/attendance";
-import { computeOverdueAmounts, getStudentInstallments } from "@/lib/fees";
+import { getInstallmentPlans } from "@/lib/fees";
+import { computeLateAmounts, remind as remindParents, REMINDERS } from "@/lib/finance/reminders";
 import { IN_CLASS } from "@/lib/next-year";
-import {
-  feeReminderTemplate,
-  feeUpcomingTemplate,
-  notifyStudentGuardians,
-} from "@/lib/notifications";
+import { feeUpcomingTemplate, notifyStudentGuardians } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 
 const DAY = 86_400_000;
@@ -56,12 +53,13 @@ async function remindSchool(
 ) {
   const year = await prisma.schoolYear.findFirst({
     where: { establishmentId, isCurrent: true },
-    select: { id: true },
+    select: { id: true, startDate: true },
   });
   if (!year) return 0;
 
-  const [overdue, upcoming, students, lastSent] = await Promise.all([
-    computeOverdueAmounts(year.id),
+  const [overdue, plans, upcoming, students, lastSent] = await Promise.all([
+    computeLateAmounts(establishmentId, year),
+    getInstallmentPlans(year.id),
     before
       ? prisma.feeInstallment.findMany({
           where: {
@@ -107,20 +105,22 @@ async function remindSchool(
     const overdueAmount = overdue.get(student.id) ?? 0;
     if (overdueAmount > 0) {
       if (quietFor(student.id) < every) return;
-      await notifyStudentGuardians(
-        establishmentId,
-        student.id,
-        "fee_due_reminder",
-        (locale) => feeReminderTemplate(locale, { studentName, overdueAmount })
-      );
+      const sent = await remindParents(establishmentId, student, overdueAmount);
+      await prisma.auditLog.create({
+        data: {
+          establishmentId,
+          ...REMINDERS,
+          entityId: student.id,
+          metadata: { overdue: overdueAmount, sent, automatic: true },
+        },
+      });
       count++;
       return;
     }
     const next = upcoming.find((i) => i.studentId === student.id);
     // Told once for each installment, not on each of the last days.
     if (!next || quietFor(student.id) <= BEFORE_DAYS) return;
-    const { rows } = await getStudentInstallments(student.id, year.id);
-    const row = rows.find((r) => r.id === next.id);
+    const row = plans.get(student.id)?.rows.find((r) => r.id === next.id);
     if (!row || row.covered) return;
     await notifyStudentGuardians(
       establishmentId,

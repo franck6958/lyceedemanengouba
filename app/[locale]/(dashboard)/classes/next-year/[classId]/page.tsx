@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
-import { REGISTRAR_ROLES, requireRole } from "@/lib/auth/session";
+import { ADMIN_ROLES, requireRole } from "@/lib/auth/session";
 import { computeYearReports } from "@/lib/grades";
 import { isLastLevel, nextClass, sameClass } from "@/lib/next-class";
 import { findYearPair, IN_CLASS } from "@/lib/next-year";
@@ -18,7 +18,7 @@ export default async function ClassOutcomesPage({
 }: {
   params: Promise<{ classId: string }>;
 }) {
-  const profile = await requireRole(...REGISTRAR_ROLES);
+  const profile = await requireRole(...ADMIN_ROLES);
   const { establishmentId } = profile;
   const { classId } = await params;
   const [t, locale, klass] = await Promise.all([

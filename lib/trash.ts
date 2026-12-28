@@ -5,7 +5,7 @@ import type { SessionProfile } from "@/lib/auth/session";
 import type { Prisma, TrashKind } from "@/lib/generated/prisma/client";
 import { localName } from "@/lib/names";
 import { prisma } from "@/lib/prisma";
-import { ADMIN_ROLES, CALENDAR_ROLES, REGISTRAR_ROLES } from "@/lib/roles";
+import { ADMIN_ROLES, CALENDAR_ROLES } from "@/lib/roles";
 import { findLessonConflict } from "@/lib/timetable";
 import { nameSelect, userDisplayName } from "@/lib/user-name";
 
@@ -155,7 +155,7 @@ async function moveToTrash(
     const model = await readModel(tx);
     const tables = await copyRows(tx, model, id, ROOT_TABLE[item.kind], item.entityId);
     await copyReferences(tx, model, id, tables);
-    if (item.kind === "student" && (tables.has("Grade") || tables.has("Payment"))) {
+    if (item.kind === "student" && tables.has("Grade")) {
       await tx.trashItem.update({ where: { id }, data: { keep: true } });
     }
     await tx.$executeRawUnsafe(`DELETE FROM ${root} WHERE "id" = $1`, item.entityId);
@@ -412,9 +412,6 @@ function visibleTo(profile: SessionProfile): Prisma.TrashItemWhereInput {
     deletedById: profile.id,
   };
   const shared: TrashKind[] = [];
-  if (REGISTRAR_ROLES.includes(profile.role)) {
-    shared.push("student", "lesson", "fee_installment");
-  }
   if (CALENDAR_ROLES.includes(profile.role)) shared.push("school_event");
   return { ...where, OR: [own, { kind: { in: shared } }] };
 }
@@ -595,6 +592,16 @@ export const auditType = (kind: TrashKind) =>
 // ---------------------------------------------------------------------------
 // What can be deleted. The caller has checked the rights.
 // ---------------------------------------------------------------------------
+
+/** Financial entries are never deleted, so neither is their student: they are
+ *  marked as withdrawn instead. The database holds to it too. */
+export async function hasFinancialEntries(studentId: string) {
+  const [payments, adjustments] = await Promise.all([
+    prisma.payment.count({ where: { studentId } }),
+    prisma.feeAdjustment.count({ where: { studentId } }),
+  ]);
+  return payments + adjustments > 0;
+}
 
 export async function trashStudent(profile: SessionProfile, id: string) {
   const student = await prisma.student.findFirst({

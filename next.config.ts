@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // Read from the disk when a roll of honour is drawn.
   outputFileTracingIncludes: { "/**": ["./assets/fonts/*.ttf"] },
   experimental: {
+    // forbidden(): a real 403 for pages and actions (lib/auth/session.ts).
+    authInterrupts: true,
     // Going back to a page seen in the last 30 seconds is immediate. Any change
     // made by the user clears this cache (revalidatePath).
     staleTimes: { dynamic: 30 },

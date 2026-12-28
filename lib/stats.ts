@@ -1,4 +1,5 @@
 import "server-only";
+import { IN_FORCE } from "@/lib/fees";
 import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
 
@@ -115,6 +116,7 @@ export async function computeEstablishmentStats(establishmentId: string) {
     feeSchedules,
     paymentSum,
     activeEnrollments,
+    reductions,
   ] = await Promise.all([
     prisma.class.findMany({
       where: { schoolYearId: currentYear.id },
@@ -146,6 +148,16 @@ export async function computeEstablishmentStats(establishmentId: string) {
       by: ["classId"],
       where: { schoolYearId: currentYear.id, ...IN_CLASS },
       _count: true,
+    }),
+    prisma.feeAdjustment.aggregate({
+      where: {
+        schoolYearId: currentYear.id,
+        ...IN_FORCE,
+        student: {
+          enrollments: { some: { schoolYearId: currentYear.id, ...IN_CLASS } },
+        },
+      },
+      _sum: { amount: true },
     }),
   ]);
 
@@ -224,11 +236,12 @@ export async function computeEstablishmentStats(establishmentId: string) {
       );
     }
   }
-  const totalDue = activeEnrollments.reduce(
+  const totalFees = activeEnrollments.reduce(
     (sum, e) =>
       sum + e._count * (globalFeeSum + (perClassFeeSum.get(e.classId) ?? 0)),
     0
   );
+  const totalDue = Math.max(0, totalFees - (reductions._sum.amount ?? 0));
   const totalPaid = paymentSum._sum.amount ?? 0;
   const feeCollectionRate = totalDue > 0 ? (totalPaid / totalDue) * 100 : null;
 

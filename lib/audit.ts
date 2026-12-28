@@ -7,9 +7,11 @@ export async function logAudit(
   action: string,
   entityType: string,
   entityId?: string,
-  metadata: Record<string, string | number | boolean | null> = {}
+  metadata: Record<string, string | number | boolean | null> = {},
+  /** The transaction of the entry it is about: both are written, or neither. */
+  db: Pick<typeof prisma, "auditLog"> = prisma
 ) {
-  await prisma.auditLog.create({
+  await db.auditLog.create({
     data: {
       establishmentId: profile.establishmentId,
       actorUserId: profile.id,

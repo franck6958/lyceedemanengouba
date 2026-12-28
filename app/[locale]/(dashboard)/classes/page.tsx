@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
-import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { ClassesBrowser } from "./classes-browser";
 import { localName } from "@/lib/names";
 
@@ -12,14 +12,13 @@ export default async function ClassesPage() {
   const profile = await requireRole(
     "super_admin",
     "direction",
-    "secretariat",
     "enseignant",
     "censeur"
   );
   const { establishmentId } = profile;
 
   const locale = await getLocale();
-  const canManage = REGISTRAR_ROLES.includes(profile.role);
+  const canManage = ADMIN_ROLES.includes(profile.role);
   const [t, tNext, currentYear, sections, classes, subjects] =
     await Promise.all([
       getTranslations("classes"),

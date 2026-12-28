@@ -12,13 +12,13 @@ import { schoolToday } from "@/lib/attendance";
 import {
   ADMIN_ROLES,
   COUNCIL_ROLES,
-  REGISTRAR_ROLES,
   type SessionProfile,
   type UserRole,
 } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getRollCallsOfTheDay } from "@/lib/school-day";
 import { computeEstablishmentStats } from "@/lib/stats";
+import { countWaiting } from "@/lib/finance/cancellations";
 import { getPendingExcuseCount } from "@/lib/teacher-attendance/queries";
 import { DECIDERS, FOLLOWERS } from "@/lib/teacher-attendance/rules";
 import { cn } from "@/lib/utils";
@@ -52,9 +52,9 @@ const TASKS: {
     key: "students",
     href: "/students",
     icon: "students",
-    roles: ["super_admin", "direction", "secretariat", "censeur"],
+    roles: ["super_admin", "direction", "censeur"],
   },
-  { key: "payments", href: "/fees", icon: "fees", roles: REGISTRAR_ROLES },
+  { key: "payments", href: "/fees", icon: "fees", roles: ADMIN_ROLES },
   { key: "grades", href: "/grades", icon: "grades", roles: ADMIN_ROLES },
   {
     key: "reportCards",
@@ -66,13 +66,13 @@ const TASKS: {
     key: "timetable",
     href: "/timetable",
     icon: "timetable",
-    roles: ["secretariat", "censeur"],
+    roles: ["censeur"],
   },
   {
     key: "announce",
     href: "/announcements",
     icon: "announcements",
-    roles: ["super_admin", "direction", "secretariat", "censeur"],
+    roles: ["super_admin", "direction", "censeur"],
   },
   {
     key: "accounts",
@@ -258,21 +258,10 @@ async function Figures({ profile }: { profile: SessionProfile }) {
     ),
     tone: "neutral" as Tone,
   };
-  const classes = {
-    href: "/classes",
-    icon: "classes",
-    label: t("classes"),
-    value: format.number(stats.classStats.length),
-    note: t("seeClasses"),
-    tone: "neutral" as Tone,
-  };
-
   const figures =
     profile.role === "censeur"
       ? [students, rollCall, passing, justified]
-      : profile.role === "secretariat"
-        ? [students, rollCall, fees, classes]
-        : [students, rollCall, passing, fees];
+      : [students, rollCall, passing, fees];
 
   return figures.map(({ icon, ...figure }) => (
     <HomeTile
@@ -294,7 +283,6 @@ async function ToDo({
 }) {
   const { establishmentId, role } = profile;
   const isAdmin = ADMIN_ROLES.includes(role);
-  const isRegistrar = REGISTRAR_ROLES.includes(role);
 
   const [
     t,
@@ -305,17 +293,18 @@ async function ToDo({
     holidays,
     teacherAbsences,
     teacherExcuses,
+    finance,
   ] = await Promise.all([
     getTranslations("dashboard.staff"),
     rollCallsOfTheDay(establishmentId),
     isAdmin ? prisma.accountRequest.count({ where: { establishmentId } }) : 0,
     // Never placed in any class: pupils who left the school do not count.
-    isRegistrar
+    isAdmin
       ? prisma.student.count({
           where: { establishmentId, enrollments: { none: {} } },
         })
       : 0,
-    isRegistrar
+    isAdmin
       ? prisma.class.count({
           where: {
             establishmentId,
@@ -339,6 +328,7 @@ async function ToDo({
         })
       : 0,
     DECIDERS.includes(role) ? getPendingExcuseCount(establishmentId) : 0,
+    isAdmin ? countWaiting(establishmentId) : 0,
   ]);
 
   const items = [
@@ -353,6 +343,12 @@ async function ToDo({
       count: requests,
       href: "/settings/users",
       icon: "settingsUsers",
+    },
+    {
+      key: "finance" as const,
+      count: finance,
+      href: "/intendance/demandes",
+      icon: "intendance",
     },
     {
       key: "teacherAbsences" as const,

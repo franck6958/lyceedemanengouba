@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
-import { getSessionProfile } from "@/lib/auth/session";
+import { getSessionProfile, outsideSchool } from "@/lib/auth/session";
 import { deliver } from "@/lib/teacher-attendance/outbox";
 import { checkIn } from "@/lib/teacher-attendance/service";
 
@@ -24,6 +24,7 @@ const schema = z.object({
  *  later, when actions of an older version no longer exist. */
 export async function POST(request: Request) {
   const profile = await getSessionProfile();
+  if (profile && outsideSchool(profile)) return new Response(null, { status: 403 });
   // Scanned under another account of the same device: it waits for its owner.
   if (!profile || request.headers.get("x-check-in-user") !== profile.id) {
     return Response.json({ error: "unauthenticated" }, { status: 401 });

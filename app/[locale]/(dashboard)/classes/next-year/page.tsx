@@ -5,7 +5,6 @@ import { LinkPending } from "@/components/link-pending";
 import { Link } from "@/i18n/navigation";
 import {
   ADMIN_ROLES,
-  REGISTRAR_ROLES,
   requireRole,
 } from "@/lib/auth/session";
 import {
@@ -24,7 +23,7 @@ export default async function NextYearPage({
 }: {
   searchParams: Promise<{ from?: string }>;
 }) {
-  const profile = await requireRole(...REGISTRAR_ROLES);
+  const profile = await requireRole(...ADMIN_ROLES);
   const { establishmentId } = profile;
   const isAdmin = ADMIN_ROLES.includes(profile.role);
   const [t, tSections, { from: asked }] = await Promise.all([

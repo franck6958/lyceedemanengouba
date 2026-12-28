@@ -3,7 +3,7 @@ import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell"
 import { LessonSync } from "@/components/lesson-book/sync";
 import { NotificationBell } from "@/components/notification-bell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
-import { ADMIN_ROLES, INTERNAL_ROLES, requireSession } from "@/lib/auth/session";
+import { ADMIN_ROLES, INTERNAL_ROLES, requireAccount } from "@/lib/auth/session";
 import { isRecentUpdate, NAV_ITEMS } from "@/lib/nav";
 import { getOwnIdentityPhoto } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
@@ -15,7 +15,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await requireSession();
+  const profile = await requireAccount();
   // All at once: every page waits for this.
   const [t, own, photoUrl, identityPhoto, pendingRequests] = await Promise.all([
     getTranslations(),
@@ -54,7 +54,9 @@ export default async function DashboardLayout({
         items={items}
         searchRecords={INTERNAL_ROLES.includes(profile.role)}
         headerAction={
-          <NotificationBell showAll={profile.role === "parent"} />
+          profile.role === "intendant" ? undefined : (
+            <NotificationBell showAll={profile.role === "parent"} />
+          )
         }
       >
         {profile.role === "enseignant" && profile.staffId && (

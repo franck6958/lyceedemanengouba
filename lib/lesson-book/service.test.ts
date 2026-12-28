@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import type { SessionProfile } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { emptyTestDatabase } from "@/lib/test-database";
 import { getMissedLessons, getRoll } from "./roll-call";
 import { importSyllabus } from "./syllabus";
 import type { SessionPayload, SessionValues } from "@/lib/validation/lesson-book";
@@ -117,12 +118,7 @@ before(async () => {
   };
 });
 after(async () => {
-  // Classes and subjects hold on to their section, so they go first.
-  const where = { establishmentId: school };
-  await prisma.lessonNote.deleteMany({ where });
-  await prisma.class.deleteMany({ where });
-  await prisma.subject.deleteMany({ where });
-  await prisma.establishment.delete({ where: { id: school } });
+  await emptyTestDatabase();
   await prisma.$disconnect();
 });
 

@@ -146,10 +146,13 @@ function RequestSent({
 export function SignUpPanel({
   onDone,
   features,
+  bursarOpen,
   google,
 }: {
   onDone: () => void;
   features: AuthFeatures;
+  /** False once the school has a bursar: the function is no longer offered. */
+  bursarOpen: boolean;
   google?: GoogleIdentity;
 }) {
   const tAuth = useTranslations("auth");
@@ -347,7 +350,7 @@ export function SignUpPanel({
                 className={inStep(1)}
                 legend={t("function")}
                 name="function"
-                options={ADMINISTRATION_ROLES.map((r) => ({ value: r, label: tRoles(r) }))}
+                options={ADMINISTRATION_ROLES.filter((r) => r !== "intendant" || bursarOpen).map((r) => ({ value: r, label: tRoles(r) }))}
                 value={ADMINISTRATION_ROLES.find((r) => r === role)}
                 onChange={(r) => {
                   setValue("role", r);

@@ -11,12 +11,15 @@ enum UserRole {
   super_admin
   direction
   censeur
+  /// Retired: closed accounts only (lib/roles.ts).
   secretariat
   enseignant
   eleve
   parent
   /// Reads the lesson books only, between two dates (InspectorAccess).
   inspecteur
+  /// Bursar: school fees, expenses and accounts, and nothing else.
+  intendant
 }
 
 enum SectionCode {
@@ -98,6 +101,8 @@ model Establishment {
   /// Day of the last automatic run, and how many students it was about.
   feeReminderRunOn  DateTime? @db.Date
   feeReminderCount  Int       @default(0)
+  /// Expenses above it wait for the administration; null = all of them do.
+  expenseThreshold  Int?
 
   schoolYears      SchoolYear[]
   holidays         Holiday[]
@@ -131,6 +136,13 @@ model Establishment {
   trash            TrashItem[]
   courses          Course[]
   storedFiles      StoredFile[]
+  payments         Payment[]
+  feeAdjustments   FeeAdjustment[]
+  expenses         Expense[]
+  expenseProofs    ExpenseProof[]
+  cancellations    CancellationRequest[]
+  cashClosings     CashClosing[]
+  financeCounters  FinanceCounter[]
 }
 
 model SchoolYear {
@@ -149,6 +161,8 @@ model SchoolYear {
   feeSchedules    FeeSchedule[]
   payments        Payment[]
   feeInstallments FeeInstallment[]
+  feeAdjustments  FeeAdjustment[]
+  expenses        Expense[]
   syllabuses      Syllabus[]
   courses         Course[]
 
@@ -328,6 +342,7 @@ model Student {
   payments         Payment[]
   notifications    Notification[]
   feeInstallments  FeeInstallment[]
+  feeAdjustments   FeeAdjustment[]
   momoTransactions MobileMoneyTransaction[]
   alerts           StudentAlert[]
   excuses          AbsenceExcuse[]
@@ -451,6 +466,8 @@ model User {
   preferredLocale     String        @default("fr")
   failedLoginAttempts Int           @default(0)
   lockedUntil         DateTime?
+  /// Closed by the administration: no sign-in until it is opened again.
+  disabledAt          DateTime?
   /// Announcements and requests received later are new for the bell.
   notificationsSeenAt DateTime      @default(now())
   /// Last time the app was open on one of their devices.
@@ -578,7 +595,7 @@ model TrashItem {
   detail          String?
   /// Of a deleted account.
   role            UserRole?
-  /// A student with grades or payments: never erased automatically.
+  /// A student with grades: never erased automatically.
   keep            Boolean       @default(false)
   deletedById     String?
   deletedBy       User?         @relation(fields: [deletedById], references: [id], onDelete: SetNull)
@@ -619,12 +636,15 @@ model PushSubscription {
   @@index([userId])
 }
 
+/// Append-only: the database refuses any change or deletion.
 model AuditLog {
   id              String        @id @default(cuid())
   establishmentId String
-  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
   actorUserId     String?
   actor           User?         @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  /// Who it was, kept if the account is deleted. Filled in by the database.
+  actorLabel      String?
   action          String
   entityType      String
   entityId        String?
@@ -633,6 +653,7 @@ model AuditLog {
 
   @@index([establishmentId])
   @@index([createdAt])
+  @@index([entityType, entityId])
 }
 
 // ---------------------------------------------------------------------------
@@ -850,22 +871,194 @@ model MobileMoneyTransaction {
   @@index([studentId])
 }
 
+/// Append-only, like every financial entry below: the database refuses any
+/// change or deletion (migration 20261228040000_finance_protection). A mistake is undone by
+/// a second row with the opposite amount, so that sums stay right by themselves.
 model Payment {
-  id            String     @id @default(cuid())
-  studentId     String
-  student       Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  schoolYearId  String
-  schoolYear    SchoolYear @relation(fields: [schoolYearId], references: [id], onDelete: Cascade)
-  amount        Int
-  method        String
-  reference     String?
-  receiptNumber String     @unique
-  paidAt        DateTime   @default(now())
-  recordedById  String?
-  recordedBy    Staff?     @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
-  createdAt     DateTime   @default(now())
+  id               String        @id @default(cuid())
+  establishmentId  String
+  establishment    Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  studentId        String
+  student          Student       @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  schoolYearId     String
+  schoolYear       SchoolYear    @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  /// FCFA; below zero for the row that cancels another one.
+  amount           Int
+  /// cash, mobile_money, bank or cheque
+  method           String
+  reference        String?
+  receiptNumber    String
+  paidAt           DateTime      @default(now())
+  /// Day of the cash book it belongs to.
+  cashDay          DateTime      @db.Date
+  /// Given by the screen, so that sending twice records once.
+  requestKey       String?       @unique
+  reversesId       String?       @unique
+  reverses         Payment?      @relation("PaymentReversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy       Payment?      @relation("PaymentReversal")
+  recordedById     String?
+  recordedBy       Staff?        @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  /// The account and its name on that day; not a reference, so that nothing
+  /// done to the account changes the entry.
+  recordedByUserId String?
+  recordedByName   String?
+  createdAt        DateTime      @default(now())
+
+  cancellations CancellationRequest[]
+
+  @@unique([establishmentId, receiptNumber])
+  @@index([studentId, schoolYearId])
+  @@index([establishmentId, cashDay])
+}
+
+enum FeeAdjustmentKind {
+  discount
+  exemption
+}
+
+/// Taken off what a student owes for a year, by the administration.
+model FeeAdjustment {
+  id              String            @id @default(cuid())
+  establishmentId String
+  establishment   Establishment     @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  studentId       String
+  student         Student           @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  schoolYearId    String
+  schoolYear      SchoolYear        @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  kind            FeeAdjustmentKind
+  amount          Int
+  reason          String
+  createdByUserId String?
+  createdByName   String
+  createdAt       DateTime          @default(now())
+  /// Withdrawn, but still on record.
+  withdrawnAt     DateTime?
+  withdrawnByName String?
 
   @@index([studentId, schoolYearId])
+}
+
+enum ExpenseStatus {
+  pending
+  validated
+  refused
+}
+
+model Expense {
+  id               String        @id @default(cuid())
+  establishmentId  String
+  establishment    Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  schoolYearId     String
+  schoolYear       SchoolYear    @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  number           String
+  category         String
+  beneficiary      String
+  reason           String
+  /// FCFA; below zero for the row that cancels another one.
+  amount           Int
+  /// cash, mobile_money, bank or cheque
+  method           String
+  reference        String?
+  status           ExpenseStatus @default(pending)
+  /// Day of the cash book: the day it was validated.
+  cashDay          DateTime?     @db.Date
+  requestKey       String?       @unique
+  /// Compulsory, except for the row that cancels another one.
+  proofId          String?       @unique
+  proof            ExpenseProof? @relation(fields: [proofId], references: [id], onDelete: Restrict)
+  reversesId       String?       @unique
+  reverses         Expense?      @relation("ExpenseReversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy       Expense?      @relation("ExpenseReversal")
+  recordedByUserId String?
+  recordedByName   String
+  createdAt        DateTime      @default(now())
+  /// The administration's answer, above the threshold.
+  decidedByUserId  String?
+  decidedByName    String?
+  decidedAt        DateTime?
+  decisionNote     String?
+
+  cancellations CancellationRequest[]
+
+  @@unique([establishmentId, number])
+  @@index([establishmentId, cashDay])
+  @@index([establishmentId, status])
+}
+
+model ExpenseProof {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  name            String
+  mime            String
+  data            Bytes
+  createdAt       DateTime      @default(now())
+
+  expense Expense?
+}
+
+enum CancellationStatus {
+  pending
+  accepted
+  refused
+}
+
+/// Asked by the bursar, answered by someone else.
+model CancellationRequest {
+  id                String             @id @default(cuid())
+  establishmentId   String
+  establishment     Establishment      @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  /// One or the other.
+  paymentId         String?
+  payment           Payment?           @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  expenseId         String?
+  expense           Expense?           @relation(fields: [expenseId], references: [id], onDelete: Restrict)
+  reason            String
+  status            CancellationStatus @default(pending)
+  requestedByUserId String
+  requestedByName   String
+  createdAt         DateTime           @default(now())
+  decidedByUserId   String?
+  decidedByName     String?
+  decidedAt         DateTime?
+  decisionNote      String?
+
+  @@index([establishmentId, status])
+  @@index([paymentId])
+  @@index([expenseId])
+}
+
+/// The end of a day of the cash book. Nothing is written on that day, or on an
+/// earlier one, afterwards.
+model CashClosing {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  day             DateTime      @db.Date
+  /// What the books say there is, and what was counted.
+  expectedCash    Int
+  countedCash     Int
+  /// Bank, cheques and Mobile Money, according to the books.
+  expectedBank    Int
+  note            String?
+  closedByUserId  String?
+  closedByName    String
+  createdAt       DateTime      @default(now())
+
+  @@unique([establishmentId, day])
+}
+
+/// Last number given to a receipt, an expense or a cancellation. Its row is
+/// locked while a number is taken: no number is used twice or skipped.
+model FinanceCounter {
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  /// REC, DEP or ANN
+  series          String
+  year            Int
+  last            Int           @default(0)
+
+  @@id([establishmentId, series, year])
 }
 
 // ---------------------------------------------------------------------------

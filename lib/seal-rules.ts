@@ -3,7 +3,14 @@ import { ADMIN_ROLES } from "@/lib/roles";
 
 type Person = { role: UserRole; staffId: string | null };
 
-const OUTSIDE: UserRole[] = ["eleve", "parent", "inspecteur"];
+/** The bursar neither: no school document is theirs. */
+const OUTSIDE: UserRole[] = [
+  "eleve",
+  "parent",
+  "inspecteur",
+  "intendant",
+  "secretariat",
+];
 
 /** Who has a signature of their own: teachers and the administration. */
 export const canSign = (role: UserRole) => !OUTSIDE.includes(role);

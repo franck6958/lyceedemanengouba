@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { AttachmentError } from "@/lib/attachments";
 import { postMessage } from "../actions";
-import { FileError, type LocalFile, uploadFile } from "./prepare-file";
+import { FileError, type LocalFile, uploadFile } from "@/lib/prepare-file";
 
 export type OutboxMessage = {
   id: string;

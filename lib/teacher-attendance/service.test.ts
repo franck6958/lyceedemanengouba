@@ -8,6 +8,7 @@ import { after, before, beforeEach, test } from "node:test";
 import type { SessionProfile } from "@/lib/auth/session";
 import { getMissedLessons } from "@/lib/lesson-book/roll-call";
 import { prisma } from "@/lib/prisma";
+import { emptyTestDatabase } from "@/lib/test-database";
 import { getBoard, getOwnExcuses, getPendingExcuses, getReport } from "./queries";
 import { roomCode } from "./room-code";
 import {
@@ -131,7 +132,7 @@ before(async () => {
 
 beforeEach(async () => {
   await prisma.notification.deleteMany({ where: { establishmentId: school } });
-  await prisma.auditLog.deleteMany({ where: { establishmentId: school } });
+  await prisma.$executeRaw`TRUNCATE "AuditLog"`;
   await prisma.teacherCheckIn.deleteMany({ where: { staff: { establishmentId: school } } });
   await prisma.teacherDevice.deleteMany({ where: { staff: { establishmentId: school } } });
   await prisma.teacherSession.deleteMany({ where: { establishmentId: school } });
@@ -147,7 +148,7 @@ beforeEach(async () => {
 });
 
 after(async () => {
-  await prisma.establishment.delete({ where: { id: school } });
+  await emptyTestDatabase();
   await prisma.$disconnect();
 });
 

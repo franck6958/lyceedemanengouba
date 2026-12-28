@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
-import { requireRole, COUNCIL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireRole, COUNCIL_ROLES, ADMIN_ROLES } from "@/lib/auth/session";
 import { canPrintClassReportCards } from "@/lib/class-report-cards";
 import { StudentAlerts } from "@/components/student-alerts";
 import { canHandleAlerts } from "@/lib/student-alerts";
@@ -26,7 +26,6 @@ export default async function ClassDetailPage({
   const profile = await requireRole(
     "super_admin",
     "direction",
-    "secretariat",
     "enseignant",
     "censeur"
   );
@@ -45,7 +44,7 @@ export default async function ClassDetailPage({
 
   if (!klass) notFound();
 
-  const canManage = REGISTRAR_ROLES.includes(profile.role);
+  const canManage = ADMIN_ROLES.includes(profile.role);
 
   const [assigned, allSubjects, staff] = await Promise.all([
     prisma.classSubject.findMany({

@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { INTERNAL_ROLES, type SessionProfile } from "@/lib/auth/session";
+import { RETIRED_ROLES } from "@/lib/roles";
 import {
   messageStatus,
   type Contact,
@@ -11,6 +12,9 @@ import {
 import { contactPhotoUrl } from "@/lib/profile-photo";
 import { nameSelect, userDisplayName } from "@/lib/user-name";
 import type { UserRole } from "@/lib/generated/prisma/client";
+
+/** Accounts without messages. */
+const OUT_OF_REACH: UserRole[] = ["intendant", ...RETIRED_ROLES];
 
 const contactSelect = {
   id: true,
@@ -70,7 +74,7 @@ export async function getMessagingDirectory(
     where: {
       establishmentId: profile.establishmentId,
       id: { not: profile.id },
-      ...(isPortal ? { role: { in: INTERNAL_ROLES } } : {}),
+      role: isPortal ? { in: INTERNAL_ROLES } : { notIn: OUT_OF_REACH },
     },
     select: contactSelect,
     orderBy: { email: "asc" },
@@ -88,7 +92,7 @@ export async function assertRecipientsAllowed(
     where: {
       id: { in: recipientIds },
       establishmentId: profile.establishmentId,
-      ...(isPortal ? { role: { in: INTERNAL_ROLES } } : {}),
+      role: isPortal ? { in: INTERNAL_ROLES } : { notIn: OUT_OF_REACH },
     },
   });
   return count === recipientIds.length;

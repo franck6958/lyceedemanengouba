@@ -1,5 +1,5 @@
 import "server-only";
-import { REGISTRAR_ROLES, type SessionProfile } from "@/lib/auth/session";
+import { ADMIN_ROLES, type SessionProfile } from "@/lib/auth/session";
 import { cardUrl } from "@/lib/card-token";
 import { fold } from "@/lib/fold";
 import type { Prisma } from "@/lib/generated/prisma/client";
@@ -28,7 +28,7 @@ export const canViewClassCards = (
   profile: SessionProfile,
   klass: TaughtClass
 ) =>
-  canDownloadCards(profile, klass) || REGISTRAR_ROLES.includes(profile.role);
+  canDownloadCards(profile, klass) || ADMIN_ROLES.includes(profile.role);
 
 /** This year's classes whose cards the user may see. */
 export async function getCardClasses(profile: SessionProfile) {
@@ -66,6 +66,8 @@ export async function canViewStudentPhoto(
     },
   });
   if (!student) return false;
+  // To know who is at the counter; the cards themselves are not for them.
+  if (profile.role === "intendant") return true;
   return canViewClassCards(
     profile,
     student.enrollments[0]?.class ?? { mainTeacherId: null }

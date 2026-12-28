@@ -43,9 +43,15 @@ export async function setSealGrants(
   const users = (
     await prisma.user.findMany({
       where: { id: { in: [...wanted.keys()] }, establishmentId: profile.establishmentId },
-      select: { id: true, role: true, preferredLocale: true, ...nameSelect },
+      select: {
+        id: true,
+        role: true,
+        preferredLocale: true,
+        disabledAt: true,
+        ...nameSelect,
+      },
     })
-  ).filter((u) => canReceiveSeal(u.role));
+  ).filter((u) => canReceiveSeal(u.role) && !(wanted.get(u.id) && u.disabledAt));
 
   const texts = new Map(
     await Promise.all(

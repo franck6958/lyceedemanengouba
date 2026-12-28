@@ -14,7 +14,6 @@ export const GATE_ROLES: UserRole[] = [
   "super_admin",
   "direction",
   "censeur",
-  "secretariat",
 ];
 
 /** Scans kept by a phone without network are accepted for this long. */

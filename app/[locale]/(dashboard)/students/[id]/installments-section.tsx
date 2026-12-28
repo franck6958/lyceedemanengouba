@@ -23,8 +23,8 @@ import type { InstallmentRow } from "@/lib/fees";
 import {
   createInstallment,
   deleteInstallment,
-  remindOverdue,
 } from "../../fees/actions";
+import { remindParents } from "../../intendance/actions";
 import { Panel, PanelEmpty } from "./panel";
 
 export function InstallmentsSection({
@@ -39,6 +39,7 @@ export function InstallmentsSection({
   overdueAmount: number;
 }) {
   const t = useTranslations("installments");
+  const tUnpaid = useTranslations("intendance.unpaid");
   const tPortal = useTranslations("portal.fees");
   const tCommon = useTranslations("common");
   const format = useFormatter();
@@ -94,10 +95,10 @@ export function InstallmentsSection({
 
   const remind = () => {
     startTransition(async () => {
-      const res = await remindOverdue(studentId, schoolYearId);
-      if (res?.error === "no_overdue") toast.error(t("noOverdue"));
-      else if (res?.error) toast.error(t("error"));
-      else toast.success(t("reminded"));
+      const res = await remindParents([studentId]);
+      if ("error" in res) toast.error(t("error"));
+      else if (res.sent > 0) toast.success(t("reminded"));
+      else toast.error(tUnpaid(res.skipped ? "alreadyReminded" : "notReached"));
     });
   };
 

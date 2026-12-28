@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { LANGUAGE_NAMES, toLocale } from "@/i18n/routing";
-import { ADMIN_ROLES, requireSession } from "@/lib/auth/session";
+import { ADMIN_ROLES, requireAccount } from "@/lib/auth/session";
 import { chipTone } from "@/lib/chip-tone";
 import { getChildren, getOwnIdentityPhoto, getPortalGuardian } from "@/lib/portal";
 import { getPhotoUrl } from "@/lib/profile-photo";
@@ -38,7 +38,7 @@ import { PhotoEditor } from "./photo-editor";
 import { PushToggle } from "./push-toggle";
 
 export default async function AccountPage() {
-  const profile = await requireSession();
+  const profile = await requireAccount();
   const t = await getTranslations();
 
   const isParent = profile.role === "parent";

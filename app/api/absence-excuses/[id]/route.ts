@@ -1,4 +1,4 @@
-import { COUNCIL_ROLES, getSessionProfile } from "@/lib/auth/session";
+import { COUNCIL_ROLES, getSessionProfile, outsideSchool } from "@/lib/auth/session";
 import { canPortalViewStudent } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
 
@@ -11,6 +11,7 @@ export async function GET(
   const { id } = await params;
   const profile = await getSessionProfile();
   if (!profile) return new Response(null, { status: 401 });
+  if (outsideSchool(profile)) return new Response(null, { status: 403 });
   const excuse = await prisma.absenceExcuse.findFirst({
     where: { id, student: { establishmentId: profile.establishmentId } },
     select: { studentId: true, photo: true },

@@ -1,5 +1,6 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { PdfQr } from "@/components/pdf-qr";
+import type { Method } from "@/lib/finance/methods";
 import { SCHOOL } from "@/lib/school";
 import { CARD_COLORS as C, fitSize } from "@/lib/school-card";
 import { SchoolEmblem } from "../../students/[id]/report-card/school-emblem";
@@ -14,8 +15,15 @@ const LABELS = {
     year: "Année scolaire",
     date: "Date du versement",
     method: "Mode de paiement",
-    cash: "Espèces",
-    mobile: "Mobile Money",
+    methods: {
+      cash: "Espèces",
+      mobile_money: "Mobile Money",
+      bank: "Banque",
+      cheque: "Chèque",
+    },
+    copy: "DUPLICATA",
+    cancelled: "ANNULÉ",
+    cancelledBy: "Versement annulé par l'écriture",
     reference: "Référence",
     amount: "Montant versé",
     francs: "francs CFA",
@@ -33,8 +41,15 @@ const LABELS = {
     year: "School year",
     date: "Payment date",
     method: "Payment method",
-    cash: "Cash",
-    mobile: "Mobile Money",
+    methods: {
+      cash: "Cash",
+      mobile_money: "Mobile Money",
+      bank: "Bank",
+      cheque: "Cheque",
+    },
+    copy: "DUPLICATE",
+    cancelled: "CANCELLED",
+    cancelledBy: "Payment cancelled by entry",
     reference: "Reference",
     amount: "Amount paid",
     francs: "CFA francs",
@@ -45,10 +60,21 @@ const LABELS = {
   },
 } as const;
 
+const RED = "#b91c1c";
+
 const s = StyleSheet.create({
   page: { padding: 28, fontFamily: "Helvetica", fontSize: 10, color: C.ink },
   bold: { fontFamily: "Helvetica-Bold" },
   label: { fontSize: 8, color: C.label, marginBottom: 2 },
+  mark: {
+    fontFamily: "Helvetica-Bold",
+    fontSize: 10,
+    paddingVertical: 3,
+    paddingHorizontal: 7,
+    borderWidth: 1.2,
+    borderColor: C.ink,
+    borderRadius: 3,
+  },
 });
 
 /** Half an A4 sheet: two receipts fit on one when printed. */
@@ -62,7 +88,11 @@ export function ReceiptDocument(p: {
   year: string;
   amount: string;
   words: string;
-  mobile: boolean;
+  method: Method;
+  /** Printed before: this one is not the original. */
+  copy: boolean;
+  /** Number of the entry that cancels the payment. */
+  cancelledBy: string | null;
   reference: string | null;
   receivedBy: string | null;
   remaining: string;
@@ -75,7 +105,7 @@ export function ReceiptDocument(p: {
     [t.class, p.className],
     [t.year, p.year],
     [t.date, p.date],
-    [t.method, p.mobile ? t.mobile : t.cash],
+    [t.method, t.methods[p.method]],
   ];
   if (p.reference) cells.push([t.reference, p.reference]);
   else if (p.receivedBy) cells.push([t.receivedBy, p.receivedBy]);
@@ -109,6 +139,16 @@ export function ReceiptDocument(p: {
             <Text style={{ fontSize: 11, marginTop: 4 }}>
               {t.number} <Text style={s.bold}>{p.number}</Text>
             </Text>
+            {(p.copy || p.cancelledBy) && (
+              <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
+                {p.copy && <Text style={s.mark}>{t.copy}</Text>}
+                {p.cancelledBy && (
+                  <Text style={[s.mark, { color: RED, borderColor: RED }]}>
+                    {t.cancelled}
+                  </Text>
+                )}
+              </View>
+            )}
           </View>
         </View>
 
@@ -171,6 +211,12 @@ export function ReceiptDocument(p: {
               {t.remaining} {p.today}
             </Text>
             <Text style={[s.bold, { fontSize: 12 }]}>{p.remaining}</Text>
+            {p.cancelledBy && (
+              <View style={{ marginTop: 8 }}>
+                <Text style={[s.label, { color: RED }]}>{t.cancelledBy}</Text>
+                <Text style={[s.bold, { color: RED }]}>{p.cancelledBy}</Text>
+              </View>
+            )}
             {p.reference && p.receivedBy && (
               <View style={{ marginTop: 10 }}>
                 <Text style={s.label}>{t.receivedBy}</Text>

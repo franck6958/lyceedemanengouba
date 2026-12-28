@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import { refreshHonourCertificates } from "@/lib/honour-certificates";
 import {
@@ -22,7 +22,7 @@ const failure = (error: unknown) =>
     : ("failed" as const);
 
 export async function createSubject(values: SubjectValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = subjectSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
@@ -47,7 +47,7 @@ export async function createSubject(values: SubjectValues) {
 }
 
 export async function createClass(values: ClassValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = classSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
@@ -81,7 +81,7 @@ export async function createClass(values: ClassValues) {
 }
 
 export async function addClassSubject(values: ClassSubjectValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = classSubjectSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
@@ -103,7 +103,7 @@ export async function addClassSubject(values: ClassSubjectValues) {
 }
 
 export async function removeClassSubject(classId: string, subjectId: string) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   try {
     await prisma.classSubject.delete({
       where: { classId_subjectId: { classId, subjectId } },
@@ -122,7 +122,7 @@ export async function removeClassSubject(classId: string, subjectId: string) {
 
 /** Sets (or clears, with null) the main teacher printed on report cards. */
 export async function setMainTeacher(classId: string, staffId: string | null) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const scope = { establishmentId: profile.establishmentId };
 
   if (staffId) {

@@ -11,6 +11,7 @@ export type UserRow = {
   /** Chosen by a staff member without a record. */
   displayName: string | null;
   locked: boolean;
+  disabled: boolean;
 };
 
 export type StaffOption = { id: string; firstName: string; lastName: string };

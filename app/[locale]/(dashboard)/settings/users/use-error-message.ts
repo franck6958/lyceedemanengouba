@@ -17,6 +17,10 @@ export function useErrorMessage() {
         return t("errors.weak_password");
       case "self_delete":
         return t("errors.self_delete");
+      case "self_disable":
+        return t("errors.self_disable");
+      case "retired_role":
+        return t("errors.retired_role");
       case "self_role":
         return t("errors.self_role");
       case "last_admin":

@@ -1,0 +1,80 @@
+import { z } from "zod";
+import { CATEGORIES } from "@/lib/finance/categories";
+import { METHODS } from "@/lib/finance/methods";
+
+/** FCFA has no cents; the database keeps amounts in 32 bits. */
+const amount = z.number().int().positive().max(100_000_000);
+const reason = z.string().trim().min(5).max(500);
+
+export const paymentSchema = z
+  .object({
+    student_id: z.string().min(1),
+    school_year_id: z.string().min(1),
+    amount,
+    method: z.enum(METHODS),
+    reference: z.string().trim().max(100).optional(),
+  })
+  // Cash leaves no trace elsewhere; the others have a number to find them by.
+  .refine((p) => p.method === "cash" || !!p.reference, { path: ["reference"] });
+export type PaymentValues = z.infer<typeof paymentSchema>;
+
+/** The form, and what tells two sendings of it from two payments. */
+export const paymentRequestSchema = z.object({
+  payment: paymentSchema,
+  request_key: z.uuid(),
+  /** The user knows that the same payment was recorded today already. */
+  again: z.boolean(),
+});
+export type PaymentRequest = z.infer<typeof paymentRequestSchema>;
+
+/** One or the other. */
+export const cancellationSchema = z
+  .object({
+    payment_id: z.string().min(1).optional(),
+    expense_id: z.string().min(1).optional(),
+    reason,
+  })
+  .refine((c) => !c.payment_id !== !c.expense_id);
+export type CancellationValues = z.infer<typeof cancellationSchema>;
+
+export const decisionSchema = z
+  .object({
+    request_id: z.string().min(1),
+    accept: z.boolean(),
+    note: z.string().trim().max(500).optional(),
+  })
+  // The bursar must know why.
+  .refine((d) => d.accept || !!d.note, { path: ["note"] });
+export type DecisionValues = z.infer<typeof decisionSchema>;
+
+export const reductionSchema = z.object({
+  student_id: z.string().min(1),
+  school_year_id: z.string().min(1),
+  kind: z.enum(["discount", "exemption"]),
+  amount,
+  reason,
+});
+export type ReductionValues = z.infer<typeof reductionSchema>;
+
+export const expenseSchema = z
+  .object({
+    category: z.enum(CATEGORIES),
+    beneficiary: z.string().trim().min(2).max(150),
+    reason,
+    amount,
+    method: z.enum(METHODS),
+    reference: z.string().trim().max(100).optional(),
+  })
+  .refine((e) => e.method === "cash" || !!e.reference, { path: ["reference"] });
+export type ExpenseValues = z.infer<typeof expenseSchema>;
+
+export const expenseRequestSchema = z.object({
+  expense: expenseSchema,
+  request_key: z.uuid(),
+  /** The user knows that the same expense was recorded today already. */
+  again: z.boolean(),
+});
+export type ExpenseRequest = z.infer<typeof expenseRequestSchema>;
+
+/** Up to this amount, the bursar validates alone; null: never. */
+export const thresholdSchema = z.number().int().min(0).max(100_000_000).nullable();

@@ -48,11 +48,14 @@ const AUDIENCES = [
 ] as const;
 type Audience = (typeof AUDIENCES)[number]["value"];
 
-const ROLES: UserRole[] = [
+type AnnouncementRole = Exclude<
+  UserRole,
+  "inspecteur" | "intendant" | "secretariat"
+>;
+const ROLES: AnnouncementRole[] = [
   "parent",
   "eleve",
   "enseignant",
-  "secretariat",
   "censeur",
   "direction",
   "super_admin",
@@ -98,7 +101,7 @@ export function NewAnnouncementDialog({
         body: body.trim(),
         section_id: audience === "section" ? target : undefined,
         class_id: audience === "class" ? target : undefined,
-        role: audience === "role" ? (target as Exclude<UserRole, "inspecteur">) : undefined,
+        role: audience === "role" ? (target as AnnouncementRole) : undefined,
       });
       if (result.error) {
         toast.error(t("error"));

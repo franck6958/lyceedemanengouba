@@ -3,14 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { schoolToday } from "@/lib/attendance";
 import { prisma } from "@/lib/prisma";
-import { requireActionProfile, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireActionProfile, ADMIN_ROLES } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 import { findLessonConflict } from "@/lib/timetable";
 import { trashLesson } from "@/lib/trash";
 import { lessonSchema, type LessonValues } from "@/lib/validation/timetable";
 
 export async function createLesson(values: LessonValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = lessonSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
 
@@ -60,7 +60,7 @@ export async function createLesson(values: LessonValues) {
 }
 
 export async function deleteLesson(lessonId: string) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   if (!(await trashLesson(profile, lessonId))) {
     return { error: "not_found" as const };
   }

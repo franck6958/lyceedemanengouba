@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { requireRole, INTERNAL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireRole, INTERNAL_ROLES, ADMIN_ROLES } from "@/lib/auth/session";
 import { canViewClassCards } from "@/lib/school-cards";
 import { studentPhotoUrl } from "@/lib/student-photo";
 import { NewStudentButton } from "./student-dialog";
@@ -74,7 +74,7 @@ export default async function StudentsPage() {
     name,
     section: section.code,
   }));
-  const canManage = REGISTRAR_ROLES.includes(profile.role);
+  const canManage = ADMIN_ROLES.includes(profile.role);
 
   return (
     <div className="flex flex-col gap-6">

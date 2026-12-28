@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   ADMIN_ROLES,
-  REGISTRAR_ROLES,
   requireActionProfile,
 } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
@@ -49,7 +48,7 @@ export async function createNextYear() {
  * What is already there is left alone, so it can be run again.
  */
 export async function copyClasses(fromYearId: string) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const { establishmentId } = profile;
   const pair = await findYearPair(establishmentId, fromYearId);
   if (!pair?.to || pair.from.id !== fromYearId) {
@@ -159,7 +158,7 @@ export type OutcomeValues = z.infer<typeof outcomesSchema>;
 
 /** Records what becomes of the students of a class and enrolls them. */
 export async function saveOutcomes(classId: string, values: OutcomeValues) {
-  const profile = await requireActionProfile(...REGISTRAR_ROLES);
+  const profile = await requireActionProfile(...ADMIN_ROLES);
   const parsed = outcomesSchema.safeParse(values);
   if (!parsed.success) return { error: "invalid" as const };
   const { establishmentId } = profile;

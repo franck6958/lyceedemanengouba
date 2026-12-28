@@ -2,7 +2,6 @@ import "server-only";
 import { schoolTime, schoolToday } from "@/lib/attendance";
 import {
   ADMIN_ROLES,
-  REGISTRAR_ROLES,
   type SessionProfile,
 } from "@/lib/auth/session";
 import { getEvents } from "@/lib/events";
@@ -32,7 +31,7 @@ const daysBefore = (day: string, count: number) => {
 /** Everything the screen of the principal's office shows, as of now. */
 export async function getLiveSchool(profile: SessionProfile) {
   const { establishmentId } = profile;
-  const seesFees = REGISTRAR_ROLES.includes(profile.role);
+  const seesFees = ADMIN_ROLES.includes(profile.role);
   const isAdmin = ADMIN_ROLES.includes(profile.role);
   const now = new Date();
   const today = schoolToday();
@@ -45,11 +44,21 @@ export async function getLiveSchool(profile: SessionProfile) {
       ? prisma.payment.aggregate({
           where: { student: { establishmentId }, paidAt: { gte: from } },
           _sum: { amount: true },
-          _count: true,
         })
       : null;
 
+  const standing = (from: Date) =>
+    prisma.payment.count({
+      where: {
+        student: { establishmentId },
+        paidAt: { gte: from },
+        reversesId: null,
+        reversedBy: null,
+      },
+    });
+
   const [
+    paymentsToday,
     rollCalls,
     enrolled,
     arrivals,
@@ -62,6 +71,7 @@ export async function getLiveSchool(profile: SessionProfile) {
     sanctions,
     events,
   ] = await Promise.all([
+    seesFees ? standing(midnight) : 0,
     getRollCallsOfTheDay(establishmentId),
     prisma.enrollment.count({
       where: {
@@ -120,7 +130,7 @@ export async function getLiveSchool(profile: SessionProfile) {
     missing,
     fees: stats && {
       today: paidToday?._sum.amount ?? 0,
-      payments: paidToday?._count ?? 0,
+      payments: paymentsToday,
       month: paidThisMonth?._sum.amount ?? 0,
       year: "feesPaid" in stats ? stats.feesPaid : 0,
       due: "feesDue" in stats ? stats.feesDue : 0,

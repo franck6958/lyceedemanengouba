@@ -83,7 +83,7 @@
       "passwordHint": "8 caractères au moins, avec lettres et chiffres.",
       "submit": "Envoyer ma demande",
       "approvalNote": "Votre compte ne s'ouvrira qu'après l'accord du lycée.",
-      "pupilNote": "Élève ? Demandez vos identifiants au secrétariat du lycée.",
+      "pupilNote": "Élève ? Demandez vos identifiants à la direction du lycée.",
       "sentTitle": "Demande envoyée !",
       "sentText": "Le lycée va vérifier vos informations. Dès qu'il aura accepté, connectez-vous avec cette adresse et le mot de passe que vous venez de choisir.",
       "backToSignIn": "Retour à la connexion",
@@ -95,6 +95,7 @@
         "invalid": "Vérifiez les champs du formulaire.",
         "too_many": "Trop de demandes envoyées. Réessayez dans une heure.",
         "unavailable": "La demande n'a pas pu être envoyée. Veuillez réessayer.",
+        "bursar_exists": "Le lycée a déjà un intendant. Pour en ajouter un autre, adressez-vous à l'administration.",
         "google_expired": "Votre passage par Google a expiré. Touchez de nouveau « Continuer avec Google »."
       },
       "next": "Continuer",
@@ -232,7 +233,7 @@
       "generic": "Impossible de mettre à jour le mot de passe. Veuillez réessayer."
     },
     "parentTitle": "Vos informations de parent",
-    "parentSubtitle": "Pour corriger votre nom ou votre téléphone, adressez-vous au secrétariat.",
+    "parentSubtitle": "Pour corriger votre nom ou votre téléphone, adressez-vous à la direction.",
     "name": "Nom complet",
     "phone": "Téléphone",
     "children": "Vos enfants"
@@ -246,6 +247,7 @@
     "timetable": "Emplois du temps",
     "discipline": "Vie scolaire",
     "fees": "Scolarité & Paiements",
+    "intendance": "Intendance",
     "announcements": "Communication",
     "stats": "Statistiques",
     "settings": "Administration",
@@ -593,7 +595,16 @@
     "categoryPlaceholder": "Inscription, Scolarité, APEE...",
     "amount": "Montant (FCFA)",
     "created": "Barème créé.",
-    "error": "Action impossible. Veuillez réessayer."
+    "error": "Action impossible. Veuillez réessayer.",
+    "arrears": "+ {amount} d'arriérés",
+    "arrearsCredit": "{amount} d'avance des années passées",
+    "target": "Pour",
+    "bySeries": "Par série",
+    "series": "Série {name}",
+    "deleteHint": "Le montant dû par les élèves concernés changera aussitôt. Les versements ne changent pas.",
+    "installmentConfirm": "Ajouter cette échéance ?",
+    "installmentHint": "Elle est ajoutée à chaque élève actuellement inscrit dans les classes choisies.",
+    "installmentAdded": "{count, plural, =0 {Aucun élève : ils ont déjà cette échéance.} one {Échéance ajoutée pour # élève.} other {Échéance ajoutée pour # élèves.}}"
   },
   "timetable": {
     "title": "Emplois du temps",
@@ -765,6 +776,7 @@
     "censeur": "Censeur / Surveillant général",
     "secretariat": "Secrétariat / Scolarité",
     "enseignant": "Enseignant",
+    "intendant": "Intendant / Comptable",
     "inspecteur": "Inspecteur pédagogique",
     "eleve": "Élève",
     "parent": "Parent / Tuteur"
@@ -958,7 +970,6 @@
       "justifiedNote": "Depuis la rentrée",
       "noAbsences": "Aucune absence",
       "classes": "Classes",
-      "seeClasses": "Voir les classes",
       "toDoTitle": "À traiter",
       "toDoEmpty": "Rien en attente. Tout est à jour.",
       "toDo": {
@@ -993,6 +1004,10 @@
         "teacherExcuses": {
           "title": "{count, plural, one {# justificatif d'enseignant à examiner} other {# justificatifs d'enseignants à examiner}}",
           "text": "Ils attendent votre réponse"
+        },
+        "finance": {
+          "title": "{count, plural, one {# demande de l'intendance} other {# demandes de l'intendance}}",
+          "text": "Dépenses ou annulations à valider"
         }
       },
       "rollCallsTitle": "Appel du jour, classe par classe",
@@ -1066,7 +1081,7 @@
     "home": {
       "myWeek": "Ma semaine",
       "myTitle": "Où en suis-je ?",
-      "noStudent": "Votre compte n'est pas encore relié à une fiche d'élève. Adressez-vous au secrétariat du lycée.",
+      "noStudent": "Votre compte n'est pas encore relié à une fiche d'élève. Adressez-vous à la direction du lycée.",
       "lessonsTitle": "Mes cours",
       "lessonsToday": "Mes cours aujourd'hui",
       "lessonsTomorrow": "Mes cours demain",
@@ -1080,7 +1095,7 @@
       "write": "Écrire au lycée",
       "childrenTitle": "Où en sont mes enfants ?",
       "childrenLink": "Voir leurs fiches complètes",
-      "noChildren": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous au secrétariat du lycée.",
+      "noChildren": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous à la direction du lycée.",
       "notEnrolled": "Pas encore inscrit cette année",
       "results": "Moyenne",
       "attendance": "Absences",
@@ -1129,9 +1144,10 @@
     "deleted": "Élève envoyé à la corbeille.",
     "duplicate": "Ce matricule est déjà utilisé par un autre élève.",
     "deleteTitle": "Supprimer {name} ?",
-    "deleteText": "Son dossier ira dans la corbeille avec ses notes, ses absences et ses paiements. Il pourra être restauré pendant 30 jours, ou sans limite s'il a des notes ou des paiements.",
+    "deleteText": "Son dossier ira dans la corbeille avec ses notes et ses absences. Il pourra être restauré pendant 30 jours, ou sans limite s'il a des notes. Un élève qui a des paiements ne peut pas être supprimé : marquez-le « Parti ».",
     "new": "Nouvel élève",
     "actionError": "Action impossible. Veuillez réessayer.",
+    "hasPayments": "Cet élève a des paiements : il ne peut pas être supprimé. Changez le statut de son inscription à la place.",
     "matricule": "Matricule",
     "lastName": "Nom",
     "firstName": "Prénom",
@@ -1193,11 +1209,6 @@
     "newSanction": "Nouvelle sanction",
     "sanctionPlaceholder": "Avertissement, blâme, exclusion...",
     "sanctionAdded": "Sanction enregistrée.",
-    "addPayment": "Versement",
-    "newPayment": "Nouveau versement",
-    "invalidAmount": "Saisissez un montant entier, supérieur à 0.",
-    "paymentReference": "Référence (facultatif)",
-    "paymentAdded": "Versement enregistré (reçu {receipt}).",
     "editDetails": "Modifier les informations",
     "editGuardian": "Modifier le parent",
     "guardianUpdated": "Parent mis à jour.",
@@ -1368,6 +1379,13 @@
       "noGuardians": "Aucun tuteur disponible pour le moment. Ajoutez d'abord un tuteur à un élève.",
       "you": "Vous",
       "locked": "Verrouillé",
+      "actionDisable": "Désactiver le compte",
+      "actionEnable": "Réactiver le compte",
+      "disabled": "Désactivé",
+      "disableTitle": "Désactiver le compte de {name} ?",
+      "disableText": "Cette personne sera déconnectée tout de suite et ne pourra plus se connecter. Vous pourrez réactiver son compte à tout moment.",
+      "disabledDone": "Compte désactivé.",
+      "enabledDone": "Compte réactivé.",
       "unlinked": "Non rattaché",
       "actionChangeRole": "Changer le rôle",
       "changeRoleTitle": "Changer le rôle",
@@ -1394,7 +1412,9 @@
         "student_linked": "Cet élève a déjà un compte.",
         "guardian_linked": "Ce tuteur a déjà un compte.",
         "weak_password": "Mot de passe trop faible : au moins 8 caractères avec lettres et chiffres.",
+        "retired_role": "Le rôle Secrétariat n'existe plus. Donnez d'abord un autre rôle à ce compte.",
         "self_role": "Vous ne pouvez pas changer votre propre rôle.",
+        "self_disable": "Vous ne pouvez pas désactiver votre propre compte.",
         "self_delete": "Vous ne pouvez pas supprimer votre propre compte.",
         "last_admin": "Vous ne pouvez pas supprimer le dernier super administrateur.",
         "forbidden": "Seul un super administrateur peut gérer ce type de compte.",
@@ -1493,7 +1513,7 @@
     "student": "Élève",
     "class": "Classe",
     "matricule": "Matricule",
-    "noChildren": "Aucun élève n'est rattaché à votre compte. Veuillez contacter le secrétariat de l'établissement.",
+    "noChildren": "Aucun élève n'est rattaché à votre compte. Veuillez contacter la direction de l'établissement.",
     "noEnrollment": "Aucune inscription active pour cette année scolaire.",
     "noYear": "Aucune année scolaire active.",
     "results": {
@@ -1568,10 +1588,15 @@
       "receipt": "Reçu N°",
       "schedules": "Frais applicables",
       "payments": "Versements",
-      "cash": "Espèces",
-      "mobile_money": "Mobile Money",
       "noSchedules": "Aucun barème de frais défini.",
-      "noPayments": "Aucun versement enregistré."
+      "noPayments": "Aucun versement enregistré.",
+      "cancels": "Annulation du reçu {receipt}",
+      "forYear": "Pour l'année {year}",
+      "cancelled": "Annulé",
+      "cancellationAsked": "Annulation demandée",
+      "reductions": "Remises et exonérations",
+      "arrears": "Arriérés des années précédentes : {amount}",
+      "arrearsCredit": "Avance des années précédentes : {amount}"
     },
     "announcements": {
       "title": "Annonces",
@@ -1588,7 +1613,7 @@
       "absenceHours": "{hours, number} h au bulletin",
       "title": "Mes enfants",
       "subtitle": "{count, plural, =0 {Aucun enfant rattaché} one {# enfant rattaché à votre compte} other {# enfants rattachés à votre compte}}",
-      "none": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous au secrétariat du lycée.",
+      "none": "Aucun enfant n'est encore rattaché à votre compte. Adressez-vous à la direction du lycée.",
       "notEnrolled": "Pas encore inscrit cette année",
       "class": "Classe",
       "section": "Section",
@@ -1687,7 +1712,7 @@
       "students": "élèves inscrits cette année",
       "spaces": "espaces dédiés",
       "roles": "profils d'accès",
-      "languages": "langues · site multilingue"
+      "languages": "site multilingue"
     },
     "video": {
       "title": "L'application en images",
@@ -1757,25 +1782,43 @@
         "p2": "Appel en classe",
         "p3": "Emploi du temps",
         "p4": "Annonces et messages",
-        "p5": "Fiches des élèves",
+        "p5": "Cahier de textes",
         "p6": "Prof principal : bulletins, cartes"
       },
       "admin": {
         "title": "Administration",
         "text": "Piloter l'établissement",
         "p1": "Élèves, classes et personnel",
-        "p2": "Scolarité et paiements",
-        "p3": "Statistiques de réussite",
+        "p2": "Suivi des comptes",
+        "p3": "Vie scolaire et statistiques",
         "p4": "Comptes et permissions",
-        "p5": "Import d'élèves, export Excel",
-        "p6": "Vie scolaire et bulletins"
+        "p5": "Présence des enseignants",
+        "p6": "Corbeille : 30 jours"
+      },
+      "bursar": {
+        "title": "Intendant",
+        "text": "Tenir les comptes",
+        "p1": "Versements et reçus",
+        "p2": "Frais de chaque élève",
+        "p3": "Suivi des impayés",
+        "p4": "Rappels aux parents",
+        "p5": "Dépenses et justificatifs",
+        "p6": "Tableau de bord des comptes"
+      },
+      "inspector": {
+        "title": "Inspecteur pédagogique",
+        "text": "Suivre les enseignements",
+        "p1": "Cahiers des enseignants",
+        "p2": "Contenu de chaque séance",
+        "p3": "Consultation sans modification",
+        "p4": "Compte créé par le lycée"
       }
     },
     "faq": {
       "title": "Vos questions, nos réponses",
       "account": {
         "q": "Comment obtenir un compte ?",
-        "a": "Sur la page de connexion, choisissez « Créer un compte », puis Parent, Enseignant ou Administration. Votre accès s'ouvre dès que le lycée a accepté la demande. Les élèves reçoivent leurs identifiants auprès du secrétariat."
+        "a": "Sur la page de connexion, choisissez « Créer un compte », puis Parent, Enseignant ou Administration. Votre accès s'ouvre dès que le lycée a accepté la demande. Les élèves reçoivent leurs identifiants auprès de la direction."
       },
       "children": {
         "q": "J'ai plusieurs enfants au lycée, me faut-il plusieurs comptes ?",
@@ -1898,7 +1941,7 @@
     },
     "completeCard": "Compléter",
     "download": "Télécharger en PDF",
-    "checkText": "Complétez-les dans la fiche de l'élève ; la photo est ajoutée par le secrétariat ou la direction. Imprimées maintenant, elles porteront un tiret ou un cadre photo vide.",
+    "checkText": "Complétez-les dans la fiche de l'élève ; la photo est ajoutée par la direction. Imprimées maintenant, elles porteront un tiret ou un cadre photo vide.",
     "downloadAll": "{count, plural, one {Télécharger quand même la carte} other {Télécharger les # cartes quand même}}",
     "downloadComplete": "{count, plural, one {Seulement la carte complète} other {Seulement les # complètes}}",
     "testPhotos": "Site en test : les élèves sans photo portent une photo d'exemple, sur la carte comme sur le PDF."
@@ -2285,8 +2328,6 @@
     "amount": "Montant versé",
     "paidOn": "Date du versement",
     "method": "Mode de paiement",
-    "cash": "Espèces",
-    "mobileMoney": "Mobile Money",
     "matricule": "Matricule",
     "class": "Classe",
     "year": "Année scolaire",
@@ -2313,7 +2354,13 @@
       "text": "Ce code n'a pas été délivré par le lycée, ou il a été mal lu."
     },
     "compare": "Comparez chaque ligne avec le papier. Si un nom, une note ou un montant est différent, demandez au lycée : le papier a pu être modifié, ou une note corrigée depuis.",
-    "ask": "En cas de doute, appelez le lycée au {phone}."
+    "ask": "En cas de doute, appelez le lycée au {phone}.",
+    "cancelledReceipt": {
+      "title": "Reçu annulé",
+      "text": "Ce versement a été annulé par le lycée : ce reçu n'a plus de valeur."
+    },
+    "cancelledOn": "Annulé le",
+    "cancelledBy": "Écriture d'annulation"
   },
   "feeReminders": {
     "title": "Rappels automatiques",
@@ -3208,7 +3255,7 @@
   },
   "trash": {
     "title": "Corbeille",
-    "subtitle": "Ce qui est supprimé reste ici {days} jours et peut être restauré tel qu'il était. Un élève qui a des notes ou des paiements n'est jamais effacé automatiquement.",
+    "subtitle": "Ce qui est supprimé reste ici {days} jours et peut être restauré tel qu'il était. Un élève qui a des notes n'est jamais effacé automatiquement.",
     "item": "Élément",
     "kind": "Type d'élément",
     "deletedBy": "Supprimé par",
@@ -3270,6 +3317,208 @@
       "student_gone": "Impossible de restaurer : l'élève n'existe plus ou se trouve dans la corbeille. Restaurez d'abord l'élève.",
       "slot_taken": "Impossible de restaurer : la classe, l'enseignant ou la salle est maintenant occupé à cette heure."
     }
+  },
+  "intendance": {
+    "title": "Intendance et comptabilité",
+    "year": "Année scolaire {year}",
+    "noYear": "Aucune année scolaire active.",
+    "today": "Encaissé aujourd'hui",
+    "month": "Encaissé ce mois-ci",
+    "total": "Encaissé cette année scolaire",
+    "payments": "{count, plural, =0 {Aucun versement} one {# versement} other {# versements}}",
+    "pages": {
+      "label": "Pages de l'intendance",
+      "home": "Tableau de bord",
+      "students": "Frais de scolarité",
+      "unpaid": "Impayés",
+      "expenses": "Dépenses",
+      "requests": "Demandes"
+    },
+    "record": {
+      "arrears": "Années précédentes",
+      "balanceOf": "Reste pour {year}",
+      "total": "Total à payer",
+      "advance": "Avance versée"
+    },
+    "payment": {
+      "add": "Enregistrer un versement",
+      "new": "Nouveau versement",
+      "student": "Élève",
+      "yearLabel": "Année scolaire",
+      "reference": "Référence",
+      "referenceHint": "N° de transaction, de bordereau ou de chèque",
+      "referenceNeeded": "La référence est obligatoire, sauf en espèces.",
+      "invalidAmount": "Saisissez un montant entier, supérieur à 0.",
+      "check": "Vérifier",
+      "confirm": "Confirmer le versement ?",
+      "confirmHint": "Une fois l'écriture enregistrée, elle ne peut plus être modifiée ni supprimée.",
+      "leftAfter": "Restera à payer",
+      "similar": "Le même montant a déjà été enregistré aujourd'hui pour cet élève (reçu {receipt}). Est-ce bien un second versement ?",
+      "tooMuch": "Ce montant dépasse ce qui reste à payer.",
+      "back": "Corriger",
+      "save": "Enregistrer",
+      "saveAgain": "Oui, enregistrer",
+      "saving": "Enregistrement…",
+      "recorded": "Versement enregistré",
+      "print": "Imprimer le reçu",
+      "close": "Fermer",
+      "noAnswer": "Pas de réponse du serveur. Réessayez : le versement ne sera pas enregistré deux fois.",
+      "dayClosed": "La caisse d'aujourd'hui est clôturée : aucun versement ne peut plus être enregistré.",
+      "refused": "Versement refusé : rien n'a été enregistré."
+    },
+    "cancel": {
+      "ask": "Demander l'annulation",
+      "title": "Demander l'annulation",
+      "hint": "L'administration décidera. L'écriture reste valable en attendant.",
+      "reason": "Motif (5 caractères au moins)",
+      "send": "Envoyer la demande",
+      "sent": "Demande envoyée à l'administration.",
+      "alreadyAsked": "Une demande existe déjà pour cette écriture.",
+      "error": "La demande n'a pas été envoyée. Réessayez."
+    },
+    "reductions": {
+      "title": "Remises et exonérations",
+      "none": "Aucune remise.",
+      "add": "Accorder une remise",
+      "kind": "Type",
+      "discount": "Remise",
+      "exemption": "Exonération",
+      "reason": "Motif (5 caractères au moins)",
+      "confirm": "Le montant dû par l'élève baissera d'autant.",
+      "added": "Remise accordée.",
+      "tooMuch": "Le montant dépasse les frais de l'élève.",
+      "error": "Action impossible. Veuillez réessayer.",
+      "withdraw": "Retirer",
+      "withdrawHint": "L'élève devra de nouveau ce montant. La remise reste visible, marquée « Retirée ».",
+      "withdrawn": "Retirée"
+    },
+    "unpaid": {
+      "hint": "Les parents en retard peuvent recevoir un rappel par jour au plus.",
+      "installment": "Échéance",
+      "late": "En retard",
+      "everything": "Tout ce qui reste à payer",
+      "none": "Aucun impayé.",
+      "select": "Choisir",
+      "selectAll": "Tout choisir ({count})",
+      "remind": "{count, plural, =0 {Envoyer un rappel} one {Envoyer # rappel} other {Envoyer # rappels}}",
+      "progress": "Envoi : {done} sur {total}",
+      "confirm": "{count, plural, one {Prévenir les parents de # élève ?} other {Prévenir les parents de # élèves ?}}",
+      "confirmHint": "Ils recevront le montant en retard, arriérés compris.",
+      "send": "Envoyer",
+      "result": "Familles jointes : {sent}. Non jointes : {unreached}. Déjà prévenues ou à jour : {skipped}.",
+      "error": "L'envoi s'est interrompu.",
+      "lastReminder": "Dernier rappel : {date}",
+      "neverReminded": "Jamais relancé",
+      "noContact": "Aucun téléphone ni e-mail",
+      "withArrears": "dont {amount} d'arriérés",
+      "history": "Historique des rappels",
+      "noHistory": "Aucun rappel envoyé.",
+      "automatic": "Rappel automatique",
+      "notReached": "Aucun e-mail ni SMS n'est parti",
+      "alreadyReminded": "Déjà relancé aujourd'hui, ou plus rien en retard."
+    },
+    "requests": {
+      "title": "Demandes d'annulation",
+      "hint": "Une annulation acceptée ajoute une écriture contraire ; l'écriture d'origine reste visible.",
+      "none": "Aucune demande.",
+      "pending": "En attente",
+      "accepted": "Annulation acceptée",
+      "refused": "Annulation refusée",
+      "entry": "Écriture d'annulation {number}",
+      "note": "Réponse (obligatoire pour un refus)",
+      "noteNeeded": "Indiquez pourquoi la demande est refusée.",
+      "accept": "Accepter l'annulation",
+      "refuse": "Refuser",
+      "confirmAccept": "Annuler cette écriture ?",
+      "confirmRefuse": "Refuser cette demande ?",
+      "acceptHint": "Une écriture contraire sera ajoutée et les soldes seront recalculés. Pour un versement, l'élève devra de nouveau ce montant. C'est définitif.",
+      "refuseHint": "L'écriture reste valable. L'intendant verra votre réponse.",
+      "answered": "Cette demande a déjà reçu une réponse.",
+      "error": "Action impossible. Veuillez réessayer."
+    },
+    "spent": "Dépensé cette année scolaire",
+    "spentDetail": "aujourd'hui {today} ; ce mois-ci {month}",
+    "balance": "Solde de l'année scolaire",
+    "balanceDetail": "encaissements moins dépenses",
+    "expenses": {
+      "one": "Dépense",
+      "add": "Enregistrer une dépense",
+      "new": "Nouvelle dépense",
+      "newHint": "Elle portera la date d'aujourd'hui.",
+      "category": "Catégorie",
+      "beneficiary": "Bénéficiaire",
+      "reason": "Motif",
+      "reasonHint": "Motif (5 caractères au moins)",
+      "reasonNeeded": "Indiquez le motif en 5 caractères au moins.",
+      "proof": "Justificatif",
+      "proofLabel": "Justificatif obligatoire (PDF ou photo, 4 Mo au plus)",
+      "proofNeeded": "Ajoutez la facture ou le reçu.",
+      "proofType": "Fichier refusé : choisissez un PDF ou une photo (JPG, PNG, WebP).",
+      "proofSize": "Fichier trop lourd : 4 Mo au maximum.",
+      "confirm": "Confirmer la dépense ?",
+      "willWait": "Cette dépense attendra la validation de l'administration avant d'être comptée.",
+      "similar": "La même dépense a déjà été enregistrée aujourd'hui ({number}). Est-ce bien une seconde dépense ?",
+      "recorded": "Dépense enregistrée",
+      "sentToAdmin": "Dépense envoyée à l'administration",
+      "noAnswer": "Le serveur ne répond pas. Réessayez : la dépense ne sera pas enregistrée deux fois.",
+      "dayClosed": "La caisse du jour est clôturée : plus aucune dépense ne peut être enregistrée.",
+      "refused": "Dépense refusée : rien n'a été enregistré.",
+      "error": "Action impossible. Veuillez réessayer.",
+      "none": "Aucune dépense.",
+      "sum": "Dépenses validées de cette sélection",
+      "month": "Mois",
+      "state": "État",
+      "cancelled": "Annulée",
+      "cancels": "Annulation de {number}",
+      "validatedBy": "Validée par {name}, {date}.",
+      "refusedBy": "Refusée par {name}, {date}.",
+      "waiting": "Dépenses à valider",
+      "waitingHint": "Elles dépassent le seuil et ne comptent pas encore.",
+      "threshold": "Au-dessus de {amount}, l'administration valide la dépense.",
+      "noThreshold": "Chaque dépense attend la validation de l'administration.",
+      "thresholdSet": "Seuil de validation",
+      "thresholdTitle": "Seuil de validation des dépenses",
+      "thresholdHint": "Jusqu'à ce montant, l'intendant valide seul. Laissez vide pour tout valider vous-même.",
+      "thresholdLabel": "Montant (FCFA)",
+      "thresholdConfirm": "Changer le seuil ?",
+      "thresholdSaved": "Seuil enregistré.",
+      "status": {
+        "pending": "En attente",
+        "validated": "Validée",
+        "refused": "Refusée"
+      },
+      "all": {
+        "month": "Tous les mois",
+        "category": "Toutes les catégories",
+        "status": "Tous les états"
+      }
+    },
+    "expenseDecision": {
+      "accept": "Valider la dépense",
+      "confirmAccept": "Valider cette dépense ?",
+      "confirmRefuse": "Refuser cette dépense ?",
+      "acceptHint": "Elle sera comptée à la date d'aujourd'hui, ou du lendemain si la caisse est clôturée. C'est définitif.",
+      "refuseHint": "Elle ne sera pas comptée. L'intendant verra votre réponse.",
+      "accepted": "Dépense validée",
+      "refused": "Dépense refusée"
+    }
+  },
+  "paymentMethods": {
+    "cash": "Espèces",
+    "mobile_money": "Mobile Money",
+    "bank": "Banque",
+    "cheque": "Chèque"
+  },
+  "expenseCategories": {
+    "supplies": "Fournitures et papeterie",
+    "equipment": "Équipement et mobilier",
+    "maintenance": "Entretien et réparations",
+    "utilities": "Eau, électricité, communication",
+    "staff": "Personnel et vacations",
+    "transport": "Transport et missions",
+    "exams": "Examens",
+    "activities": "Activités et événements",
+    "other": "Autre"
   },
   "signatures": {
     "mySignature": "Ma signature",

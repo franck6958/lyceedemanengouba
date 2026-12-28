@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireRole, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { buildXlsx, XLSX_CONTENT_TYPE } from "@/lib/exports";
 import { formatDate } from "@/lib/format";
 
 export async function GET() {
-  const profile = await requireRole(...REGISTRAR_ROLES);
+  const profile = await requireRole(...ADMIN_ROLES);
 
   const currentYear = await prisma.schoolYear.findFirst({
     where: { establishmentId: profile.establishmentId, isCurrent: true },

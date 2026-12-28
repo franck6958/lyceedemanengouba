@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { CheckPage } from "@/components/check-page";
 import { readDocumentToken } from "@/lib/document-token";
+import { isMethod } from "@/lib/finance/methods";
 import { prisma } from "@/lib/prisma";
 import { computeReportCards } from "@/lib/report-card";
 import { SCHOOL } from "@/lib/school";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type Document = {
-  kind: "receipt" | "reportCard" | "certificate";
+  kind: "receipt" | "cancelledReceipt" | "reportCard" | "certificate";
   name: string;
   /** Printed on the document too: what to compare, line by line. */
   rows: [string, string][];
@@ -29,8 +30,9 @@ type Document = {
 async function readDocument(token: string): Promise<Document | null> {
   const code = readDocumentToken(token);
   if (!code) return null;
-  const [t, format, locale] = await Promise.all([
+  const [t, tMethods, format, locale] = await Promise.all([
     getTranslations("documentCheck"),
+    getTranslations("paymentMethods"),
     getFormatter(),
     getLocale(),
   ]);
@@ -41,19 +43,30 @@ async function readDocument(token: string): Promise<Document | null> {
   if (code.kind === "receipt") {
     const payment = await prisma.payment.findUnique({
       where: { id },
-      include: { student: true, schoolYear: true },
+      include: {
+        student: true,
+        schoolYear: true,
+        reversedBy: { select: { receiptNumber: true, paidAt: true } },
+      },
     });
-    if (!payment) return null;
+    if (!payment || payment.reversesId) return null;
+    const { reversedBy } = payment;
     return {
-      kind: code.kind,
+      kind: reversedBy ? "cancelledReceipt" : code.kind,
       name: `${payment.student.lastName} ${payment.student.firstName}`,
       rows: [
         [t("number"), payment.receiptNumber],
         [t("amount"), `${format.number(payment.amount)}\u00a0FCFA`],
         [t("paidOn"), longDate(payment.paidAt)],
+        ...(reversedBy
+          ? [
+              [t("cancelledOn"), longDate(reversedBy.paidAt)],
+              [t("cancelledBy"), reversedBy.receiptNumber],
+            ] satisfies [string, string][]
+          : []),
         [
           t("method"),
-          t(payment.method === "mobile_money" ? "mobileMoney" : "cash"),
+          tMethods(isMethod(payment.method) ? payment.method : "cash"),
         ],
         [t("matricule"), payment.student.matricule],
         [t("year"), payment.schoolYear.label],
@@ -149,7 +162,7 @@ export default async function DocumentCheckPage({
     <CheckPage
       school={t("school")}
       title={t("title")}
-      valid={document !== null}
+      valid={document !== null && document.kind !== "cancelledReceipt"}
       heading={t(document ? `${document.kind}.title` : "unknown.title")}
       text={t(document ? `${document.kind}.text` : "unknown.text")}
       note={document ? t("compare") : t("ask", { phone: SCHOOL.phone })}

@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { School } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
-import { requireRole, INTERNAL_ROLES, REGISTRAR_ROLES } from "@/lib/auth/session";
+import { requireRole, INTERNAL_ROLES, ADMIN_ROLES } from "@/lib/auth/session";
 import { getUpcomingHolidays } from "@/lib/holidays";
 import { getClassLessons } from "@/lib/timetable";
 import { HolidayNotice, UpcomingHolidays } from "@/components/holidays";
@@ -71,7 +71,7 @@ export default async function ClassTimetablePage({
             teachers={teachers}
             rooms={rooms.map((r) => r.name)}
             holidays={holidays}
-            canManage={REGISTRAR_ROLES.includes(profile.role)}
+            canManage={ADMIN_ROLES.includes(profile.role)}
           />
         </CardContent>
       </Card>

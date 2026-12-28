@@ -11,8 +11,8 @@ test("the administration always has the seal", () => {
 });
 
 test("others need to have been given it", () => {
-  assert.ok(!mayUseSeal({ role: "secretariat", staffId: null }, false, own));
-  assert.ok(mayUseSeal({ role: "secretariat", staffId: null }, true, own));
+  assert.ok(!mayUseSeal({ role: "censeur", staffId: null }, false, own));
+  assert.ok(mayUseSeal({ role: "censeur", staffId: null }, true, own));
   assert.ok(mayUseSeal({ role: "censeur", staffId: "s9" }, true, other));
 });
 
@@ -26,8 +26,8 @@ test("a teacher seals only the class they are the main teacher of", () => {
   );
 });
 
-test("families and inspectors neither sign nor seal", () => {
-  for (const role of ["eleve", "parent", "inspecteur"] as const) {
+test("families, inspectors and the bursar neither sign nor seal", () => {
+  for (const role of ["eleve", "parent", "inspecteur", "intendant"] as const) {
     assert.ok(!canSign(role));
     assert.ok(!canReceiveSeal(role));
     assert.ok(!mayUseSeal({ role, staffId: null }, true, own));

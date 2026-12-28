@@ -6,6 +6,7 @@ import { LoaderCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { logout } from "@/lib/auth/actions";
+import { clearBriefcase } from "@/lib/briefcase/device";
 import { clearDevice, waitingCount } from "@/lib/lesson-book/device";
 import { clearScans, waitingScanCount } from "@/lib/teacher-attendance/device";
 
@@ -31,9 +32,10 @@ export function LogoutButton() {
       destructive: true,
     });
     if (!confirmed) return;
-    // Nothing of the lesson book or of the check-ins stays for the next person.
+    // Nothing of the lesson book, the check-ins or the courses stays for the next person.
     clearDevice();
     clearScans();
+    await clearBriefcase();
     startTransition(() => logout());
   };
 

@@ -129,6 +129,8 @@ model Establishment {
   teacherExcuses   TeacherExcuse[]
   teacherPresence  TeacherAttendanceSettings?
   trash            TrashItem[]
+  courses          Course[]
+  storedFiles      StoredFile[]
 }
 
 model SchoolYear {
@@ -148,6 +150,7 @@ model SchoolYear {
   payments        Payment[]
   feeInstallments FeeInstallment[]
   syllabuses      Syllabus[]
+  courses         Course[]
 
   @@unique([establishmentId, label])
 }
@@ -245,6 +248,8 @@ model Class {
   progression      ProgressionItem[]
   lessonChanges    LessonChange[]
   teacherSessions  TeacherSession[]
+  courses          CourseClass[]
+  coursePicks      CoursePick[]
 
   @@unique([schoolYearId, sectionId, name])
 }
@@ -272,6 +277,8 @@ model Subject {
   leads            SubjectLead[]
   lessonChanges    LessonChange[]
   teacherSessions  TeacherSession[]
+  courses          Course[]
+  coursePicks      CoursePick[]
 
   @@unique([sectionId, nameFr])
 }
@@ -408,6 +415,8 @@ model Staff {
   checkIns               TeacherCheckIn[]
   devices                TeacherDevice[]
   excuses                TeacherExcuse[]
+  courses                Course[]
+  coursePicks            CoursePick[]
 }
 
 model StaffAssignment {
@@ -551,6 +560,8 @@ enum TrashKind {
   school_event
   holiday
   fee_installment
+  /// A course of a teacher's briefcase.
+  course
 }
 
 /// Something deleted that can still be restored (lib/trash.ts). It has really
@@ -1132,6 +1143,7 @@ model SyllabusLesson {
 
   notes       LessonNote[]
   progression ProgressionItem[]
+  courses     Course[]
 
   @@index([moduleId, number])
 }
@@ -1695,4 +1707,117 @@ model TeacherAttendanceSettings {
   longitude          Float?
   radius             Int                   @default(200)
   lastRunAt          DateTime?
+}
+
+/// How a course came into the briefcase.
+enum CourseKind {
+  /// Notebook pages taken with the phone.
+  photo
+  pdf
+  images
+  /// Word or PowerPoint, kept as it is.
+  office
+}
+
+/// A course a teacher prepared, in their briefcase (docs/mon-cartable.md).
+/// Theirs alone until they share it with the pupils of its classes.
+model Course {
+  id               String          @id @default(cuid())
+  establishmentId  String
+  establishment    Establishment   @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  staffId          String
+  staff            Staff           @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  /// The year it was added in.
+  schoolYearId     String?
+  schoolYear       SchoolYear?     @relation(fields: [schoolYearId], references: [id], onDelete: SetNull)
+  subjectId        String?
+  subject          Subject?        @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  syllabusLessonId String?
+  syllabusLesson   SyllabusLesson? @relation(fields: [syllabusLessonId], references: [id], onDelete: SetNull)
+  title            String
+  kind             CourseKind
+  /// False while its pages are being sent; erased after a day.
+  ready            Boolean         @default(false)
+  shared           Boolean         @default(false)
+  /// Still offered in the following school years.
+  reuse            Boolean         @default(true)
+  /// For the teacher only.
+  note             String?
+  /// Where reading stopped, outside of any class.
+  lastPage         Int             @default(1)
+  /// Of a Word or PowerPoint course.
+  fileId           String?         @unique
+  file             StoredFile?     @relation(fields: [fileId], references: [id], onDelete: NoAction)
+  fileName         String?
+  /// Pages or file, in bytes.
+  size             Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  pages   CoursePage[]
+  classes CourseClass[]
+  picks   CoursePick[]
+
+  @@index([staffId, createdAt])
+}
+
+model CoursePage {
+  id       String     @id @default(cuid())
+  courseId String
+  course   Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  /// From 1.
+  position Int
+  width    Int
+  height   Int
+  size     Int
+  fileId   String     @unique
+  file     StoredFile @relation(fields: [fileId], references: [id], onDelete: NoAction)
+
+  @@unique([courseId, position])
+}
+
+model CourseClass {
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  classId  String
+  class    Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
+  /// Where reading stopped with this class.
+  lastPage Int    @default(1)
+
+  @@id([courseId, classId])
+  @@index([classId])
+}
+
+/// The course chosen for one lesson of the timetable.
+model CoursePick {
+  staffId   String
+  staff     Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  startTime String
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, classId, date, startTime])
+  @@index([courseId])
+}
+
+/// Content of a file, apart from what it belongs to: a course can go to the
+/// trash and come back without its pages being copied (lib/briefcase/storage.ts).
+model StoredFile {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  mime            String
+  size            Int
+  data            Bytes
+  createdAt       DateTime      @default(now())
+
+  page   CoursePage?
+  course Course?
+
+  @@index([createdAt])
 }

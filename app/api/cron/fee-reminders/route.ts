@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { sweepFiles } from "@/lib/briefcase/storage";
 import { runFeeReminders } from "@/lib/fee-reminders";
 import { eraseExpired } from "@/lib/trash";
 
@@ -14,6 +15,8 @@ export async function GET(request: NextRequest) {
   // The only daily call: it also empties the trash. A failure there must not
   // keep the reminders from leaving.
   await eraseExpired().catch(console.error);
+  // After it: the files of the courses it has just erased.
+  await sweepFiles().catch(console.error);
 
   // Nobody writes to parents at night, whoever calls this address.
   const hour = Number(

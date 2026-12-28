@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test messages/messages.test.ts lib/notifications/templates.test.ts lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/day-attendance.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts lib/teacher-attendance/rules.test.ts lib/nav.test.ts lib/seal-rules.test.ts",
+    "test": "tsx --test messages/messages.test.ts lib/notifications/templates.test.ts lib/council-remark.test.ts lib/next-class.test.ts lib/amount-words.test.ts lib/voice-grades.test.ts lib/report-speech.test.ts lib/honour-rules.test.ts lib/day-attendance.test.ts lib/lesson-book/rules.test.ts lib/lesson-book/syllabus-file.test.ts lib/teacher-attendance/rules.test.ts lib/nav.test.ts lib/seal-rules.test.ts lib/briefcase/rules.test.ts lib/briefcase/scan.test.ts",
     "postinstall": "prisma generate",
     "seed:admin": "tsx --env-file=.env.local scripts/bootstrap-admin.ts",
     "seed:classes": "tsx --env-file=.env.local scripts/seed-classes.ts",
@@ -17,7 +17,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
-    "test:db": "tsx --conditions=react-server --test --test-concurrency=1 lib/lesson-book/service.test.ts lib/teacher-attendance/service.test.ts lib/trash.test.ts"
+    "test:db": "tsx --conditions=react-server --test --test-concurrency=1 lib/briefcase/service.test.ts lib/lesson-book/service.test.ts lib/teacher-attendance/service.test.ts lib/trash.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -39,6 +39,7 @@
     "next-themes": "^0.4.6",
     "nodemailer": "^8.0.11",
     "papaparse": "^5.5.4",
+    "pdfjs-dist": "4.10.38",
     "pg": "^8.22.0",
     "prisma": "^7.10.1",
     "radix-ui": "^1.6.2",

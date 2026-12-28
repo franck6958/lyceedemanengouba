@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
+  Briefcase,
   CalendarDays,
   CalendarOff,
   CalendarRange,
@@ -52,6 +53,7 @@ const KINDS: Record<Item["kind"], { icon: LucideIcon; chip: string }> = {
   school_event: { icon: CalendarRange, chip: "chip-lavender" },
   holiday: { icon: CalendarOff, chip: "chip-mint" },
   fee_installment: { icon: Wallet, chip: "chip-periwinkle" },
+  course: { icon: Briefcase, chip: "chip-aqua" },
 };
 const ALL = "all";
 /** From here on, the days left are shown in red. */

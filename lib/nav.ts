@@ -91,6 +91,13 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["eleve"],
   },
   {
+    href: "/me/courses",
+    labelKey: "sharedCourses",
+    icon: "briefcase",
+    group: "portal",
+    roles: ["eleve"],
+  },
+  {
     href: "/calendar",
     labelKey: "calendar",
     icon: "calendar",
@@ -162,6 +169,13 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["parent"],
   },
   {
+    href: "/me/courses",
+    labelKey: "sharedCourses",
+    icon: "briefcase",
+    group: "family",
+    roles: ["parent"],
+  },
+  {
     href: "/school-cards",
     labelKey: "schoolCards",
     icon: "schoolCards",
@@ -201,7 +215,16 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: "students",
     icon: "students",
     group: "academic",
-    roles: ["super_admin", "direction", "censeur", "secretariat", "enseignant"],
+    roles: ["super_admin", "direction", "censeur", "secretariat"],
+  },
+  // The phone bar shows the first five entries: the briefcase takes the place
+  // of the pupils there, who come after the timetable.
+  {
+    href: "/briefcase",
+    labelKey: "briefcase",
+    icon: "briefcase",
+    group: "academic",
+    roles: ["enseignant"],
   },
   {
     href: "/classes",
@@ -229,6 +252,13 @@ export const NAV_ITEMS: NavItem[] = [
       "secretariat",
       "enseignant",
     ],
+  },
+  {
+    href: "/students",
+    labelKey: "students",
+    icon: "students",
+    group: "academic",
+    roles: ["enseignant"],
   },
   {
     href: "/discipline",

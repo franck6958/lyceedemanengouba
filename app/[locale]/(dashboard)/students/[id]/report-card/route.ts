@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSession, INTERNAL_ROLES } from "@/lib/auth/session";
 import { canPortalViewStudent } from "@/lib/portal";
 import { takeSchoolStamps } from "@/lib/signatures";
+import { visibleStudents } from "@/lib/student-access";
 import { reportCardEnrollment, renderReportCards } from "@/lib/report-card-pdf";
 
 export async function GET(
@@ -12,7 +13,8 @@ export async function GET(
   const { id } = await params;
   const profile = await requireSession();
 
-  // Internal staff may open any student's report card; a portal user (élève /
+  // The administration may open any student's report card, a teacher those of
+  // their classes (visibleStudents, below); a portal user (élève /
   // parent) may only open their own / their child's.
   if (
     !INTERNAL_ROLES.includes(profile.role) &&
@@ -30,7 +32,7 @@ export async function GET(
   }
 
   const student = await prisma.student.findFirst({
-    where: { id, establishmentId: profile.establishmentId },
+    where: { ...visibleStudents(profile), id },
   });
   if (!student) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { actionFailed } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
+import { visibleStudents } from "@/lib/student-access";
 import {
   requireActionProfile,
   ADMIN_ROLES,
@@ -292,7 +293,7 @@ export async function saveRemark(values: RemarkValues) {
 
   const [student, term, previous] = await Promise.all([
     prisma.student.findFirst({
-      where: { id: studentId, establishmentId: profile.establishmentId },
+      where: { ...visibleStudents(profile), id: studentId },
       select: {
         firstName: true,
         lastName: true,

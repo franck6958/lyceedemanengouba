@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
+import { visibleClasses } from "@/lib/student-access";
 import { requireRole, COUNCIL_ROLES, ADMIN_ROLES } from "@/lib/auth/session";
 import { canPrintClassReportCards } from "@/lib/class-report-cards";
 import { StudentAlerts } from "@/components/student-alerts";
@@ -34,7 +35,7 @@ export default async function ClassDetailPage({
   const tx = await getTranslations("exports");
 
   const klass = await prisma.class.findFirst({
-    where: { id, establishmentId: profile.establishmentId },
+    where: { ...visibleClasses(profile), id },
     include: {
       section: true,
       mainTeacher: true,

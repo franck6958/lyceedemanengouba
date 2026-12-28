@@ -7,9 +7,10 @@ import {
 } from "@/lib/honour-certificates";
 import { canPortalViewStudent } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
+import { visibleStudents } from "@/lib/student-access";
 
 /** A student's roll of honour for one term. Parents only open their own
- *  children's, and a withdrawn one no longer exists. */
+ *  children's, teachers those of their classes, and a withdrawn one no longer exists. */
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -24,7 +25,7 @@ export async function GET(
   }
   const row = await prisma.honourCertificate.findFirst({
     where: {
-      studentId: id,
+      student: { ...visibleStudents(profile), id },
       termId: request.nextUrl.searchParams.get("termId") ?? "",
       revokedAt: null,
       class: { establishmentId: profile.establishmentId },

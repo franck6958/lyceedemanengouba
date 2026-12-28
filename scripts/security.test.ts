@@ -229,6 +229,101 @@ test("a teacher only grades the pupils of the class they teach", async () => {
   assert.equal(await scoreOf(theirs.id), 12, "the grade given in the other class");
 });
 
+test("a teacher only sees the pupils of their classes", async () => {
+  const mark = randomUUID().slice(0, 8);
+  const newStaff = () =>
+    prisma.staff.create({
+      data: { establishmentId, firstName: "B", lastName: "PROF", position: "Enseignant" },
+    });
+  const [staff, newcomer] = [await newStaff(), await newStaff()];
+  const subject = await prisma.subject.create({
+    data: { establishmentId, sectionId, nameFr: "Histoire", nameEn: "History" },
+  });
+  const term = await prisma.term.create({
+    data: { schoolYearId, sectionId, name: `T ${mark}`, order: 2 },
+  });
+  const classOf = async (name: string, more: object = {}) => {
+    const klass = await prisma.class.create({
+      data: {
+        establishmentId, sectionId, schoolYearId, name: `${name} ${mark}`, level: name,
+        capacity: 60, ...more,
+      },
+    });
+    const pupil = await prisma.student.create({
+      data: {
+        establishmentId, matricule: randomUUID(), firstName: mark, lastName: `ELEVE${name}`,
+        enrollments: { create: { classId: klass.id, schoolYearId } },
+        sanctions: {
+          create: { type: "warning", reason: `motif-${name}-${mark}`, date: new Date("2026-10-05") },
+        },
+      },
+    });
+    return { klass, pupil, user: await account("eleve", { studentId: pupil.id }) };
+  };
+  const taught = await classOf("TAUGHT");
+  const main = await classOf("MAIN", { mainTeacherId: staff.id });
+  const other = await classOf("OTHER");
+  await prisma.staffAssignment.create({
+    data: { staffId: staff.id, subjectId: subject.id, classId: taught.klass.id },
+  });
+  const signedIn = async (user: { id: string; role: UserRole }) =>
+    `${COOKIE}=${await sessionToken(user)}`;
+  const teacher = await signedIn(await account("enseignant", { staffId: staff.id }));
+  const nobody = await signedIn(await account("enseignant", { staffId: newcomer.id }));
+  const censeur = await signedIn(await account("censeur"));
+
+  const page = async (cookie: string, path: string) => (await get(path, cookie)).text();
+  /** What this account reaches of a class and its pupil, and what tells of them. */
+  const seen = async (cookie: string, { klass, pupil, user }: typeof taught) => {
+    const reads = (await page(cookie, `/fr/students/${pupil.id}`)).includes(`motif-${klass.level}-${mark}`);
+    const status = async (path: string) => (await get(path, cookie)).status;
+    const write = await act("saveRemark", `/fr/students/${pupil.id}`, cookie, {
+      student_id: pupil.id, term_id: term.id, remark: "Essai",
+    });
+    await write.text();
+    const remark = { studentId_termId: { studentId: pupil.id, termId: term.id } };
+    const written = await prisma.reportCardRemark.count({ where: { studentId: pupil.id } });
+    if (written) await prisma.reportCardRemark.delete({ where: remark });
+    const sent = await act("createThread", "/fr/messages", cookie, {
+      recipient_ids: [user.id], subject: "Essai", body: "Essai",
+    });
+    return {
+      record: reads,
+      card: await status(`/fr/students/${pupil.id}/report-card?termId=${term.id}`),
+      roster: await status(`/fr/classes/${klass.id}/roster?format=xlsx`),
+      class: (await page(cookie, `/fr/classes/${klass.id}`)).includes(klass.name),
+      classes: (await page(cookie, "/fr/classes")).includes(klass.name),
+      list: (await page(cookie, "/fr/students")).includes(`ELEVE${klass.level}`),
+      search: (await page(cookie, `/api/search?q=${mark}`)).includes(pupil.id),
+      classSearch: (await page(cookie, `/api/search?q=${mark}`)).includes(klass.id),
+      sanctions: (await page(cookie, "/fr/discipline")).includes(`motif-${klass.level}-${mark}`),
+      contact: (await page(cookie, "/fr/messages")).includes(user.id),
+      message: /"success":true/.test(await sent.text()),
+      remark: written === 1,
+    };
+  };
+  const all = {
+    record: true, card: 200, roster: 200, class: true, classes: true, list: true, search: true,
+    classSearch: true, sanctions: true, contact: true, message: true, remark: true,
+  };
+  const none = {
+    record: false, card: 404, roster: 404, class: false, classes: false, list: false, search: false,
+    classSearch: false, sanctions: false, contact: false, message: false, remark: false,
+  };
+  assert.deepEqual(await seen(teacher, taught), all, "a class they teach");
+  assert.deepEqual(await seen(teacher, main), all, "the class they are the main teacher of");
+  assert.deepEqual(await seen(teacher, other), none, "another class");
+  assert.deepEqual(await seen(nobody, taught), none, "no class yet");
+  assert.deepEqual(await seen(censeur, other), all, "the censeur sees every class");
+
+  // The lesson is given to someone else: the class goes with it.
+  await prisma.staffAssignment.updateMany({
+    where: { staffId: staff.id }, data: { staffId: newcomer.id },
+  });
+  assert.equal((await seen(teacher, taught)).record, false, "no longer theirs");
+  assert.equal((await seen(nobody, taught)).record, true, "the newcomer's");
+});
+
 test("alerts are only sent to the push services of the browsers", async () => {
   const user = await account("eleve");
   const cookie = `${COOKIE}=${await sessionToken(user)}`;

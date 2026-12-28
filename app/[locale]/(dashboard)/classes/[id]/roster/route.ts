@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
+import { visibleClasses } from "@/lib/student-access";
 import { requireRole, INTERNAL_ROLES } from "@/lib/auth/session";
 import { buildXlsx, XLSX_CONTENT_TYPE, safeFilename } from "@/lib/exports";
 import { RosterDocument } from "./roster-document";
@@ -15,7 +16,7 @@ export async function GET(
   const profile = await requireRole(...INTERNAL_ROLES);
 
   const klass = await prisma.class.findFirst({
-    where: { id, establishmentId: profile.establishmentId },
+    where: { ...visibleClasses(profile), id },
     include: { section: true, schoolYear: true, establishment: true },
   });
   if (!klass) {

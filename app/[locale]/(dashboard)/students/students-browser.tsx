@@ -74,10 +74,13 @@ export function StudentsBrowser({
   students,
   classes,
   canManage,
+  noClass,
 }: {
   students: ListedStudent[];
   classes: ClassOption[];
   canManage: boolean;
+  /** Said to a teacher who has no class yet. */
+  noClass?: string;
 }) {
   const t = useTranslations("students");
   const tCommon = useTranslations("common");
@@ -207,7 +210,7 @@ export function StudentsBrowser({
               />
             </button>
           )}
-          {classes.length === 0 && <Empty text={t("noClasses")} />}
+          {classes.length === 0 && <Empty text={noClass ?? t("noClasses")} />}
           {(["FR", "EN"] as const).map((section, i) => {
             const { rows: own, pager: classPager } = sections[section];
             if (own.length === 0) return null;

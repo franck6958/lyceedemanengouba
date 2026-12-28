@@ -1,11 +1,12 @@
 import "server-only";
-import { ADMIN_ROLES, type SessionProfile } from "@/lib/auth/session";
+import type { SessionProfile } from "@/lib/auth/session";
 import { cardUrl } from "@/lib/card-token";
 import { fold } from "@/lib/fold";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { canPortalViewStudent } from "@/lib/portal";
 import { prisma } from "@/lib/prisma";
 import { isTestPhoto, studentPhotoUrl } from "@/lib/student-photo";
+import { ADMIN_ROLES } from "@/lib/roles";
 import { classSeries, type CardField, type SchoolCard } from "@/lib/school-card";
 
 // ---------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { IN_CLASS } from "@/lib/next-year";
 import { prisma } from "@/lib/prisma";
+import { visibleClasses } from "@/lib/student-access";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
 import { ClassesBrowser } from "./classes-browser";
 import { localName } from "@/lib/names";
@@ -19,10 +20,11 @@ export default async function ClassesPage() {
 
   const locale = await getLocale();
   const canManage = ADMIN_ROLES.includes(profile.role);
-  const [t, tNext, currentYear, sections, classes, subjects] =
+  const [t, tNext, tDiscipline, currentYear, sections, classes, subjects] =
     await Promise.all([
       getTranslations("classes"),
       getTranslations("nextYear"),
+      getTranslations("discipline"),
       prisma.schoolYear.findFirst({
         where: { establishmentId, isCurrent: true },
         select: { label: true },
@@ -32,7 +34,7 @@ export default async function ClassesPage() {
         select: { id: true, code: true },
       }),
       prisma.class.findMany({
-        where: { schoolYear: { establishmentId, isCurrent: true } },
+        where: { ...visibleClasses(profile), schoolYear: { isCurrent: true } },
         select: {
           id: true,
           name: true,
@@ -114,6 +116,7 @@ export default async function ClassesPage() {
         }))}
         canManage={canManage}
         hasYear={!!currentYear}
+        noClass={profile.role === "enseignant" ? tDiscipline("noClassTeacher") : undefined}
       />
     </div>
   );

@@ -19,7 +19,7 @@ import { toRemarkResults } from "@/lib/council-remark";
 import { computeStudentTermAverages } from "@/lib/grades";
 import { isYearDecision } from "@/lib/report-card-fields";
 import { canViewClassCards } from "@/lib/school-cards";
-import { canEditRecord } from "@/lib/student-access";
+import { canEditRecord, visibleStudents } from "@/lib/student-access";
 import { studentPhotoUrl } from "@/lib/student-photo";
 import { cn } from "@/lib/utils";
 import { Reductions } from "../../intendance/scolarite/[id]/reductions";
@@ -81,7 +81,7 @@ export default async function StudentDetailPage({
 
   const [student, currentYear] = await Promise.all([
     prisma.student.findFirst({
-      where: { id, establishmentId },
+      where: { ...visibleStudents(profile), id },
       include: { photo: { select: { updatedAt: true } } },
     }),
     prisma.schoolYear.findFirst({

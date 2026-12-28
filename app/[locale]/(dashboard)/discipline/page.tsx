@@ -11,6 +11,7 @@ import { countArrivals, GATE_ROLES } from "@/lib/gate";
 import { holidayName } from "@/lib/holidays";
 import { prisma } from "@/lib/prisma";
 import { canViewClassCards } from "@/lib/school-cards";
+import { visibleStudents } from "@/lib/student-access";
 import { studentPhotoUrl } from "@/lib/student-photo";
 import { PendingExcuses } from "./pending-excuses";
 import { RecentSanctions } from "./recent-sanctions";
@@ -83,7 +84,7 @@ export default async function DisciplinePage({
         orderBy: { name: "asc" },
       }),
       prisma.sanction.findMany({
-        where: { student: { establishmentId } },
+        where: { student: visibleStudents(profile) },
         select: {
           id: true,
           type: true,

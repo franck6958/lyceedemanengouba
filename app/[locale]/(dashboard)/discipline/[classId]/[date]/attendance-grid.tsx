@@ -127,7 +127,8 @@ export function AttendanceGrid({
           justified: s.justified,
           justification: s.justification || undefined,
         })),
-      });
+        // Without network, the roll call stays on the page.
+      }).catch(() => ({ error: "unknown" as const }));
       if ("error" in result) {
         toast.error(t(`errors.${result.error}`));
         return;

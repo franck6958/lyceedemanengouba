@@ -149,7 +149,8 @@ export function GradeEntryGrid({
         subject_id: subjectId,
         sequence_id: sequenceId,
         grades: sent,
-      });
+        // Without network, the grades typed stay on the page.
+      }).catch(() => ({ error: "network" as const }));
       if (result.error) {
         toast.error(t("error"));
         return;

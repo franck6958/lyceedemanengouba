@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Clock, LoaderCircle, Save, ScanLine, X } from "lucide-react";
@@ -16,14 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { saveAbsences } from "../../actions";
 
@@ -101,6 +93,7 @@ export function AttendanceGrid({
     );
   };
 
+  const half = Math.ceil(students.length / 2);
   const absent = students.filter((s) => s.absent).length;
   const late = students.filter((s) => s.late).length;
   const unsaved =
@@ -176,100 +169,103 @@ export function AttendanceGrid({
           {t("teacherAbsent", { name: lesson.teacher })}
         </label>
       )}
-      <Table className="sm:table-fixed">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-12 pe-0 text-end max-sm:hidden">
-              <span className="sr-only">{tColumns("number")}</span>
-            </TableHead>
-            <TableHead className="max-sm:rounded-[0.875rem]">
-              {tColumns("student")}
-            </TableHead>
-            <TableHead className="w-88 max-sm:hidden">
-              {tColumns("attendance")}
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {students.map((s, i) => {
-            const tone = cn(
-              s.absent && "bg-destructive/5",
-              s.late && "bg-warning/5"
-            );
-            return (
-              <Fragment key={s.id}>
-                {/* On a phone, the choice goes under the name. */}
-                <TableRow
+      <div className="@container rounded-2xl border bg-card p-2 shadow-sm">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[0.875rem] bg-table-head px-3 py-2 text-[0.8rem] font-semibold text-table-head-foreground">
+          <span>{tColumns("student")}</span>
+          {/* What the signs of the buttons mean; each button also says it. */}
+          <span aria-hidden className="flex flex-wrap gap-x-3 gap-y-1">
+            {STATUSES.map(({ id, icon: Icon }) => (
+              <span key={id} className="flex items-center gap-1">
+                <Icon className="size-4" />
+                {t(`status.${id}`)}
+              </span>
+            ))}
+          </span>
+        </div>
+        {/* Two lists rather than a grid: a reason that opens on one side does
+            not move the other. */}
+        <div className="grid @3xl:grid-cols-2 @3xl:gap-x-4">
+          {[students.slice(0, half), students.slice(half)].map((part, side) => (
+            <ol
+              key={side}
+              className={cn(
+                "divide-y",
+                side === 1 && "border-t @3xl:border-t-0"
+              )}
+            >
+              {part.map((s, i) => (
+                <li
+                  key={s.id}
                   className={cn(
-                    "max-sm:flex max-sm:flex-col",
-                    tone,
-                    s.absent && "border-0"
+                    "px-2 py-1.5",
+                    s.absent && "bg-destructive/5",
+                    s.late && "bg-warning/5"
                   )}
                 >
-                  <TableCell className="pe-0 text-end text-xs text-muted-foreground tabular-nums max-sm:hidden">
-                    {i + 1}
-                  </TableCell>
-                  <TableCell className="whitespace-normal max-sm:pb-0">
-                    <div className="flex items-center gap-3">
-                      <RowTile
-                        tone={s.absent ? "red" : s.late ? "amber" : "teal"}
-                        className="max-sm:hidden"
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-5 shrink-0 text-end text-xs text-muted-foreground tabular-nums">
+                      {side * half + i + 1}
+                    </span>
+                    <RowTile
+                      tone={s.absent ? "red" : s.late ? "amber" : "teal"}
+                      className="size-9 rounded-xl text-xs max-sm:hidden"
+                    >
+                      {initialsOf(s.name)}
+                    </RowTile>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        id={`name-${s.id}`}
+                        className="text-sm leading-tight font-semibold wrap-break-word"
                       >
-                        {initialsOf(s.name)}
-                      </RowTile>
-                      <div className="min-w-0">
-                        <p id={`name-${s.id}`} className="font-semibold wrap-break-word">
-                          {s.name}
+                        {s.name}
+                      </p>
+                      {s.gate && (
+                        <p
+                          className={cn(
+                            "flex items-center gap-1 text-xs font-medium",
+                            s.gate === "missed" ? "text-warning" : "text-success"
+                          )}
+                        >
+                          <ScanLine aria-hidden className="size-3.5" />
+                          {s.gate === "missed"
+                            ? t("gateMissed")
+                            : t("gatePassed", { time: s.gate })}
                         </p>
-                        {s.gate && (
-                          <p
-                            className={cn(
-                              "flex items-center gap-1 text-xs font-medium",
-                              s.gate === "missed" ? "text-warning" : "text-success"
-                            )}
-                          >
-                            <ScanLine aria-hidden className="size-3.5" />
-                            {s.gate === "missed"
-                              ? t("gateMissed")
-                              : t("gatePassed", { time: s.gate })}
-                          </p>
-                        )}
-                        {s.missedBefore && (
-                          <p className="text-xs font-medium text-warning">
-                            {t("missedBefore")}
-                          </p>
-                        )}
-                        {s.parents.length === 0 ? (
-                          <p className="text-xs font-medium text-destructive">
-                            {t("noParent")}
-                          </p>
-                        ) : (
-                          <p className="text-xs wrap-break-word text-muted-foreground">
-                            {s.parents
-                              .map((p) =>
-                                p.hasAccount
-                                  ? p.name
-                                  : t("withoutAccount", { name: p.name })
-                              )
-                              .join(" · ")}
-                          </p>
-                        )}
-                      </div>
+                      )}
+                      {s.missedBefore && (
+                        <p className="text-xs font-medium text-warning">
+                          {t("missedBefore")}
+                        </p>
+                      )}
+                      {s.parents.length === 0 ? (
+                        <p className="text-xs font-medium text-destructive">
+                          {t("noParent")}
+                        </p>
+                      ) : (
+                        <p className="text-xs wrap-break-word text-muted-foreground">
+                          {s.parents
+                            .map((p) =>
+                              p.hasAccount
+                                ? p.name
+                                : t("withoutAccount", { name: p.name })
+                            )
+                            .join(" · ")}
+                        </p>
+                      )}
                     </div>
-                  </TableCell>
-                  <TableCell>
                     <div
                       role="radiogroup"
                       aria-labelledby={`name-${s.id}`}
-                      className="grid grid-cols-3 gap-1 rounded-xl border bg-card p-1"
+                      className="flex shrink-0 rounded-xl border bg-card p-0.5"
                     >
                       {STATUSES.map(({ id: status, icon: Icon, tone }) => {
                         const checked = statusOf(s) === status;
                         return (
                           <label
                             key={status}
+                            title={t(`status.${status}`)}
                             className={cn(
-                              "flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 sm:px-3",
+                              "relative grid size-10 cursor-pointer place-items-center rounded-[0.625rem] text-muted-foreground transition-colors hover:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
                               checked && tone
                             )}
                           >
@@ -285,44 +281,43 @@ export function AttendanceGrid({
                               }
                               className="sr-only"
                             />
-                            <Icon aria-hidden className="size-4 max-sm:hidden" />
-                            {t(`status.${status}`)}
+                            <Icon aria-hidden className="size-5" />
+                            <span className="sr-only">
+                              {t(`status.${status}`)}
+                            </span>
                           </label>
                         );
                       })}
                     </div>
-                  </TableCell>
-                </TableRow>
-                {s.absent && (
-                  <TableRow className={tone}>
-                    <TableCell colSpan={3} className="pt-0 whitespace-normal">
-                      <div className="flex sm:ps-12 flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-                        <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2.5 text-sm font-medium">
-                          <Checkbox
-                            checked={s.justified}
-                            onCheckedChange={(checked) =>
-                              update(s.id, { justified: checked === true })
-                            }
-                          />
-                          {t("justified")}
-                        </label>
-                        <Input
-                          value={s.justification}
-                          onChange={(e) =>
-                            update(s.id, { justification: e.target.value })
+                  </div>
+                  {s.absent && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 sm:ps-7">
+                      <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2 text-sm font-medium">
+                        <Checkbox
+                          checked={s.justified}
+                          onCheckedChange={(checked) =>
+                            update(s.id, { justified: checked === true })
                           }
-                          aria-label={t("reasonOf", { name: s.name })}
-                          placeholder={t("reason")}
                         />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </Fragment>
-            );
-          })}
-        </TableBody>
-      </Table>
+                        {t("justified")}
+                      </label>
+                      <Input
+                        value={s.justification}
+                        onChange={(e) =>
+                          update(s.id, { justification: e.target.value })
+                        }
+                        aria-label={t("reasonOf", { name: s.name })}
+                        placeholder={t("reason")}
+                        className="min-w-40 flex-1"
+                      />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          ))}
+        </div>
+      </div>
 
       <div className="sticky bottom-28 z-20 flex items-center justify-between gap-3 rounded-2xl border bg-card p-2 ps-4 shadow-lg lg:bottom-4">
         <div className="min-w-0 text-sm">

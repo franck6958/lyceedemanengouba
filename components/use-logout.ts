@@ -2,8 +2,6 @@
 
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { LoaderCircle, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useAttempt } from "@/components/use-attempt";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { logout } from "@/lib/auth/actions";
@@ -12,13 +10,14 @@ import { clearBriefcase } from "@/lib/briefcase/device";
 import { clearDevice, waitingCount } from "@/lib/lesson-book/device";
 import { clearScans, waitingScanCount } from "@/lib/teacher-attendance/device";
 
-export function LogoutButton() {
+/** Signs out, after asking, and leaves nothing on the device. */
+export function useLogout() {
   const t = useTranslations("auth");
   const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const attempt = useAttempt();
 
-  const handleClick = async () => {
+  const leave = async () => {
     const waiting = waitingCount();
     const scans = waitingScanCount();
     const rolls = waitingRollCount();
@@ -44,21 +43,5 @@ export function LogoutButton() {
     startTransition(async () => void (await attempt(logout())));
   };
 
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={t("logout")}
-      title={t("logout")}
-      disabled={isPending}
-      onClick={handleClick}
-      className="border bg-card text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-    >
-      {isPending ? (
-        <LoaderCircle className="size-[1.15rem] animate-spin" />
-      ) : (
-        <LogOut className="size-[1.15rem]" />
-      )}
-    </Button>
-  );
+  return { leave, isPending };
 }

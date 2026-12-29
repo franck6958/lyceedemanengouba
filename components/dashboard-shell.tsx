@@ -6,16 +6,15 @@ import { useTranslations } from "next-intl";
 import { Tooltip } from "radix-ui";
 import { Link, usePathname } from "@/i18n/navigation";
 import { chipTone } from "@/lib/chip-tone";
-import { UserAvatar } from "@/components/user-avatar";
 import { cn } from "@/lib/utils";
 import { NAV_GROUP_ORDER, type NavGroup } from "@/lib/nav";
 import { PHONE_NAV, PhoneNavItem, phoneNavLink } from "@/components/phone-nav-item";
 import { navIcon } from "@/components/nav-icons";
+import { AccountMenu } from "@/components/account-menu";
 import { BrandMark } from "@/components/brand-mark";
 import { GlobalSearch } from "@/components/global-search";
 import { LinkPending } from "@/components/link-pending";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { LogoutButton } from "@/components/logout-button";
 import { MenuHint } from "@/components/menu-hint";
 import { MENU_COOKIE } from "@/components/menu-state";
 import { MenuToggle } from "@/components/menu-toggle";
@@ -79,38 +78,6 @@ function BrandBlock({
           {brand.tagline}
         </p>
       </div>
-    </Link>
-  );
-}
-
-function AccountLink({
-  user,
-  roleLabel,
-}: {
-  user: ShellProps["user"];
-  roleLabel: string;
-}) {
-  const t = useTranslations();
-  return (
-    <Link
-      href="/account"
-      aria-label={t("account.title")}
-      title={user.email}
-      className="-mx-1 flex shrink-0 items-center gap-3 rounded-2xl p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
-    >
-      <UserAvatar
-        photoUrl={user.photoUrl}
-        initials={user.initials}
-        className="size-10 rounded-full text-xs"
-      />
-      <span className="hidden min-w-0 leading-tight xl:block">
-        <span className="block max-w-44 truncate text-sm font-bold">
-          {user.name}
-        </span>
-        <span className="block truncate text-xs text-muted-foreground">
-          {roleLabel}
-        </span>
-      </span>
     </Link>
   );
 }
@@ -445,8 +412,7 @@ export function DashboardShell({
                 ]}
                 searchRecords={searchRecords}
               />
-              <AccountLink user={user} roleLabel={roleLabel} />
-              <LogoutButton />
+              <AccountMenu user={user} roleLabel={roleLabel} />
             </div>
           </header>
           <main className="flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-10">
